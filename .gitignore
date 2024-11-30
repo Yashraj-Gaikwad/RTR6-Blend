@@ -71,3 +71,7 @@ Thumbs.db
 # Ignore Makefile-generated files
 Makefile.inc
 Makefile.dep
+
+# remove bat file
+.bat
+.sh
