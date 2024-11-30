@@ -14,7 +14,7 @@ node_modules/
 .sass-cache/
 
 # Ignore PDF files
-.pdf
+*.pdf
 
 # Ignore .exe and .obj
 .exe
@@ -73,5 +73,5 @@ Makefile.inc
 Makefile.dep
 
 # remove bat file
-.bat
+*.bat
 .sh
