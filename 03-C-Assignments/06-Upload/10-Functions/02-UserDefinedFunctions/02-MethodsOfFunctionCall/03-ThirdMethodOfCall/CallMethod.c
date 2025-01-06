@@ -3,123 +3,114 @@
 int main(int argc, char *argv[], char *envp[])
 {
     // variable declarations
-    int result_sub_yag;
-    int a_mul_yag;
-    int b_mul_yag;
-    int a_div_yag, b_div_yag, result_div_yag;
-
 
     // function declaration
-    void MyAddition(void);
-    int MySubtraction(void);
-    void MyMultiplication(int, int);
-    int MyDivision(int, int);
+    void Function_Country(void);
 
-    // code 
-    MyAddition();
+    // code
+    Function_Country();
 
-    result_sub_yag = MySubtraction();
-    printf("Subtraction yields result = %d \n", result_sub_yag);
-    
-    printf("\n");
-    printf("Enter Integer Value for 'A' for multiplication: ");
-    scanf("%d", &a_mul_yag);
-
-    printf("\n");
-    printf("Enter Integer Value for 'B' for multiplication: ");
-    scanf("%d", &b_mul_yag);
-
-    MyMultiplication(a_mul_yag, b_mul_yag);
-
-    printf("\n");
-    printf("Enter Integer Value for 'A' for division: ");
-    scanf("%d", &a_div_yag);
-
-    printf("\n");
-    printf("Enter Integer Value for 'B' for division: ");
-    scanf("%d", &b_div_yag);
-
-    result_div_yag = MyDivision(a_div_yag, b_div_yag);
-
-    printf("\n");
-    printf("Division yields result = %d \n", result_div_yag);
-    
-    printf("\n");
-
-    return(0);
+    return (0);
 }
 
-void MyAddition(void)
+void display_information(void)
 {
-    // variable declaration
-    int a_yag, b_yag, sum_yag;
+    // funtion prototypes
+    void Function_My(void);
+    void Function_Name(void);
+    void Function_Is(void);
+    void Function_FirstName(void);
+    void Function_MiddleName(void);
+    void Function_Surname(void);
+    void Function_OfAMC(void);
 
-    printf("\n");
-    printf("Enter Integer Value for 'A' for addition: ");
-    scanf("%d", &a_yag);
-
-    printf("\n");
-    printf("Enter Integer Value for 'B' for addition: ");
-    scanf("%d", &b_yag);
-
-
-    // code 
-    sum_yag = a_yag + b_yag;
-    printf("Addition yields result = %d \n", sum_yag);
-
-
+    // code
+    // Function calls
+    Function_My();
+    Function_Name();
+    Function_Is();
+    Function_FirstName();
+    Function_MiddleName();
+    Function_Surname();
+    Function_OfAMC();
 }
 
-int MySubtraction(void)
+void Function_My(void)
 {
-    // variable declaration
-    int a_yag, b_yag, sub_yag;
-
-    printf("\n");
-    printf("Enter Integer Value for 'A' for subtraction: ");
-    scanf("%d", &a_yag);
-
-    printf("\n");
-    printf("Enter Integer Value for 'B' for subtraction: ");
-    scanf("%d", &b_yag);
-
-
-    // code 
-    sub_yag = a_yag + b_yag;
-    
-    return(sub_yag);
-
+    // code
+    printf("\n\n");
+    printf("My");
 }
 
-void MyMultiplication(int a_yag, int b_yag)
+void Function_Name(void)
 {
-    // variable declaration
-    int mul_yag;
+    void Function_My(void);
 
-    // code 
-    mul_yag = a_yag * b_yag;
-
-    printf("Multiplication yields result = %d \n", mul_yag);
-    
-
+    // code
+    Function_My();
+    printf("\n\n");
+    printf("Name");
 }
 
-int MyDivision(int a_yag, int b_yag)
+void Function_Is(void)
 {
-    // variable declaration
-    int div_yag;
+    void Function_Name(void);
+    // code
+    Function_Name();
+    printf("\n\n");
+    printf("Is");
+}
 
-    // code 
-    if(a_yag > b_yag)
-    {
-        div_yag = a_yag / b_yag;
-    }
-    else
-    {
-        div_yag = b_yag / a_yag;
-    }
-    
-    
-    return(div_yag);
+void Function_FirstName(void)
+{
+    void Function_Is(void);
+    // code
+    Function_Is();
+    printf("\n\n");
+    printf("Yashraj");
+}
 
+void Function_MiddleName(void)
+{
+    void Function_First(void);
+
+    // code
+    Function_FirstName();
+    printf("\n\n");
+    printf("Abhay");
+}
+
+void Function_Surname(void)
+{
+    void Function_MiddleName(void);
+
+    // code
+    Function_MiddleName();
+
+    printf("\n\n");
+    printf("Gaikwad");
+}
+
+void Function_OfAMC(void)
+{
+    void Function_Surname(void);
+
+    // code
+    Function_Surname();
+
+    printf("\n\n");
+    printf("Of Astromedicomp");
+}
+
+void Function_Country(void)
+{
+    // function declarations
+    void Function_OfAMC(void);
+
+    // code
+    Function_OfAMC();
+
+    printf("\n\n");
+    printf("I live in India");
+    printf("\n\n");
 }
