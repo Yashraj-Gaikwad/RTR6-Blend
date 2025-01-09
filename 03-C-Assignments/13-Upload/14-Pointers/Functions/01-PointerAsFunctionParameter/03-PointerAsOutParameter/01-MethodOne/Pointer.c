@@ -1,73 +1,60 @@
 #include <stdio.h>
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
+// Function declaration
+void MathematicalOperations(int x, int y, int *sum, int *difference, int *product, int *quotient, int *remainder);
 
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
-};
-
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
-
-int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
-
+int main(void)
+{
     // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
+    int a;
+    int b;
+    int answer_sum;
+    int answer_difference;
+    int answer_product;
+    int answer_quotient;
+    int answer_remainder;
 
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
-
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
+    // Code to get user input
+    printf("\n\n");
+    printf("Enter Value Of 'A': ");
+    scanf("%d", &a);
 
     printf("\n\n");
+    printf("Enter Value Of 'B': ");
+    scanf("%d", &b);
+
+    // Call the function to perform mathematical operations
+    MathematicalOperations(a, b, &answer_sum, &answer_difference, &answer_product, &answer_quotient, &answer_remainder);
+
+    // Displaying results
+    printf("\n\n****** RESULTS ******:\n\n");
+    printf("Sum = %d\n\n", answer_sum);
+    printf("Difference = %d\n\n", answer_difference);
+    printf("Product = %d\n\n", answer_product);
     
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
-
-    printf("\n\n");
-
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
-
-    printf("\n\n");
-
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
-
-    printf("\n\n");
-
-    printf("MY_DATA_TYPE:\n\n");
-    
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
-
-    printf("\n\n");
+    // Check for division by zero before displaying quotient and remainder
+    if (b != 0) {
+        printf("Quotient = %d\n\n", answer_quotient);
+        printf("Remainder = %d\n\n", answer_remainder);
+    } else {
+        printf("Quotient and Remainder cannot be calculated (division by zero).\n\n");
+    }
 
     return 0;
+}
+
+void MathematicalOperations(int x, int y, int *sum, int *difference, int *product, int *quotient, int *remainder)
+{
+    // Perform calculations and store results in the provided pointers
+    *sum = x + y;                 // Value at address 'sum' = (x + y)
+    *difference = x - y;         // Value at address 'difference' = (x - y)
+    *product = x * y;            // Value at address 'product' = (x * y)
+
+    if (y != 0) {                 // Check for division by zero
+        *quotient = x / y;       // Value at address 'quotient' = (x / y)
+        *remainder = x % y;      // Value at address 'remainder' = (x % y)
+    } else {
+        *quotient = 0;           // Set quotient to 0 if division by zero
+        *remainder = 0;          // Set remainder to 0 if division by zero
+    }
 }

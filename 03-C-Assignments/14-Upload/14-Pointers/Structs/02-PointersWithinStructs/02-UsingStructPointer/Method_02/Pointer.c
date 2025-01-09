@@ -1,73 +1,71 @@
 #include <stdio.h>
+#include <stdlib.h>
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
+// Defining struct
+struct MyData
+{
+    int *ptr_i;     // Pointer to an integer
+    int i;          // Integer member
 
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
+    float *ptr_f;   // Pointer to a float
+    float f;        // Float member
+
+    double *ptr_d;  // Pointer to a double
+    double d;       // Double member
 };
 
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
-
-int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
-
+int main(void)
+{
     // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
+    struct MyData *pData = NULL;
 
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
+    // Code to allocate memory for struct MyData
+    printf("\n\n");
+    
+    pData = (struct MyData *)malloc(sizeof(struct MyData));
+    if (pData == NULL)
+    {
+        printf("FAILED TO ALLOCATE MEMORY TO 'struct MyData'!!! EXITING NOW...\n\n");
+        exit(1);
+    }
+    else
+    {
+        printf("SUCCESSFULLY ALLOCATED MEMORY TO 'struct MyData'!!!\n\n");
+    }
 
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
+    // Assigning values to the data members of 'struct MyData'
+    pData->i = 9;
+    pData->ptr_i = &(pData->i);
+
+    pData->f = 11.45f;
+    pData->ptr_f = &(pData->f);
+
+    pData->d = 36.121995;
+    pData->ptr_d = &(pData->d);
+
+    // Displaying values of the data members of 'struct MyData'
+    printf("\n\n");
+    
+    printf("i = %d\n", *(pData->ptr_i));
+    printf("Address Of 'i' = %p\n", (void*)pData->ptr_i);
 
     printf("\n\n");
     
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
+    printf("f = %f\n", *(pData->ptr_f));
+    printf("Address Of 'f' = %p\n", (void*)pData->ptr_f);
 
     printf("\n\n");
-
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
-
-    printf("\n\n");
-
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
-
-    printf("\n\n");
-
-    printf("MY_DATA_TYPE:\n\n");
     
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
+    printf("d = %lf\n", *(pData->ptr_d));
+    printf("Address Of 'd' = %p\n", (void*)pData->ptr_d);
 
-    printf("\n\n");
+    // Freeing allocated memory
+    if (pData)
+    {
+        free(pData);
+        pData = NULL;
+        printf("MEMORY ALLOCATED TO 'struct MyData' HAS BEEN SUCCESSFULLY FREED!!!\n\n");
+    }
 
     return 0;
 }

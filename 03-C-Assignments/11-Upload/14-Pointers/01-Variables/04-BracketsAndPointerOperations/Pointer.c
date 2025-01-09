@@ -1,73 +1,54 @@
 #include <stdio.h>
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
-
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
-};
-
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
-
 int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
-
     // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
+    int num;
+    int *ptr = NULL; // Fixed initialization of pointer
+    int ans;
 
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
-
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
+    // Code
+    num = 5; // Assigning a value to num
+    ptr = &num; // ptr holds the address of num
 
     printf("\n\n");
+    printf("****** INITIAL VALUES ******\n");
+    printf("Value of num        : %d\n", num);
+    printf("Address of num      : %p\n", (void*)&num);
+    printf("Value at address of num : %d\n", *(&num));
+    printf("Value of ptr        : %p\n", (void*)ptr);
+    printf("Value pointed to by ptr: %d\n", *ptr);
+
+    printf("\n\n");
+
+    // Add 10 to 'ptr' which is the address of 'num'
+    // Hence, 10 will be added to the address of 'num' and the resultant address will be displayed
+    printf("Answer Of (ptr + 10) = %p\n", (void*)(ptr + 10));
+
+    // Add 10 to 'ptr' which is the address of 'num' and give value at the new address
+    // Hence, 10 will be added to the address of 'num' and the value at resultant address will be displayed
+    printf("Answer Of *(ptr + 10) = %d\n", *(ptr + 10)); // This may lead to undefined behavior
+
+    // Add 10 to '*ptr' which is the value at address of 'num' (i.e.: 'num' = 5) and give new value without any change in any address
+    // Hence, 10 will be added to '*ptr' (num = 5) and the resultant value will be given (*ptr + 10) = (num + 10) = (5 + 10) = 15
+    printf("Answer Of (*ptr + 10) = %d\n", (*ptr + 10));
+
+    // Associativity of * (value at address) and ++ and -- operators is from right to left
+
+    // Pre-increment *ptr
+    ++*ptr; // *ptr is pre-incremented ... *ptr was 5 ... now it's 6
+    printf("Answer Of ++*ptr : %d\n", *ptr); // Brackets not necessary for pre-increment
+
+    // Post-incrementing address ptr
+    ptr++; // Move ptr to point to the next integer (undefined behavior if not allocated)
     
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
+    // Displaying value at new address after post-incrementing ptr
+    printf("Answer Of *ptr after ptr++ : %d\n", *ptr); // This may lead to undefined behavior
 
-    printf("\n\n");
-
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
-
-    printf("\n\n");
-
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
-
-    printf("\n\n");
-
-    printf("MY_DATA_TYPE:\n\n");
+    // Correct method of post-incrementing a value using pointer
+    ptr = &num; // Resetting ptr to point back to num
+    (*ptr)++;   // Incrementing the value pointed by ptr (num becomes 7)
     
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
-
-    printf("\n\n");
+    printf("Answer Of (*ptr)++ : %d\n", *ptr); // Brackets are necessary for post-increment
 
     return 0;
 }

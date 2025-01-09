@@ -1,73 +1,44 @@
 #include <stdio.h>
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
-
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
-};
-
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
-
 int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
-
     // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
+    int iArray[] = { 12, 24, 36, 48, 60, 72, 84, 96, 108, 120 };
+    float fArray[] = { 9.8f, 8.7f, 7.6f, 6.5f, 5.4f };
+    double dArray[] = { 1.222222, 2.333333, 3.444444 }; // Changed curly braces to equals sign
+    char cArray[] = { 'A', 'S', 'T', 'R', 'O', 'M', 'E', 'D', 'I', 'C', 'O', 'M', 'P', '\0' };
 
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
+    // Code
+    printf("\n\n");
+    printf("Integer Array\n\n");
+    printf("Elements And The Addresses They Occupy Are As Follows:\n");
 
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
+    for (int i = 0; i < sizeof(iArray) / sizeof(iArray[0]); i++) {
+        printf("iArray[%d] = %d\tAt Address %p\n", i, *(iArray + i), (iArray + i));
+    }
 
     printf("\n\n");
-    
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
+    printf("Float Array\n");
+    printf("Elements And The Addresses They Occupy Are As Follows:\n");
+
+    for (int i = 0; i < sizeof(fArray) / sizeof(fArray[0]); i++) {
+        printf("fArray[%d] = %f\tAt Address %p\n", i, *(fArray + i), (fArray + i));
+    }
 
     printf("\n\n");
+    printf("Double Array\n");
+    printf("Elements And The Addresses They Occupy Are As Follows:\n");
 
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
-
-    printf("\n\n");
-
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
+    for (int i = 0; i < sizeof(dArray) / sizeof(dArray[0]); i++) {
+        printf("dArray[%d] = %lf\tAt Address %p\n", i, *(dArray + i), (dArray + i));
+    }
 
     printf("\n\n");
+    printf("Character Array\n");
+    printf("Elements And The Addresses They Occupy Are As Follows:\n");
 
-    printf("MY_DATA_TYPE:\n\n");
-    
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
-
-    printf("\n\n");
+    for (int i = 0; i < sizeof(cArray) / sizeof(cArray[0]); i++) {
+        printf("cArray[%d] = %c\tAt Address %p\n", i, *(cArray + i), (cArray + i));
+    }
 
     return 0;
 }

@@ -1,73 +1,37 @@
 #include <stdio.h>
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
-
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
+struct Employee
+{
+    char name[100];
+    int age;
+    float salary;
+    char sex;
+    char marital_status;
 };
 
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
-
-int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
-
-    // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
-
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
-
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
-
+int main(void)
+{
     printf("\n\n");
-    
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
+    printf("SIZES OF DATA TYPES AND POINTERS TO THOSE RESPECTIVE DATA TYPES ARE : \n\n");
 
-    printf("\n\n");
+    printf("Size of (int) (int*) to int (int**): %zu %zu\n", 
+           sizeof(int), sizeof(int*));
+    printf("\tSize of pointer to int: %zu\n", sizeof(int**));
 
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
+    printf("Size of (float) (float*) to float (float**): %zu %zu\n", 
+           sizeof(float), sizeof(float*));
+    printf("\tSize of pointer to float: %zu\n", sizeof(float**));
 
-    printf("\n\n");
+    printf("Size of (double) (double*) to double (double**): %zu %zu\n", 
+           sizeof(double), sizeof(double*));
+    printf("\tSize of pointer to double: %zu\n", sizeof(double**));
 
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
+    printf("Size of (char) (char*) to char (char**): %zu %zu\n", 
+           sizeof(char), sizeof(char*));
+    printf("\tSize of pointer to char: %zu\n", sizeof(char**));
 
-    printf("\n\n");
-
-    printf("MY_DATA_TYPE:\n\n");
-    
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
-
-    printf("\n\n");
+    printf("Size of (struct Employee): %zu \t Size of pointer to struct Employee: %zu \t Size of pointer to pointer to struct Employee: %zu\n",
+           sizeof(struct Employee), sizeof(struct Employee*), sizeof(struct Employee**));
 
     return 0;
 }

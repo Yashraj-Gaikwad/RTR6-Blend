@@ -1,73 +1,29 @@
 #include <stdio.h>
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
-
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
-};
-
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
-
 int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
-
     // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
+    int iArray[] = { 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 }; // Integer Array
+    int *ptr_iArray = NULL; // Integer Pointer
 
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
+    // Code
+    printf("\n\n");
+    printf("*** USING ARRAY NAME AS A POINTER i.e : Value Of xth Element Of iArray: *(iArray + x) AND Address Of xth Element Of iArray: (iArray + x) ***\n\n");
+    printf("Integer Array Elements And Their Addresses:\n\n");
 
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
+    for (int i = 0; i < sizeof(iArray) / sizeof(iArray[0]); i++) {
+        printf("*(iArray + %d) = %d \t At Address (iArray + %d) = %p\n", i, *(iArray + i), i, (void*)(iArray + i));
+    }
+
+    // Assigning base address of integer array 'iArray' to integer pointer 'ptr_iArray'
+    ptr_iArray = iArray; // Same as ... ptr_iArray = &iArray[0]
 
     printf("\n\n");
-    
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
+    printf("*** USING POINTER AS ARRAY NAME i.e : Value Of xth Element Of iArray: ptr_iArray[x] AND Address Of xth Element Of iArray: &ptr_iArray[x] ***\n\n");
+    printf("Integer Array Elements And Their Addresses:\n\n");
 
-    printf("\n\n");
-
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
-
-    printf("\n\n");
-
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
-
-    printf("\n\n");
-
-    printf("MY_DATA_TYPE:\n\n");
-    
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
-
-    printf("\n\n");
+    for (int i = 0; i < sizeof(iArray) / sizeof(iArray[0]); i++) {
+        printf("ptr_iArray[%d] = %d \t At Address &ptr_iArray[%d] = %p\n", i, ptr_iArray[i], i, (void*)&ptr_iArray[i]);
+    }
 
     return 0;
 }

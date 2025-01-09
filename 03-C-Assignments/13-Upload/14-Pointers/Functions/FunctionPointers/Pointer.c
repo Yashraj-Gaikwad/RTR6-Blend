@@ -1,73 +1,67 @@
 #include <stdio.h>
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
+// Function declarations
+int AddIntegers(int a, int b);
+int SubtractIntegers(int a, int b);
+float AddFloats(float f_num1, float f_num2);
 
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
-};
+// Typedef for function pointers
+typedef int (*AddIntsFnPtr)(int, int);
+typedef float (*AddFloatsFnPtr)(float, float);
 
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
-
-int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
-
+int main(void)
+{
     // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
+    AddIntsFnPtr ptrAddTwoIntegers = NULL;
+    AddIntsFnPtr ptrFunc = NULL;
+    AddFloatsFnPtr ptrAddTwoFloats = NULL;
 
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
+    int iAnswer = 0;
+    float fAnswer = 0.0f;
 
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
-
-    printf("\n\n");
+    // Assign function pointers
+    ptrAddTwoIntegers = AddIntegers;
+    iAnswer = ptrAddTwoIntegers(9, 30);
     
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
-
     printf("\n\n");
+    printf("Sum Of Integers = %d\n\n", iAnswer);
 
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
-
-    printf("\n\n");
-
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
-
-    printf("\n\n");
-
-    printf("MY_DATA_TYPE:\n\n");
+    ptrFunc = SubtractIntegers;
+    iAnswer = ptrFunc(9, 30);
     
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
-
     printf("\n\n");
+    printf("Subtraction Of Integers = %d\n\n", iAnswer);
+
+    ptrAddTwoFloats = AddFloats;
+    fAnswer = ptrAddTwoFloats(11.45f, 8.2f);
+    
+    printf("\n\n");
+    printf("Sum Of Floating-Point Numbers = %f\n\n", fAnswer);
 
     return 0;
+}
+
+// Function to add two integers
+int AddIntegers(int a, int b)
+{
+    return a + b; // Return the sum of a and b
+}
+
+// Function to subtract two integers
+int SubtractIntegers(int a, int b)
+{
+    int c;
+    
+    if (a > b)
+        c = a - b; // If a is greater than b
+    else
+        c = b - a; // If b is greater than or equal to a
+    
+    return c; // Return the absolute difference
+}
+
+// Function to add two floating-point numbers
+float AddFloats(float f_num1, float f_num2)
+{
+    return f_num1 + f_num2; // Return the sum of f_num1 and f_num2
 }

@@ -1,73 +1,54 @@
 #include <stdio.h>
+#include <stdlib.h>
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
+void MyAlloc(int **ptr, unsigned int numberOfElements);
 
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
-};
-
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
-
-int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
-
+int main(void)
+{
     // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
+    int *piArray = NULL;
+    unsigned int num_elements;
+    int i;
 
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
+    // Code
+    printf("\n\n");
+    printf("How Many Elements Do You Want In The Integer Array?\n\n");
+    scanf("%u", &num_elements);
 
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
+    printf("\n\n");
+    MyAlloc(&piArray, num_elements);
+
+    printf("Enter %u Elements To Fill Up Your Integer Array:\n\n", num_elements);
+    for (i = 0; i < num_elements; i++)
+        scanf("%d", &piArray[i]);
+
+    printf("\n\nThe %u Elements Entered By You In The Integer Array:\n\n", num_elements);
+    for (i = 0; i < num_elements; i++)
+        printf("%d\n", piArray[i]); // Changed %u to %d for signed integer output
 
     printf("\n\n");
     
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
-
-    printf("\n\n");
-
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
-
-    printf("\n\n");
-
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
-
-    printf("\n\n");
-
-    printf("MY_DATA_TYPE:\n\n");
-    
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
-
-    printf("\n\n");
+    if (piArray)
+    {
+        free(piArray);
+        piArray = NULL;
+        printf("Memory Allocated Has Now Been Successfully Freed!!!\n\n");
+    }
 
     return 0;
+}
+
+void MyAlloc(int **ptr, unsigned int numberOfElements)
+{
+    // Allocate memory for the integer array
+    *ptr = (int *)malloc(numberOfElements * sizeof(int));
+    
+    if (*ptr == NULL)
+    {
+        printf("Could Not Allocate Memory!!! Exiting Now...\n\n");
+        exit(0);
+    }
+    
+    printf("MyAlloc() Has Successfully Allocated %lu Bytes For Integer Array!!!\n\n", 
+           (unsigned long)(numberOfElements * sizeof(int)));
 }

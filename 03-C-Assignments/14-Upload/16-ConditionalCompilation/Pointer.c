@@ -1,72 +1,41 @@
 #include <stdio.h>
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
+#define MY_PI_VERSION 3 // Change value and see the output.
 
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
-};
+#ifdef MY_PI_VERSION
 
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
+#if MY_PI_VERSION <= 1
+    #define MY_PI 3.0
+#elif MY_PI_VERSION == 2
+    #define MY_PI 3.14
+#elif MY_PI_VERSION == 3
+    #define MY_PI 3.141592
+#elif MY_PI_VERSION == 4
+    #define MY_PI 3.14159265
+#elif MY_PI_VERSION == 5
+    #define MY_PI 3.1415926535
+#elif MY_PI_VERSION == 6
+    #define MY_PI 3.141592653589
+#elif MY_PI_VERSION == 7
+    #define MY_PI 3.141592653589793
+#else
+    #define MY_PI 3.0 // Default value if none match
+#endif // for #if
 
-int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
+#endif // for #ifdef
 
-    // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
+#ifndef MY_PI_VERSION
+    #define MY_PI 3.0 // Default value if MY_PI_VERSION is not defined
+#endif
 
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
+int main(void)
+{
+    printf("PI Version Selected = %d\n", MY_PI_VERSION);
+    printf("PI Value = %.15f\n", MY_PI);
 
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
-
+    // Additional code can go here if needed.
     printf("\n\n");
-    
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
-
-    printf("\n\n");
-
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
-
-    printf("\n\n");
-
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
-
-    printf("\n\n");
-
-    printf("MY_DATA_TYPE:\n\n");
-    
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
-
+    printf("Hello World !!!\n");
     printf("\n\n");
 
     return 0;

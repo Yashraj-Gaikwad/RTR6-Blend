@@ -1,73 +1,120 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
+#define NAME_LENGTH 162
 
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
+// Defining struct
+struct Employee
+{
+    char name[NAME_LENGTH];
+    int age;
+    char sex;
+    float salary;
+    char marital_status;
 };
 
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
+// Function prototype
+void MyGetString(char str[], int str_size);
 
-int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
-
+int main(void)
+{
     // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
+    struct Employee *pEmployeeRecord = NULL;
+    int num_employees, i;
 
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
-
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
-
+    // Code to get the number of employees
     printf("\n\n");
+    printf("Enter Number Of Employees Whose Details You Want To Record: ");
+    scanf("%d", &num_employees);
+
+    // Allocate memory for the array of Employee structs
+    pEmployeeRecord = (struct Employee *)malloc(sizeof(struct Employee) * num_employees);
+    if (pEmployeeRecord == NULL)
+    {
+        printf("FAILED TO ALLOCATE MEMORY FOR %d EMPLOYEES!!! EXITING NOW...\n\n", num_employees);
+        exit(1);
+    }
+    else
+    {
+        printf("SUCCESSFULLY ALLOCATED MEMORY FOR %d EMPLOYEES!!!\n\n", num_employees);
+    }
+
+    // User input initialization of array of 'struct Employee'
+    for (i = 0; i < num_employees; i++)
+    {
+        printf("\n\n********* DATA ENTRY FOR EMPLOYEE NUMBER %d *********\n\n", i + 1);
+        
+        printf("Enter Employee Name: ");
+        MyGetString(pEmployeeRecord[i].name, NAME_LENGTH);
+
+        printf("\nEnter Employee's Age (in years): ");
+        scanf("%d", &pEmployeeRecord[i].age);
+
+        printf("\nEnter Employee's Sex (M/m For Male, F/f For Female): ");
+        pEmployeeRecord[i].sex = getchar(); // Using getchar() to read a single character
+        pEmployeeRecord[i].sex = toupper(pEmployeeRecord[i].sex); // Convert to uppercase
+
+        printf("\nEnter Employee's Salary (in Indian Rupees): ");
+        scanf("%f", &pEmployeeRecord[i].salary);
+
+        printf("\nIs The Employee Married? (Y/y For Yes, N/n For No): ");
+        pEmployeeRecord[i].marital_status = getchar();
+        pEmployeeRecord[i].marital_status = toupper(pEmployeeRecord[i].marital_status); // Convert to uppercase
+    }
+
+    // Displaying employee records
+    printf("\n\n********** DISPLAYING EMPLOYEE RECORDS **********\n");
     
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
+    for (i = 0; i < num_employees; i++)
+    {
+        printf("\nEMPLOYEE NUMBER %d\n", i + 1);
+        printf("Name: %s\n", pEmployeeRecord[i].name);
+        printf("Age: %d years\n", pEmployeeRecord[i].age);
+        
+        if (pEmployeeRecord[i].sex == 'M')
+            printf("Sex: Male\n");
+        else if (pEmployeeRecord[i].sex == 'F')
+            printf("Sex: Female\n");
+        else
+            printf("Sex: Invalid Data Entered\n");
+        
+        printf("Salary: Rs. %.2f\n", pEmployeeRecord[i].salary);
+        
+        if (pEmployeeRecord[i].marital_status == 'Y')
+            printf("Marital Status: Married\n");
+        else if (pEmployeeRecord[i].marital_status == 'N')
+            printf("Marital Status: Unmarried\n");
+        else
+            printf("Marital Status: Invalid Data Entered\n");
+        
+        printf("\n");
+    }
 
-    printf("\n\n");
-
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
-
-    printf("\n\n");
-
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
-
-    printf("\n\n");
-
-    printf("MY_DATA_TYPE:\n\n");
-    
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
-
-    printf("\n\n");
+    // Freeing allocated memory
+    if (pEmployeeRecord)
+    {
+        free(pEmployeeRecord);
+        pEmployeeRecord = NULL;
+        printf("MEMORY ALLOCATED TO %d EMPLOYEES HAS BEEN SUCCESSFULLY FREED!!!\n\n", num_employees);
+    }
 
     return 0;
+}
+
+// Simple rudimentary implementation of MyGetString()
+void MyGetString(char str[], int str_size)
+{
+    // Variable declarations
+    int i = 0;
+    char ch;
+
+    // Code to read a string from input
+    while ((ch = getchar()) != '\n' && i < str_size - 1)
+    {
+        str[i++] = ch;
+        putchar(ch); // Echo the character back to the console
+    }
+    
+    str[i] = '\0'; // Null-terminate the string
 }

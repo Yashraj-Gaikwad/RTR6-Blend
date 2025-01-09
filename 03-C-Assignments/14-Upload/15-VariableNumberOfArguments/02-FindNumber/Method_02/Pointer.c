@@ -1,73 +1,58 @@
 #include <stdio.h>
+#include <stdarg.h>
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
+#define NUM_TO_BE_FOUND 3
+#define NUM_ELEMENTS 12
 
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
-};
+// Function prototypes
+void FindNumber(int num_to_be_found, int num, ...);
+int va_FindNumber(int num_to_be_found, int num, va_list list);
 
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
-
-int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
-
-    // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
-
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
-
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
-
+int main(void)
+{
+    // Code to find the number
     printf("\n\n");
     
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
-
-    printf("\n\n");
-
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
-
-    printf("\n\n");
-
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
-
-    printf("\n\n");
-
-    printf("MY_DATA_TYPE:\n\n");
+    FindNumber(NUM_TO_BE_FOUND, NUM_ELEMENTS, 3, 5, 9, 2, 3, 6, 9, 3, 1, 3);
     
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
-
-    printf("\n\n");
-
     return 0;
+}
+
+// Variadic function to find occurrences of a number
+void FindNumber(int num_to_be_found, int num, ...)
+{
+    // Variable declarations
+    va_list numbers_list;
+
+    // Initialize the va_list with the last known fixed parameter
+    va_start(numbers_list, num);
+
+    // Call the helper function to find the count of the number
+    int count = va_FindNumber(num_to_be_found, num, numbers_list);
+
+    // Display results
+    if (count == 0)
+        printf("Number %d Could Not Be Found!!!\n\n", num_to_be_found);
+    else
+        printf("Number %d Found %d Times!!!\n\n", num_to_be_found, count);
+
+    va_end(numbers_list); // Clean up the va_list
+}
+
+// Helper function to find occurrences of a number using va_list
+int va_FindNumber(int num_to_be_found, int num, va_list list)
+{
+    // Variable declarations
+    int count_of_num = 0;
+    int n;
+
+    // Loop through the arguments
+    while (num--)
+    {
+        n = va_arg(list, int); // Get the next argument
+        if (n == num_to_be_found) // Check if it matches the number to be found
+            count_of_num++;      // Increment count if found
+    }
+
+    return count_of_num; // Return the count of occurrences
 }

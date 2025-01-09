@@ -1,73 +1,58 @@
 #include <stdio.h>
+#include <stdlib.h> // Contains prototypes of malloc() and free()
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
-
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
-};
-
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
-
-int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
-
+int main(void)
+{
     // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
+    int *ptr_iArray = NULL; // Initialize pointer to NULL to avoid garbage values
+    unsigned int intArrayLength = 0;
+    int i;
 
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
-
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
-
+    // Code
     printf("\n\n");
+    printf("Enter The Number Of Elements You Want In Your Integer Array: ");
+    scanf("%u", &intArrayLength);
+
+    // Allocating memory for the integer array
+    ptr_iArray = (int *)malloc(sizeof(int) * intArrayLength);
     
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
-
-    printf("\n\n");
-
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
-
-    printf("\n\n");
-
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
-
-    printf("\n\n");
-
-    printf("MY_DATA_TYPE:\n\n");
+    // Check if memory allocation was successful
+    if (ptr_iArray == NULL)
+    {
+        printf("\n\nMEMORY ALLOCATION FOR INTEGER ARRAY HAS FAILED !!! EXITING NOW...\n\n");
+        exit(0);
+    }
     
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
+    printf("\n\nMEMORY ALLOCATION FOR INTEGER ARRAY HAS SUCCEEDED !!!\n");
+    printf("MEMORY ADDRESSES FROM %p TO %p HAVE BEEN ALLOCATED TO INTEGER ARRAY!!!\n\n", 
+           ptr_iArray, (ptr_iArray + (intArrayLength - 1)));
+
+    printf("Enter %u Elements For The Integer Array:\n\n", intArrayLength);
+    for (i = 0; i < intArrayLength; i++)
+        scanf("%d", (ptr_iArray + i));
+
+    printf("\n\nThe Integer Array Entered By You, Consisting Of %u Elements:\n\n", intArrayLength);
+    for (i = 0; i < intArrayLength; i++)
+    {
+        printf("ptr_iArray[%d] = %d \t At Address &ptr_iArray[%d] %p\n", 
+               i, ptr_iArray[i], i, (void*)&ptr_iArray[i]);
+    }
 
     printf("\n\n");
+    for (i = 0; i < intArrayLength; i++)
+    {
+        printf("*(ptr_iArray + %d) = %d \t At Address (ptr_iArray + %d) %p\n", 
+               i, *(ptr_iArray + i), i, (void*)(ptr_iArray + i));
+    }
+
+    // Check if memory is still allocated by checking validity of base address 'ptr_iArray'
+    if (ptr_iArray)
+    {
+        free(ptr_iArray); // Free the allocated memory
+        ptr_iArray = NULL; // Re-initialize pointer to NULL
+
+        printf("\n\nMEMORY ALLOCATED FOR INTEGER ARRAY HAS BEEN SUCCESSFULLY FREED !!!\n\n");
+    }
 
     return 0;
 }

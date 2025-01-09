@@ -1,73 +1,55 @@
 #include <stdio.h>
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
+// Function declaration
+void SwapNumbers(int, int);
 
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
-};
-
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
-
-int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
-
+int main(void)
+{
     // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
+    int a;
+    int b;
 
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
-
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
+    // Code to get user input
+    printf("\n\n");
+    printf("Enter Value For 'A': ");
+    scanf("%d", &a);
 
     printf("\n\n");
-    
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
+    printf("Enter Value For 'B': ");
+    scanf("%d", &b);
 
     printf("\n\n");
+    printf("****** BEFORE SWAPPING ******\n\n");
+    printf("Value Of 'A': %d\n\n", a);
+    printf("Value Of 'B': %d\n\n", b);
 
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
-
-    printf("\n\n");
-
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
+    SwapNumbers(a, b); // Arguments passed 'by value'
 
     printf("\n\n");
-
-    printf("MY_DATA_TYPE:\n\n");
-    
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
-
-    printf("\n\n");
+    printf("****** AFTER SWAPPING ******\n\n");
+    printf("Value Of 'A': %d\n\n", a);
+    printf("Value Of 'B': %d\n\n", b);
 
     return 0;
+}
+
+void SwapNumbers(int x, int y) // Values of 'a' and 'b' are copied into 'x' and 'y'
+{
+    // Variable declarations
+    int temp;
+
+    // Code to swap the values
+    printf("\n\n");
+    printf("****** INSIDE SWAP FUNCTION ******\n\n");
+    printf("Value Of 'X': %d\n\n", x);
+    printf("Value Of 'Y': %d\n\n", y);
+
+    temp = x; // Store the value of x in temp
+    x = y; // Assign the value of y to x
+    y = temp; // Assign the value of temp (original x) to y
+
+    printf("\n\n");
+    printf("****** AFTER SWAPPING IN FUNCTION ******\n\n");
+    printf("Value Of 'X': %d\n\n", x);
+    printf("Value Of 'Y': %d\n\n", y);
 }

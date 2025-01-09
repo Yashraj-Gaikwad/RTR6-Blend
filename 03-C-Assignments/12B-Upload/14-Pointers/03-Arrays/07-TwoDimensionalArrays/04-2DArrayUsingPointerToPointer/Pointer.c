@@ -1,73 +1,95 @@
 #include <stdio.h>
+#include <stdlib.h>
 
-#define MAX_NAME_LENGTH 100  // Corrected macro definition
-
-struct Employee {
-    char name[MAX_NAME_LENGTH];
-    unsigned int age;
-    char gender;
-    double salary;
-};
-
-struct MyData {
-    int i;            // Corrected data type declaration
-    float f;
-    double d;        // Corrected data type declaration
-    char c;
-};
-
-int main(void) {
-    // Typedefs
-    typedef struct Employee MY_EMPLOYEE_TYPE;
-    typedef struct MyData MY_DATA_TYPE;
-
+int main(void)
+{
     // Variable declarations
-    struct Employee emp = {"Funny", 25, 'M', 10000.00};
-    MY_EMPLOYEE_TYPE emp_typedef = {"Bunny", 23, 'F', 20400.00};
+    int **ptr_iArray = NULL; // Pointer-to-pointer to hold base addresses of rows
+    int i, j;
+    int num_rows, num_columns;
 
-    struct MyData md = {30, 11.45f, 26.122017, 'X'};
-    MY_DATA_TYPE md_typedef;
-
-    // Assign values to md_typedef
-    md_typedef.i = 90;          // Corrected assignment syntax
-    md_typedef.f = 1.5f;       // Corrected assignment syntax
-    md_typedef.d = 8.041997;   // Corrected assignment syntax
-    md_typedef.c = 'I';        // Corrected assignment syntax
-
+    // Accept number of rows from user
     printf("\n\n");
+    printf("Enter Number Of Rows: ");
+    scanf("%d", &num_rows);
+
+    // Accept number of columns from user
+    printf("\n\n");
+    printf("Enter Number Of Columns: ");
+    scanf("%d", &num_columns);
+
+    // Allocating memory for the array of pointers (rows)
+    printf("\n\n********** MEMORY ALLOCATION TO 2D INTEGER ARRAY **********\n\n");
+    ptr_iArray = (int **)malloc(num_rows * sizeof(int *));
     
-    printf("struct Employee:\n\n");
-    printf("emp.name: %s\n", emp.name);
-    printf("emp.age: %d\n", emp.age);
-    printf("emp.gender: %c\n", emp.gender);
-    printf("emp.salary: %lf\n", emp.salary);
+    if (ptr_iArray == NULL)
+    {
+        printf("FAILED TO ALLOCATE MEMORY TO %d ROWS OF 2D INTEGER ARRAY!!! EXITING NOW...\n\n", num_rows);
+        exit(0);
+    }
+    else
+    {
+        printf("MEMORY ALLOCATION TO %d ROWS OF 2D INTEGER ARRAY SUCCEEDED!!!\n\n", num_rows);
+    }
 
-    printf("\n\n");
+    // Allocating memory for each row
+    for (i = 0; i < num_rows; i++)
+    {
+        ptr_iArray[i] = (int *)malloc(num_columns * sizeof(int)); // Allocate memory for each row
+        
+        if (ptr_iArray[i] == NULL) // Check if memory allocation was successful
+        {
+            printf("FAILED TO ALLOCATE MEMORY TO COLUMNS OF ROW %d OF 2D INTEGER ARRAY!!! EXITING NOW...\n\n", i);
+            exit(0);
+        }
+        else
+        {
+            printf("MEMORY ALLOCATION TO COLUMNS OF ROW %d OF 2D INTEGER ARRAY SUCCEEDED!!!\n\n", i);
+        }
+    }
 
-    printf("MY_EMPLOYEE_TYPE:\n");
-    printf("emp_typedef.name: %s\n", emp_typedef.name);
-    printf("emp_typedef.age: %d\n", emp_typedef.age);
-    printf("emp_typedef.gender: %c\n", emp_typedef.gender);
-    printf("emp_typedef.salary: %lf\n", emp_typedef.salary);
+    // Filling up values in the array
+    for (i = 0; i < num_rows; i++)
+    {
+        for (j = 0; j < num_columns; j++)
+        {
+            ptr_iArray[i][j] = (i * 1) + (j * 1); // Fill with some values
+        }
+    }
 
-    printf("\n\n");
+    // Displaying values in the array
+    printf("\n\nDISPLAYING 2D ARRAY:\n\n");
+    for (i = 0; i < num_rows; i++)
+    {
+        printf("Base Address Of Row %d: ptr_iArray[%d] = %p \t At Address: %p\n", 
+               i, i, ptr_iArray[i], &ptr_iArray[i]);
 
-    printf("struct MyData:\n\n");
-    printf("md.i: %d\n", md.i);
-    printf("md.f: %f\n", md.f);
-    printf("md.d: %lf\n", md.d);
-    printf("md.c: %c\n", md.c);
+        for (j = 0; j < num_columns; j++)
+        {
+            printf("ptr_iArray[%d][%d] = %d \t At Address: %p\n", 
+                   i, j, ptr_iArray[i][j], (void*)&ptr_iArray[i][j]);
+        }
+        printf("\n");
+    }
 
-    printf("\n\n");
+    // Freeing memory allocated to each row
+    for (i = num_rows - 1; i >= 0; i--)
+    {
+        if (ptr_iArray[i])
+        {
+            free(ptr_iArray[i]); // Free each row's allocated memory
+            ptr_iArray[i] = NULL;
+            printf("MEMORY ALLOCATED TO ROW %d HAS BEEN SUCCESSFULLY FREED!!!\n\n", i);
+        }
+    }
 
-    printf("MY_DATA_TYPE:\n\n");
-    
-    printf("md_typedef.i: %d\n", md_typedef.i);
-    printf("md_typedef.f: %f\n", md_typedef.f);
-    printf("md_typedef.d: %lf\n", md_typedef.d);
-    printf("md_typedef.c: %c\n", md_typedef.c);
-
-    printf("\n\n");
+    // Freeing memory allocated to the pointer array itself
+    if (ptr_iArray)
+    {
+        free(ptr_iArray); // Free the array of pointers
+        ptr_iArray = NULL;
+        printf("MEMORY ALLOCATED TO ptr_iArray HAS BEEN SUCCESSFULLY FREED!!!\n\n");
+    }
 
     return 0;
 }
