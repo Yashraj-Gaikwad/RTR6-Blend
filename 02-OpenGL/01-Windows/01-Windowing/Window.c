@@ -1,4 +1,4 @@
-/*
+    /*
 Win32 First Program
 
 */
@@ -22,6 +22,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
     // code
     // 11 members
     // Window class initialization
+    // order does'nt matter
     wndclass.cbSize = sizeof(WNDCLASSEX);
     wndclass.style = CS_HREDRAW | CS_VREDRAW;
     wndclass.cbClsExtra = 0;
@@ -36,11 +37,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
     wndclass.hIconSm = LoadIcon(NULL, IDI_APPLICATION);
 
     // Register window class
+    // returns atom
     RegisterClassEx(&wndclass);
 
     // Create the window
     // 11 parameters
-    hwnd = CreateWindow(szAppName,
+    // creates window in memory
+    hwnd = CreateWindow(szAppName,      
                         TEXT("Yashraj Gaikwad: First Window"),
                         WS_OVERLAPPEDWINDOW,
                         CW_USEDEFAULT,
@@ -53,6 +56,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
                         NULL); // LPCREATESTRUCT - long pointer to createstruct
 
     // Show the window
+    // shows the window on screen
     ShowWindow(hwnd, iCmdShow);
 
     // Update the window
