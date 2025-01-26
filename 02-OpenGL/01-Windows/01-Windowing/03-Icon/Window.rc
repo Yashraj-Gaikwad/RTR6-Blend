@@ -1,6 +1,6 @@
 #include "Window.h"
 
-YAG_ICON ICON skyrim_icon.ico
+YAG_ICON ICON Icon.ico
 
 
 
