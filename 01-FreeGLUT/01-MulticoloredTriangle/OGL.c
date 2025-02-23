@@ -22,12 +22,12 @@ int main(int argc, char *argv[])
     
     // code
     // Initialize GLUT
-    glutInit(&argc, argv); // = wndclassex, registerclassEx
+    glutInit(&argc, argv); // = wndclassex, registerclassEx, winmain, create window
     // Set display mode to Double buffering for smooth rendering and RGBA color
-    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
-    glutInitWindowSize(800, 600);
-    glutInitWindowPosition(100, 100);
-    glutCreateWindow("Yashraj Gaikwad");
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);   // winmain, create window, pfd, getdc, choosepixel, setpixel, wglcreatecontext, wglmakecurrent
+    glutInitWindowSize(800, 600);       // create window, move window, setwindowpos
+    glutInitWindowPosition(100, 100);   // create window
+    glutCreateWindow("Yashraj Gaikwad");    // create window
 
     // Set OpenGL state
     initialize();
