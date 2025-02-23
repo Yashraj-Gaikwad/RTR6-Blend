@@ -22,7 +22,7 @@ int main(int argc, char *argv[])
     
     // code
     // Initialize GLUT
-    glutInit(&argc, argv);
+    glutInit(&argc, argv); // = wndclassex, registerclassEx
     // Set display mode to Double buffering for smooth rendering and RGBA color
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
     glutInitWindowSize(800, 600);
