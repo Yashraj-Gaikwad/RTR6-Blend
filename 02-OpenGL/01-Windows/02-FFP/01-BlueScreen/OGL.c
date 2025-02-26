@@ -287,13 +287,14 @@ int initialize(void)
 
     pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
     pfd.nVersion = 1;
+    // draw on window, supports opengl, double buffering
     pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
-    pfd.iPixelType = PFD_TYPE_RGBA;
-    pfd.cColorBits = 32;
-    pfd.cRedBits = 8;
-    pfd.cGreenBits = 8;
-    pfd.cBlueBits = 8;
-    pfd.cAlphaBits = 8;
+    pfd.iPixelType = PFD_TYPE_RGBA; // red, green, blue, alpha
+    pfd.cColorBits = 32;    // 32 bits
+    pfd.cRedBits = 8;   // 8 bits
+    pfd.cGreenBits = 8; // 8 bits
+    pfd.cBlueBits = 8;  // 8 bits
+    pfd.cAlphaBits = 8; // 8 bits
 
     // Get DC
     ghdc = GetDC(hwnd);
@@ -319,6 +320,7 @@ int initialize(void)
     }
 
     // Create rendering context using hdc, pfd, and iPixelFormatIndex
+    // Bridging API
     ghrc = wglCreateContext(ghdc);
     if (ghrc == NULL)
     {
@@ -348,6 +350,7 @@ void resize(int width, int height)
     }
 
     // Set the viewport
+    // 0 - left and right corner of window
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
 }
 
