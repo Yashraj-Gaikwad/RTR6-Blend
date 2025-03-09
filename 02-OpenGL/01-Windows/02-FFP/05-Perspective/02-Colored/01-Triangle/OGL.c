@@ -8,11 +8,14 @@
 #include <stdlib.h>
 // OpenGL Header Files
 #include <gl/GL.h>
+#include <gl/GLU.h>
+
 // Custom Header Files
 #include "OGL.h"
 
 // OpenGL related libraries
 #pragma comment(lib, "opengl32.lib")
+#pragma comment(lib, "glu32.lib")
 
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
@@ -99,7 +102,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
                          posX, posY, windowWidth, windowHeight,
                          NULL, NULL, hInstance, NULL);
 
-    ShowWindow(hwnd, SW_SHOW);
+    ShowWindow(hwnd, SW_MAXIMIZE);
     UpdateWindow(hwnd);
 
     // initialize
@@ -339,7 +342,13 @@ int initialize(void)
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	
 	// warmup resize
-	resize(WIN_WIDTH, WIN_HEIGHT);
+	RECT rect;
+	if (GetClientRect(hwnd, &rect)) {
+		int width = rect.right - rect.left;
+		int height = rect.bottom - rect.top;
+		// Use width and height as needed
+		resize(width, height);
+	}
 	
     return (0); 
 }
@@ -361,35 +370,22 @@ void resize(int width, int height)
 	// Set to Identity Matrix
 	glLoadIdentity();
 	
-	// Do orthographic Projection
-	// when users resizes window to maintain aspect ratio
-	if(width <= height)
-	{
-		glOrtho(-100.0f, 	// left
-				100.0f, 	// right
-				(-100.0f * ((GLfloat)height/(GLfloat)width)),	// bottom
-				(100.0f * ((GLfloat)height/(GLfloat)width)),	// top
-				-100.0f,	// far
-				100.0f);	// near
-	}
+	// Do prespective Projection
+	gluPerspective(45.0f, 	// FOV-Y = field of view
+					(GLfloat)width/ (GLfloat)height, 	// aspect ration
+					0.1f,	// near
+					100.0f);	// far
 	
-	// width >= height
-	else
-	{
-		glOrtho((-100.0f * ((GLfloat)width/(GLfloat)height)), 	// left
-				(100.0f * ((GLfloat)width/(GLfloat)height)), 	// right
-				-100.0f,	// bottom
-				100.0f,	// top
-				-100.0f,	// far
-				100.0f);	// near
-	}
 }
 
 void display(void)
 {
     // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT);
-
+	
+	// Translate Triangle backwards by z
+	glTranslatef(0.0f, 0.0f, -3.0f);
+	
 	// Set Matrix to Model View Mode
 	glMatrixMode(GL_MODELVIEW);
 	
@@ -398,12 +394,15 @@ void display(void)
 	
     // Triangle Drawing Code
     glBegin(GL_TRIANGLES);
-
-    glVertex3f(0.0f, 50.0f, 0.0f);
-
-    glVertex3f(50.0f, -50.0f, 0.0f);
-
-    glVertex3f(-50.0f, -50.0f, 0.0f);
+	
+	glColor3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(0.0f, 1.0f, 0.0f);
+	
+	glColor3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(1.0f, -1.0f, 0.0f);
+	
+	glColor3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(-1.0f, -1.0f, 0.0f);
 
     glEnd();
 

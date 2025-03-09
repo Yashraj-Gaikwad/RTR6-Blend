@@ -102,7 +102,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
                          posX, posY, windowWidth, windowHeight,
                          NULL, NULL, hInstance, NULL);
 
-    ShowWindow(hwnd, SW_SHOW);
+    ShowWindow(hwnd, SW_MAXIMIZE);
     UpdateWindow(hwnd);
 
     // initialize
@@ -342,7 +342,13 @@ int initialize(void)
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	
 	// warmup resize
-	resize(WIN_WIDTH, WIN_HEIGHT);
+	RECT rect;
+	if (GetClientRect(hwnd, &rect)) {
+		int width = rect.right - rect.left;
+		int height = rect.bottom - rect.top;
+		// Use width and height as needed
+		resize(width, height);
+	}
 	
     return (0); 
 }
