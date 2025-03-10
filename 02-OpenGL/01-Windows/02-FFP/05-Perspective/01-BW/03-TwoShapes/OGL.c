@@ -384,7 +384,7 @@ void display(void)
     glClear(GL_COLOR_BUFFER_BIT);
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, 0.0f, -3.0f);
+	glTranslatef(-1.5f, 0.0f, -4.0f);
 	
 	// Set Matrix to Model View Mode
 	glMatrixMode(GL_MODELVIEW);
@@ -392,7 +392,7 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-    // Triangle Drawing Code
+    // Rectangle Drawing Code
     glBegin(GL_QUADS);
 
     glVertex3f(-1.0f, 1.0f, 0.0f);
@@ -405,6 +405,20 @@ void display(void)
 
     glEnd();
 
+	glTranslatef(3.0f, 0.0f, 0.0f);
+	
+	// Triangle Drawing Code
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.0f, 1.0f, 0.0f);
+
+    glVertex3f(1.0f, -1.0f, 0.0f);
+
+    glVertex3f(-1.0f, -1.0f, 0.0f);
+
+    glEnd();
+
+	
     // swap the buffers
     SwapBuffers(ghdc);
 }

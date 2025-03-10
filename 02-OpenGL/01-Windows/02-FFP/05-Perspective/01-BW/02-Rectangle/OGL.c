@@ -392,7 +392,7 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-    // Triangle Drawing Code
+    // Rectangle Drawing Code
     glBegin(GL_QUADS);
 
     glVertex3f(-1.0f, 1.0f, 0.0f);
