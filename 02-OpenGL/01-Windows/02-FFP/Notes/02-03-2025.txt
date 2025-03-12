@@ -1,0 +1,88 @@
+2nd March 2025
+
+ISA slot = Industry Standard Architecture
+before nvidia
+1) 3D now
+2) ciscs
+3) cyrus logic
+
+Eras
+1) FFP = opengl 2.0
+2) FPP + PP 
+3) PP = opengl 4.6
+
+
+ARB board
+1997 - opengl
+2008 - pp - opengl 3.0
+
+now no FFP
+graphics driver converts ffp to pp to run in
+
+Khoronos Group Consortium
+ffp = compatibility profile = default
+pp = core profile
+
+2017 - 20 versions of opengl
+last version - opengl 4.6
+
+version numbering
+a.b.c.d
+a = major version
+b = minor version
+c = build no.
+d = revision no.
+
+A technology is upgraded either by changing version no. or extentions
+
+GLEW = Graphics Library Extention Wrangler
+
+Extensions are also called as patches, plugings, addons
+
+2003 - opengles 1.0 = stripped down version of opengl 
+opengles -  1.0, 1.1, 2.0, 3.0, 3.1, 3.2
+opengl -    1.3, 1.5, 2.0, 3.3, 4.5, opengles 3.1 + EP = Extention Package  
+opengles 3.2 = 2015
+
+AEP = Android Extensions Package
+
+2011 - opengles strip down version = webgl
+webgl - 1.0, opengles - 2.0
+2017
+webgl - 2.0, opengles - 3.0
+
+Functions
+1) Hungarian = win32
+2) wgl = windows gl bridging api
+3) custom Functions
+
+linux = glX
+macos = carbon = AGl (2008), cocoa = CGL
+android = EGL
+ios = EAGL
+os/2 = pgl
+
+till macos 9 = C
+macos 9+ = obj C
+
+Abstract opengl Library
+1) GLUT = Graphics Library Utility Toolkit
+2) GLFW = Graphics Library Framework Wrangler
+3) wxWidgets 
+4) SDL = Simple Direct Media Layer
+5) SFML = Simple Fast Multimedia Library/Layer 
+6) FLT = Fast Light Toolkit
+7) Qt = Quick Toolkit
+
+OpenGL Functions
+1) Primitive Functions = glVertex3f()
+2) Attribute Functions = Properties = glPointSize(), glLineWidth()
+3) State Functions = glEnable(), glDisable(), glClear()
+4) Rendering Functions = glBegin(), glEnd()
+5) Drawing Functions = glColor3f()
+
+Programmable Pipeline
+1) GL_QUADS - doesnt work
+2) GL_QUAD_STRIP - doesnt work
+3) GL_POLYGON - doesnt work
+

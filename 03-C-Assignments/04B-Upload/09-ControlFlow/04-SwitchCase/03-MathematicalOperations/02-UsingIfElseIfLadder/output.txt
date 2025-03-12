@@ -1,0 +1,21 @@
+
+E:\Yash\AMC\RTR\00-CAssignments\09-ControlFlow\04-SwitchCase\03-MathematicalOperations\02-UsingIfElseIfLadder>cl.exe /c /EHsc MathematicalOperationsIfElseIfLadder.c 
+MathematicalOperationsIfElseIfLadder.c
+
+E:\Yash\AMC\RTR\00-CAssignments\09-ControlFlow\04-SwitchCase\03-MathematicalOperations\02-UsingIfElseIfLadder>link.exe MathematicalOperationsIfElseIfLadder.obj /SUBSYSTEM:CONSOLE 
+Microsoft (R) Incremental Linker Version 14.37.32822.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+E:\Yash\AMC\RTR\00-CAssignments\09-ControlFlow\04-SwitchCase\03-MathematicalOperations\02-UsingIfElseIfLadder>MathematicalOperationsIfElseIfLadder.exe
+
+Enter Value for 'A' : 
+Enter Value for 'B' : 
+Enter Option in character: 
+'A' or 'a' For Addition: 
+'S' or 's' For Subtraction: 
+'M' or 'm' For Multiplication: 
+'D' or 'd' For Division: 
+Enter Option: 
+Subtraction of B = -2046504184 and A = 0 Gives result 2046504184 
+If- Else-If- Else ladder  complete 
