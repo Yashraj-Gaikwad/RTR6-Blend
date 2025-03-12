@@ -151,14 +151,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
         }
     }
 
-    // Close the log file
-    if (gpFile)
-    {
-        fprintf(gpFile, "Program Exited Successfully \n");
-        fclose(gpFile);
-        gpFile = NULL;
-    }
-
     return message.wParam;
 }
 
@@ -405,5 +397,13 @@ void uninitialize(void)
     if (hwnd)
     {
         DestroyWindow(hwnd);
+    }
+	
+	// Close the log file
+    if (gpFile)
+    {
+        fprintf(gpFile, "Program Exited Successfully \n");
+        fclose(gpFile);
+        gpFile = NULL;
     }
 }

@@ -87,7 +87,20 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
     ShowWindow(hwnd, SW_SHOW);
     UpdateWindow(hwnd);
-
+	
+	// initialize
+    int result = initialize();
+    if (result != 0)
+    {
+        fprintf(gpFile, "initialize(): Fail\n");
+        DestroyWindow(hwnd);
+        hwnd = NULL;
+    }
+    else
+    {
+        fprintf(gpFile, "initialize():completed successfully\n");
+    }
+	
     // Set this window as foregroung and active window
     SetForegroundWindow(hwnd);
     SetFocus(hwnd);
@@ -121,14 +134,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
                 }
             }
         }
-    }
-
-    // Close the log file
-    if (gpFile)
-    {
-        fprintf(gpFile, "Program Exited Successfully \n");
-        fclose(gpFile);
-        gpFile = NULL;
     }
 
     return message.wParam;
@@ -245,6 +250,8 @@ void toggleFullscreen(void)
 
 int initialize(void)
 {
+	
+	return 0;
 }
 
 void resize(int width, int height)
@@ -257,4 +264,12 @@ void display(void)
 
 void uninitialize(void)
 {
+	// Close the log file
+    if (gpFile)
+    {
+        fprintf(gpFile, "Program Exited Successfully \n");
+        fclose(gpFile);
+        gpFile = NULL;
+    }
+
 }
