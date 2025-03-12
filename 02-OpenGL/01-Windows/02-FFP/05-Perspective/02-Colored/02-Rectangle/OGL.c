@@ -383,14 +383,14 @@ void display(void)
     // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT);
 	
-	// Translate Triangle backwards by z
-	glTranslatef(0.0f, 0.0f, -3.0f);
-	
 	// Set Matrix to Model View Mode
 	glMatrixMode(GL_MODELVIEW);
 	
 	// Set it to identity matrix
 	glLoadIdentity();
+	
+	// Translate Triangle backwards by z
+	glTranslatef(0.0f, 0.0f, -3.0f);
 	
     // Triangle Drawing Code
     glBegin(GL_QUADS);

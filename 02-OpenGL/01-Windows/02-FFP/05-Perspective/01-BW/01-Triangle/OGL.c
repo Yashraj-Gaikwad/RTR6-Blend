@@ -362,6 +362,7 @@ void resize(int width, int height)
     }
 
     // Set the viewport
+	// viewport transformation
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
 	
 	// Set Matrix Projection Mode
@@ -371,6 +372,7 @@ void resize(int width, int height)
 	glLoadIdentity();
 	
 	// Do prespective Projection
+	// Projection transformation
 	gluPerspective(45.0f, 	// FOV-Y = field of view
 					(GLfloat)width/ (GLfloat)height, 	// aspect ration
 					0.1f,	// near
@@ -387,6 +389,8 @@ void display(void)
 	glTranslatef(0.0f, 0.0f, -3.0f);
 	
 	// Set Matrix to Model View Mode
+	// view and model transformation
+	// model view duality
 	glMatrixMode(GL_MODELVIEW);
 	
 	// Set it to identity matrix
