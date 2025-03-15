@@ -1,0 +1,3371 @@
+Microsoft (R) COFF/PE Dumper Version 14.37.32824.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file OpenCL.lib
+
+File Type: LIBRARY
+
+Archive member name at 8: /               
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+    1AC6 size
+correct header end
+
+    249 public symbols
+
+     3616 __IMPORT_DESCRIPTOR_OpenCL
+     383C __NULL_IMPORT_DESCRIPTOR
+     3972 OpenCL_NULL_THUNK_DATA
+     3ACA __imp_clBuildProgram
+     3ACA clBuildProgram
+     3C0A __imp_clCreateBuffer
+     3C0A clCreateBuffer
+     3CEC __imp_clCreateCommandQueue
+     3CEC clCreateCommandQueue
+     3DDA __imp_clCreateContext
+     3DDA clCreateContext
+     3E46 __imp_clCreateContextFromType
+     3E46 clCreateContextFromType
+     3EBA __imp_clCreateFromGLBuffer
+     3EBA clCreateFromGLBuffer
+     3F2A __imp_clCreateFromGLRenderbuffer
+     3F2A clCreateFromGLRenderbuffer
+     4012 __imp_clCreateFromGLTexture2D
+     4012 clCreateFromGLTexture2D
+     4086 __imp_clCreateFromGLTexture3D
+     4086 clCreateFromGLTexture3D
+     4164 __imp_clCreateImage2D
+     4164 clCreateImage2D
+     41D0 __imp_clCreateImage3D
+     41D0 clCreateImage3D
+     42B4 __imp_clCreateKernel
+     42B4 clCreateKernel
+     431E __imp_clCreateKernelsInProgram
+     431E clCreateKernelsInProgram
+     43FA __imp_clCreateProgramWithBinary
+     43FA clCreateProgramWithBinary
+     4560 __imp_clCreateProgramWithSource
+     4560 clCreateProgramWithSource
+     45D6 __imp_clCreateSampler
+     45D6 clCreateSampler
+     4806 __imp_clEnqueueAcquireGLObjects
+     4806 clEnqueueAcquireGLObjects
+     487C __imp_clEnqueueBarrier
+     487C clEnqueueBarrier
+     4960 __imp_clEnqueueCopyBuffer
+     4960 clEnqueueCopyBuffer
+     4A44 __imp_clEnqueueCopyBufferToImage
+     4A44 clEnqueueCopyBufferToImage
+     4ABA __imp_clEnqueueCopyImage
+     4ABA clEnqueueCopyImage
+     4B28 __imp_clEnqueueCopyImageToBuffer
+     4B28 clEnqueueCopyImageToBuffer
+     4C7C __imp_clEnqueueMapBuffer
+     4C7C clEnqueueMapBuffer
+     4CEA __imp_clEnqueueMapImage
+     4CEA clEnqueueMapImage
+     4D58 __imp_clEnqueueMarker
+     4D58 clEnqueueMarker
+     4EB2 __imp_clEnqueueNDRangeKernel
+     4EB2 clEnqueueNDRangeKernel
+     4F24 __imp_clEnqueueNativeKernel
+     4F24 clEnqueueNativeKernel
+     4F96 __imp_clEnqueueReadBuffer
+     4F96 clEnqueueReadBuffer
+     507A __imp_clEnqueueReadImage
+     507A clEnqueueReadImage
+     50E8 __imp_clEnqueueReleaseGLObjects
+     50E8 clEnqueueReleaseGLObjects
+     53F4 __imp_clEnqueueTask
+     53F4 clEnqueueTask
+     545E __imp_clEnqueueUnmapMemObject
+     545E clEnqueueUnmapMemObject
+     54D2 __imp_clEnqueueWaitForEvents
+     54D2 clEnqueueWaitForEvents
+     5544 __imp_clEnqueueWriteBuffer
+     5544 clEnqueueWriteBuffer
+     5628 __imp_clEnqueueWriteImage
+     5628 clEnqueueWriteImage
+     5698 __imp_clFinish
+     5698 clFinish
+     56FC __imp_clFlush
+     56FC clFlush
+     5760 __imp_clGetCommandQueueInfo
+     5760 clGetCommandQueueInfo
+     57D2 __imp_clGetContextInfo
+     57D2 clGetContextInfo
+     58B2 __imp_clGetDeviceIDs
+     58B2 clGetDeviceIDs
+     591C __imp_clGetDeviceInfo
+     591C clGetDeviceInfo
+     5988 __imp_clGetEventInfo
+     5988 clGetEventInfo
+     59F2 __imp_clGetEventProfilingInfo
+     59F2 clGetEventProfilingInfo
+     5A66 __imp_clGetExtensionFunctionAddress
+     5A66 clGetExtensionFunctionAddress
+     5B64 __imp_clGetGLObjectInfo
+     5B64 clGetGLObjectInfo
+     5BD2 __imp_clGetGLTextureInfo
+     5BD2 clGetGLTextureInfo
+     5CAA __imp_clGetImageInfo
+     5CAA clGetImageInfo
+     5D82 __imp_clGetKernelInfo
+     5D82 clGetKernelInfo
+     5E62 __imp_clGetKernelWorkGroupInfo
+     5E62 clGetKernelWorkGroupInfo
+     5ED6 __imp_clGetMemObjectInfo
+     5ED6 clGetMemObjectInfo
+     5FAE __imp_clGetPlatformIDs
+     5FAE clGetPlatformIDs
+     601A __imp_clGetPlatformInfo
+     601A clGetPlatformInfo
+     6088 __imp_clGetProgramBuildInfo
+     6088 clGetProgramBuildInfo
+     60FA __imp_clGetProgramInfo
+     60FA clGetProgramInfo
+     6166 __imp_clGetSamplerInfo
+     6166 clGetSamplerInfo
+     61D2 __imp_clGetSupportedImageFormats
+     61D2 clGetSupportedImageFormats
+     62B2 __imp_clReleaseCommandQueue
+     62B2 clReleaseCommandQueue
+     6324 __imp_clReleaseContext
+     6324 clReleaseContext
+     63FC __imp_clReleaseEvent
+     63FC clReleaseEvent
+     6466 __imp_clReleaseKernel
+     6466 clReleaseKernel
+     64D2 __imp_clReleaseMemObject
+     64D2 clReleaseMemObject
+     6540 __imp_clReleaseProgram
+     6540 clReleaseProgram
+     65AC __imp_clReleaseSampler
+     65AC clReleaseSampler
+     6618 __imp_clRetainCommandQueue
+     6618 clRetainCommandQueue
+     6688 __imp_clRetainContext
+     6688 clRetainContext
+     675E __imp_clRetainEvent
+     675E clRetainEvent
+     67C8 __imp_clRetainKernel
+     67C8 clRetainKernel
+     6832 __imp_clRetainMemObject
+     6832 clRetainMemObject
+     68A0 __imp_clRetainProgram
+     68A0 clRetainProgram
+     690C __imp_clRetainSampler
+     690C clRetainSampler
+     6A44 __imp_clSetCommandQueueProperty
+     6A44 clSetCommandQueueProperty
+     6C1C __imp_clSetKernelArg
+     6C1C clSetKernelArg
+     6F4C __imp_clUnloadCompiler
+     6F4C clUnloadCompiler
+     702C __imp_clWaitForEvents
+     702C clWaitForEvents
+     46BC __imp_clCreateSubBuffer
+     46BC clCreateSubBuffer
+     4798 __imp_clCreateUserEvent
+     4798 clCreateUserEvent
+     49D0 __imp_clEnqueueCopyBufferRect
+     49D0 clEnqueueCopyBufferRect
+     5006 __imp_clEnqueueReadBufferRect
+     5006 clEnqueueReadBufferRect
+     55B4 __imp_clEnqueueWriteBufferRect
+     55B4 clEnqueueWriteBufferRect
+     6BAE __imp_clSetEventCallback
+     6BAE clSetEventCallback
+     6D6A __imp_clSetMemObjectDestructorCallback
+     6D6A clSetMemObjectDestructorCallback
+     6EDC __imp_clSetUserEventStatus
+     6EDC clSetUserEventStatus
+     3B9E __imp_clCompileProgram
+     3B9E clCompileProgram
+     3FA0 __imp_clCreateFromGLTexture
+     3FA0 clCreateFromGLTexture
+     40FA __imp_clCreateImage
+     40FA clCreateImage
+     4470 __imp_clCreateProgramWithBuiltInKernels
+     4470 clCreateProgramWithBuiltInKernels
+     472A __imp_clCreateSubDevices
+     472A clCreateSubDevices
+     48E8 __imp_clEnqueueBarrierWithWaitList
+     48E8 clEnqueueBarrierWithWaitList
+     4B9E __imp_clEnqueueFillBuffer
+     4B9E clEnqueueFillBuffer
+     4C0E __imp_clEnqueueFillImage
+     4C0E clEnqueueFillImage
+     4DC4 __imp_clEnqueueMarkerWithWaitList
+     4DC4 clEnqueueMarkerWithWaitList
+     4E3C __imp_clEnqueueMigrateMemObjects
+     4E3C clEnqueueMigrateMemObjects
+     5AE0 __imp_clGetExtensionFunctionAddressForPlatform
+     5AE0 clGetExtensionFunctionAddressForPlatform
+     5D14 __imp_clGetKernelArgInfo
+     5D14 clGetKernelArgInfo
+     6248 __imp_clLinkProgram
+     6248 clLinkProgram
+     6390 __imp_clReleaseDevice
+     6390 clReleaseDevice
+     66F4 __imp_clRetainDevice
+     66F4 clRetainDevice
+     6FB8 __imp_clUnloadPlatformCompiler
+     6FB8 clUnloadPlatformCompiler
+     3D5C __imp_clCreateCommandQueueWithProperties
+     3D5C clCreateCommandQueueWithProperties
+     4392 __imp_clCreatePipe
+     4392 clCreatePipe
+     4642 __imp_clCreateSamplerWithProperties
+     4642 clCreateSamplerWithProperties
+     515E __imp_clEnqueueSVMFree
+     515E clEnqueueSVMFree
+     51CA __imp_clEnqueueSVMMap
+     51CA clEnqueueSVMMap
+     52A6 __imp_clEnqueueSVMMemcpy
+     52A6 clEnqueueSVMMemcpy
+     5236 __imp_clEnqueueSVMMemFill
+     5236 clEnqueueSVMMemFill
+     5386 __imp_clEnqueueSVMUnmap
+     5386 clEnqueueSVMUnmap
+     5F44 __imp_clGetPipeInfo
+     5F44 clGetPipeInfo
+     6C86 __imp_clSetKernelArgSVMPointer
+     6C86 clSetKernelArgSVMPointer
+     6CFA __imp_clSetKernelExecInfo
+     6CFA clSetKernelExecInfo
+     6978 __imp_clSVMAlloc
+     6978 clSVMAlloc
+     69DE __imp_clSVMFree
+     69DE clSVMFree
+     3B34 __imp_clCloneKernel
+     3B34 clCloneKernel
+     44EE __imp_clCreateProgramWithIL
+     44EE clCreateProgramWithIL
+     5314 __imp_clEnqueueSVMMigrateMem
+     5314 clEnqueueSVMMigrateMem
+     583E __imp_clGetDeviceAndHostTimer
+     583E clGetDeviceAndHostTimer
+     5C40 __imp_clGetHostTimer
+     5C40 clGetHostTimer
+     5DEE __imp_clGetKernelSubGroupInfo
+     5DEE clGetKernelSubGroupInfo
+     6B34 __imp_clSetDefaultDeviceCommandQueue
+     6B34 clSetDefaultDeviceCommandQueue
+     6DE6 __imp_clSetProgramReleaseCallback
+     6DE6 clSetProgramReleaseCallback
+     6E5E __imp_clSetProgramSpecializationConstant
+     6E5E clSetProgramSpecializationConstant
+     3C74 __imp_clCreateBufferWithProperties
+     3C74 clCreateBufferWithProperties
+     423C __imp_clCreateImageWithProperties
+     423C clCreateImageWithProperties
+     6ABA __imp_clSetContextDestructorCallback
+     6ABA clSetContextDestructorCallback
+
+Archive member name at 1B0A: /               
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+    1AD0 size
+correct header end
+
+    126 offsets
+
+        1     3616
+        2     383C
+        3     3972
+        4     3ACA
+        5     3C0A
+        6     3CEC
+        7     3DDA
+        8     3E46
+        9     3EBA
+        A     3F2A
+        B     4012
+        C     4086
+        D     4164
+        E     41D0
+        F     42B4
+       10     431E
+       11     43FA
+       12     4560
+       13     45D6
+       14     4806
+       15     487C
+       16     4960
+       17     4A44
+       18     4ABA
+       19     4B28
+       1A     4C7C
+       1B     4CEA
+       1C     4D58
+       1D     4EB2
+       1E     4F24
+       1F     4F96
+       20     507A
+       21     50E8
+       22     53F4
+       23     545E
+       24     54D2
+       25     5544
+       26     5628
+       27     5698
+       28     56FC
+       29     5760
+       2A     57D2
+       2B     58B2
+       2C     591C
+       2D     5988
+       2E     59F2
+       2F     5A66
+       30     5B64
+       31     5BD2
+       32     5CAA
+       33     5D82
+       34     5E62
+       35     5ED6
+       36     5FAE
+       37     601A
+       38     6088
+       39     60FA
+       3A     6166
+       3B     61D2
+       3C     62B2
+       3D     6324
+       3E     63FC
+       3F     6466
+       40     64D2
+       41     6540
+       42     65AC
+       43     6618
+       44     6688
+       45     675E
+       46     67C8
+       47     6832
+       48     68A0
+       49     690C
+       4A     6A44
+       4B     6C1C
+       4C     6F4C
+       4D     702C
+       4E     46BC
+       4F     4798
+       50     49D0
+       51     5006
+       52     55B4
+       53     6BAE
+       54     6D6A
+       55     6EDC
+       56     3B9E
+       57     3FA0
+       58     40FA
+       59     4470
+       5A     472A
+       5B     48E8
+       5C     4B9E
+       5D     4C0E
+       5E     4DC4
+       5F     4E3C
+       60     5AE0
+       61     5D14
+       62     6248
+       63     6390
+       64     66F4
+       65     6FB8
+       66     3D5C
+       67     4392
+       68     4642
+       69     515E
+       6A     51CA
+       6B     52A6
+       6C     5236
+       6D     5386
+       6E     5F44
+       6F     6C86
+       70     6CFA
+       71     6978
+       72     69DE
+       73     3B34
+       74     44EE
+       75     5314
+       76     583E
+       77     5C40
+       78     5DEE
+       79     6B34
+       7A     6DE6
+       7B     6E5E
+       7C     3C74
+       7D     423C
+       7E     6ABA
+
+    249 public symbols
+
+        1 __IMPORT_DESCRIPTOR_OpenCL
+        2 __NULL_IMPORT_DESCRIPTOR
+        4 __imp_clBuildProgram
+       73 __imp_clCloneKernel
+       56 __imp_clCompileProgram
+        5 __imp_clCreateBuffer
+       7C __imp_clCreateBufferWithProperties
+        6 __imp_clCreateCommandQueue
+       66 __imp_clCreateCommandQueueWithProperties
+        7 __imp_clCreateContext
+        8 __imp_clCreateContextFromType
+        9 __imp_clCreateFromGLBuffer
+        A __imp_clCreateFromGLRenderbuffer
+       57 __imp_clCreateFromGLTexture
+        B __imp_clCreateFromGLTexture2D
+        C __imp_clCreateFromGLTexture3D
+       58 __imp_clCreateImage
+        D __imp_clCreateImage2D
+        E __imp_clCreateImage3D
+       7D __imp_clCreateImageWithProperties
+        F __imp_clCreateKernel
+       10 __imp_clCreateKernelsInProgram
+       67 __imp_clCreatePipe
+       11 __imp_clCreateProgramWithBinary
+       59 __imp_clCreateProgramWithBuiltInKernels
+       74 __imp_clCreateProgramWithIL
+       12 __imp_clCreateProgramWithSource
+       13 __imp_clCreateSampler
+       68 __imp_clCreateSamplerWithProperties
+       4E __imp_clCreateSubBuffer
+       5A __imp_clCreateSubDevices
+       4F __imp_clCreateUserEvent
+       14 __imp_clEnqueueAcquireGLObjects
+       15 __imp_clEnqueueBarrier
+       5B __imp_clEnqueueBarrierWithWaitList
+       16 __imp_clEnqueueCopyBuffer
+       50 __imp_clEnqueueCopyBufferRect
+       17 __imp_clEnqueueCopyBufferToImage
+       18 __imp_clEnqueueCopyImage
+       19 __imp_clEnqueueCopyImageToBuffer
+       5C __imp_clEnqueueFillBuffer
+       5D __imp_clEnqueueFillImage
+       1A __imp_clEnqueueMapBuffer
+       1B __imp_clEnqueueMapImage
+       1C __imp_clEnqueueMarker
+       5E __imp_clEnqueueMarkerWithWaitList
+       5F __imp_clEnqueueMigrateMemObjects
+       1D __imp_clEnqueueNDRangeKernel
+       1E __imp_clEnqueueNativeKernel
+       1F __imp_clEnqueueReadBuffer
+       51 __imp_clEnqueueReadBufferRect
+       20 __imp_clEnqueueReadImage
+       21 __imp_clEnqueueReleaseGLObjects
+       69 __imp_clEnqueueSVMFree
+       6A __imp_clEnqueueSVMMap
+       6C __imp_clEnqueueSVMMemFill
+       6B __imp_clEnqueueSVMMemcpy
+       75 __imp_clEnqueueSVMMigrateMem
+       6D __imp_clEnqueueSVMUnmap
+       22 __imp_clEnqueueTask
+       23 __imp_clEnqueueUnmapMemObject
+       24 __imp_clEnqueueWaitForEvents
+       25 __imp_clEnqueueWriteBuffer
+       52 __imp_clEnqueueWriteBufferRect
+       26 __imp_clEnqueueWriteImage
+       27 __imp_clFinish
+       28 __imp_clFlush
+       29 __imp_clGetCommandQueueInfo
+       2A __imp_clGetContextInfo
+       76 __imp_clGetDeviceAndHostTimer
+       2B __imp_clGetDeviceIDs
+       2C __imp_clGetDeviceInfo
+       2D __imp_clGetEventInfo
+       2E __imp_clGetEventProfilingInfo
+       2F __imp_clGetExtensionFunctionAddress
+       60 __imp_clGetExtensionFunctionAddressForPlatform
+       30 __imp_clGetGLObjectInfo
+       31 __imp_clGetGLTextureInfo
+       77 __imp_clGetHostTimer
+       32 __imp_clGetImageInfo
+       61 __imp_clGetKernelArgInfo
+       33 __imp_clGetKernelInfo
+       78 __imp_clGetKernelSubGroupInfo
+       34 __imp_clGetKernelWorkGroupInfo
+       35 __imp_clGetMemObjectInfo
+       6E __imp_clGetPipeInfo
+       36 __imp_clGetPlatformIDs
+       37 __imp_clGetPlatformInfo
+       38 __imp_clGetProgramBuildInfo
+       39 __imp_clGetProgramInfo
+       3A __imp_clGetSamplerInfo
+       3B __imp_clGetSupportedImageFormats
+       62 __imp_clLinkProgram
+       3C __imp_clReleaseCommandQueue
+       3D __imp_clReleaseContext
+       63 __imp_clReleaseDevice
+       3E __imp_clReleaseEvent
+       3F __imp_clReleaseKernel
+       40 __imp_clReleaseMemObject
+       41 __imp_clReleaseProgram
+       42 __imp_clReleaseSampler
+       43 __imp_clRetainCommandQueue
+       44 __imp_clRetainContext
+       64 __imp_clRetainDevice
+       45 __imp_clRetainEvent
+       46 __imp_clRetainKernel
+       47 __imp_clRetainMemObject
+       48 __imp_clRetainProgram
+       49 __imp_clRetainSampler
+       71 __imp_clSVMAlloc
+       72 __imp_clSVMFree
+       4A __imp_clSetCommandQueueProperty
+       7E __imp_clSetContextDestructorCallback
+       79 __imp_clSetDefaultDeviceCommandQueue
+       53 __imp_clSetEventCallback
+       4B __imp_clSetKernelArg
+       6F __imp_clSetKernelArgSVMPointer
+       70 __imp_clSetKernelExecInfo
+       54 __imp_clSetMemObjectDestructorCallback
+       7A __imp_clSetProgramReleaseCallback
+       7B __imp_clSetProgramSpecializationConstant
+       55 __imp_clSetUserEventStatus
+       4C __imp_clUnloadCompiler
+       65 __imp_clUnloadPlatformCompiler
+       4D __imp_clWaitForEvents
+        4 clBuildProgram
+       73 clCloneKernel
+       56 clCompileProgram
+        5 clCreateBuffer
+       7C clCreateBufferWithProperties
+        6 clCreateCommandQueue
+       66 clCreateCommandQueueWithProperties
+        7 clCreateContext
+        8 clCreateContextFromType
+        9 clCreateFromGLBuffer
+        A clCreateFromGLRenderbuffer
+       57 clCreateFromGLTexture
+        B clCreateFromGLTexture2D
+        C clCreateFromGLTexture3D
+       58 clCreateImage
+        D clCreateImage2D
+        E clCreateImage3D
+       7D clCreateImageWithProperties
+        F clCreateKernel
+       10 clCreateKernelsInProgram
+       67 clCreatePipe
+       11 clCreateProgramWithBinary
+       59 clCreateProgramWithBuiltInKernels
+       74 clCreateProgramWithIL
+       12 clCreateProgramWithSource
+       13 clCreateSampler
+       68 clCreateSamplerWithProperties
+       4E clCreateSubBuffer
+       5A clCreateSubDevices
+       4F clCreateUserEvent
+       14 clEnqueueAcquireGLObjects
+       15 clEnqueueBarrier
+       5B clEnqueueBarrierWithWaitList
+       16 clEnqueueCopyBuffer
+       50 clEnqueueCopyBufferRect
+       17 clEnqueueCopyBufferToImage
+       18 clEnqueueCopyImage
+       19 clEnqueueCopyImageToBuffer
+       5C clEnqueueFillBuffer
+       5D clEnqueueFillImage
+       1A clEnqueueMapBuffer
+       1B clEnqueueMapImage
+       1C clEnqueueMarker
+       5E clEnqueueMarkerWithWaitList
+       5F clEnqueueMigrateMemObjects
+       1D clEnqueueNDRangeKernel
+       1E clEnqueueNativeKernel
+       1F clEnqueueReadBuffer
+       51 clEnqueueReadBufferRect
+       20 clEnqueueReadImage
+       21 clEnqueueReleaseGLObjects
+       69 clEnqueueSVMFree
+       6A clEnqueueSVMMap
+       6C clEnqueueSVMMemFill
+       6B clEnqueueSVMMemcpy
+       75 clEnqueueSVMMigrateMem
+       6D clEnqueueSVMUnmap
+       22 clEnqueueTask
+       23 clEnqueueUnmapMemObject
+       24 clEnqueueWaitForEvents
+       25 clEnqueueWriteBuffer
+       52 clEnqueueWriteBufferRect
+       26 clEnqueueWriteImage
+       27 clFinish
+       28 clFlush
+       29 clGetCommandQueueInfo
+       2A clGetContextInfo
+       76 clGetDeviceAndHostTimer
+       2B clGetDeviceIDs
+       2C clGetDeviceInfo
+       2D clGetEventInfo
+       2E clGetEventProfilingInfo
+       2F clGetExtensionFunctionAddress
+       60 clGetExtensionFunctionAddressForPlatform
+       30 clGetGLObjectInfo
+       31 clGetGLTextureInfo
+       77 clGetHostTimer
+       32 clGetImageInfo
+       61 clGetKernelArgInfo
+       33 clGetKernelInfo
+       78 clGetKernelSubGroupInfo
+       34 clGetKernelWorkGroupInfo
+       35 clGetMemObjectInfo
+       6E clGetPipeInfo
+       36 clGetPlatformIDs
+       37 clGetPlatformInfo
+       38 clGetProgramBuildInfo
+       39 clGetProgramInfo
+       3A clGetSamplerInfo
+       3B clGetSupportedImageFormats
+       62 clLinkProgram
+       3C clReleaseCommandQueue
+       3D clReleaseContext
+       63 clReleaseDevice
+       3E clReleaseEvent
+       3F clReleaseKernel
+       40 clReleaseMemObject
+       41 clReleaseProgram
+       42 clReleaseSampler
+       43 clRetainCommandQueue
+       44 clRetainContext
+       64 clRetainDevice
+       45 clRetainEvent
+       46 clRetainKernel
+       47 clRetainMemObject
+       48 clRetainProgram
+       49 clRetainSampler
+       71 clSVMAlloc
+       72 clSVMFree
+       4A clSetCommandQueueProperty
+       7E clSetContextDestructorCallback
+       79 clSetDefaultDeviceCommandQueue
+       53 clSetEventCallback
+       4B clSetKernelArg
+       6F clSetKernelArgSVMPointer
+       70 clSetKernelExecInfo
+       54 clSetMemObjectDestructorCallback
+       7A clSetProgramReleaseCallback
+       7B clSetProgramSpecializationConstant
+       55 clSetUserEventStatus
+       4C clUnloadCompiler
+       65 clUnloadPlatformCompiler
+       4D clWaitForEvents
+        3 OpenCL_NULL_THUNK_DATA
+
+Archive member name at 3616: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+     1EA size
+correct header end
+
+FILE HEADER VALUES
+            8664 machine (x64)
+               3 number of sections
+        E5FB0B58 time date stamp
+             10A file pointer to symbol table
+               8 number of symbols
+               0 size of optional header
+               0 characteristics
+
+SECTION HEADER #1
+.debug$S name
+       0 physical address
+       0 virtual address
+      40 size of raw data
+      8C file pointer to raw data (0000008C to 000000CB)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+42100040 flags
+         Initialized Data
+         Discardable
+         1 byte align
+         Read Only
+
+RAW DATA #1
+  00000000: 02 00 00 00 11 00 09 00 00 00 00 00 0A 4F 70 65  .............Ope
+  00000010: 6E 43 4C 2E 64 6C 6C 27 00 13 10 07 00 00 00 D0  nCL.dll'.......Ð
+  00000020: 00 00 00 00 00 00 00 0E 00 1B 00 B7 71 12 4D 69  ...........·q.Mi
+  00000030: 63 72 6F 73 6F 66 74 20 28 52 29 20 4C 49 4E 4B  crosoft (R) LINK
+
+SECTION HEADER #2
+.idata$2 name
+       0 physical address
+       0 virtual address
+      14 size of raw data
+      CC file pointer to raw data (000000CC to 000000DF)
+      E0 file pointer to relocation table
+       0 file pointer to line numbers
+       3 number of relocations
+       0 number of line numbers
+C0300040 flags
+         Initialized Data
+         4 byte align
+         Read Write
+
+RAW DATA #2
+  00000000: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+  00000010: 00 00 00 00                                      ....
+
+RELOCATIONS #2
+                                                Symbol    Symbol
+ Offset    Type              Applied To         Index     Name
+ --------  ----------------  -----------------  --------  ------
+ 0000000C  ADDR32NB                   00000000         3  .idata$6
+ 00000000  ADDR32NB                   00000000         4  .idata$4
+ 00000010  ADDR32NB                   00000000         5  .idata$5
+
+SECTION HEADER #3
+.idata$6 name
+       0 physical address
+       0 virtual address
+       C size of raw data
+      FE file pointer to raw data (000000FE to 00000109)
+      E0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+C0200040 flags
+         Initialized Data
+         2 byte align
+         Read Write
+
+RAW DATA #3
+  00000000: 4F 70 65 6E 43 4C 2E 64 6C 6C 00 00              OpenCL.dll..
+
+COFF SYMBOL TABLE
+000 010171B7 ABS    notype       Static       | @comp.id
+001 00000000 SECT2  notype       External     | __IMPORT_DESCRIPTOR_OpenCL
+002 C0000040 SECT2  notype       Section      | .idata$2
+003 00000000 SECT3  notype       Static       | .idata$6
+004 C0000040 UNDEF  notype       Section      | .idata$4
+005 C0000040 UNDEF  notype       Section      | .idata$5
+006 00000000 UNDEF  notype       External     | __NULL_IMPORT_DESCRIPTOR
+007 00000000 UNDEF  notype       External     | OpenCL_NULL_THUNK_DATA
+
+String Table Size = 0x50 bytes
+
+Archive member name at 383C: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      F9 size
+correct header end
+
+FILE HEADER VALUES
+            8664 machine (x64)
+               2 number of sections
+        E7599768 time date stamp
+              B8 file pointer to symbol table
+               2 number of symbols
+               0 size of optional header
+               0 characteristics
+
+SECTION HEADER #1
+.debug$S name
+       0 physical address
+       0 virtual address
+      40 size of raw data
+      64 file pointer to raw data (00000064 to 000000A3)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+42100040 flags
+         Initialized Data
+         Discardable
+         1 byte align
+         Read Only
+
+RAW DATA #1
+  00000000: 02 00 00 00 11 00 09 00 00 00 00 00 0A 4F 70 65  .............Ope
+  00000010: 6E 43 4C 2E 64 6C 6C 27 00 13 10 07 00 00 00 D0  nCL.dll'.......Ð
+  00000020: 00 00 00 00 00 00 00 0E 00 1B 00 B7 71 12 4D 69  ...........·q.Mi
+  00000030: 63 72 6F 73 6F 66 74 20 28 52 29 20 4C 49 4E 4B  crosoft (R) LINK
+
+SECTION HEADER #2
+.idata$3 name
+       0 physical address
+       0 virtual address
+      14 size of raw data
+      A4 file pointer to raw data (000000A4 to 000000B7)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+C0300040 flags
+         Initialized Data
+         4 byte align
+         Read Write
+
+RAW DATA #2
+  00000000: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+  00000010: 00 00 00 00                                      ....
+
+COFF SYMBOL TABLE
+000 010171B7 ABS    notype       Static       | @comp.id
+001 00000000 SECT2  notype       External     | __NULL_IMPORT_DESCRIPTOR
+
+String Table Size = 0x1D bytes
+
+Archive member name at 3972: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+     11C size
+correct header end
+
+FILE HEADER VALUES
+            8664 machine (x64)
+               3 number of sections
+        D93A2645 time date stamp
+              DC file pointer to symbol table
+               2 number of symbols
+               0 size of optional header
+               0 characteristics
+
+SECTION HEADER #1
+.debug$S name
+       0 physical address
+       0 virtual address
+      40 size of raw data
+      8C file pointer to raw data (0000008C to 000000CB)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+42100040 flags
+         Initialized Data
+         Discardable
+         1 byte align
+         Read Only
+
+RAW DATA #1
+  00000000: 02 00 00 00 11 00 09 00 00 00 00 00 0A 4F 70 65  .............Ope
+  00000010: 6E 43 4C 2E 64 6C 6C 27 00 13 10 07 00 00 00 D0  nCL.dll'.......Ð
+  00000020: 00 00 00 00 00 00 00 0E 00 1B 00 B7 71 12 4D 69  ...........·q.Mi
+  00000030: 63 72 6F 73 6F 66 74 20 28 52 29 20 4C 49 4E 4B  crosoft (R) LINK
+
+SECTION HEADER #2
+.idata$5 name
+       0 physical address
+       0 virtual address
+       8 size of raw data
+      CC file pointer to raw data (000000CC to 000000D3)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+C0400040 flags
+         Initialized Data
+         8 byte align
+         Read Write
+
+RAW DATA #2
+  00000000: 00 00 00 00 00 00 00 00                          ........
+
+SECTION HEADER #3
+.idata$4 name
+       0 physical address
+       0 virtual address
+       8 size of raw data
+      D4 file pointer to raw data (000000D4 to 000000DB)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+C0400040 flags
+         Initialized Data
+         8 byte align
+         Read Write
+
+RAW DATA #3
+  00000000: 00 00 00 00 00 00 00 00                          ........
+
+COFF SYMBOL TABLE
+000 010171B7 ABS    notype       Static       | @comp.id
+001 00000000 SECT2  notype       External     | OpenCL_NULL_THUNK_DATA
+
+String Table Size = 0x1C bytes
+
+Archive member name at 3ACA: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2E size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E831C3E2
+  SizeOfData   : 0000001A
+  DLL name     : OpenCL.dll
+  Symbol name  : clBuildProgram
+  Type         : code
+  Name type    : name
+  Hint         : 0
+  Name         : clBuildProgram
+
+Archive member name at 3B34: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2D size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: FE645F26
+  SizeOfData   : 00000019
+  DLL name     : OpenCL.dll
+  Symbol name  : clCloneKernel
+  Type         : code
+  Name type    : name
+  Hint         : 1
+  Name         : clCloneKernel
+
+Archive member name at 3B9E: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      30 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D51878FC
+  SizeOfData   : 0000001C
+  DLL name     : OpenCL.dll
+  Symbol name  : clCompileProgram
+  Type         : code
+  Name type    : name
+  Hint         : 2
+  Name         : clCompileProgram
+
+Archive member name at 3C0A: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2E size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F4452EB0
+  SizeOfData   : 0000001A
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateBuffer
+  Type         : code
+  Name type    : name
+  Hint         : 3
+  Name         : clCreateBuffer
+
+Archive member name at 3C74: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3C size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: EB3A53C5
+  SizeOfData   : 00000028
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateBufferWithProperties
+  Type         : code
+  Name type    : name
+  Hint         : 4
+  Name         : clCreateBufferWithProperties
+
+Archive member name at 3CEC: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      34 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F4103830
+  SizeOfData   : 00000020
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateCommandQueue
+  Type         : code
+  Name type    : name
+  Hint         : 5
+  Name         : clCreateCommandQueue
+
+Archive member name at 3D5C: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      42 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D91AD8C9
+  SizeOfData   : 0000002E
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateCommandQueueWithProperties
+  Type         : code
+  Name type    : name
+  Hint         : 6
+  Name         : clCreateCommandQueueWithProperties
+
+Archive member name at 3DDA: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D9158B15
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateContext
+  Type         : code
+  Name type    : name
+  Hint         : 7
+  Name         : clCreateContext
+
+Archive member name at 3E46: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      37 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: FB588DD6
+  SizeOfData   : 00000023
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateContextFromType
+  Type         : code
+  Name type    : name
+  Hint         : 8
+  Name         : clCreateContextFromType
+
+Archive member name at 3EBA: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      34 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E5C2ACC2
+  SizeOfData   : 00000020
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateFromGLBuffer
+  Type         : code
+  Name type    : name
+  Hint         : 9
+  Name         : clCreateFromGLBuffer
+
+Archive member name at 3F2A: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3A size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CBEB46AD
+  SizeOfData   : 00000026
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateFromGLRenderbuffer
+  Type         : code
+  Name type    : name
+  Hint         : 10
+  Name         : clCreateFromGLRenderbuffer
+
+Archive member name at 3FA0: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      35 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F5D5C960
+  SizeOfData   : 00000021
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateFromGLTexture
+  Type         : code
+  Name type    : name
+  Hint         : 11
+  Name         : clCreateFromGLTexture
+
+Archive member name at 4012: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      37 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: EDB1A7C2
+  SizeOfData   : 00000023
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateFromGLTexture2D
+  Type         : code
+  Name type    : name
+  Hint         : 12
+  Name         : clCreateFromGLTexture2D
+
+Archive member name at 4086: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      37 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E3757533
+  SizeOfData   : 00000023
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateFromGLTexture3D
+  Type         : code
+  Name type    : name
+  Hint         : 13
+  Name         : clCreateFromGLTexture3D
+
+Archive member name at 40FA: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2D size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C3F1BC15
+  SizeOfData   : 00000019
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateImage
+  Type         : code
+  Name type    : name
+  Hint         : 14
+  Name         : clCreateImage
+
+Archive member name at 4164: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C1856250
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateImage2D
+  Type         : code
+  Name type    : name
+  Hint         : 15
+  Name         : clCreateImage2D
+
+Archive member name at 41D0: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E08CC81B
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateImage3D
+  Type         : code
+  Name type    : name
+  Hint         : 16
+  Name         : clCreateImage3D
+
+Archive member name at 423C: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3B size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CE180A82
+  SizeOfData   : 00000027
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateImageWithProperties
+  Type         : code
+  Name type    : name
+  Hint         : 17
+  Name         : clCreateImageWithProperties
+
+Archive member name at 42B4: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2E size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: DBF8C0E7
+  SizeOfData   : 0000001A
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateKernel
+  Type         : code
+  Name type    : name
+  Hint         : 18
+  Name         : clCreateKernel
+
+Archive member name at 431E: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      38 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CE2967BA
+  SizeOfData   : 00000024
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateKernelsInProgram
+  Type         : code
+  Name type    : name
+  Hint         : 19
+  Name         : clCreateKernelsInProgram
+
+Archive member name at 4392: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2C size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D7425A12
+  SizeOfData   : 00000018
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreatePipe
+  Type         : code
+  Name type    : name
+  Hint         : 20
+  Name         : clCreatePipe
+
+Archive member name at 43FA: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      39 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F2C8BA44
+  SizeOfData   : 00000025
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateProgramWithBinary
+  Type         : code
+  Name type    : name
+  Hint         : 21
+  Name         : clCreateProgramWithBinary
+
+Archive member name at 4470: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      41 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C1D00579
+  SizeOfData   : 0000002D
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateProgramWithBuiltInKernels
+  Type         : code
+  Name type    : name
+  Hint         : 22
+  Name         : clCreateProgramWithBuiltInKernels
+
+Archive member name at 44EE: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      35 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: EB568485
+  SizeOfData   : 00000021
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateProgramWithIL
+  Type         : code
+  Name type    : name
+  Hint         : 23
+  Name         : clCreateProgramWithIL
+
+Archive member name at 4560: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      39 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C492F469
+  SizeOfData   : 00000025
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateProgramWithSource
+  Type         : code
+  Name type    : name
+  Hint         : 24
+  Name         : clCreateProgramWithSource
+
+Archive member name at 45D6: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D8426F2B
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateSampler
+  Type         : code
+  Name type    : name
+  Hint         : 25
+  Name         : clCreateSampler
+
+Archive member name at 4642: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3D size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: EAE48280
+  SizeOfData   : 00000029
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateSamplerWithProperties
+  Type         : code
+  Name type    : name
+  Hint         : 26
+  Name         : clCreateSamplerWithProperties
+
+Archive member name at 46BC: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      31 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E15B37B1
+  SizeOfData   : 0000001D
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateSubBuffer
+  Type         : code
+  Name type    : name
+  Hint         : 27
+  Name         : clCreateSubBuffer
+
+Archive member name at 472A: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      32 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: DC3FBB7A
+  SizeOfData   : 0000001E
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateSubDevices
+  Type         : code
+  Name type    : name
+  Hint         : 28
+  Name         : clCreateSubDevices
+
+Archive member name at 4798: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      31 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: FE11860D
+  SizeOfData   : 0000001D
+  DLL name     : OpenCL.dll
+  Symbol name  : clCreateUserEvent
+  Type         : code
+  Name type    : name
+  Hint         : 29
+  Name         : clCreateUserEvent
+
+Archive member name at 4806: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      39 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: FB34B6EA
+  SizeOfData   : 00000025
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueAcquireGLObjects
+  Type         : code
+  Name type    : name
+  Hint         : 30
+  Name         : clEnqueueAcquireGLObjects
+
+Archive member name at 487C: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      30 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CF102F69
+  SizeOfData   : 0000001C
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueBarrier
+  Type         : code
+  Name type    : name
+  Hint         : 31
+  Name         : clEnqueueBarrier
+
+Archive member name at 48E8: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3C size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C1EB9ABA
+  SizeOfData   : 00000028
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueBarrierWithWaitList
+  Type         : code
+  Name type    : name
+  Hint         : 32
+  Name         : clEnqueueBarrierWithWaitList
+
+Archive member name at 4960: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      33 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F0AB6B91
+  SizeOfData   : 0000001F
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueCopyBuffer
+  Type         : code
+  Name type    : name
+  Hint         : 33
+  Name         : clEnqueueCopyBuffer
+
+Archive member name at 49D0: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      37 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C266245C
+  SizeOfData   : 00000023
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueCopyBufferRect
+  Type         : code
+  Name type    : name
+  Hint         : 34
+  Name         : clEnqueueCopyBufferRect
+
+Archive member name at 4A44: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3A size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: EFD46E65
+  SizeOfData   : 00000026
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueCopyBufferToImage
+  Type         : code
+  Name type    : name
+  Hint         : 35
+  Name         : clEnqueueCopyBufferToImage
+
+Archive member name at 4ABA: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      32 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: FBBA270C
+  SizeOfData   : 0000001E
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueCopyImage
+  Type         : code
+  Name type    : name
+  Hint         : 36
+  Name         : clEnqueueCopyImage
+
+Archive member name at 4B28: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3A size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: DF033191
+  SizeOfData   : 00000026
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueCopyImageToBuffer
+  Type         : code
+  Name type    : name
+  Hint         : 37
+  Name         : clEnqueueCopyImageToBuffer
+
+Archive member name at 4B9E: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      33 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D091FA95
+  SizeOfData   : 0000001F
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueFillBuffer
+  Type         : code
+  Name type    : name
+  Hint         : 38
+  Name         : clEnqueueFillBuffer
+
+Archive member name at 4C0E: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      32 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: DA629A49
+  SizeOfData   : 0000001E
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueFillImage
+  Type         : code
+  Name type    : name
+  Hint         : 39
+  Name         : clEnqueueFillImage
+
+Archive member name at 4C7C: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      32 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E64FC863
+  SizeOfData   : 0000001E
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueMapBuffer
+  Type         : code
+  Name type    : name
+  Hint         : 40
+  Name         : clEnqueueMapBuffer
+
+Archive member name at 4CEA: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      31 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E183FAEE
+  SizeOfData   : 0000001D
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueMapImage
+  Type         : code
+  Name type    : name
+  Hint         : 41
+  Name         : clEnqueueMapImage
+
+Archive member name at 4D58: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CCB7B712
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueMarker
+  Type         : code
+  Name type    : name
+  Hint         : 42
+  Name         : clEnqueueMarker
+
+Archive member name at 4DC4: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3B size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C3C59171
+  SizeOfData   : 00000027
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueMarkerWithWaitList
+  Type         : code
+  Name type    : name
+  Hint         : 43
+  Name         : clEnqueueMarkerWithWaitList
+
+Archive member name at 4E3C: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3A size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E2481ACA
+  SizeOfData   : 00000026
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueMigrateMemObjects
+  Type         : code
+  Name type    : name
+  Hint         : 44
+  Name         : clEnqueueMigrateMemObjects
+
+Archive member name at 4EB2: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      36 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E367E2B2
+  SizeOfData   : 00000022
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueNDRangeKernel
+  Type         : code
+  Name type    : name
+  Hint         : 45
+  Name         : clEnqueueNDRangeKernel
+
+Archive member name at 4F24: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      35 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F75D8DB8
+  SizeOfData   : 00000021
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueNativeKernel
+  Type         : code
+  Name type    : name
+  Hint         : 46
+  Name         : clEnqueueNativeKernel
+
+Archive member name at 4F96: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      33 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CC9C4134
+  SizeOfData   : 0000001F
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueReadBuffer
+  Type         : code
+  Name type    : name
+  Hint         : 47
+  Name         : clEnqueueReadBuffer
+
+Archive member name at 5006: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      37 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D955EC30
+  SizeOfData   : 00000023
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueReadBufferRect
+  Type         : code
+  Name type    : name
+  Hint         : 48
+  Name         : clEnqueueReadBufferRect
+
+Archive member name at 507A: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      32 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CA71E18C
+  SizeOfData   : 0000001E
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueReadImage
+  Type         : code
+  Name type    : name
+  Hint         : 49
+  Name         : clEnqueueReadImage
+
+Archive member name at 50E8: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      39 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C469E080
+  SizeOfData   : 00000025
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueReleaseGLObjects
+  Type         : code
+  Name type    : name
+  Hint         : 50
+  Name         : clEnqueueReleaseGLObjects
+
+Archive member name at 515E: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      30 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CC9D6DA8
+  SizeOfData   : 0000001C
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueSVMFree
+  Type         : code
+  Name type    : name
+  Hint         : 51
+  Name         : clEnqueueSVMFree
+
+Archive member name at 51CA: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: DFF8700B
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueSVMMap
+  Type         : code
+  Name type    : name
+  Hint         : 52
+  Name         : clEnqueueSVMMap
+
+Archive member name at 5236: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      33 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: DEE37502
+  SizeOfData   : 0000001F
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueSVMMemFill
+  Type         : code
+  Name type    : name
+  Hint         : 53
+  Name         : clEnqueueSVMMemFill
+
+Archive member name at 52A6: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      32 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E5F7450B
+  SizeOfData   : 0000001E
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueSVMMemcpy
+  Type         : code
+  Name type    : name
+  Hint         : 54
+  Name         : clEnqueueSVMMemcpy
+
+Archive member name at 5314: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      36 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D2435C4D
+  SizeOfData   : 00000022
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueSVMMigrateMem
+  Type         : code
+  Name type    : name
+  Hint         : 55
+  Name         : clEnqueueSVMMigrateMem
+
+Archive member name at 5386: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      31 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F8F9D63E
+  SizeOfData   : 0000001D
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueSVMUnmap
+  Type         : code
+  Name type    : name
+  Hint         : 56
+  Name         : clEnqueueSVMUnmap
+
+Archive member name at 53F4: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2D size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CD5ED523
+  SizeOfData   : 00000019
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueTask
+  Type         : code
+  Name type    : name
+  Hint         : 57
+  Name         : clEnqueueTask
+
+Archive member name at 545E: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      37 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: DEC68E2B
+  SizeOfData   : 00000023
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueUnmapMemObject
+  Type         : code
+  Name type    : name
+  Hint         : 58
+  Name         : clEnqueueUnmapMemObject
+
+Archive member name at 54D2: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      36 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D7AA3349
+  SizeOfData   : 00000022
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueWaitForEvents
+  Type         : code
+  Name type    : name
+  Hint         : 59
+  Name         : clEnqueueWaitForEvents
+
+Archive member name at 5544: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      34 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CA354135
+  SizeOfData   : 00000020
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueWriteBuffer
+  Type         : code
+  Name type    : name
+  Hint         : 60
+  Name         : clEnqueueWriteBuffer
+
+Archive member name at 55B4: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      38 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C344A0B3
+  SizeOfData   : 00000024
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueWriteBufferRect
+  Type         : code
+  Name type    : name
+  Hint         : 61
+  Name         : clEnqueueWriteBufferRect
+
+Archive member name at 5628: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      33 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C1101409
+  SizeOfData   : 0000001F
+  DLL name     : OpenCL.dll
+  Symbol name  : clEnqueueWriteImage
+  Type         : code
+  Name type    : name
+  Hint         : 62
+  Name         : clEnqueueWriteImage
+
+Archive member name at 5698: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      28 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: FD208C13
+  SizeOfData   : 00000014
+  DLL name     : OpenCL.dll
+  Symbol name  : clFinish
+  Type         : code
+  Name type    : name
+  Hint         : 63
+  Name         : clFinish
+
+Archive member name at 56FC: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      27 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F65BFD1E
+  SizeOfData   : 00000013
+  DLL name     : OpenCL.dll
+  Symbol name  : clFlush
+  Type         : code
+  Name type    : name
+  Hint         : 64
+  Name         : clFlush
+
+Archive member name at 5760: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      35 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F2AA00F4
+  SizeOfData   : 00000021
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetCommandQueueInfo
+  Type         : code
+  Name type    : name
+  Hint         : 65
+  Name         : clGetCommandQueueInfo
+
+Archive member name at 57D2: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      30 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D837C5A1
+  SizeOfData   : 0000001C
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetContextInfo
+  Type         : code
+  Name type    : name
+  Hint         : 66
+  Name         : clGetContextInfo
+
+Archive member name at 583E: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      37 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F082A602
+  SizeOfData   : 00000023
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetDeviceAndHostTimer
+  Type         : code
+  Name type    : name
+  Hint         : 67
+  Name         : clGetDeviceAndHostTimer
+
+Archive member name at 58B2: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2E size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F92FBA9E
+  SizeOfData   : 0000001A
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetDeviceIDs
+  Type         : code
+  Name type    : name
+  Hint         : 68
+  Name         : clGetDeviceIDs
+
+Archive member name at 591C: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: DB3DF1B3
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetDeviceInfo
+  Type         : code
+  Name type    : name
+  Hint         : 69
+  Name         : clGetDeviceInfo
+
+Archive member name at 5988: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2E size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: FD1AE95A
+  SizeOfData   : 0000001A
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetEventInfo
+  Type         : code
+  Name type    : name
+  Hint         : 70
+  Name         : clGetEventInfo
+
+Archive member name at 59F2: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      37 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CCFF0525
+  SizeOfData   : 00000023
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetEventProfilingInfo
+  Type         : code
+  Name type    : name
+  Hint         : 71
+  Name         : clGetEventProfilingInfo
+
+Archive member name at 5A66: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3D size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D00344DD
+  SizeOfData   : 00000029
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetExtensionFunctionAddress
+  Type         : code
+  Name type    : name
+  Hint         : 72
+  Name         : clGetExtensionFunctionAddress
+
+Archive member name at 5AE0: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      48 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F1A94889
+  SizeOfData   : 00000034
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetExtensionFunctionAddressForPlatform
+  Type         : code
+  Name type    : name
+  Hint         : 73
+  Name         : clGetExtensionFunctionAddressForPlatform
+
+Archive member name at 5B64: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      31 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C68EC289
+  SizeOfData   : 0000001D
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetGLObjectInfo
+  Type         : code
+  Name type    : name
+  Hint         : 74
+  Name         : clGetGLObjectInfo
+
+Archive member name at 5BD2: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      32 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: DAA618E1
+  SizeOfData   : 0000001E
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetGLTextureInfo
+  Type         : code
+  Name type    : name
+  Hint         : 75
+  Name         : clGetGLTextureInfo
+
+Archive member name at 5C40: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2E size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D501405D
+  SizeOfData   : 0000001A
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetHostTimer
+  Type         : code
+  Name type    : name
+  Hint         : 76
+  Name         : clGetHostTimer
+
+Archive member name at 5CAA: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2E size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C95B67B8
+  SizeOfData   : 0000001A
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetImageInfo
+  Type         : code
+  Name type    : name
+  Hint         : 77
+  Name         : clGetImageInfo
+
+Archive member name at 5D14: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      32 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F2B1FDC4
+  SizeOfData   : 0000001E
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetKernelArgInfo
+  Type         : code
+  Name type    : name
+  Hint         : 78
+  Name         : clGetKernelArgInfo
+
+Archive member name at 5D82: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F5584BB8
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetKernelInfo
+  Type         : code
+  Name type    : name
+  Hint         : 79
+  Name         : clGetKernelInfo
+
+Archive member name at 5DEE: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      37 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F87BE2EB
+  SizeOfData   : 00000023
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetKernelSubGroupInfo
+  Type         : code
+  Name type    : name
+  Hint         : 80
+  Name         : clGetKernelSubGroupInfo
+
+Archive member name at 5E62: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      38 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E9E029CA
+  SizeOfData   : 00000024
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetKernelWorkGroupInfo
+  Type         : code
+  Name type    : name
+  Hint         : 81
+  Name         : clGetKernelWorkGroupInfo
+
+Archive member name at 5ED6: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      32 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E4D969A9
+  SizeOfData   : 0000001E
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetMemObjectInfo
+  Type         : code
+  Name type    : name
+  Hint         : 82
+  Name         : clGetMemObjectInfo
+
+Archive member name at 5F44: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2D size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D278C85D
+  SizeOfData   : 00000019
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetPipeInfo
+  Type         : code
+  Name type    : name
+  Hint         : 83
+  Name         : clGetPipeInfo
+
+Archive member name at 5FAE: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      30 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F443E480
+  SizeOfData   : 0000001C
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetPlatformIDs
+  Type         : code
+  Name type    : name
+  Hint         : 84
+  Name         : clGetPlatformIDs
+
+Archive member name at 601A: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      31 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C1045A79
+  SizeOfData   : 0000001D
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetPlatformInfo
+  Type         : code
+  Name type    : name
+  Hint         : 85
+  Name         : clGetPlatformInfo
+
+Archive member name at 6088: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      35 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D4ACBA48
+  SizeOfData   : 00000021
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetProgramBuildInfo
+  Type         : code
+  Name type    : name
+  Hint         : 86
+  Name         : clGetProgramBuildInfo
+
+Archive member name at 60FA: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      30 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E267F61D
+  SizeOfData   : 0000001C
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetProgramInfo
+  Type         : code
+  Name type    : name
+  Hint         : 87
+  Name         : clGetProgramInfo
+
+Archive member name at 6166: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      30 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D041B23C
+  SizeOfData   : 0000001C
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetSamplerInfo
+  Type         : code
+  Name type    : name
+  Hint         : 88
+  Name         : clGetSamplerInfo
+
+Archive member name at 61D2: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3A size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: FF62E8CE
+  SizeOfData   : 00000026
+  DLL name     : OpenCL.dll
+  Symbol name  : clGetSupportedImageFormats
+  Type         : code
+  Name type    : name
+  Hint         : 89
+  Name         : clGetSupportedImageFormats
+
+Archive member name at 6248: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2D size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E779791D
+  SizeOfData   : 00000019
+  DLL name     : OpenCL.dll
+  Symbol name  : clLinkProgram
+  Type         : code
+  Name type    : name
+  Hint         : 90
+  Name         : clLinkProgram
+
+Archive member name at 62B2: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      35 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D357DCA1
+  SizeOfData   : 00000021
+  DLL name     : OpenCL.dll
+  Symbol name  : clReleaseCommandQueue
+  Type         : code
+  Name type    : name
+  Hint         : 91
+  Name         : clReleaseCommandQueue
+
+Archive member name at 6324: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      30 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D977FB9D
+  SizeOfData   : 0000001C
+  DLL name     : OpenCL.dll
+  Symbol name  : clReleaseContext
+  Type         : code
+  Name type    : name
+  Hint         : 92
+  Name         : clReleaseContext
+
+Archive member name at 6390: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CA2DDA10
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clReleaseDevice
+  Type         : code
+  Name type    : name
+  Hint         : 93
+  Name         : clReleaseDevice
+
+Archive member name at 63FC: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2E size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F9A94825
+  SizeOfData   : 0000001A
+  DLL name     : OpenCL.dll
+  Symbol name  : clReleaseEvent
+  Type         : code
+  Name type    : name
+  Hint         : 94
+  Name         : clReleaseEvent
+
+Archive member name at 6466: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C0DD661F
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clReleaseKernel
+  Type         : code
+  Name type    : name
+  Hint         : 95
+  Name         : clReleaseKernel
+
+Archive member name at 64D2: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      32 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D029DCF3
+  SizeOfData   : 0000001E
+  DLL name     : OpenCL.dll
+  Symbol name  : clReleaseMemObject
+  Type         : code
+  Name type    : name
+  Hint         : 96
+  Name         : clReleaseMemObject
+
+Archive member name at 6540: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      30 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CC6BA6DB
+  SizeOfData   : 0000001C
+  DLL name     : OpenCL.dll
+  Symbol name  : clReleaseProgram
+  Type         : code
+  Name type    : name
+  Hint         : 97
+  Name         : clReleaseProgram
+
+Archive member name at 65AC: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      30 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D08E21C7
+  SizeOfData   : 0000001C
+  DLL name     : OpenCL.dll
+  Symbol name  : clReleaseSampler
+  Type         : code
+  Name type    : name
+  Hint         : 98
+  Name         : clReleaseSampler
+
+Archive member name at 6618: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      34 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F29776DD
+  SizeOfData   : 00000020
+  DLL name     : OpenCL.dll
+  Symbol name  : clRetainCommandQueue
+  Type         : code
+  Name type    : name
+  Hint         : 99
+  Name         : clRetainCommandQueue
+
+Archive member name at 6688: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C0AF1756
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clRetainContext
+  Type         : code
+  Name type    : name
+  Hint         : 100
+  Name         : clRetainContext
+
+Archive member name at 66F4: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2E size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F4D8FC72
+  SizeOfData   : 0000001A
+  DLL name     : OpenCL.dll
+  Symbol name  : clRetainDevice
+  Type         : code
+  Name type    : name
+  Hint         : 101
+  Name         : clRetainDevice
+
+Archive member name at 675E: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2D size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: FF48FB00
+  SizeOfData   : 00000019
+  DLL name     : OpenCL.dll
+  Symbol name  : clRetainEvent
+  Type         : code
+  Name type    : name
+  Hint         : 102
+  Name         : clRetainEvent
+
+Archive member name at 67C8: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2E size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E3DDD269
+  SizeOfData   : 0000001A
+  DLL name     : OpenCL.dll
+  Symbol name  : clRetainKernel
+  Type         : code
+  Name type    : name
+  Hint         : 103
+  Name         : clRetainKernel
+
+Archive member name at 6832: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      31 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C807A335
+  SizeOfData   : 0000001D
+  DLL name     : OpenCL.dll
+  Symbol name  : clRetainMemObject
+  Type         : code
+  Name type    : name
+  Hint         : 104
+  Name         : clRetainMemObject
+
+Archive member name at 68A0: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: CCAD26CC
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clRetainProgram
+  Type         : code
+  Name type    : name
+  Hint         : 105
+  Name         : clRetainProgram
+
+Archive member name at 690C: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: FBB12107
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clRetainSampler
+  Type         : code
+  Name type    : name
+  Hint         : 106
+  Name         : clRetainSampler
+
+Archive member name at 6978: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2A size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D44D21BE
+  SizeOfData   : 00000016
+  DLL name     : OpenCL.dll
+  Symbol name  : clSVMAlloc
+  Type         : code
+  Name type    : name
+  Hint         : 107
+  Name         : clSVMAlloc
+
+Archive member name at 69DE: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      29 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F957089D
+  SizeOfData   : 00000015
+  DLL name     : OpenCL.dll
+  Symbol name  : clSVMFree
+  Type         : code
+  Name type    : name
+  Hint         : 108
+  Name         : clSVMFree
+
+Archive member name at 6A44: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      39 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C983E28A
+  SizeOfData   : 00000025
+  DLL name     : OpenCL.dll
+  Symbol name  : clSetCommandQueueProperty
+  Type         : code
+  Name type    : name
+  Hint         : 109
+  Name         : clSetCommandQueueProperty
+
+Archive member name at 6ABA: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3E size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D976A91B
+  SizeOfData   : 0000002A
+  DLL name     : OpenCL.dll
+  Symbol name  : clSetContextDestructorCallback
+  Type         : code
+  Name type    : name
+  Hint         : 110
+  Name         : clSetContextDestructorCallback
+
+Archive member name at 6B34: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3E size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E14D2699
+  SizeOfData   : 0000002A
+  DLL name     : OpenCL.dll
+  Symbol name  : clSetDefaultDeviceCommandQueue
+  Type         : code
+  Name type    : name
+  Hint         : 111
+  Name         : clSetDefaultDeviceCommandQueue
+
+Archive member name at 6BAE: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      32 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: D6C0BB64
+  SizeOfData   : 0000001E
+  DLL name     : OpenCL.dll
+  Symbol name  : clSetEventCallback
+  Type         : code
+  Name type    : name
+  Hint         : 112
+  Name         : clSetEventCallback
+
+Archive member name at 6C1C: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2E size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: EA1A7ADA
+  SizeOfData   : 0000001A
+  DLL name     : OpenCL.dll
+  Symbol name  : clSetKernelArg
+  Type         : code
+  Name type    : name
+  Hint         : 113
+  Name         : clSetKernelArg
+
+Archive member name at 6C86: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      38 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: FF0977BC
+  SizeOfData   : 00000024
+  DLL name     : OpenCL.dll
+  Symbol name  : clSetKernelArgSVMPointer
+  Type         : code
+  Name type    : name
+  Hint         : 114
+  Name         : clSetKernelArgSVMPointer
+
+Archive member name at 6CFA: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      33 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: EEB3C8AA
+  SizeOfData   : 0000001F
+  DLL name     : OpenCL.dll
+  Symbol name  : clSetKernelExecInfo
+  Type         : code
+  Name type    : name
+  Hint         : 115
+  Name         : clSetKernelExecInfo
+
+Archive member name at 6D6A: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      40 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F3A9BB71
+  SizeOfData   : 0000002C
+  DLL name     : OpenCL.dll
+  Symbol name  : clSetMemObjectDestructorCallback
+  Type         : code
+  Name type    : name
+  Hint         : 116
+  Name         : clSetMemObjectDestructorCallback
+
+Archive member name at 6DE6: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      3B size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: F550F02E
+  SizeOfData   : 00000027
+  DLL name     : OpenCL.dll
+  Symbol name  : clSetProgramReleaseCallback
+  Type         : code
+  Name type    : name
+  Hint         : 117
+  Name         : clSetProgramReleaseCallback
+
+Archive member name at 6E5E: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      42 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C8E8C45D
+  SizeOfData   : 0000002E
+  DLL name     : OpenCL.dll
+  Symbol name  : clSetProgramSpecializationConstant
+  Type         : code
+  Name type    : name
+  Hint         : 118
+  Name         : clSetProgramSpecializationConstant
+
+Archive member name at 6EDC: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      34 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E7EED7BE
+  SizeOfData   : 00000020
+  DLL name     : OpenCL.dll
+  Symbol name  : clSetUserEventStatus
+  Type         : code
+  Name type    : name
+  Hint         : 119
+  Name         : clSetUserEventStatus
+
+Archive member name at 6F4C: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      30 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: FA84B928
+  SizeOfData   : 0000001C
+  DLL name     : OpenCL.dll
+  Symbol name  : clUnloadCompiler
+  Type         : code
+  Name type    : name
+  Hint         : 120
+  Name         : clUnloadCompiler
+
+Archive member name at 6FB8: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      38 size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: E94B2C23
+  SizeOfData   : 00000024
+  DLL name     : OpenCL.dll
+  Symbol name  : clUnloadPlatformCompiler
+  Type         : code
+  Name type    : name
+  Hint         : 121
+  Name         : clUnloadPlatformCompiler
+
+Archive member name at 702C: OpenCL.dll/     
+FFFFFFFF time/date
+         uid
+         gid
+       0 mode
+      2F size
+correct header end
+
+  Version      : 0
+  Machine      : 8664 (x64)
+  TimeDateStamp: C2C27352
+  SizeOfData   : 0000001B
+  DLL name     : OpenCL.dll
+  Symbol name  : clWaitForEvents
+  Type         : code
+  Name type    : name
+  Hint         : 122
+  Name         : clWaitForEvents
+
+     Exports
+
+       ordinal    name
+
+                  clBuildProgram
+                  clCloneKernel
+                  clCompileProgram
+                  clCreateBuffer
+                  clCreateBufferWithProperties
+                  clCreateCommandQueue
+                  clCreateCommandQueueWithProperties
+                  clCreateContext
+                  clCreateContextFromType
+                  clCreateFromGLBuffer
+                  clCreateFromGLRenderbuffer
+                  clCreateFromGLTexture
+                  clCreateFromGLTexture2D
+                  clCreateFromGLTexture3D
+                  clCreateImage
+                  clCreateImage2D
+                  clCreateImage3D
+                  clCreateImageWithProperties
+                  clCreateKernel
+                  clCreateKernelsInProgram
+                  clCreatePipe
+                  clCreateProgramWithBinary
+                  clCreateProgramWithBuiltInKernels
+                  clCreateProgramWithIL
+                  clCreateProgramWithSource
+                  clCreateSampler
+                  clCreateSamplerWithProperties
+                  clCreateSubBuffer
+                  clCreateSubDevices
+                  clCreateUserEvent
+                  clEnqueueAcquireGLObjects
+                  clEnqueueBarrier
+                  clEnqueueBarrierWithWaitList
+                  clEnqueueCopyBuffer
+                  clEnqueueCopyBufferRect
+                  clEnqueueCopyBufferToImage
+                  clEnqueueCopyImage
+                  clEnqueueCopyImageToBuffer
+                  clEnqueueFillBuffer
+                  clEnqueueFillImage
+                  clEnqueueMapBuffer
+                  clEnqueueMapImage
+                  clEnqueueMarker
+                  clEnqueueMarkerWithWaitList
+                  clEnqueueMigrateMemObjects
+                  clEnqueueNDRangeKernel
+                  clEnqueueNativeKernel
+                  clEnqueueReadBuffer
+                  clEnqueueReadBufferRect
+                  clEnqueueReadImage
+                  clEnqueueReleaseGLObjects
+                  clEnqueueSVMFree
+                  clEnqueueSVMMap
+                  clEnqueueSVMMemFill
+                  clEnqueueSVMMemcpy
+                  clEnqueueSVMMigrateMem
+                  clEnqueueSVMUnmap
+                  clEnqueueTask
+                  clEnqueueUnmapMemObject
+                  clEnqueueWaitForEvents
+                  clEnqueueWriteBuffer
+                  clEnqueueWriteBufferRect
+                  clEnqueueWriteImage
+                  clFinish
+                  clFlush
+                  clGetCommandQueueInfo
+                  clGetContextInfo
+                  clGetDeviceAndHostTimer
+                  clGetDeviceIDs
+                  clGetDeviceInfo
+                  clGetEventInfo
+                  clGetEventProfilingInfo
+                  clGetExtensionFunctionAddress
+                  clGetExtensionFunctionAddressForPlatform
+                  clGetGLObjectInfo
+                  clGetGLTextureInfo
+                  clGetHostTimer
+                  clGetImageInfo
+                  clGetKernelArgInfo
+                  clGetKernelInfo
+                  clGetKernelSubGroupInfo
+                  clGetKernelWorkGroupInfo
+                  clGetMemObjectInfo
+                  clGetPipeInfo
+                  clGetPlatformIDs
+                  clGetPlatformInfo
+                  clGetProgramBuildInfo
+                  clGetProgramInfo
+                  clGetSamplerInfo
+                  clGetSupportedImageFormats
+                  clLinkProgram
+                  clReleaseCommandQueue
+                  clReleaseContext
+                  clReleaseDevice
+                  clReleaseEvent
+                  clReleaseKernel
+                  clReleaseMemObject
+                  clReleaseProgram
+                  clReleaseSampler
+                  clRetainCommandQueue
+                  clRetainContext
+                  clRetainDevice
+                  clRetainEvent
+                  clRetainKernel
+                  clRetainMemObject
+                  clRetainProgram
+                  clRetainSampler
+                  clSVMAlloc
+                  clSVMFree
+                  clSetCommandQueueProperty
+                  clSetContextDestructorCallback
+                  clSetDefaultDeviceCommandQueue
+                  clSetEventCallback
+                  clSetKernelArg
+                  clSetKernelArgSVMPointer
+                  clSetKernelExecInfo
+                  clSetMemObjectDestructorCallback
+                  clSetProgramReleaseCallback
+                  clSetProgramSpecializationConstant
+                  clSetUserEventStatus
+                  clUnloadCompiler
+                  clUnloadPlatformCompiler
+                  clWaitForEvents
+
+  Summary
+
+          C0 .debug$S
+          14 .idata$2
+          14 .idata$3
+           8 .idata$4
+           8 .idata$5
+           C .idata$6

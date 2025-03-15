@@ -1,0 +1,6 @@
+#include "Window.h"
+
+YAG_ICON ICON Icon.ico
+
+
+

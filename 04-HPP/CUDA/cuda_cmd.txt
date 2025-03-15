@@ -1,0 +1,12 @@
+Compile
+nvcc -o hello.exe hello.cu
+
+Link
+
+Execute
+hello.exe
+
+
+
+
+

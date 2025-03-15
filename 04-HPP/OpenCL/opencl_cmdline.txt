@@ -1,0 +1,34 @@
+Compile
+
+cl.exe /EHsc /I "path of include dir" HelloOpenCl.c /link "path of OpenCl lib" /MACHINE:x86 /SUBSYSTEM:CONSOLE
+
+Nvidia
+
+/I "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.2\include\CL"
+
+/link "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.2\lib\Win32"
+
+cl.exe /EHsc /I "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.2\include" HelloOpenCl.c /link "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.2\lib\x64" /SUBSYSTEM:CONSOLE
+
+Execute
+./hello_opencl
+
+
+cl.exe DevProp.c /I "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.2\include\" /link /LIBPATH:"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.2\lib\x64\" OpenCL.lib
+
+
+
+# Compile the host code
+g++ DevProp.c -o DevProp -lOpenCL
+
+# Run your program
+./your_program
+
+
+cl.exe /EHsc /I"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.2\include\CL" /Fo"output.obj" DevProp.c
+
+cl.exe /link /LIBPATH:"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.2\lib\Win32" OpenCL.lib output.obj -o DevProp.exe
+
+cl.exe /EHsc /I"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.2\include\CL" /link /LIBPATH:"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.2\lib\Win32" OpenCL.lib DevProp.c -o your_program.exe
+
+
