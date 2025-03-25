@@ -35,6 +35,8 @@ __global__ void vecAddGPU(float* in1, float* in2, float* out, int len)
 {
 
 	// code
+	// to find the position of element in array
+	// position = row number * width of array + column number
 	int i = blockIdx.x * blockDim.x + threadIdx.x;
 	
 	// only use the threads created

@@ -14,17 +14,17 @@ const int iNumberOfArrayElements = 5;
 cl_platform_id 		oclPlatformID;
 cl_device_id 		oclDeviceID;
 
-cl_context 			oclContext;
-cl_command_queue 	oclCommandQueue;
+cl_context 			oclContext = NULL;
+cl_command_queue 	oclCommandQueue = NULL;
 
 cl_program 			oclProgram;
 cl_kernel 			oclKernel;
 
-float *hostInput1 = NULL;
+float *hostInput1 = NULL;	// also cl_float
 float *hostInput2 = NULL;
 float *hostOutput = NULL;
 
-cl_mem deviceInput1 = NULL;
+cl_mem deviceInput1 = NULL;		// cl_mem is a pointer
 cl_mem deviceInput2 = NULL;
 cl_mem deviceOutput = NULL;
 
