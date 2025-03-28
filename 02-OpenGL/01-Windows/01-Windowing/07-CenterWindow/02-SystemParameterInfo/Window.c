@@ -24,7 +24,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 {
     static TCHAR szAppName[] = TEXT("FullScreenToggle");
     MSG msg;
-    WNDCLASSEXW wndclass;  //  Use WNDCLASSEXW (wide-character version)
+    WNDCLASSEXW wndclass;
 
     // Create log file
     gpFile = fopen(LogFileName, "w");
@@ -38,53 +38,64 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
         fprintf(gpFile, "Program Started Successfully \n");
     }
 
-    // Window class properties
-    wndclass.cbSize = sizeof(WNDCLASSEXW);  //  Use WNDCLASSEXW
+    // Window class properties (unchanged)
+    wndclass.cbSize = sizeof(WNDCLASSEXW);
     wndclass.style = CS_HREDRAW | CS_VREDRAW;
     wndclass.lpfnWndProc = WndProc;
     wndclass.cbClsExtra = 0;
     wndclass.cbWndExtra = 0;
     wndclass.hInstance = hInstance;
-    wndclass.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(YAG_ICON)); //  Large icon
+    wndclass.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(YAG_ICON));
     wndclass.hCursor = LoadCursor(NULL, IDC_ARROW);
     wndclass.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
     wndclass.lpszMenuName = NULL;
     wndclass.lpszClassName = szAppName;
-    wndclass.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(YAG_ICON)); //  Small icon (for title bar)
+    wndclass.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(YAG_ICON));
 
-    if (!RegisterClassExW(&wndclass))  //  Use RegisterClassExW
+    if (!RegisterClassExW(&wndclass))
     {
         MessageBox(NULL, TEXT("This program requires Windows NT!"), szAppName, MB_ICONERROR);
         return 0;
     }
 
-    // Get screen dimensions
-    int screenWidth = GetSystemMetrics(SM_CXSCREEN);
-    int screenHeight = GetSystemMetrics(SM_CYSCREEN);
+    // Get work area dimensions using SystemParametersInfo
+    RECT workArea;
+    if (!SystemParametersInfo(SPI_GETWORKAREA, 0, &workArea, 0))
+    {
+        fprintf(gpFile, "Failed to get work area\n");
+        fclose(gpFile);
+        return 0;
+    }
 
     // Define window dimensions
-    int windowWidth = 800;
-    int windowHeight = 600;
+    int windowWidth = WIN_WIDTH;  // Using defined constants
+    int windowHeight = WIN_HEIGHT;
 
-    // Calculate the centered position
-    int posX = (screenWidth - windowWidth) / 2;
-    int posY = (screenHeight - windowHeight) / 2;
+    // Calculate the centered position using work area
+    int posX = workArea.left + ((workArea.right - workArea.left) - windowWidth) / 2;
+    int posY = workArea.top + ((workArea.bottom - workArea.top) - windowHeight) / 2;
 
     hwnd = CreateWindowW(szAppName, TEXT("Fullscreen Toggle"),
         WS_OVERLAPPEDWINDOW,
         posX, posY, windowWidth, windowHeight,
         NULL, NULL, hInstance, NULL);
 
+    if (hwnd == NULL)
+    {
+        fprintf(gpFile, "Window Creation Failed\n");
+        fclose(gpFile);
+        return 0;
+    }
+
     ShowWindow(hwnd, SW_SHOW);
     UpdateWindow(hwnd);
 
-    while (GetMessage(&msg, NULL, 0, 0))
+    while (GetMessage(&msg, NULL, 0, 0) > 0)
     {
         TranslateMessage(&msg);
         DispatchMessage(&msg);
     }
 
-    // Close the log file
     if (gpFile)
     {
         fprintf(gpFile, "Program Exited Successfully \n");
@@ -94,7 +105,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
     return msg.wParam;
 }
-
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     // code

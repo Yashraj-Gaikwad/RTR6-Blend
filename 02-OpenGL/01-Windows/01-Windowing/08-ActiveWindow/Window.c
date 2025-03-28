@@ -105,35 +105,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
     SetForegroundWindow(hwnd);
     SetFocus(hwnd);
 
-    // Game loop
-    while(!bDone)
+    while (GetMessage(&message, NULL, 0, 0) > 0)
     {
-        if(PeekMessage(&message, NULL, 0, 0, PM_REMOVE))
-        {
-            if(message.message == WM_QUIT)
-            {
-                bDone = TRUE;
-            }
-            else
-            {
-                TranslateMessage(&message);
-                DispatchMessage(&message);
-            }
-        }
-        else
-        {
-            if(gbActiveWindow)
-            {
-                if(gbEscKeyPressed)
-                {
-                    bDone = TRUE;
-                }
-                else
-                {
-                    display();
-                }
-            }
-        }
+        TranslateMessage(&message);
+        DispatchMessage(&message);
     }
 
     return message.wParam;

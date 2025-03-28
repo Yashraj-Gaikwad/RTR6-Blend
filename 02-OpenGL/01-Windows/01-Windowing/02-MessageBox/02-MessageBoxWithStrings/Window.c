@@ -77,7 +77,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 LRESULT CALLBACK WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
 {
     // Variable Declarations
-	TCHAR str;
+	TCHAR str[256];
     // Function Declarations
 
     // code
@@ -86,20 +86,22 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
 
     case WM_CREATE:
     {
-		wsprintf(str, TEXT("This is the first Message"))
+		wsprintf(str, TEXT("This is the first Message"));
         MessageBox(hwnd, str, TEXT("WM_CREATE"), MB_OK);
     }
     break;
 
     case WM_SIZE:
     {
-        MessageBox(hwnd, TEXT("Window is Resized"), TEXT("WM_SIZE"), MB_OK);
+		wsprintf(str, TEXT("Window is Resized"));
+        MessageBox(hwnd, str, TEXT("WM_SIZE"), MB_OK);
     }
     break;
 
     case WM_MOVE:
     {
-        MessageBox(hwnd, TEXT("Window is Moved"), TEXT("WM_MOVE"), MB_OK);
+		wsprintf(str, TEXT("Window is Moved"));
+        MessageBox(hwnd, str, TEXT("WM_MOVE"), MB_OK);
     }
     break;
 
@@ -109,7 +111,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
         {
         case VK_ESCAPE:
         {
-            MessageBox(hwnd, TEXT("Esc Key is Pressed"), TEXT("WM_KEYDOWN"), MB_OK);
+			wsprintf(str, TEXT("Esc Key is Pressed"));
+			MessageBox(hwnd, str, TEXT("WM_KEYDOWN"), MB_OK);
+            
         }
         break;
 
@@ -124,11 +128,15 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
         switch (wParam)
         {
         case 'F':
-            MessageBox(hwnd, TEXT("F Key is pressed"), TEXT("WM_CHAR"), MB_OK);
+			wsprintf(str, TEXT("F Key is pressed"));
+			MessageBox(hwnd, str, TEXT("WM_CHAR"), MB_OK);
+                   
             break;
 
         case 'f':
-            MessageBox(hwnd, TEXT("f Key is pressed"), TEXT("WM_CHAR"), MB_OK);
+            wsprintf(str, TEXT("f Key is pressed"));
+			MessageBox(hwnd, str, TEXT("WM_CHAR"), MB_OK);
+            
             break;
 
         default:
@@ -139,11 +147,17 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
     break;
 
     case WM_LBUTTONDOWN:
-        MessageBox(hwnd, TEXT("Left Mouse Button is clicked"), TEXT("WM_LBUTTONDOWN"), MB_OK);
+		
+		wsprintf(str, TEXT("Left Mouse Button is clicked"));
+		MessageBox(hwnd, str, TEXT("WM_LBUTTONDOWN"), MB_OK);
+            
+     
         break;
 
     case WM_CLOSE:
-        MessageBox(hwnd, TEXT("Window is closed"), TEXT("WM_CLOSE"), MB_OK);
+        wsprintf(str, TEXT("Window is closed"));
+		MessageBox(hwnd, str, TEXT("WM_CLOSE"), MB_OK);
+        
 
         DestroyWindow(hwnd);
     break;
