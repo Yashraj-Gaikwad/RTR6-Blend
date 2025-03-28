@@ -70,6 +70,5 @@ Thumbs.db
 Makefile.inc
 Makefile.dep
 
-# remove bat file
-*.bat
-.sh
+# dont remove bat file
+
