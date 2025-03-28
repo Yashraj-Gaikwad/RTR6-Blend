@@ -116,7 +116,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
                          posX, posY, windowWidth, windowHeight,
                          NULL, NULL, hInstance, NULL);
 
-    ShowWindow(hwnd, SW_MAXIMIZE);
+    ShowWindow(hwnd, SW_SHOW);
     UpdateWindow(hwnd);
 
     // initialize
