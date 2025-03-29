@@ -14,9 +14,9 @@ node_modules/
 *.pdf
 
 # Ignore .exe and .obj
-.exe
-.obj
-.res
+*.exe
+*.obj
+*.res
 
 # Ignore Visual Studio files and directories
 .vs/
