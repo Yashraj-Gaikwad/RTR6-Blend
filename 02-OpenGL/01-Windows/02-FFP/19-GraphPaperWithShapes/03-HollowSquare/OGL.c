@@ -403,7 +403,9 @@ void display(void)
 	glLoadIdentity();
 	
 	glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
-
+	
+	// Graph Paper
+	// X lines
 	glColor3f(0.0f, 0.0f, 1.0f);
 	int j = 0;
 	for(float i = 0.8f; i > -0.8f; i-=0.02f, j++)
@@ -419,15 +421,54 @@ void display(void)
 		
 		glBegin(GL_LINES);
 		
-		glVertex3f(i, -1.0f, 0.0f);
-		glVertex3f(i, 1.0f, 0.0f);
-		
 		glVertex3f(-1.0f, i, 0.0f);
 		glVertex3f(1.0f, i, 0.0f);
 		
 		glEnd();
 	}
 	
+	// Y lines
+	j = 0;
+	for(float i = 0.0f; i < 0.8f; i+=0.039f, j++)
+	{
+		if(j % 5 == 0)
+		{
+			glLineWidth(4.0f);
+		}
+		else
+		{
+			glLineWidth(2.0f);
+		}
+		
+		glBegin(GL_LINES);
+		
+		glVertex3f(i, 1.0f, 0.0f);
+		glVertex3f(i, -1.0f, 0.0f);
+		
+		glEnd();
+	}
+	
+	j = 0;
+	for(float i = 0.0f; i > -0.8f; i-=0.039f, j++)
+	{
+		if(j % 5 == 0)
+		{
+			glLineWidth(4.0f);
+		}
+		else
+		{
+			glLineWidth(2.0f);
+		}
+		
+		glBegin(GL_LINES);
+		
+		glVertex3f(i, 1.0f, 0.0f);
+		glVertex3f(i, -1.0f, 0.0f);
+		
+		glEnd();
+	}
+	
+	// X and Y axis
 	glLineWidth(8.0f);
 	
 	glBegin(GL_LINES);
@@ -443,8 +484,9 @@ void display(void)
 	glVertex3f(1.0f, 0.0f, 0.0f);
 	
 	glEnd();
-
-
+	
+	
+	// Square
 	glLineWidth(4.0f);
 	
 	glBegin(GL_LINES);

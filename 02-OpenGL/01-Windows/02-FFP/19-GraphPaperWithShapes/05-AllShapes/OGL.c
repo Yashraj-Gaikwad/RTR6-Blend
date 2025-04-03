@@ -475,47 +475,88 @@ void display(void)
 	
 	if(gbGraphKeyPressed)
 	{
-		
-	
-		glColor3f(0.0f, 0.0f, 1.0f);
-		int j = 0;
-		for(float i = 0.8f; i > -0.8f; i-=0.02f, j++)
+		// Graph Paper
+	// X lines
+	glColor3f(0.0f, 0.0f, 1.0f);
+	int j = 0;
+	for(float i = 0.8f; i > -0.8f; i-=0.02f, j++)
+	{
+		if(j % 5 == 0)
 		{
-			if(j % 5 == 0)
-			{
-				glLineWidth(4.0f);
-			}
-			else
-			{
-				glLineWidth(2.0f);
-			}
-			
-			glBegin(GL_LINES);
-			
-			glVertex3f(i, -1.0f, 0.0f);
-			glVertex3f(i, 1.0f, 0.0f);
-			
-			glVertex3f(-1.0f, i, 0.0f);
-			glVertex3f(1.0f, i, 0.0f);
-			
-			glEnd();
+			glLineWidth(4.0f);
 		}
-		
-		glLineWidth(8.0f);
+		else
+		{
+			glLineWidth(2.0f);
+		}
 		
 		glBegin(GL_LINES);
 		
-		glColor3f(0.0f, 1.0f, 0.0f);
-		
-		glVertex3f(0.0f, -1.0f, 0.0f);
-		glVertex3f(0.0f, 1.0f, 0.0f);
-		
-		glColor3f(1.0f, 0.0f, 0.0f);
-		
-		glVertex3f(-1.0f, 0.0f, 0.0f);
-		glVertex3f(1.0f, 0.0f, 0.0f);
+		glVertex3f(-1.0f, i, 0.0f);
+		glVertex3f(1.0f, i, 0.0f);
 		
 		glEnd();
+	}
+	
+	// Y lines
+	j = 0;
+	for(float i = 0.0f; i < 0.8f; i+=0.039f, j++)
+	{
+		if(j % 5 == 0)
+		{
+			glLineWidth(4.0f);
+		}
+		else
+		{
+			glLineWidth(2.0f);
+		}
+		
+		glBegin(GL_LINES);
+		
+		glVertex3f(i, 1.0f, 0.0f);
+		glVertex3f(i, -1.0f, 0.0f);
+		
+		glEnd();
+	}
+	
+	j = 0;
+	for(float i = 0.0f; i > -0.8f; i-=0.039f, j++)
+	{
+		if(j % 5 == 0)
+		{
+			glLineWidth(4.0f);
+		}
+		else
+		{
+			glLineWidth(2.0f);
+		}
+		
+		glBegin(GL_LINES);
+		
+		glVertex3f(i, 1.0f, 0.0f);
+		glVertex3f(i, -1.0f, 0.0f);
+		
+		glEnd();
+	}
+	
+	// X and Y axis
+	glLineWidth(8.0f);
+	
+	glBegin(GL_LINES);
+	
+	glColor3f(0.0f, 1.0f, 0.0f);
+	
+	glVertex3f(0.0f, -1.0f, 0.0f);
+	glVertex3f(0.0f, 1.0f, 0.0f);
+	
+	glColor3f(1.0f, 0.0f, 0.0f);
+	
+	glVertex3f(-1.0f, 0.0f, 0.0f);
+	glVertex3f(1.0f, 0.0f, 0.0f);
+	
+	glEnd();
+	
+		
 	}
 	
 	if(gbCircleKeyPressed)

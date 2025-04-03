@@ -404,6 +404,8 @@ void display(void)
 	
 	glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
 
+	// Graph Paper
+	// X lines
 	glColor3f(0.0f, 0.0f, 1.0f);
 	int j = 0;
 	for(float i = 0.8f; i > -0.8f; i-=0.02f, j++)
@@ -425,6 +427,7 @@ void display(void)
 		glEnd();
 	}
 	
+	// Y lines
 	j = 0;
 	for(float i = 0.0f; i < 0.8f; i+=0.039f, j++)
 	{
@@ -465,6 +468,7 @@ void display(void)
 		glEnd();
 	}
 	
+	// X and Y Axis
 	glLineWidth(8.0f);
 	
 	glBegin(GL_LINES);
