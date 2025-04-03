@@ -1,0 +1,114 @@
+30 OpenGL Assignments (Black Background)  
+Windows FFP in C
+
+Basic Drawing
+1. Single Point  
+   - Yellow point at the center  
+   - Large size (glPointSize())  
+   
+2. Thick Horizontal Line  
+   - Red line passing through the center  
+   - Thickness = 8 (glLineWidth())  
+
+3. Thick Vertical Line  
+   - Green line passing through the center  
+   - Same thickness as horizontal (8)  
+
+4. Minor X-Axis Grid  
+   - Based on Assignment 2  
+   - 40 minor lines (20 above, 20 below)  
+   - Blue, equally spaced, normal thickness = 2  
+
+5. Minor Y-Axis Grid  
+   - Based on Assignment 3  
+   - 40 minor lines (20 left, 20 right)  
+   - Blue, equally spaced, normal thickness = 2  
+
+6. Graph Paper  
+   - Combines Assignments 2, 3, 4, 5  
+   - Every 5th line has thickness = 4  
+
+ Shapes on Graph Paper
+7. Non-Filled Triangle  
+   - Yellow borders  
+   - Thickness = main axis  
+
+8. Non-Filled Square  
+   - Yellow borders  
+   - Thickness = main axis  
+
+9. Non-Filled Circle  
+   - Yellow borders  
+   - Thickness = main axis  
+   - Using P = GL_POINTS or L = GL_LINE_LOOP  
+
+10. Combined Shapes on Key Press  
+   - G = Graph Paper  
+   - T = Triangle  
+   - S = Square  
+   - C = Circle  
+
+ Special Drawings
+11. Kundali (Horoscope Design)  
+   - On black background  
+
+12. Concentric Triangles (10)  
+   - Multi-colored  
+
+13. Concentric Squares (10)  
+   - Multi-colored  
+
+14. Concentric Circles (10)  
+   - Multi-colored  
+
+ Harry Potter Theme
+15. Static Deathly Hallows  
+   - White, yellow, orange  
+
+16. Dynamic Deathly Hallows  
+   - Triangle (rotates, left bottom)  
+   - Circle (rotates, right bottom)  
+   - Line (static, from top)  
+   - 10 rotations  
+
+ Advanced Viewport & Projections
+17. Multi-Viewport Assignment  
+   - Depth template  
+   - Viewports:  
+     - Full window, left bottom, right bottom, right top, left top  
+     - Left side, right side, top, bottom, center  
+   - Key press: 0 to 9  
+
+18. Orthographic Triangle  
+   - Using Matrix  
+
+19. gluLookAt Triangle  
+   - Color pyramid at center  
+   - Cube revolving around it  
+
+ Patterns & Text Rendering
+20. Patterns Assignment  
+   - Using Graph Paper  
+
+21. Static "BHARAT"  
+   - Gradient color  
+
+22. Dynamic "BHARAT"  
+   - Background song  
+
+ CUDA & OpenCL Demos
+23. CUDA Device Properties  
+
+24. CUDA Hello World  
+
+25. CUDA Addition  
+
+26. CUDA Multiplication  
+
+27. OpenCL Device Properties  
+
+28. OpenCL Hello World  
+
+29. OpenCL Addition  
+
+30. OpenCL Multiplication
