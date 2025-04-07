@@ -1,4 +1,7 @@
-// Perspective
+/*
+Robotic Arm
+
+*/
 
 #define UNICODE
 
@@ -33,12 +36,15 @@ FILE *gpFile = NULL;
 BOOL gbActiveWindow = FALSE;  // active window variable
 BOOL gbEscKeyPressed = FALSE; // exit key press related
 
-// Rotation angles
-float angleTriangle = 0.0f;
-
 // OpenGL related global variables
 HDC ghdc = NULL;
 HGLRC ghrc = NULL;
+
+// Robotic Arm related variables
+int shoulder = 0;
+int elbow = 0;
+GLUquadric *quadric = NULL;
+
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -227,7 +233,32 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
                 gbFullScreen = FALSE;
             }
             break;
-
+		
+		case 'S':
+			
+			shoulder = (shoulder + 3) % 360;
+			
+		break;
+		
+		case 's':
+			
+			shoulder = (shoulder - 3) % 360;
+		
+		break;
+		
+		case 'E':
+        
+			elbow = (elbow + 3) % 360;
+		
+		break;
+		
+		case 'e':
+           
+		   elbow = (elbow - 3) % 360;
+		
+		break;
+		
+		
         default:
             break;
         }
@@ -286,7 +317,6 @@ void toggleFullscreen(void)
 int initialize(void)
 {
 	// function declarations
-	
     PIXELFORMATDESCRIPTOR pfd;
     int iPixelFormatIndex = 0;
 
@@ -353,6 +383,9 @@ int initialize(void)
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	
+	// Initialize Quadric
+	quadric = gluNewQuadric();
+	
 	// warmup resize
 	RECT rect;
 	if (GetClientRect(hwnd, &rect)) {
@@ -367,7 +400,8 @@ int initialize(void)
 
 void resize(int width, int height)
 {
-    // Adjust height
+	
+	// Adjust height
     if (height <= 0)
     {
         height = 1;
@@ -405,34 +439,73 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	// Translate Triangle backwards by z
-	glTranslatef(0.0f, 0.0f, -4.0f);
+	// Common for arm and forearm
 	
-	// Rotate
-	glRotatef(angleTriangle, 0.0f, 1.0f, 0.0f);
+	// Fill front and back of polygon
+	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 	
-    // Triangle Drawing Code
-    glBegin(GL_TRIANGLES);
+	// Do basic translation
+	// go behind by 12
+	glTranslatef(0.5f, 0.5f, -12.0f);
+	
+	// push this matrix into matrix stack
+	glPushMatrix();
+	
+	// Code for ARM
+	// Z axis rotation
+	glRotatef((GLfloat) shoulder, 0.0f, 0.0f, 1.0f);
+	
+	// translate to x
+	glTranslatef(1.0f, 0.0f, 0.0f);
+	
+	// we have to come here again
+	glPushMatrix();
+	
+	// scale along x and y and z
+	glScalef(2.1f, 0.6f, 1.0f);
+	
+	// brown
+	glColor3f(0.5f, 0.35f, 0.05f);
+	
+	gluSphere(quadric, 0.5f, 10, 10);
+	
+	// go back
+	glPopMatrix();
 
-    glVertex3f(0.0f, 1.0f, 0.0f);
-
-    glVertex3f(1.0f, -1.0f, 0.0f);
-
-    glVertex3f(-1.0f, -1.0f, 0.0f);
-
-    glEnd();
-
+	// Code for Forearm
+	// go ahead on x axis
+	glTranslatef(1.0f, 0.0f, 0.0f);
+	
+	// Z axis rotation
+	glRotatef((GLfloat) elbow, 0.0f, 0.0f, 1.0f);
+	
+	// go ahead on x axis
+	glTranslatef(1.0f, 0.0f, 0.0f);
+	
+	// we have to come here again
+	glPushMatrix();
+	
+	// scale along x and y and z
+	glScalef(2.1f, 0.6f, 1.0f);
+	
+	// brown
+	glColor3f(0.5f, 0.35f, 0.05f);
+	
+	gluSphere(quadric, 0.5f, 10, 10);
+	
+	// go back
+	glPopMatrix();
+	
+	// common to both
+	glPopMatrix();
+	
     // swap the buffers
     SwapBuffers(ghdc);
 }
 
 void update(void)
 {
-	angleTriangle = angleTriangle + 0.2f;
-	if(angleTriangle >= 360.0f)
-	{
-		angleTriangle -= 360.0f;
-	}
+
 }
 
 void uninitialize(void)
@@ -441,7 +514,13 @@ void uninitialize(void)
     
 
     // code
-
+	
+	if(quadric)
+	{
+		gluDeleteQuadric(quadric);	
+		quadric = NULL;
+		
+	}
     // if fullscreen then restore to normal
     if (gbFullScreen == TRUE)
     {
