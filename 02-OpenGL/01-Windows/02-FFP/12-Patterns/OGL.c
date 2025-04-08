@@ -402,7 +402,7 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(0.0f, 0.0f, -3.0f); // Move camera back by 2 units
+	glTranslatef(0.0f, 0.0f, -1.5f); // Move camera back by 2 units
 
 	// Square
 	glLineWidth(2.0f);
@@ -411,52 +411,231 @@ void display(void)
 	
 	// 6 rectanges
 	// top left
-	// 1st Rectangle
-	glBegin(GL_LINE_LOOP);
-	
-	glVertex3f(0.4f, 0.2f, 0.0f); // Top-left
-    glVertex3f(0.4f, -0.2f, 0.0f); // Bottom-left
-    glVertex3f(0.9f, -0.2f, 0.0f); // Bottom-right
-    glVertex3f(0.9f, 0.2f, 0.0f); // Top-right
-	
-	glEnd();
-	
-	glBegin(GL_LINES);
-	
-	glVertex3f(0.55f, 0.2f, 0.0f);
-	glVertex3f(0.55f, -0.2f, 0.0f);
-	
-	glVertex3f(0.75f, 0.2f, 0.0f);
-	glVertex3f(0.75f, -0.2f, 0.0f);
-	
-	glVertex3f(0.4f, 0.06f, 0.0f);
-	glVertex3f(0.9f, 0.06f, 0.0f);
-	
-	glVertex3f(0.4f, -0.1f, 0.0f);
-	glVertex3f(0.9f, -0.1f, 0.0f);
-	
-	glEnd();
-	
-	// 2nd Rectangle
+	// left top Rectangle
 	glPointSize(4.0f);
 	
 	glBegin(GL_POINTS);
 	
+	//glVertex3f(-0.9f, 0.2f, 0.0f);
 	
 	for(float i = 0.0f; i <= 0.3f; i += 0.1f)
 	{
-		for(float j = -1.5f; j < -1.1f; j += 0.1f)
+		for(float j = -0.9f; j < -0.5f; j += 0.1f)
 		{
 			glVertex3f(j, i, 0.0f);
 		}
 	
 	}
 	
+	glEnd();
+	
+	// right top box
+	// Outer rectangle (box)
+	glBegin(GL_LINE_LOOP);
+	glVertex3f(0.5f, 0.3f, 0.0f);  // Top-left
+	glVertex3f(0.5f, 0.0f, 0.0f); // Bottom-left
+	glVertex3f(0.8f, 0.0f, 0.0f); // Bottom-right
+	glVertex3f(0.8f, 0.3f, 0.0f);   // Top-right
+	glEnd();
+
+	// Inner lines (2 vertical, 2 horizontal)
+	glBegin(GL_LINES);
+	// Vertical line 1 (left)
+	glVertex3f(0.6f, 0.3f, 0.0f);  // Top
+	glVertex3f(0.6f, 0.0f, 0.0f); // Bottom
+
+	// Vertical line 2 (right)
+	glVertex3f(0.7f, 0.3f, 0.0f);  // Top
+	glVertex3f(0.7f, 0.0f, 0.0f); // Bottom
+
+	// Horizontal line 1 (top)
+	glVertex3f(0.5f, 0.2f, 0.0f);  // Left
+	glVertex3f(0.8f, 0.2f, 0.0f);  // Right
+
+	// Horizontal line 2 (bottom)
+	glVertex3f(0.5f, 0.1f, 0.0f);  // Left
+	glVertex3f(0.8f, 0.1f, 0.0f);  // Right
+	glEnd();
+	
+	// middle box
+	// Outer rectangle (box)
+	glBegin(GL_LINE_LOOP);
+	glVertex3f(-0.2f, 0.3f, 0.0f);  // Top-left
+	glVertex3f(-0.2f, 0.0f, 0.0f); // Bottom-left
+	//glVertex3f(0.1f, 0.0f, 0.0f); // Bottom-right
+	glVertex3f(0.1f, 0.3f, 0.0f);   // Top-right
+	glEnd();
+
+	// Inner lines (2 vertical, 2 horizontal)
+	glBegin(GL_LINES);
+	// Vertical line 1 (left)
+	glVertex3f(-0.1f, 0.3f, 0.0f);  // Top
+	glVertex3f(-0.1f, 0.0f, 0.0f); // Bottom
+
+	// Vertical line 2 (right)
+	glVertex3f(-0.0f, 0.3f, 0.0f);  // Top
+	glVertex3f(-0.0f, 0.0f, 0.0f); // Bottom
+
+	// Horizontal line 1 (top)
+	glVertex3f(-0.2f, 0.2f, 0.0f);  // Left
+	glVertex3f(0.1f, 0.2f, 0.0f);  // Right
+
+	// Horizontal line 2 (bottom)
+	glVertex3f(-0.2f, 0.1f, 0.0f);  // Left
+	glVertex3f(0.1f, 0.1f, 0.0f);  // Right
+	
+	// Diagonal Lines
+	glVertex3f(-0.2f, 0.2f, 0.0f);  // Left
+	glVertex3f(-0.1f, 0.3f, 0.0f);  // Right
+	
+	glVertex3f(-0.2f, 0.1f, 0.0f);  // Left
+	glVertex3f(0.0f, 0.3f, 0.0f);  // Right
+	
+	glVertex3f(-0.1f, 0.0f, 0.0f);  // Left
+	glVertex3f(0.1f, 0.2f, 0.0f);  // Right
+	
+	glVertex3f(0.0f, 0.0f, 0.0f);  // Left
+	glVertex3f(0.1f, 0.1f, 0.0f);  // Right
+	
+	glEnd();
+	
+	// left bottom box
+	// Outer rectangle (box)
+	glBegin(GL_LINE_LOOP);
+	glVertex3f(-0.9f, -0.2f, 0.0f);  // Top-left
+	glVertex3f(-0.9f, -0.5f, 0.0f); // Bottom-left
+	glVertex3f(-0.6f, -0.5f, 0.0f); // Bottom-right
+	glVertex3f(-0.6f, -0.2f, 0.0f);   // Top-right
+	glEnd();
+
+	// Inner lines (2 vertical, 2 horizontal)
+	glBegin(GL_LINES);
+	// Vertical line 1 (left)
+	glVertex3f(-0.8f, -0.2f, 0.0f);  // Top
+	glVertex3f(-0.8f, -0.5f, 0.0f); // Bottom
+
+	// Vertical line 2 (right)
+	glVertex3f(-0.7f, -0.2f, 0.0f);  // Top
+	glVertex3f(-0.7f, -0.5f, 0.0f); // Bottom
+
+	// Horizontal line 1 (top)
+	glVertex3f(-0.9f, -0.3f, 0.0f);  // Left
+	glVertex3f(-0.6f, -0.3f, 0.0f);  // Right
+
+	// Horizontal line 2 (bottom)
+	glVertex3f(-0.9f, -0.4f, 0.0f);  // Left
+	glVertex3f(-0.6f, -0.4f, 0.0f);  // Right
+	
+	// Diagonal Lines
+	glVertex3f(-0.9f, -0.3f, 0.0f);  // Left
+	glVertex3f(-0.8f, -0.2f, 0.0f);  // Right
+	
+	glVertex3f(-0.9f, -0.4f, 0.0f);  // Left
+	glVertex3f(-0.7f, -0.2f, 0.0f);  // Right
+	
+	glVertex3f(-0.9f, -0.5f, 0.0f);  // Left
+	glVertex3f(-0.6f, -0.2f, 0.0f);  // Right
+	
+	glVertex3f(-0.8f, -0.5f, 0.0f);  // Left
+	glVertex3f(-0.6f, -0.3f, 0.0f);  // Right
+	
+	glVertex3f(-0.7f, -0.5f, 0.0f);  // Left
+	glVertex3f(-0.6f, -0.4f, 0.0f);  // Right
+	
+	glEnd();
+	
+	// middle bottom box
+	// Outer rectangle (box)
+	glBegin(GL_LINE_LOOP);
+	glVertex3f(-0.2f, -0.2f, 0.0f);  // Top-left
+	glVertex3f(-0.2f, -0.5f, 0.0f); // Bottom-left
+	glVertex3f(0.1f, -0.5f, 0.0f); // Bottom-right
+	glVertex3f(0.1f, -0.2f, 0.0f);   // Top-right
+	glEnd();
+
+	// Inner lines (2 vertical, 2 horizontal)
+	glBegin(GL_LINES);
+	
+	// Diagonal Lines
+	glVertex3f(-0.2f, -0.2f, 0.0f);  // Left
+	glVertex3f(0.1f, -0.5f, 0.0f);  // Right
+	
+	glVertex3f(-0.2f, -0.2f, 0.0f);  // Left
+	glVertex3f(0.0f, -0.5f, 0.0f);  // Right
+	
+	glVertex3f(-0.2f, -0.2f, 0.0f);  // Left
+	glVertex3f(-0.1f, -0.5f, 0.0f);  // Right
+	
+	glVertex3f(-0.2f, -0.2f, 0.0f);  // Left
+	glVertex3f(0.1f, -0.4f, 0.0f);  // Right
+	
+	glVertex3f(-0.2f, -0.2f, 0.0f);  // Left
+	glVertex3f(0.1f, -0.3f, 0.0f);  // Right
 	
 	
 	glEnd();
 	
-    // swap the buffers
+	// bottom right box
+	
+	glBegin(GL_QUADS);
+	
+	// red
+	glColor3f(1.0f, 0.0f, 0.0f);
+	
+	glVertex3f(0.5f, -0.2f, 0.0f);	// Top-left
+	glVertex3f(0.5f, -0.5f, 0.0f); // Bottom-left
+	glVertex3f(0.6f, -0.5f, 0.0f); // Bottom-right
+	glVertex3f(0.6f, -0.2f, 0.0f);   // Top-right
+	
+	// green
+	glColor3f(0.0f, 1.0f, 0.0f);
+	
+	glVertex3f(0.6f, -0.2f, 0.0f);	// Top-left
+	glVertex3f(0.6f, -0.5f, 0.0f); // Bottom-left
+	glVertex3f(0.7f, -0.5f, 0.0f); // Bottom-right
+	glVertex3f(0.7f, -0.2f, 0.0f);   // Top-right
+	
+	// blue
+	glColor3f(0.0f, 0.0f, 1.0f);
+	
+	glVertex3f(0.7f, -0.2f, 0.0f);	// Top-left
+	glVertex3f(0.7f, -0.5f, 0.0f); // Bottom-left
+	glVertex3f(0.8f, -0.5f, 0.0f); // Bottom-right
+	glVertex3f(0.8f, -0.2f, 0.0f);   // Top-right
+	
+	glEnd();
+	
+	// Outer rectangle (box)
+	glBegin(GL_LINE_LOOP);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	
+	glVertex3f(0.5f, -0.2f, 0.0f);  // Top-left
+	glVertex3f(0.5f, -0.5f, 0.0f); // Bottom-left
+	glVertex3f(0.8f, -0.5f, 0.0f); // Bottom-right
+	glVertex3f(0.8f, -0.2f, 0.0f);   // Top-right
+	glEnd();
+
+	// Inner lines (2 vertical, 2 horizontal)
+	glBegin(GL_LINES);
+	// Vertical line 1 (left)
+	glVertex3f(0.6f, -0.2f, 0.0f);  // Top
+	glVertex3f(0.6f, -0.5f, 0.0f); // Bottom
+
+	// Vertical line 2 (right)
+	glVertex3f(0.7f, -0.2f, 0.0f);  // Top
+	glVertex3f(0.7f, -0.5f, 0.0f); // Bottom
+
+	// Horizontal line 1 (top)
+	glVertex3f(0.5f, -0.3f, 0.0f);  // Left
+	glVertex3f(0.8f, -0.3f, 0.0f);  // Right
+
+	// Horizontal line 2 (bottom)
+	glVertex3f(0.5f, -0.4f, 0.0f);  // Left
+	glVertex3f(0.8f, -0.4f, 0.0f);  // Right
+	glEnd();
+	
+	
+	// swap the buffers
     SwapBuffers(ghdc);
 }
 
