@@ -441,73 +441,64 @@ void resize(int width, int height)
 
 void display(void)
 {
-    // Clear opengl buffers
+    // code
+    // clear openGL buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	
-	// Set Matrix to Model View Mode
-	// view and model transformation
-	// model view duality
-	glMatrixMode(GL_MODELVIEW);
-	
-	// Set it to identity matrix
-	glLoadIdentity();
-	
-	// Do view transformation
-	gluLookAt(0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
-	
-	// Save above transformation in model view matrix stack
-	// Pushes CTM
-	glPushMatrix();
-	
-	// adjust the polls of sphere of sun
-	// rotate z axis by 90
-	// because in opengl z is horizontal
-	glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
-	
-	// Set Sun's Polygon Properties
-	// Fill front and back of polygon
-	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-	
-	// Make Sun Yellow
-	glColor3f(1.0f, 1.0f, 0.0f);
-	
-	// Draw Sphere
-	// quadric, radius, sub-division/tesselation of x, ... of y
-	gluSphere(quadric, 0.75f, 30, 30);
-	
-	glPopMatrix();
-	
-	// Code for earth
-	
-	// Again save this state
-	glPushMatrix();
-	
-	// Let the earth allow to revolve around the sun
-	// rotate along y axis
-	glRotatef((GLfloat) year, 0.0f, 1.0f, 0.0f);
-		
-	// Keep earth at some distance from the sun
-	glTranslatef(1.5f, 0.0f, 0.0f);
-	
-	// Let the earth spin/rotate around itself
-	// rotate along x axis
-	glRotatef((GLfloat) date, 1.0f, 0.0f, 0.0f);
-	
-	// Set Earth Polygon Properties
-	// lines on front and back of polygon
-	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-	
-	// Make Earth Bluiesh
-	glColor3f(0.4f, 0.7f, 1.0f);
-	
-	// Draw Sphere of earth
-	// quadric, radius, sub-division/tesselation of x, ... of y
-	gluSphere(quadric, 0.20f, 20, 20);
-	
-	// go back to the origin
-	glPopMatrix();
-	
-    // swap the buffers
+
+    //Set matrix to model view mode
+    glMatrixMode(GL_MODELVIEW);
+
+    // set to identity matrix
+    glLoadIdentity();
+
+    // do view transformation 
+    gluLookAt(0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+
+    // code for sun
+
+    // Save above transformation into model view matrix stack
+    glPushMatrix(); // itha CTM push kela, aata aplya kade hatat ek matrix aahe jo aapan modify karu and stack var saved ek matrix aahe jyachya kade aapan return jau shakto
+
+    // adjust the poles of the sphere of sun
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);  // as the poles are aligned in z-axis that too horizontal..using right hand rule we can see thumb as x-axis and hence we are rotating by x-axis
+
+    // set sun's polygon property 
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+
+    // make sun yellow
+    glColor3f(1.0f, 1.0f, 0.0f);
+
+    gluSphere(quadric, 0.75f, 30, 30); // glBegin and glEnd is inside this function
+
+    // after drawing sphere we need to go back to the original to draw earth hence restore the matrix 
+    glPopMatrix();
+
+    // code for earth
+    // again save this matrix to let us comeback again 
+    glPushMatrix();
+
+    // let the earth allow to revovle around the sun 
+    glRotatef((GLfloat)year, 0.0f, 1.0f, 0.0f);
+
+    glTranslatef(1.5f, 0.0f, 0.0f);
+
+    // adjust the pole of sphere of earth
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+
+    // let the earth spin/rotate around itself
+    glRotatef((GLfloat)date, 0.0f, 0.0f, 1.0f);
+
+    // set earths polygon property
+    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+
+    glColor3f(0.4f, 0.7f, 1.0f);
+
+    gluSphere(quadric, 0.2f, 20, 20);
+
+    // to go back to origin 
+    glPopMatrix();
+
+    // Swap buffers
     SwapBuffers(ghdc);
 }
 
