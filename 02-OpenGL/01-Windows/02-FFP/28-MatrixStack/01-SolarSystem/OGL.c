@@ -460,7 +460,7 @@ void display(void)
 	glPushMatrix();
 	
 	// adjust the polls of sphere of sun
-	// rotate x axis by 90
+	// rotate z axis by 90
 	// because in opengl z is horizontal
 	glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
 	
@@ -490,8 +490,8 @@ void display(void)
 	glTranslatef(1.5f, 0.0f, 0.0f);
 	
 	// Let the earth spin/rotate around itself
-	// rotate along z axis
-	glRotatef((GLfloat) date, 0.0f, 0.0f, 1.0f);
+	// rotate along x axis
+	glRotatef((GLfloat) date, 1.0f, 0.0f, 0.0f);
 	
 	// Set Earth Polygon Properties
 	// lines on front and back of polygon
@@ -513,11 +513,7 @@ void display(void)
 
 void update(void)
 {
-	angleTriangle = angleTriangle + 0.2f;
-	if(angleTriangle >= 360.0f)
-	{
-		angleTriangle -= 360.0f;
-	}
+	
 }
 
 void uninitialize(void)
