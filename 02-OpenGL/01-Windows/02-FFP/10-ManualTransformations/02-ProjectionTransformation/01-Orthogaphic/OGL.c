@@ -1,8 +1,7 @@
-// We need to implement Orthographic Projection on White Triangle using Manual Transformations as done earlier for Model View Matrix
+// Fullscreen window
+// ortho cuboidal volume
 
 #define UNICODE
-#define _USE_MATH_DEFINES 1
-// turn on _USE_MATH_DEFINES to use M_PI
 
 // Std Header Files
 #include <windows.h>
@@ -10,15 +9,11 @@
 #include <stdlib.h>
 // OpenGL Header Files
 #include <gl/GL.h>
-#include <gl/GLU.h>
-#include <math.h>
-
 // Custom Header Files
 #include "OGL.h"
 
 // OpenGL related libraries
 #pragma comment(lib, "opengl32.lib")
-#pragma comment(lib, "glu32.lib")
 
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
@@ -36,20 +31,12 @@ FILE *gpFile = NULL;
 BOOL gbActiveWindow = FALSE;  // active window variable
 BOOL gbEscKeyPressed = FALSE; // exit key press related
 
-// Rotation angles
-float angleCube = 0.0f;
-
 // OpenGL related global variables
 HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
 // Matrices
 float identityMatrix[16];
-float translationMatrix[16];					
-float scaleMatrix[16];
-float rotationMatrix_X[16];
-float rotationMatrix_Y[16];
-float rotationMatrix_Z[16];
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -313,7 +300,6 @@ int initialize(void)
     pfd.cGreenBits = 8;
     pfd.cBlueBits = 8;
     pfd.cAlphaBits = 8;
-	pfd.cDepthBits = 32;	// 24 in mobile
 
     // Get DC
     ghdc = GetDC(hwnd);
@@ -351,15 +337,7 @@ int initialize(void)
         fprintf(gpFile, "wglMakeCurrent Failed \n");
         return (-5);
     }
-	
-	// Depth Related Code
-	glShadeModel(GL_SMOOTH);		// Smooth rendering
-	glClearDepth(1.0f);			// 
-	glEnable(GL_DEPTH_TEST);	//
-	glDepthFunc(GL_LEQUAL);		// 
-	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);	// Nicest appreance for coorection
-	
-	
+
     // OpenGL code starts
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -381,228 +359,97 @@ int initialize(void)
 	identityMatrix[13] = 0.0f;
 	identityMatrix[14] = 0.0f;
 	identityMatrix[15] = 1.0f;
-							
-	translationMatrix[0] = 1.0f;
-	translationMatrix[1] = 0.0f;
-	translationMatrix[2] = 0.0f;
-	translationMatrix[3] = 0.0f;
-	translationMatrix[4] = 0.0f;
-	translationMatrix[5] = 1.0f;
-	translationMatrix[6] = 0.0f;
-	translationMatrix[7] = 0.0f;
-	translationMatrix[8] = 0.0f;
-	translationMatrix[9] = 0.0f;
-	translationMatrix[10] = 1.0f;
-	translationMatrix[11] = 0.0f;
-	translationMatrix[12] = 0.0f;
-	translationMatrix[13] = 0.0f;
-	translationMatrix[14] = -5.0f;
-	translationMatrix[15] = 1.0f;
-	
-	scaleMatrix[0] = 1.0f;
-	scaleMatrix[1] = 0.0f;
-	scaleMatrix[2] = 0.0f;
-	scaleMatrix[3] = 0.0f;
-	scaleMatrix[4] = 0.0f;
-	scaleMatrix[5] = 1.0f;
-	scaleMatrix[6] = 0.0f;
-	scaleMatrix[7] = 0.0f;
-	scaleMatrix[8] = 0.0f;
-	scaleMatrix[9] = 0.0f;
-	scaleMatrix[10] = 1.0f;
-	scaleMatrix[11] = 0.0f;
-	scaleMatrix[12] = 0.0f;
-	scaleMatrix[13] = 0.0f;
-	scaleMatrix[14] = 0.0f;
-	scaleMatrix[15] = 1.0f;
 	
 	// warmup resize
-	RECT rect;
-	if (GetClientRect(hwnd, &rect)) {
-		int width = rect.right - rect.left;
-		int height = rect.bottom - rect.top;
-		// Use width and height as needed
-		resize(width, height);
-	}
+	resize(WIN_WIDTH, WIN_HEIGHT);
 	
     return (0); 
 }
 
 void resize(int width, int height)
 {
-    // Adjust height
-    if (height <= 0)
+    // Define orthographic projection parameters
+    GLfloat left = 0.0f;
+    GLfloat right = 0.0f;
+    GLfloat top = 0.0f;
+    GLfloat bottom = 0.0f;
+    GLfloat near = 0.1f; // Near clipping plane
+    GLfloat far = 100.0f; // Far clipping plane
+    GLfloat aspectRatio = 1.0f;
+
+     // Ensure both width and height are not zero to avoid division by zero
+    if (width <= 0) width = 1;
+    if (height <= 0) height = 1;
+	
+    // Set the viewport dimensions
+    glViewport(0, 0, (GLsizei)width, (GLsizei)height);
+
+    // Set the matrix mode to projection
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+
+    // Calculate aspect ratio and adjust orthographic projection bounds
+    if (width <= height)
     {
-        height = 1;
+        aspectRatio = ((GLfloat)height / (GLfloat)width);
+        left = -100.0f;
+        right = 100.0f;
+        bottom = (-100.0f * aspectRatio);
+        top = (100.0f * aspectRatio);
+    }
+    else
+    {
+        aspectRatio = ((GLfloat)width / (GLfloat)height);
+        left = (-100.0f * aspectRatio);
+        right = (100.0f * aspectRatio);
+        bottom = -100.0f;
+        top = 100.0f;
     }
 
-    // Set the viewport
-	// viewport transformation
-    glViewport(0, 0, (GLsizei)width, (GLsizei)height);
-	
-	// Set Matrix Projection Mode
-	glMatrixMode(GL_PROJECTION);
-	
-	// Set to Identity Matrix
-	glLoadIdentity();
-	
-	// Do prespective Projection
-	// Projection transformation
-	gluPerspective(45.0f, 	// FOV-Y = field of view
-					(GLfloat)width/ (GLfloat)height, 	// aspect ration
-					0.1f,	// near
-					100.0f);	// far
-	
+    // Create and apply the orthographic projection matrix
+    GLfloat orthoMatrix[16] = { 
+        2.0f / (right - left), 0, 0, 0,
+        0, 2.0f / (top - bottom), 0, 0,
+        0, 0, -2.0f / (far - near), 0,
+        -(right + left) / (right - left), -(top + bottom) / (top - bottom), -(far + near) / (far - near), 1 
+    };
+
+    glMultMatrixf(orthoMatrix);
+
+    // Switch back to modelview matrix mode
+    glMatrixMode(GL_MODELVIEW);
 }
 
 void display(void)
 {
-	// variable Declarations
-	float angle = 0.0f;
-	
-	angle = angleCube * M_PI/180; 
-	
     // Clear opengl buffers
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	
+    glClear(GL_COLOR_BUFFER_BIT);
+
 	// Set Matrix to Model View Mode
-	// view and model transformation
-	// model view duality
 	glMatrixMode(GL_MODELVIEW);
 	
 	// Set it to identity matrix
 	//glLoadIdentity();
 	glLoadMatrixf(identityMatrix);
 	
-	// Translate Triangle backwards by z
-	//glTranslatef(0.0f, 0.0f, -5.0f);
-	glMultMatrixf(translationMatrix);
-	
-	// Scale
-	// glScalef(1.0f, 1.0f, 1.0f);
-	glMultMatrixf(scaleMatrix);
-	
-	// Rotate
-	//glRotatef(angleCube, 1.0f, 1.0f, 1.0f);
-	
-	rotationMatrix_X[0] = 1.0f;
-	rotationMatrix_X[1] = 0.0f;
-	rotationMatrix_X[2] = 0.0f;
-	rotationMatrix_X[3] = 0.0f;
-	rotationMatrix_X[4] = 0.0f;
-	rotationMatrix_X[5] = cos(angle);
-	rotationMatrix_X[6] = sin(angle);
-	rotationMatrix_X[7] = 0.0f;
-	rotationMatrix_X[8] = 0.0f;
-	rotationMatrix_X[9] = -sin(angle);
-	rotationMatrix_X[10] = cos(angle);
-	rotationMatrix_X[11] = 0.0f;
-	rotationMatrix_X[12] = 0.0f;
-	rotationMatrix_X[13] = 0.0f;
-	rotationMatrix_X[14] = 0.0f;
-	rotationMatrix_X[15] = 1.0f;
-	
-	glMultMatrixf(rotationMatrix_X);
-	
-	rotationMatrix_Y[0] = cos(angle);
-	rotationMatrix_Y[1] = 0.0f;
-	rotationMatrix_Y[2] = -sin(angle);
-	rotationMatrix_Y[3] = 0.0f;
-	rotationMatrix_Y[4] = 0.0f;
-	rotationMatrix_Y[5] = 1.0f;
-	rotationMatrix_Y[6] = 0.0f;
-	rotationMatrix_Y[7] = 0.0f;
-	rotationMatrix_Y[8] = sin(angle);
-	rotationMatrix_Y[9] = 0.0f;
-	rotationMatrix_Y[10] = cos(angle);
-	rotationMatrix_Y[11] = 0.0f;
-	rotationMatrix_Y[12] = 0.0f;
-	rotationMatrix_Y[13] = 0.0f;
-	rotationMatrix_Y[14] = 0.0f;
-	rotationMatrix_Y[15] = 1.0f;
-	
-	glMultMatrixf(rotationMatrix_Y);
-	
-	rotationMatrix_Z[0] = cos(angle);
-	rotationMatrix_Z[1] = sin(angle);
-	rotationMatrix_Z[2] = 0.0f;
-	rotationMatrix_Z[3] = 0.0f;
-	rotationMatrix_Z[4] = -sin(angle);
-	rotationMatrix_Z[5] = cos(angle);
-	rotationMatrix_Z[6] = 0.0f;
-	rotationMatrix_Z[7] = 0.0f;
-	rotationMatrix_Z[8] = 0.0f;
-	rotationMatrix_Z[9] = 0.0f;
-	rotationMatrix_Z[10] = 1.0f;
-	rotationMatrix_Z[11] = 0.0f;
-	rotationMatrix_Z[12] = 0.0f;
-	rotationMatrix_Z[13] = 0.0f;
-	rotationMatrix_Z[14] = 0.0f;
-	rotationMatrix_Z[15] = 1.0f;
-	
-	glMultMatrixf(rotationMatrix_Z);
-	
-    // Rectangle Drawing Code
-    glBegin(GL_QUADS);
-	
-	// Front Face
-	// all z positive
-	glColor3f(1.0f, 0.0f, 0.0f);	// red
-    glVertex3f(1.0f, 1.0f, 1.0f);	// Right Top
-	glVertex3f(-1.0f, 1.0f, 1.0f);	// Left Top
-    glVertex3f(-1.0f, -1.0f, 1.0f);	// Left Bottom
-    glVertex3f(1.0f, -1.0f, 1.0f);	// Right Bottom
+    // Triangle Drawing Code
+    glBegin(GL_TRIANGLES);
 
-	// Right Face
-	glColor3f(0.0f, 1.0f, 0.0f);	// blue
-    glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back
-	glVertex3f(1.0f, 1.0f, 1.0f);	// Left Top Front
-    glVertex3f(1.0f, -1.0f, 1.0f);	// Left Bottom Front
-    glVertex3f(1.0f, -1.0f, -1.0f);	// Right Bottom	Back
+    glVertex3f(0.0f, 50.0f, 0.0f);
 
-	// Back Face
-	// all z negative
-	glColor3f(0.0f, 0.0f, 1.0f);	// green
-    glVertex3f(-1.0f, 1.0f, -1.0f);	// Right Top Back
-	glVertex3f(1.0f, 1.0f, -1.0f);	// Left Top Front
-    glVertex3f(1.0f, -1.0f, -1.0f);	// Left Bottom Front
-    glVertex3f(-1.0f, -1.0f, -1.0f);	// Right Bottom	Back
-	
-	// Left Face
-	glColor3f(0.0f, 1.0f, 1.0f);	// cyan
-    glVertex3f(-1.0f, 1.0f, 1.0f);	// Right Top Back
-	glVertex3f(-1.0f, 1.0f, -1.0f);	// Left Top Front
-    glVertex3f(-1.0f, -1.0f, -1.0f);	// Left Bottom Front
-    glVertex3f(-1.0f, -1.0f, 1.0f);	// Right Bottom	Back
+    glVertex3f(50.0f, -50.0f, 0.0f);
 
-	// Top Face
-	glColor3f(1.0f, 0.0f, 1.0f);	// magenta
-    glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back
-	glVertex3f(-1.0f, 1.0f, -1.0f);	// Left Top Back
-    glVertex3f(-1.0f, 1.0f, 1.0f);	// Left Bottom Front
-    glVertex3f(1.0f, 1.0f, 1.0f);	// Right Bottom	Front
-
-	// Bottom Face
-	glColor3f(1.0f, 1.0f, 0.0f);	// yellow
-    glVertex3f(1.0f, -1.0f, -1.0f);	// Right Top Back
-	glVertex3f(-1.0f, -1.0f, -1.0f);	// Left Top Front
-    glVertex3f(-1.0f, -1.0f, 1.0f);	// Left Bottom Front
-    glVertex3f(1.0f, -1.0f, 1.0f);	// Right Bottom	Back
-
+    glVertex3f(-50.0f, -50.0f, 0.0f);
 
     glEnd();
-	
+
     // swap the buffers
     SwapBuffers(ghdc);
 }
 
 void update(void)
 {
-	angleCube = angleCube + 0.05f;
-	if(angleCube >= 360.0f)
-	{
-		angleCube -= 360.0f;
-	}
+
 }
 
 void uninitialize(void)
