@@ -40,6 +40,10 @@ BOOL gbEscKeyPressed = FALSE; // exit key press related
 HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
+// rotate
+float angleTriangle = 0.0f;
+float angleCircle = 0.0f;
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
     // local funtions
@@ -393,6 +397,7 @@ void resize(int width, int height)
 	
 }
 
+// rotate = first translate then rotate
 void display(void)
 {
 	// Triangle vertices (A, B, C)
@@ -429,6 +434,8 @@ void display(void)
 	
 	glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
 	
+	glRotatef(angleTriangle, 0.0f, 1.0f, 0.0f);
+	
 	glLineWidth(2.0f);
 	glColor3f(1.0f, 1.0f, 1.0f);
 		
@@ -447,6 +454,10 @@ void display(void)
 		
 	glEnd();
 	
+	//glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
+	
+	//glRotatef(angleCircle, 0.0f, 1.0f, 0.0f);
+	
 	drawCircle(Ix, Iy, radius);
 
     // swap the buffers
@@ -455,7 +466,17 @@ void display(void)
 
 void update(void)
 {
+	angleTriangle += 0.04f;
+	if(angleTriangle >= 360.0f)
+	{
+		angleTriangle -= 360.0f;
+	}
 	
+	angleCircle += 0.04f;
+	if(angleCircle >= 360.0f)
+	{
+		angleCircle -= 360.0f;
+	}
 }
 
 void drawCircle(GLfloat x, GLfloat y, GLfloat radius) {

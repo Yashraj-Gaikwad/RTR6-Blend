@@ -476,11 +476,11 @@ void display(void)
 
     // Use gluLookAt() to set the camera view
     glLoadIdentity();
-	gluLookAt(cameraX, 0.0f, cameraZ - 5.0f, // Camera position
+	gluLookAt(0.0f, 0.0f, 12.0f, // Camera position
                   0.0f, 0.0f, 0.0f,          // Look at the pyramid
                   0.0f, 1.0f, 0.0f);           // Up vector
 	
-	//glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
+	glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
 	
 	// Translate rectangle backwards by z
 	glTranslatef(-1.0f, 0.0f, -5.0f);
@@ -549,7 +549,7 @@ void display(void)
 
 void update(void)
 {
-	angleCube = angleCube + 0.01f;
+	angleCube = angleCube + 0.05f;
 	if(angleCube >= 360.0f)
 	{
 		angleCube -= 360.0f;
