@@ -244,6 +244,12 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
             {
                 gbCircleKeyPressed = FALSE;
             }
+			
+			if (gbGraphKeyPressed == FALSE)
+            {
+                gbGraphKeyPressed = TRUE;
+            }
+            
             break;
 		
 		case 'S':
@@ -256,6 +262,12 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
             {
                 gbSquareKeyPressed = FALSE;
             }
+			
+			if (gbGraphKeyPressed == FALSE)
+            {
+                gbGraphKeyPressed = TRUE;
+            }
+            
             break;
 		
 		case 'T':
@@ -268,6 +280,12 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
             {
                 gbTriangleKeyPressed = FALSE;
             }
+			
+			if (gbGraphKeyPressed == FALSE)
+            {
+                gbGraphKeyPressed = TRUE;
+            }
+           
             break;
 		
 		case 'G':
