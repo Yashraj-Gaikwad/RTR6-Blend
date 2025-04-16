@@ -43,6 +43,8 @@ HGLRC ghrc = NULL;
 // rotate
 float angleTriangle = 0.0f;
 float angleCircle = 0.0f;
+float animateLine = 0.0f;
+float yLinePosition = 1.0f;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -432,10 +434,15 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
+	// 1st move and spin triangle from left bottom
+	// 2nd move and spin triangle from right bottom
+	// 3rd move line from top
+	
 	glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
 	
 	glRotatef(angleTriangle, 0.0f, 1.0f, 0.0f);
 	
+	// Triangle
 	glLineWidth(2.0f);
 	glColor3f(1.0f, 1.0f, 1.0f);
 		
@@ -446,7 +453,15 @@ void display(void)
 	glVertex2f(Cx, Cy); // Vertex C
 	
 	glEnd();
-
+	
+	//glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
+	
+	//glRotatef(angleCircle, 0.0f, 1.0f, 0.0f);
+	
+	// Circle
+	drawCircle(Ix, Iy, radius);
+	
+	// Line
 	glBegin(GL_LINES);
 	
 	glVertex3f(0.0f, 0.2f, 0.0f);
@@ -454,19 +469,13 @@ void display(void)
 		
 	glEnd();
 	
-	//glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
-	
-	//glRotatef(angleCircle, 0.0f, 1.0f, 0.0f);
-	
-	drawCircle(Ix, Iy, radius);
-
     // swap the buffers
     SwapBuffers(ghdc);
 }
 
 void update(void)
 {
-	angleTriangle += 0.04f;
+	angleTriangle += 0.1f;
 	if(angleTriangle >= 360.0f)
 	{
 		angleTriangle -= 360.0f;
@@ -476,6 +485,12 @@ void update(void)
 	if(angleCircle >= 360.0f)
 	{
 		angleCircle -= 360.0f;
+	}
+	
+	animateLine -= 0.02f;
+	if(animateLine < 0.0f)
+	{
+		animateLine = 0.0f;
 	}
 }
 

@@ -396,8 +396,8 @@ void resize(int width, int height)
     // Define perspective projection parameters
     GLfloat fov = 45.0f; // Field of view in degrees
     GLfloat aspectRatio = ((GLfloat)width / (GLfloat)height);
-    GLfloat near = 0.1f; // Near clipping plane
-    GLfloat far = 100.0f; // Far clipping plane
+    //GLfloat near = 0.1f; // Near clipping plane
+    //GLfloat far = 100.0f; // Far clipping plane
 
     // Convert FOV to radians
     GLfloat fovRad = fov * 3.14159f / 180.0f;
@@ -407,10 +407,10 @@ void resize(int width, int height)
 
     // Create perspective projection matrix
     GLfloat perspectiveMatrix[16] = {
-        f / aspectRatio, 0, 0, 0,
+        (f / aspectRatio), 0, 0, 0,
         0, f, 0, 0,
-        0, 0, (far + near) / (near - far), -1,
-        0, 0, (2 * far * near) / (near - far), 0
+        0, 0, ((far + near) / (near - far)), -1,
+        0, 0, ((2 * far * near) / (near - far)), 0
     };
 
     // Apply the perspective projection matrix

@@ -38,6 +38,15 @@ HGLRC ghrc = NULL;
 // Matrices
 float identityMatrix[16];
 
+//GLfloat near = -1.0f;
+//GLfloat far = 1.0f;
+GLfloat left = -1.5f;
+GLfloat right = 1.5f;
+GLfloat bottom = -1.5f;
+GLfloat top = 1.5f;
+GLfloat aspect = 0.0f;
+GLfloat orthoMatrix[16];
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
     // local funtions
@@ -368,56 +377,65 @@ int initialize(void)
 
 void resize(int width, int height)
 {
-    // Define orthographic projection parameters
-    GLfloat left = 0.0f;
-    GLfloat right = 0.0f;
-    GLfloat top = 0.0f;
-    GLfloat bottom = 0.0f;
-    GLfloat near = 0.1f; // Near clipping plane
-    GLfloat far = 100.0f; // Far clipping plane
-    GLfloat aspectRatio = 1.0f;
+    // Avoid division by zero
+    if (width <= 0)
+	{
+		width = 1;
+	}
+		
+    if (height <= 0) 
+	{
+		height = 1;
+	}
 
-     // Ensure both width and height are not zero to avoid division by zero
-    if (width <= 0) width = 1;
-    if (height <= 0) height = 1;
-	
-    // Set the viewport dimensions
+    // Set viewport
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
 
-    // Set the matrix mode to projection
+    // Set projection matrix
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
 
-    // Calculate aspect ratio and adjust orthographic projection bounds
-    if (width <= height)
-    {
-        aspectRatio = ((GLfloat)height / (GLfloat)width);
-        left = -100.0f;
-        right = 100.0f;
-        bottom = (-100.0f * aspectRatio);
-        top = (100.0f * aspectRatio);
-    }
-    else
-    {
-        aspectRatio = ((GLfloat)width / (GLfloat)height);
-        left = (-100.0f * aspectRatio);
-        right = (100.0f * aspectRatio);
-        bottom = -100.0f;
-        top = 100.0f;
+    aspect = ((GLfloat)width / (GLfloat)height);
+   
+    if (width <= height) {
+        left = -1.0f;
+        right = 1.0f;
+        bottom = -1.0f / aspect;
+        top = 1.0f / aspect;
+    } else {
+        left = -1.0f * aspect;
+        right = 1.0f * aspect;
+        bottom = -1.0f;
+        top = 1.0f;
     }
 
-    // Create and apply the orthographic projection matrix
-    GLfloat orthoMatrix[16] = { 
-        2.0f / (right - left), 0, 0, 0,
-        0, 2.0f / (top - bottom), 0, 0,
-        0, 0, -2.0f / (far - near), 0,
-        -(right + left) / (right - left), -(top + bottom) / (top - bottom), -(far + near) / (far - near), 1 
-    };
+    // Construct orthographic projection matrix
+    orthoMatrix[0] = 2.0f / (right - left);
+    orthoMatrix[1] = 0.0f;
+    orthoMatrix[2] = 0.0f;
+    orthoMatrix[3] = 0.0f;
 
-    glMultMatrixf(orthoMatrix);
+    orthoMatrix[4] = 0.0f;
+    orthoMatrix[5] = 2.0f / (top - bottom);
+    orthoMatrix[6] = 0.0f;
+    orthoMatrix[7] = 0.0f;
 
-    // Switch back to modelview matrix mode
+    orthoMatrix[8] = 0.0f;
+    orthoMatrix[9] = 0.0f;
+    orthoMatrix[10] = ((-2.0f) / (far - near));
+    orthoMatrix[11] = 0.0f;
+
+    orthoMatrix[12] = -(right + left) / (right - left);
+    orthoMatrix[13] = -(top + bottom) / (top - bottom);
+    orthoMatrix[14] = -((far + near) / (far - near));
+    orthoMatrix[15] = 1.0f;
+
+    // Load the orthographic matrix directly
+    glLoadMatrixf(orthoMatrix);
+
+    // Switch to modelview matrix and reset it
     glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
 }
 
 void display(void)
