@@ -469,13 +469,7 @@ int initialize(void)
     glClearColor(0.0f, 0.0f, 1.0f, 1.0f);
 	
 	// warmup resize
-	RECT rect;
-	if (GetClientRect(hwnd, &rect)) {
-		int width = rect.right - rect.left;
-		int height = rect.bottom - rect.top;
-		// Use width and height as needed
-		resize(width, height);
-	}
+	resize(WIN_WIDTH, WIN_HEIGHT);
 	
     return (0); 
 }

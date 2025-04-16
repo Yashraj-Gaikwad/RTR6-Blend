@@ -433,9 +433,6 @@ void resize(int width, int height)
     // Load the orthographic matrix directly
     glLoadMatrixf(orthoMatrix);
 
-    // Switch to modelview matrix and reset it
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
 }
 
 void display(void)

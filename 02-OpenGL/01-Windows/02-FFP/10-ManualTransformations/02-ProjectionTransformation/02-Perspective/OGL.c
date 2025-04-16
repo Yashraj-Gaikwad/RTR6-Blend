@@ -39,6 +39,7 @@ HGLRC ghrc = NULL;
 
 // Matrices
 float identityMatrix[16];
+GLfloat perspectiveMatrix[16];
 
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
@@ -365,13 +366,7 @@ int initialize(void)
 	
 	
 	// warmup resize
-	RECT rect;
-	if (GetClientRect(hwnd, &rect)) {
-		int width = rect.right - rect.left;
-		int height = rect.bottom - rect.top;
-		// Use width and height as needed
-		resize(width, height);
-	}
+	resize(WIN_WIDTH, WIN_HEIGHT);
 	
     return (0); 
 }
@@ -406,12 +401,23 @@ void resize(int width, int height)
     GLfloat f = 1.0f / tan(fovRad / 2.0f);
 
     // Create perspective projection matrix
-    GLfloat perspectiveMatrix[16] = {
-        (f / aspectRatio), 0, 0, 0,
-        0, f, 0, 0,
-        0, 0, ((far + near) / (near - far)), -1,
-        0, 0, ((2 * far * near) / (near - far)), 0
-    };
+    
+     perspectiveMatrix[0] = (f / aspectRatio);
+	 perspectiveMatrix[1] = 0;
+	 perspectiveMatrix[2] = 	0;
+	 perspectiveMatrix[3] = 	0;
+     perspectiveMatrix[4] =     0;
+	 perspectiveMatrix[5] = 	f;
+	 perspectiveMatrix[6] = 	0;
+	 perspectiveMatrix[7] = 	0;
+     perspectiveMatrix[8] =  	0;
+	 perspectiveMatrix[9] = 	0;
+	 perspectiveMatrix[10] = ((far + near) / (near - far));
+	 perspectiveMatrix[11] = 	-1;
+     perspectiveMatrix[12] =     0;
+	 perspectiveMatrix[13] = 	 0; 
+	 perspectiveMatrix[14] = ((2 * far * near) / (near - far));
+	 perspectiveMatrix[15] = 	 0;
 
     // Apply the perspective projection matrix
     glMultMatrixf(perspectiveMatrix);
