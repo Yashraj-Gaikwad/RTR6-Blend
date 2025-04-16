@@ -38,7 +38,7 @@ HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
 // Matrices
-float identityMatrix[16];
+GLfloat identityMatrix[16];
 GLfloat perspectiveMatrix[16];
 
 
@@ -386,38 +386,42 @@ void resize(int width, int height)
     glMatrixMode(GL_PROJECTION);
 
     // Set it to identity matrix
-    glLoadIdentity();
+    glLoadMatrixf(identityMatrix);
 
     // Define perspective projection parameters
     GLfloat fov = 45.0f; // Field of view in degrees
     GLfloat aspectRatio = ((GLfloat)width / (GLfloat)height);
-    //GLfloat near = 0.1f; // Near clipping plane
-    //GLfloat far = 100.0f; // Far clipping plane
+    GLfloat near_Y = 0.1f; // near_Y clipping plane
+    GLfloat far_Y = 100.0f; // far_Y clipping plane
+	GLfloat left = -100.0f;
+	GLfloat right = 100.0f;
+	GLfloat bottom = -100.0f;
+	GLfloat top = 100.0f;
 
     // Convert FOV to radians
     GLfloat fovRad = fov * 3.14159f / 180.0f;
 
     // Calculate cotangent of half FOV
-    GLfloat f = 1.0f / tan(fovRad / 2.0f);
+    GLfloat halfFov = 1.0f / tan(fovRad / 2.0f);
 
     // Create perspective projection matrix
     
-     perspectiveMatrix[0] = (f / aspectRatio);
-	 perspectiveMatrix[1] = 0;
-	 perspectiveMatrix[2] = 	0;
-	 perspectiveMatrix[3] = 	0;
-     perspectiveMatrix[4] =     0;
-	 perspectiveMatrix[5] = 	f;
-	 perspectiveMatrix[6] = 	0;
-	 perspectiveMatrix[7] = 	0;
-     perspectiveMatrix[8] =  	0;
-	 perspectiveMatrix[9] = 	0;
-	 perspectiveMatrix[10] = ((far + near) / (near - far));
-	 perspectiveMatrix[11] = 	-1;
-     perspectiveMatrix[12] =     0;
-	 perspectiveMatrix[13] = 	 0; 
-	 perspectiveMatrix[14] = ((2 * far * near) / (near - far));
-	 perspectiveMatrix[15] = 	 0;
+     perspectiveMatrix[0] = ((2.0f * near_Y) / right - left);
+	 perspectiveMatrix[1] = 0.0f;
+	 perspectiveMatrix[2] = 	0.0f;
+	 perspectiveMatrix[3] = 	0.0f;
+     perspectiveMatrix[4] =     0.0f;
+	 perspectiveMatrix[5] = ((2.0f * near_Y) / top - bottom);
+	 perspectiveMatrix[6] = 	0.0f;
+	 perspectiveMatrix[7] = 	0.0f;
+     perspectiveMatrix[8] = (right + left / right - left);
+	 perspectiveMatrix[9] = (top + bottom / top - bottom);
+	 perspectiveMatrix[10] = -((far_Y + near_Y) / (far_Y - near_Y));
+	 perspectiveMatrix[11] = 	-1.0f;
+     perspectiveMatrix[12] =     0.0f;
+	 perspectiveMatrix[13] = 	 0.0f; 
+	 perspectiveMatrix[14] = -((2.0f * far_Y * near_Y) / (far_Y - near_Y));
+	 perspectiveMatrix[15] = 	 0.0f;
 
     // Apply the perspective projection matrix
     glMultMatrixf(perspectiveMatrix);

@@ -470,9 +470,9 @@ void display(void)
 	glLoadIdentity();
 	
 	// Calculate camera position for circular motion around Y-axis
-    float radius = 12.0f;
-    float cameraX = radius * sin(angleCube);
-    float cameraZ = radius * cos(angleCube);
+    //float radius = 12.0f;
+    //float cameraX = radius * sin(angleCube);
+    //float cameraZ = radius * cos(angleCube);
 
     // Use gluLookAt() to set the camera view
     glLoadIdentity();

@@ -364,6 +364,11 @@ void resize(int width, int height)
         height = 1;
     }
 
+	if (width <= 0)
+    {
+        width = 1;
+    }
+
     // Set the viewport
 	// viewport transformation
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
@@ -376,7 +381,7 @@ void resize(int width, int height)
 	
 	// Do prespective Projection
 	// Projection transformation
-	gluPerspective(45.0f, 	// FOV-Y = field of view
+	gluPerspective(50.0f, 	// FOV-Y = field of view
 					(GLfloat)width/ (GLfloat)height, 	// aspect ration
 					0.1f,	// near
 					100.0f);	// far

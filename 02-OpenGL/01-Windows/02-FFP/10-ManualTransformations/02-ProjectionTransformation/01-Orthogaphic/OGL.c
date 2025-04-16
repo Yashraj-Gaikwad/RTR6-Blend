@@ -36,14 +36,14 @@ HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
 // Matrices
-float identityMatrix[16];
+GLfloat identityMatrix[16];
 
-//GLfloat near = -1.0f;
-//GLfloat far = 1.0f;
-GLfloat left = -1.5f;
-GLfloat right = 1.5f;
-GLfloat bottom = -1.5f;
-GLfloat top = 1.5f;
+GLfloat near_Y = -100.0f;
+GLfloat far_Y = 100.0f;
+GLfloat left = -100.0f;
+GLfloat right = 100.0f;
+GLfloat bottom = -100.0f;
+GLfloat top = 100.0f;
 GLfloat aspect = 0.0f;
 GLfloat orthoMatrix[16];
 
@@ -397,37 +397,25 @@ void resize(int width, int height)
 
     aspect = ((GLfloat)width / (GLfloat)height);
    
-    if (width <= height) {
-        left = -1.0f;
-        right = 1.0f;
-        bottom = -1.0f / aspect;
-        top = 1.0f / aspect;
-    } else {
-        left = -1.0f * aspect;
-        right = 1.0f * aspect;
-        bottom = -1.0f;
-        top = 1.0f;
-    }
-
     // Construct orthographic projection matrix
-    orthoMatrix[0] = 2.0f / (right - left);
+    orthoMatrix[0] = ((2.0f) / (right - left));
     orthoMatrix[1] = 0.0f;
     orthoMatrix[2] = 0.0f;
     orthoMatrix[3] = 0.0f;
 
     orthoMatrix[4] = 0.0f;
-    orthoMatrix[5] = 2.0f / (top - bottom);
+    orthoMatrix[5] = (2.0f / (top - bottom));
     orthoMatrix[6] = 0.0f;
     orthoMatrix[7] = 0.0f;
 
     orthoMatrix[8] = 0.0f;
     orthoMatrix[9] = 0.0f;
-    orthoMatrix[10] = ((-2.0f) / (far - near));
+    orthoMatrix[10] = ((-2.0f) / (far_Y - near_Y));
     orthoMatrix[11] = 0.0f;
 
-    orthoMatrix[12] = -(right + left) / (right - left);
-    orthoMatrix[13] = -(top + bottom) / (top - bottom);
-    orthoMatrix[14] = -((far + near) / (far - near));
+    orthoMatrix[12] = -((right + left) / (right - left));
+    orthoMatrix[13] = -((top + bottom) / (top - bottom));
+    orthoMatrix[14] = -((far_Y + near_Y) / (far_Y - near_Y));
     orthoMatrix[15] = 1.0f;
 
     // Load the orthographic matrix directly
