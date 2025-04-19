@@ -43,6 +43,7 @@ HGLRC ghrc = NULL;
 // Robotic Arm related variables
 int shoulder = 0;
 int elbow = 0;
+int palm = 0;
 GLUquadric *quadric = NULL;
 
 
@@ -255,6 +256,18 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 		case 'e':
            
 		   elbow = (elbow - 3) % 360;
+		
+		break;
+		
+		case 'P':
+        
+			palm = (palm + 3) % 360;
+		
+		break;
+		
+		case 'p':
+           
+		   palm = (palm - 3) % 360;
 		
 		break;
 		
@@ -496,7 +509,92 @@ void display(void)
 	// go back
 	glPopMatrix();
 	
-	// common to both
+	// Code for Palm
+	// go ahead on x axis
+	glTranslatef(1.5f, 0.0f, 0.0f);
+	
+	// Z axis rotation
+	glRotatef((GLfloat) palm, 0.0f, 0.0f, 1.0f);
+	
+	// go ahead on x axis
+	//glTranslatef(1.0f, 0.0f, 0.0f);
+	
+	// we have to come here again
+	glPushMatrix();
+	
+	// scale along x and y and z
+	glScalef(2.0f, 1.0f, 1.0f);
+	
+	// brown
+	glColor3f(0.5f, 0.35f, 0.05f);
+	
+	gluSphere(quadric, 0.3f, 10, 10);
+	
+	// go back
+	glPopMatrix();
+	
+	// Code for Fingers
+	// thumb
+	// go ahead on x axis
+	glTranslatef(0.6f, 0.2f, 0.0f);
+	
+	// scale along x and y and z
+	glScalef(1.0f, 0.5f, 1.0f);
+	
+	// brown
+	glColor3f(0.5f, 0.35f, 0.05f);
+	
+	gluSphere(quadric, 0.15f, 10, 10);
+	
+	// 2nd finger index
+	glTranslatef(0.1f, -0.3f, 0.0f);
+	
+	// scale along x and y and z
+	glScalef(1.0f, 0.6f, 1.0f);
+	
+	// brown
+	glColor3f(0.5f, 0.35f, 0.05f);
+	
+	gluSphere(quadric, 0.2f, 10, 10);
+	
+	// 3rd finger middle
+	glTranslatef(0.1f, -0.5f, 0.0f);
+	
+	// scale along x and y and z
+	glScalef(1.0f, 0.7f, 1.0f);
+	
+	// brown
+	glColor3f(0.5f, 0.35f, 0.05f);
+	
+	gluSphere(quadric, 0.2f, 10, 10);
+	
+	// 4th finger 
+	glTranslatef(-0.1f, -0.7f, 0.0f);
+	
+	// scale along x and y and z
+	glScalef(1.0f, 0.5f, 1.0f);
+	
+	// brown
+	glColor3f(0.5f, 0.35f, 0.05f);
+	
+	gluSphere(quadric, 0.2f, 10, 10);
+	
+	// 5th finger pinky
+	glTranslatef(-0.2f, -1.0f, 0.0f);
+	
+	// scale along x and y and z
+	glScalef(1.0f, 0.5f, 1.0f);
+	
+	// brown
+	glColor3f(0.5f, 0.35f, 0.05f);
+	
+	gluSphere(quadric, 0.2f, 10, 10);
+	
+	
+	// go back
+	glPopMatrix();
+	
+	// go back
 	glPopMatrix();
 	
     // swap the buffers

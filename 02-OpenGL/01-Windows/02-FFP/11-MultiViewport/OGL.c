@@ -37,6 +37,8 @@ BOOL gbEscKeyPressed = FALSE; // exit key press related
 HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
+int width, height;
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
     // local funtions
@@ -169,7 +171,6 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     // local variables declarations
 	RECT rect;
-	int width, height;
 	
     // code
     switch (message)
@@ -235,7 +236,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 				width = (rect.right - rect.left)/2;
 				height = (rect.bottom - rect.top)/2;
 				
-				resize(width, height);
+				//resize(width, height);
 				glViewport(0, 0, width, height); // Adjust viewport position
 			}
 				
@@ -308,10 +309,10 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 			if (GetClientRect(hwnd, &rect)) 
 			{
 				width = (rect.right - rect.left)/2;
-				height = (rect.bottom - rect.top);
+				height = (rect.bottom - rect.top)/2;
 				
 				resize(width, height);
-				glViewport(0, 0, width, height); // Adjust viewport position
+				glViewport(0, height/2, width, height); // Adjust viewport position
 			}
 		break;
 		
@@ -320,10 +321,10 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 			if (GetClientRect(hwnd, &rect)) 
 			{
 				width = (rect.right)*1.5;
-				height = (rect.bottom);
+				height = (rect.bottom)/2;
 				
 				resize(width, height);
-				glViewport(0, 0, width, height); // Adjust viewport position
+				glViewport(0, height/2, width, height); // Adjust viewport position
 			}
 		break;
 		

@@ -54,8 +54,11 @@ HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
 // Solar system related variables
-int year = 0;
-int date = 0;
+int Earthyear = 0;
+int Earthdate = 0;
+int Moonyear = 0;
+int Moondate = 0;
+
 GLUquadric *quadric = NULL;
 
 
@@ -66,7 +69,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
     void display(void);
     void uninitialize(void);
     void toggleFullscreen(void);
-    void update(void);
+    void upEarthdate(void);
 	void resize(int, int);
 
     // local variables
@@ -170,7 +173,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
                 else
                 {
                     display();
-                    update();
+                    upEarthdate();
                 }
             }
         }
@@ -249,28 +252,51 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 		
 		case 'D':
 			
-			date = (date + 6) % 360;
+			Earthdate = (Earthdate + 6) % 360;
 			
 		break;
 		
 		case 'd':
 			
-			date = (date - 6) % 360;
+			Earthdate = (Earthdate - 6) % 360;
 		
 		break;
 		
 		case 'Y':
         
-			year = (year + 3) % 360;
+			Earthyear = (Earthyear + 3) % 360;
 		
 		break;
 		
 		case 'y':
            
-		   year = (year - 3) % 360;
+		   Earthyear = (Earthyear - 3) % 360;
 		
 		break;
 		
+		case 'M':
+			
+			Moondate = (Moondate + 5) % 360;
+			
+		break;
+		
+		case 'm':
+			
+			Moondate = (Moondate - 5) % 360;
+		
+		break;
+		
+		case 'N':
+        
+			Moonyear = (Moonyear + 2) % 360;
+		
+		break;
+		
+		case 'n':
+           
+		   Moonyear = (Moonyear - 2) % 360;
+		
+		break;
 		
         default:
             break;
@@ -478,7 +504,7 @@ void display(void)
     glPushMatrix();
 
     // let the earth allow to revovle around the sun 
-    glRotatef((GLfloat)year, 0.0f, 1.0f, 0.0f);
+    glRotatef((GLfloat)Earthyear, 0.0f, 1.0f, 0.0f);
 
     glTranslatef(1.5f, 0.0f, 0.0f);
 
@@ -486,23 +512,44 @@ void display(void)
     glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
 
     // let the earth spin/rotate around itself
-    glRotatef((GLfloat)date, 0.0f, 0.0f, 1.0f);
+    glRotatef((GLfloat)Earthdate, 0.0f, 0.0f, 1.0f);
 
     // set earths polygon property
-    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
     glColor3f(0.4f, 0.7f, 1.0f);
 
     gluSphere(quadric, 0.2f, 20, 20);
+	
+	// MOON
+    // let the earth allow to revovle around the sun 
+    glRotatef((GLfloat)Moonyear, 0.0f, 0.0f, 1.0f);
+
+    glTranslatef(0.5f, 0.0f, 0.0f);
+
+    // adjust the pole of sphere of earth
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+
+    // let the earth spin/rotate around itself
+    glRotatef((GLfloat)Moondate, 0.0f, 0.0f, 1.0f);
+
+    // set earths polygon property
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+
+    // Pale grayish-white color for the moon
+	glColor3f(0.9f, 0.9f, 0.85f);
+
+    gluSphere(quadric, 0.1f, 20, 20);
 
     // to go back to origin 
     glPopMatrix();
+	
 
     // Swap buffers
     SwapBuffers(ghdc);
 }
 
-void update(void)
+void upEarthdate(void)
 {
 	
 }

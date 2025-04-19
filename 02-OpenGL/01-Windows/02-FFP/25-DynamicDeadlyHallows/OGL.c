@@ -43,8 +43,15 @@ HGLRC ghrc = NULL;
 // rotate
 float angleTriangle = 0.0f;
 float angleCircle = 0.0f;
-float animateLine = 0.0f;
-float yLinePosition = 1.0f;
+
+// animate from top
+float animateLine = 1.0f;
+// animate from left bottom
+float animateTriangle_X = -1.0f;
+float animateTriangle_Y = -1.0f;
+// animate from right bottom
+float animateCircle_X = 1.0f;
+float animateCircle_Y = -1.0f;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -435,12 +442,16 @@ void display(void)
 	glLoadIdentity();
 	
 	// 1st move and spin triangle from left bottom
-	// 2nd move and spin triangle from right bottom
+	// 2nd move and spin circle from right bottom
 	// 3rd move line from top
 	
+	// Animate Triangle
+	glLoadIdentity();
 	glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
 	
 	glRotatef(angleTriangle, 0.0f, 1.0f, 0.0f);
+	
+	glTranslatef(animateTriangle_X, animateTriangle_Y, 0.0f);
 	
 	// Triangle
 	glLineWidth(2.0f);
@@ -448,18 +459,27 @@ void display(void)
 		
 	glBegin(GL_LINE_LOOP); // Use GL_LINE_LOOP for a hollow outline
 
-	glVertex2f(Ax, Ay); // Vertex A
-	glVertex2f(Bx, By); // Vertex B
-	glVertex2f(Cx, Cy); // Vertex C
+	glVertex3f(Ax, Ay, 0.0f); // Vertex A
+	glVertex3f(Bx, By, 0.0f); // Vertex B
+	glVertex3f(Cx, Cy, 0.0f); // Vertex C
 	
 	glEnd();
 	
+	// Animate Circle
+	glLoadIdentity();
+	
 	//glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
 	
-	//glRotatef(angleCircle, 0.0f, 1.0f, 0.0f);
+	glRotatef(angleCircle, 0.0f, 1.0f, 0.0f);
+	
+	glTranslatef(animateCircle_X, animateCircle_Y, 0.0f);
 	
 	// Circle
 	drawCircle(Ix, Iy, radius);
+	
+	// Animate Line
+	glLoadIdentity();
+	glTranslatef(0.0f, 0.0f, animateLine);
 	
 	// Line
 	glBegin(GL_LINES);
@@ -487,10 +507,34 @@ void update(void)
 		angleCircle -= 360.0f;
 	}
 	
-	animateLine -= 0.02f;
-	if(animateLine < 0.0f)
+	animateLine += 0.01f;
+	//if(animateLine <= 0.0f)
 	{
 		animateLine = 0.0f;
+	}
+	
+	animateTriangle_X += 0.01f;
+	if(animateTriangle_X >= 0.0f)
+	{
+		animateTriangle_X = 0.0f;
+	}
+	
+	animateTriangle_Y += 0.01f;
+	if(animateTriangle_Y >= 0.0f)
+	{
+		animateTriangle_Y = 0.0f;
+	}
+	
+	animateCircle_X -= 0.01f;
+	if(animateCircle_X <= 0.0f)
+	{
+		animateCircle_X = 0.0f;
+	}
+	
+	animateCircle_Y += 0.01f;
+	if(animateCircle_Y >= 0.0f)
+	{
+		animateCircle_Y = 0.0f;
 	}
 }
 

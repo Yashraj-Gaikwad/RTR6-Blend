@@ -1,0 +1,36 @@
+Here are **10 simple emojis you can draw in OpenGL 2D** using basic shapes like circles, ellipses, and lines. These are ideal for practice or small projects and can be implemented using `GL_LINE_LOOP`, `GL_POLYGON`, and similar OpenGL primitives[3][1]:
+
+- **Smiley Face**  
+  Yellow circle for the face, two black dots for eyes, and an arc for a smiling mouth.
+
+- **Sad Face**  
+  Yellow circle, two black dots for eyes, and a downward arc for a sad mouth.
+
+- **Winking Face**  
+  Yellow circle, one open eye (dot), one closed eye (short line), and a smiling mouth.
+
+- **Surprised Face**  
+  Yellow circle, two wide eyes (larger dots or circles), and an "O"-shaped mouth (small circle).
+
+- **Heart Eyes**  
+  Yellow circle, two red hearts for eyes (drawn with polygons or triangles), and a smiling mouth.
+
+- **Cool Face**  
+  Yellow circle, black rectangle or two lines for sunglasses, and a smiling mouth.
+
+- **Angry Face**  
+  Red or orange circle, two slanted lines for angry eyebrows, dots for eyes, and a frowning mouth.
+
+- **Crying Face**  
+  Yellow circle, dots for eyes, a sad mouth, and blue ellipses or lines for tears.
+
+- **Blushing Face**  
+  Yellow circle, dots for eyes, smiling mouth, and two pink ellipses for cheeks.
+
+- **Star Eyes**  
+  Yellow circle, two stars for eyes (drawn with polygons), and a big smiling mouth.
+
+---
+
+**Tip:**  
+Each emoji can be constructed using combinations of circles (for faces and eyes), ellipses (for cheeks/tears), lines (for mouths and eyebrows), and polygons (for hearts or stars). You can refer to [this example source code](https://github.com/RUHANI77/computer-graphics/blob/main/emoji1.cpp) for inspiration and implementation details[3].
