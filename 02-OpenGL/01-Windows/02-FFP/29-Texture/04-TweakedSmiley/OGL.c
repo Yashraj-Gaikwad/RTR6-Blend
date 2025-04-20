@@ -211,22 +211,22 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
             break;
 		
 		// key1
-        case VK_NUMPAD1:
+        case '1':
 			SmileyKeyPressed = 1;
 		break;
 		
 		// key2
-		case VK_NUMPAD2:
+		case '2':
 			SmileyKeyPressed = 2;
 		break;
 		
 		// key3
-		case VK_NUMPAD3:
+		case '3':
 			SmileyKeyPressed = 3;
 		break;
 		
 		// key4
-		case VK_NUMPAD4:
+		case '4':
 			SmileyKeyPressed = 4;
 		break;
 				
@@ -245,33 +245,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
             toggleFullscreen();
 			gbFullScreen = !gbFullScreen;
             break;
-		
-		case '1':
-			
-			SmileyKeyPressed = 1;
-			
-		break;
-		
-		case '2':
-			
-			SmileyKeyPressed = 2;
-			
-		break;
-		
-		case '3':
-			
-			SmileyKeyPressed = 3;
-			
-		break;
-		
-		case '4':
-			
-			SmileyKeyPressed = 4;
-			
-		break;
 				
         default:
-			SmileyKeyPressed = -1;			
+		
         break;
         
 		}
