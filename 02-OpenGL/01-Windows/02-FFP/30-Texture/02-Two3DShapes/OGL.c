@@ -376,7 +376,6 @@ int initialize(void)
 	// Enable Texturing
 	glEnable(GL_TEXTURE_2D);
 	
-	
 	// warmup resize
 	RECT rect;
 	if (GetClientRect(hwnd, &rect)) {
@@ -402,6 +401,7 @@ BOOL LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
 	// GetModuleHandle to get hInstance
 	// 0, 0 = width, height = default
 	// DIB = device independent bitmap
+	// win32 api
 	hBitmap = (HBITMAP)LoadImage(GetModuleHandle(NULL), imageResourceId, IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
 	
 	if(hBitmap)
@@ -409,6 +409,7 @@ BOOL LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
 		bResult = TRUE;
 		
 		// Get bitmap struct from loaded bitmap image
+		// win32 api
 		GetObject(hBitmap, sizeof(BITMAP), &bmp);
 		
 		// Generate opengl texture object
@@ -417,7 +418,7 @@ BOOL LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
 		// Bind to the new structure
 		glBindTexture(GL_TEXTURE_2D, *texture);
 		
-		// Unpack the image into memory for faster loading
+		// Unpack the image into memory for faster loading, rgba
 		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 		
 		// Mipmapping
@@ -427,14 +428,16 @@ BOOL LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
 		// MIN - minification when object is far
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 		
-		// Combination of two functions
+		// Combination of two functions = glTexImage2D, glGenerateMipMap
 		// GLenum target, GLint components, GLint width, GLint height, GLenum format, GLenum type, const void *data
+		// BGR - flip image
 		gluBuild2DMipmaps(GL_TEXTURE_2D, 3, bmp.bmWidth, bmp.bmHeight, GL_BGR_EXT, GL_UNSIGNED_BYTE, bmp.bmBits);
 		
 		// Unbind
 		glBindTexture(GL_TEXTURE_2D, 0);
 		
 		// Delete Object
+		// win32 api
 		DeleteObject(hBitmap);
 		
 		hBitmap = NULL;

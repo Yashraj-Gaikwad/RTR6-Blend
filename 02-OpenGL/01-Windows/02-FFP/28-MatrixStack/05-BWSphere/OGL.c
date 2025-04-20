@@ -1,4 +1,17 @@
-// Perspective
+/*
+Solar System
+Earth Sun
+revolution
+key press and animation
+
+Y - earth around sun y - in opposide direction
+
+D - earth rotates d - in opposide direction
+
+Y + D =  both
+
+SPHERE
+*/
 
 #define UNICODE
 
@@ -39,6 +52,12 @@ float angleTriangle = 0.0f;
 // OpenGL related global variables
 HDC ghdc = NULL;
 HGLRC ghrc = NULL;
+
+// Solar system related variables
+int year = 0;
+int date = 0;
+GLUquadric *quadric = NULL;
+
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -227,7 +246,32 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
                 gbFullScreen = FALSE;
             }
             break;
-
+		
+		case 'D':
+			
+			date = (date + 6) % 360;
+			
+		break;
+		
+		case 'd':
+			
+			date = (date - 6) % 360;
+		
+		break;
+		
+		case 'Y':
+        
+			year = (year + 3) % 360;
+		
+		break;
+		
+		case 'y':
+           
+		   year = (year - 3) % 360;
+		
+		break;
+		
+		
         default:
             break;
         }
@@ -286,7 +330,6 @@ void toggleFullscreen(void)
 int initialize(void)
 {
 	// function declarations
-	
     PIXELFORMATDESCRIPTOR pfd;
     int iPixelFormatIndex = 0;
 
@@ -353,6 +396,9 @@ int initialize(void)
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	
+	// Initialize Quadric
+	quadric = gluNewQuadric();
+	
 	// warmup resize
 	RECT rect;
 	if (GetClientRect(hwnd, &rect)) {
@@ -367,7 +413,8 @@ int initialize(void)
 
 void resize(int width, int height)
 {
-    // Adjust height
+	
+	// Adjust height
     if (height <= 0)
     {
         height = 1;
@@ -394,45 +441,37 @@ void resize(int width, int height)
 
 void display(void)
 {
-    // Clear opengl buffers
+    // code
+    // clear openGL buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	
-	// Set Matrix to Model View Mode
-	// view and model transformation
-	// model view duality
-	glMatrixMode(GL_MODELVIEW);
-	
-	// Set it to identity matrix
-	glLoadIdentity();
+
+    //Set matrix to model view mode
+    glMatrixMode(GL_MODELVIEW);
+
+    // set to identity matrix
+    glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, 0.0f, -4.0f);
+	glTranslatef(0.0f, 0.0f, -3.0f);
 	
-	// Rotate
-	glRotatef(angleTriangle, 0.0f, 1.0f, 0.0f);
-	
-    // Triangle Drawing Code
-    glBegin(GL_TRIANGLES);
+    // adjust the poles of the sphere of sun
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);  // as the poles are aligned in z-axis that too horizontal..using right hand rule we can see thumb as x-axis and hence we are rotating by x-axis
 
-    glVertex3f(0.0f, 1.0f, 0.0f);
+    // set sun's polygon property 
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
-    glVertex3f(1.0f, -1.0f, 0.0f);
+    // make sun white
+    glColor3f(1.0f, 1.0f, 1.0f);
 
-    glVertex3f(-1.0f, -1.0f, 0.0f);
+    gluSphere(quadric, 0.75f, 30, 30); // glBegin and glEnd is inside this function
 
-    glEnd();
-
-    // swap the buffers
+    // Swap buffers
     SwapBuffers(ghdc);
 }
 
 void update(void)
 {
-	angleTriangle = angleTriangle + 0.2f;
-	if(angleTriangle >= 360.0f)
-	{
-		angleTriangle -= 360.0f;
-	}
+	
 }
 
 void uninitialize(void)
@@ -441,7 +480,13 @@ void uninitialize(void)
     
 
     // code
-
+	
+	if(quadric)
+	{
+		gluDeleteQuadric(quadric);	
+		quadric = NULL;
+		
+	}
     // if fullscreen then restore to normal
     if (gbFullScreen == TRUE)
     {
