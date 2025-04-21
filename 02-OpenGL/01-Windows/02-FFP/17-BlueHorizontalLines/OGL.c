@@ -391,57 +391,57 @@ void resize(int width, int height)
 
 void display(void)
 {
-    // Clear opengl buffers
+    // Clear OpenGL buffers (color and depth)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	
-	// Set Matrix to Model View Mode
-	// view and model transformation
-	// model view duality
-	glMatrixMode(GL_MODELVIEW);
+    // Set matrix mode to ModelView
+    glMatrixMode(GL_MODELVIEW);
 	
-	// Set it to identity matrix
-	glLoadIdentity();
+    // Reset modelview matrix
+    glLoadIdentity();
 	
-	glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
+    // Move the scene backwards to view it properly
+    glTranslatef(0.0f, 0.0f, -2.5f);
 	
-	// Draw 20 horizontal lines above and 20 below the red x-axis
-	// Color will be blue and will have less width than the red line.
-	// Each 5th blue line should be thicker than other lines so that output resembles a graph paper
+    // --- Draw red horizontal x-axis line ---
+    glLineWidth(8.0f);
+    glColor3f(1.0f, 0.0f, 0.0f); // Red color
+    glBegin(GL_LINES);
+        glVertex3f(-1.0f, 0.0f, 0.0f);
+        glVertex3f(1.0f, 0.0f, 0.0f);
+    glEnd();
 	
-	glColor3f(0.0f, 0.0f, 1.0f);
-	int j = 0;
-	for(float i = 0.8f; i > -0.8f; i-=0.02f, j++)
-	{
-		if(j % 5 == 0)
-		{
-			glLineWidth(4.0f);
-		}
-		else
-		{
-			glLineWidth(2.0f);
-		}
+    // --- Draw blue horizontal lines above and below x-axis ---
+    glColor3f(0.0f, 0.0f, 1.0f); // Blue color
+	
+    int totalLines = 20;
+    float spacing = 0.05f; // Distance between lines
+	
+    for (int i = 1; i <= totalLines; i++)
+    {
+        float yPosUp = i * spacing;    // Lines above x-axis
+        float yPosDown = -i * spacing; // Lines below x-axis
 		
-		glBegin(GL_LINES);
+        // Set line width: thicker every 5th line
+        if (i % 5 == 0)
+            glLineWidth(4.0f);
+        else
+            glLineWidth(2.0f);
 		
-		glVertex3f(-1.0f, i, 0.0f);
-		glVertex3f(1.0f, i, 0.0f);
+        // Draw line above x-axis
+        glBegin(GL_LINES);
+            glVertex3f(-1.0f, yPosUp, 0.0f);
+            glVertex3f(1.0f, yPosUp, 0.0f);
+        glEnd();
 		
-		glEnd();
-	}
+        // Draw line below x-axis
+        glBegin(GL_LINES);
+            glVertex3f(-1.0f, yPosDown, 0.0f);
+            glVertex3f(1.0f, yPosDown, 0.0f);
+        glEnd();
+    }
 	
-	glLineWidth(8.0f);
-	
-	// Red horizontal line on center
-	glBegin(GL_LINES);
-	
-	glColor3f(1.0f, 0.0f, 0.0f);
-	
-	glVertex3f(-1.0f, 0.0f, 0.0f);
-	glVertex3f(1.0f, 0.0f, 0.0f);
-	
-	glEnd();
-	
-    // swap the buffers
+    // Swap buffers to display the frame
     SwapBuffers(ghdc);
 }
 

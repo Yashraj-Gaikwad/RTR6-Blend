@@ -391,101 +391,90 @@ void resize(int width, int height)
 
 void display(void)
 {
-    // Clear opengl buffers
+    // Clear OpenGL buffers (color and depth)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	
-	// Set Matrix to Model View Mode
-	// view and model transformation
-	// model view duality
-	glMatrixMode(GL_MODELVIEW);
+    // Set matrix mode to ModelView
+    glMatrixMode(GL_MODELVIEW);
 	
-	// Set it to identity matrix
-	glLoadIdentity();
+    // Reset modelview matrix
+    glLoadIdentity();
 	
-	glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
+    // Move the scene backwards to view it properly
+    glTranslatef(0.0f, 0.0f, -2.5f);
+	
+    // --- Draw blue horizontal lines above and below x-axis ---
+    glColor3f(0.0f, 0.0f, 1.0f); // Blue color
+	
+    int totalLines = 20;
+    float spacing = 0.05f; // Distance between lines
+	
+    for (int i = 1; i <= totalLines; i++)
+    {
+        float yPosUp = i * spacing;    // Lines above x-axis
+        float yPosDown = -i * spacing; // Lines below x-axis
+		
+        // Set line width: thicker every 5th line
+        if (i % 5 == 0)
+            glLineWidth(4.0f);
+        else
+            glLineWidth(2.0f);
+		
+        // Draw horizontal line above x-axis
+        glBegin(GL_LINES);
+            glVertex3f(-1.0f, yPosUp, 0.0f);
+            glVertex3f(1.0f, yPosUp, 0.0f);
+        glEnd();
+		
+        // Draw horizontal line below x-axis
+        glBegin(GL_LINES);
+            glVertex3f(-1.0f, yPosDown, 0.0f);
+            glVertex3f(1.0f, yPosDown, 0.0f);
+        glEnd();
+    }
 
-	// Graph Paper
-	// X lines
-	glColor3f(0.0f, 0.0f, 1.0f);
-	int j = 0;
-	for(float i = 0.8f; i > -0.8f; i-=0.02f, j++)
-	{
-		if(j % 5 == 0)
-		{
-			glLineWidth(4.0f);
-		}
-		else
-		{
-			glLineWidth(2.0f);
-		}
+    // --- Draw blue vertical lines right and left of y-axis ---
+    for (int i = 1; i <= totalLines; i++)
+    {
+        float xPosRight = i * spacing;   // Lines right of y-axis
+        float xPosLeft = -i * spacing;   // Lines left of y-axis
 		
-		glBegin(GL_LINES);
+        // Set line width: thicker every 5th line
+        if (i % 5 == 0)
+            glLineWidth(4.0f);
+        else
+            glLineWidth(2.0f);
 		
-		glVertex3f(-1.0f, i, 0.0f);
-		glVertex3f(1.0f, i, 0.0f);
+        // Draw vertical line right of y-axis
+        glBegin(GL_LINES);
+            glVertex3f(xPosRight, -1.0f, 0.0f);
+            glVertex3f(xPosRight, 1.0f, 0.0f);
+        glEnd();
 		
-		glEnd();
-	}
+        // Draw vertical line left of y-axis
+        glBegin(GL_LINES);
+            glVertex3f(xPosLeft, -1.0f, 0.0f);
+            glVertex3f(xPosLeft, 1.0f, 0.0f);
+        glEnd();
+    }
 	
-	// Y lines
-	j = 0;
-	for(float i = 0.0f; i < 0.8f; i+=0.039f, j++)
-	{
-		if(j % 5 == 0)
-		{
-			glLineWidth(4.0f);
-		}
-		else
-		{
-			glLineWidth(2.0f);
-		}
-		
-		glBegin(GL_LINES);
-		
-		glVertex3f(i, 1.0f, 0.0f);
-		glVertex3f(i, -1.0f, 0.0f);
-		
-		glEnd();
-	}
-	
-	j = 0;
-	for(float i = 0.0f; i > -0.8f; i-=0.039f, j++)
-	{
-		if(j % 5 == 0)
-		{
-			glLineWidth(4.0f);
-		}
-		else
-		{
-			glLineWidth(2.0f);
-		}
-		
-		glBegin(GL_LINES);
-		
-		glVertex3f(i, 1.0f, 0.0f);
-		glVertex3f(i, -1.0f, 0.0f);
-		
-		glEnd();
-	}
-	
-	// X and Y Axis
-	glLineWidth(8.0f);
-	
-	glBegin(GL_LINES);
-	
-	glColor3f(0.0f, 1.0f, 0.0f);
-	
-	glVertex3f(0.0f, -1.0f, 0.0f);
-	glVertex3f(0.0f, 1.0f, 0.0f);
-	
-	glColor3f(1.0f, 0.0f, 0.0f);
-	
-	glVertex3f(-1.0f, 0.0f, 0.0f);
-	glVertex3f(1.0f, 0.0f, 0.0f);
-	
-	glEnd();
+	// --- Draw red horizontal x-axis line ---
+    glLineWidth(8.0f);
+    glColor3f(1.0f, 0.0f, 0.0f); // Red color
+    glBegin(GL_LINES);
+        glVertex3f(-1.0f, 0.0f, 0.0f);
+        glVertex3f(1.0f, 0.0f, 0.0f);
+    glEnd();
 
-    // swap the buffers
+    // --- Draw green vertical y-axis line ---
+	glColor3f(0.0f, 1.0f, 0.0f); // green color
+    glBegin(GL_LINES);
+        glVertex3f(0.0f, -1.0f, 0.0f);
+        glVertex3f(0.0f, 1.0f, 0.0f);
+    glEnd();
+	
+	
+    // Swap buffers to display the frame
     SwapBuffers(ghdc);
 }
 
