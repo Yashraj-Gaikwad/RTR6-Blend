@@ -1,11 +1,14 @@
 // Perspective
 
 #define UNICODE
+#define _USE_MATH_DEFINES
 
 // Std Header Files
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
+
 // OpenGL Header Files
 #include <gl/GL.h>
 #include <gl/GLU.h>
@@ -40,7 +43,6 @@ HGLRC ghrc = NULL;
 // Matrices
 GLfloat identityMatrix[16];
 GLfloat perspectiveMatrix[16];
-
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -371,69 +373,59 @@ int initialize(void)
     return (0); 
 }
 
+
 void resize(int width, int height)
 {
-    // Adjust height
     if (height <= 0)
-    {
         height = 1;
-    }
 
-    // Set the viewport
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
 
-    // Set Matrix Projection Mode
     glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
 
-    // Set it to identity matrix
-    glLoadMatrixf(identityMatrix);
-
-    // Define perspective projection parameters
-    GLfloat fov = 45.0f; // Field of view in degrees
-    GLfloat aspectRatio = ((GLfloat)width / (GLfloat)height);
-    GLfloat near_Y = 0.1f; // near_Y clipping plane
-    GLfloat far_Y = 100.0f; // far_Y clipping plane
-	GLfloat left = -100.0f;
-	GLfloat right = 100.0f;
-	GLfloat bottom = -100.0f;
-	GLfloat top = 100.0f;
+    GLfloat fov = 45.0f; // degrees
+    GLfloat aspect = (GLfloat)width / (GLfloat)height;
+    GLfloat glNear = 0.1f;
+    GLfloat glFar = 100.0f;
 
     // Convert FOV to radians
-    GLfloat fovRad = fov * 3.14159f / 180.0f;
+    GLfloat fovRad = fov * (GLfloat)M_PI / 180.0f;
 
-    // Calculate cotangent of half FOV
-    GLfloat halfFov = 1.0f / tan(fovRad / 2.0f);
+    // Calculate frustum boundaries
+    GLfloat top = glNear * tanf(fovRad / 2.0f);
+    GLfloat bottom = -top;
+    GLfloat right = top * aspect;
+    GLfloat left = -right;
 
-    // Create perspective projection matrix
-    
-     perspectiveMatrix[0] = ((2.0f * near_Y) / right - left);
-	 perspectiveMatrix[1] = 0.0f;
-	 perspectiveMatrix[2] = 	0.0f;
-	 perspectiveMatrix[3] = 	0.0f;
-     perspectiveMatrix[4] =     0.0f;
-	 perspectiveMatrix[5] = ((2.0f * near_Y) / top - bottom);
-	 perspectiveMatrix[6] = 	0.0f;
-	 perspectiveMatrix[7] = 	0.0f;
-     perspectiveMatrix[8] = (right + left / right - left);
-	 perspectiveMatrix[9] = (top + bottom / top - bottom);
-	 perspectiveMatrix[10] = -((far_Y + near_Y) / (far_Y - near_Y));
-	 perspectiveMatrix[11] = 	-1.0f;
-     perspectiveMatrix[12] =     0.0f;
-	 perspectiveMatrix[13] = 	 0.0f; 
-	 perspectiveMatrix[14] = -((2.0f * far_Y * near_Y) / (far_Y - near_Y));
-	 perspectiveMatrix[15] = 	 0.0f;
+    // Manually create the perspective projection matrix
+    perspectiveMatrix[0] = (2.0f * glNear) / (right - left);
+	perspectiveMatrix[1] = 0;
+	perspectiveMatrix[2] = 0;
+	perspectiveMatrix[3] = 0;
+	perspectiveMatrix[4] = 0;
+    perspectiveMatrix[5] = (2.0f * glNear) / (top - bottom);
+	perspectiveMatrix[6] = 0;
+	perspectiveMatrix[7] = 0;
+    perspectiveMatrix[8] = (right + left) / (right - left);
+    perspectiveMatrix[9] = (top + bottom) / (top - bottom);
+    perspectiveMatrix[10] = - (glFar + glNear) / (glFar - glNear);
+    perspectiveMatrix[11] = -1.0f;
+	perspectiveMatrix[12] = 0;
+	perspectiveMatrix[13] = 0;
+    perspectiveMatrix[14] = - (2.0f * glFar * glNear) / (glFar - glNear);
+    perspectiveMatrix[15] = 0.0f;
 
-    // Apply the perspective projection matrix
-    glMultMatrixf(perspectiveMatrix);
+    glLoadMatrixf(perspectiveMatrix);
+
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
 }
 
 void display(void)
 {
     // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT);
-	
-	// Translate Triangle backwards by z
-	glTranslatef(0.0f, 0.0f, -3.0f);
 	
 	// Set Matrix to Model View Mode
 	// view and model transformation
@@ -443,6 +435,9 @@ void display(void)
 	// Set it to identity matrix
 	//glLoadIdentity();
 	glLoadMatrixf(identityMatrix);
+	
+	// Translate Triangle backwards by z
+	glTranslatef(0.0f, 0.0f, -3.0f);
 	
     // Triangle Drawing Code
     glBegin(GL_TRIANGLES);

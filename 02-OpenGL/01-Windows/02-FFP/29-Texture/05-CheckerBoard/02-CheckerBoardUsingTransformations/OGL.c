@@ -489,8 +489,8 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	// Translate Triangle backwards by z
-	glTranslatef(0.0f, 0.0f, -4.0f);
+	// Translate Square backwards by z
+	glTranslatef(-1.0f, 0.0f, -4.0f);
 	
 	// bind
 	glBindTexture(GL_TEXTURE_2D, texture_checkerboard);
@@ -500,30 +500,43 @@ void display(void)
 	
 	// Front Face Left side
 	glTexCoord2f(1.0f, 1.0f);
-    glVertex3f(0.0f, 1.0f, 0.0f);
-	
-	glTexCoord2f(0.0f, 1.0f);
-    glVertex3f(-2.0f, 1.0f, 0.0f);
-	
-	glTexCoord2f(0.0f, 0.0f);
-    glVertex3f(-2.0f, -1.0f, 0.0f);
-	
-	glTexCoord2f(1.0f, 0.0f);
-	glVertex3f(0.0f, -1.0f, 0.0f);
-
-	// Oblique faced right sided quad
-	glTexCoord2f(1.0f, 1.0f);
-    glVertex3f(2.41421f, 1.0f, -1.41421f);
-	
-	glTexCoord2f(0.0f, 1.0f);
     glVertex3f(1.0f, 1.0f, 0.0f);
 	
+	glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(-1.0f, 1.0f, 0.0f);
+	
 	glTexCoord2f(0.0f, 0.0f);
-    glVertex3f(1.0f, -1.0f, 0.0f);
+    glVertex3f(-1.0f, -1.0f, 0.0f);
 	
 	glTexCoord2f(1.0f, 0.0f);
-	glVertex3f(2.41421f, -1.0f, -1.41421f);
-
+	glVertex3f(1.0f, -1.0f, 0.0f);
+	
+	glEnd();
+	
+	glLoadIdentity();
+	
+	glTranslatef(1.5f, 0.0f, -4.0f);
+	
+	glRotatef(50.0f, 0.0f, 0.5f, 0.0f);
+	
+	glScalef(1.0f, 0.8f, 1.0f);
+	
+	// Square Drawing Code
+    glBegin(GL_QUADS);	
+	
+	// Oblique faced right sided quad
+	glTexCoord2f(1.0f, 1.0f);
+    glVertex3f(1.0f, 1.0f, 0.0f);
+	
+	glTexCoord2f(0.0f, 1.0f);
+    glVertex3f(-1.0f, 1.0f, 0.0f);
+	
+	glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(-1.0f, -1.0f, 0.0f);
+	
+	glTexCoord2f(1.0f, 0.0f);
+	glVertex3f(1.0f, -1.0f, 0.0f);
+	
     glEnd();
 	
 	// Unbind texture
@@ -535,11 +548,7 @@ void display(void)
 
 void update(void)
 {
-	angleTriangle = angleTriangle + 0.2f;
-	if(angleTriangle >= 360.0f)
-	{
-		angleTriangle -= 360.0f;
-	}
+	
 }
 
 void uninitialize(void)
