@@ -212,152 +212,204 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         break;
 
     case WM_CHAR:
-        switch (wParam)
-        {
-        case 'F':
-        case 'f':
-            if (gbFullScreen == FALSE)
-            {
-                toggleFullscreen();
-                gbFullScreen = TRUE;
-            }
-            else
-            {
-                toggleFullscreen();
-                gbFullScreen = FALSE;
-            }
-            break;
-		
-		// lower left corner
-		case '1':
-			
-			if (GetClientRect(hwnd, &rect)) 
-			{
-				width = (rect.right - rect.left)/2;
-				height = (rect.bottom - rect.top)/2;
-				
-				//resize(width, height);
-				glViewport(0, 0, width, height); // Adjust viewport position
-			}
-				
-		break;
-		
-		// Lower Right
-		case '2':
-			
-			if (GetClientRect(hwnd, &rect)) 
-			{
-				width = (rect.right)*1.5;
-				height = (rect.bottom)/2;
-				
-				resize(width, height);
-				glViewport(0, 0, width, height); // Adjust viewport position
-			}
-			
-		break;
-		
-		// Top Right
-		case '3':
-			if (GetClientRect(hwnd, &rect)) 
-			{
-				width = (rect.right - rect.left)/2;
-				height = (rect.bottom - rect.top)/2;
-				
-				resize(width, height);
-				glViewport(width, height, width, height); // Adjust viewport position
-			}
-		break;
-			
-		// Top Left
-		case '4':
-			if (GetClientRect(hwnd, &rect)) 
-			{
-				width = (rect.right - rect.left)/2;
-				height = (rect.bottom - rect.top)/2;
-				
-				resize(width, height);
-				glViewport(0, height, width, height); // Adjust viewport position
-			}
-		break;
-		
-		// Bottom Half
-		case '5':
-			if (GetClientRect(hwnd, &rect)) 
-			{
-				width = (rect.right - rect.left);
-				height = (rect.bottom - rect.top)/2;
-				
-				resize(width, height);
-				glViewport(0, 0, width, height); // Adjust viewport position
-			}
-		break;
-		
-		// Top half
-		case '6':
-			if (GetClientRect(hwnd, &rect)) 
-			{
-				width = (rect.right - rect.left);
-				height = (rect.bottom - rect.top)/2;
-				
-				resize(width, height);
-				glViewport(0, height, width, height); // Adjust viewport position
-			}
-		break;
-		
-		// left screen
-		case '7':
-			if (GetClientRect(hwnd, &rect)) 
-			{
-				width = (rect.right - rect.left)/2;
-				height = (rect.bottom - rect.top)/2;
-				
-				resize(width, height);
-				glViewport(0, height/2, width, height); // Adjust viewport position
-			}
-		break;
-		
-		// right screen
-		case '8':
-			if (GetClientRect(hwnd, &rect)) 
-			{
-				width = (rect.right)*1.5;
-				height = (rect.bottom)/2;
-				
-				resize(width, height);
-				glViewport(0, height/2, width, height); // Adjust viewport position
-			}
-		break;
-		
-		// center
-		case '9':
-			if (GetClientRect(hwnd, &rect)) 
-			{
-				width = (rect.right - rect.left);
-				height = (rect.bottom - rect.top)/2;
-				
-				resize(width, height);
-				glViewport(0, height/2, width, height); // Adjust viewport position
-			}
-		break;
-		
-		case '0':
-		
-		if (GetClientRect(hwnd, &rect)) 
-			{
-				width = (rect.right - rect.left);
-				height = (rect.bottom - rect.top);
-				
-				resize(width, height);
-				glViewport(0, 0, width, height); // Adjust viewport position
-			}
-			
-		break;
-		
-        default:
-            break;
-        }
+	{
+		RECT rect;
+		int windowWidth, windowHeight;
+		int width, height;
+		int vpX, vpY;
 
-        break;
+		switch (wParam)
+		{
+			case 'F':
+			case 'f':
+				if (gbFullScreen == FALSE)
+				{
+					toggleFullscreen();
+					gbFullScreen = TRUE;
+				}
+				else
+				{
+					toggleFullscreen();
+					gbFullScreen = FALSE;
+				}
+				break;
+
+			case '1': // Lower Left
+				if (GetClientRect(hwnd, &rect))
+				{
+					windowWidth = rect.right - rect.left;
+					windowHeight = rect.bottom - rect.top;
+
+					width = windowWidth / 2;
+					height = windowHeight / 2;
+
+					vpX = 0;
+					vpY = 0;
+
+					resize(width, height);
+					glViewport(vpX, vpY, width, height);
+				}
+				break;
+
+			case '2': // Lower Right
+				if (GetClientRect(hwnd, &rect))
+				{
+					windowWidth = rect.right - rect.left;
+					windowHeight = rect.bottom - rect.top;
+
+					width = windowWidth / 2;
+					height = windowHeight / 2;
+
+					vpX = windowWidth / 2;
+					vpY = 0;
+
+					resize(width, height);
+					glViewport(vpX, vpY, width, height);
+				}
+				break;
+
+			case '3': // Top Right
+				if (GetClientRect(hwnd, &rect))
+				{
+					windowWidth = rect.right - rect.left;
+					windowHeight = rect.bottom - rect.top;
+
+					width = windowWidth / 2;
+					height = windowHeight / 2;
+
+					vpX = windowWidth / 2;
+					vpY = windowHeight / 2;
+
+					resize(width, height);
+					glViewport(vpX, vpY, width, height);
+				}
+				break;
+
+			case '4': // Top Left
+				if (GetClientRect(hwnd, &rect))
+				{
+					windowWidth = rect.right - rect.left;
+					windowHeight = rect.bottom - rect.top;
+
+					width = windowWidth / 2;
+					height = windowHeight / 2;
+
+					vpX = 0;
+					vpY = windowHeight / 2;
+
+					resize(width, height);
+					glViewport(vpX, vpY, width, height);
+				}
+				break;
+
+			case '5': // Bottom Half
+				if (GetClientRect(hwnd, &rect))
+				{
+					windowWidth = rect.right - rect.left;
+					windowHeight = rect.bottom - rect.top;
+
+					width = windowWidth;
+					height = windowHeight / 2;
+
+					vpX = 0;
+					vpY = 0;
+
+					resize(width, height);
+					glViewport(vpX, vpY, width, height);
+				}
+				break;
+
+			case '6': // Top Half
+				if (GetClientRect(hwnd, &rect))
+				{
+					windowWidth = rect.right - rect.left;
+					windowHeight = rect.bottom - rect.top;
+
+					width = windowWidth;
+					height = windowHeight / 2;
+
+					vpX = 0;
+					vpY = windowHeight / 2;
+
+					resize(width, height);
+					glViewport(vpX, vpY, width, height);
+				}
+				break;
+
+			case '7': // Left Half
+				if (GetClientRect(hwnd, &rect))
+				{
+					windowWidth = rect.right - rect.left;
+					windowHeight = rect.bottom - rect.top;
+
+					width = windowWidth / 2;
+					height = windowHeight;
+
+					vpX = 0;
+					vpY = 0;
+
+					resize(width, height);
+					glViewport(vpX, vpY, width, height);
+				}
+				break;
+
+			case '8': // Right Half
+				if (GetClientRect(hwnd, &rect))
+				{
+					windowWidth = rect.right - rect.left;
+					windowHeight = rect.bottom - rect.top;
+
+					width = windowWidth / 2;
+					height = windowHeight;
+
+					vpX = windowWidth / 2;
+					vpY = 0;
+
+					resize(width, height);
+					glViewport(vpX, vpY, width, height);
+				}
+				break;
+
+			case '9': // Center (full width, half height, centered vertically)
+				if (GetClientRect(hwnd, &rect))
+				{
+					windowWidth = rect.right - rect.left;
+					windowHeight = rect.bottom - rect.top;
+
+					width = windowWidth;
+					height = windowHeight / 2;
+
+					vpX = 0;
+					vpY = windowHeight / 4; // center vertically
+
+					resize(width, height);
+					glViewport(vpX, vpY, width, height);
+				}
+				break;
+
+			case '0': // Full screen
+				if (GetClientRect(hwnd, &rect))
+				{
+					windowWidth = rect.right - rect.left;
+					windowHeight = rect.bottom - rect.top;
+
+					width = windowWidth;
+					height = windowHeight;
+
+					vpX = 0;
+					vpY = 0;
+
+					resize(width, height);
+					glViewport(vpX, vpY, width, height);
+				}
+				break;
+
+			default:
+				break;
+		}
+	}
+
+    break;
 
     case WM_CLOSE:
         uninitialize();
