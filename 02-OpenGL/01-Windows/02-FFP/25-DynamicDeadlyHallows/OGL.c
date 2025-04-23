@@ -46,9 +46,11 @@ float angleCircle = 0.0f;
 
 // animate from top
 float animateLine = 1.0f;
+
 // animate from left bottom
-float animateTriangle_X = -1.0f;
-float animateTriangle_Y = -1.0f;
+float animateTriangle_X = -1.5f;
+float animateTriangle_Y = -1.5f;
+
 // animate from right bottom
 float animateCircle_X = 1.0f;
 float animateCircle_Y = -1.0f;
@@ -410,9 +412,9 @@ void resize(int width, int height)
 void display(void)
 {
 	// Triangle vertices (A, B, C)
-	GLfloat Ax = 0.0f, Ay = 0.2f;
-	GLfloat Bx = -0.2f, By = -0.2f;
-	GLfloat Cx = 0.2f, Cy = -0.2f;
+	GLfloat Ax = 0.0f, Ay = 0.2f;  // Top vertex
+	GLfloat Bx = -0.2f, By = -0.2f;  // Left base
+	GLfloat Cx = 0.2f, Cy = -0.2f;  // Right base
 
 	// Calculate side lengths
 	GLfloat a = sqrt(pow(Bx - Cx, 2) + pow(By - Cy, 2)); // BC
@@ -438,20 +440,20 @@ void display(void)
 	// model view duality
 	glMatrixMode(GL_MODELVIEW);
 	
-	// Set it to identity matrix
-	glLoadIdentity();
-	
 	// 1st move and spin triangle from left bottom
 	// 2nd move and spin circle from right bottom
 	// 3rd move line from top
 	
 	// Animate Triangle
 	glLoadIdentity();
-	glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
 	
-	glRotatef(angleTriangle, 0.0f, 1.0f, 0.0f);
+	glTranslatef(0.0f, 0.0f, -3.0f); // Move camera back by 5 units
 	
-	glTranslatef(animateTriangle_X, animateTriangle_Y, 0.0f);
+	// Translate to current animated position
+    glTranslatef(animateTriangle_X, animateTriangle_Y, 0.0f);
+    
+    // Rotate around Y axis
+    glRotatef(angleTriangle, 0.0f, 1.0f, 0.0f);
 	
 	// Triangle
 	glLineWidth(2.0f);
@@ -466,28 +468,29 @@ void display(void)
 	glEnd();
 	
 	// Animate Circle
-	glLoadIdentity();
+	//glLoadIdentity();
 	
 	//glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
 	
-	glRotatef(angleCircle, 0.0f, 1.0f, 0.0f);
+	//glRotatef(angleCircle, 0.0f, 1.0f, 0.0f);
 	
-	glTranslatef(animateCircle_X, animateCircle_Y, 0.0f);
+	//glTranslatef(animateCircle_X, animateCircle_Y, 0.0f);
 	
 	// Circle
-	drawCircle(Ix, Iy, radius);
+	//drawCircle(Ix, Iy, radius);
 	
 	// Animate Line
-	glLoadIdentity();
-	glTranslatef(0.0f, 0.0f, animateLine);
+	//glLoadIdentity();
+	
+	//glTranslatef(0.0f, 0.0f, animateLine);
 	
 	// Line
-	glBegin(GL_LINES);
+	//glBegin(GL_LINES);
 	
-	glVertex3f(0.0f, 0.2f, 0.0f);
-	glVertex3f(0.0f, -0.2f, 0.0f);	
+	//glVertex3f(0.0f, 0.2f, 0.0f);
+	//glVertex3f(0.0f, -0.2f, 0.0f);	
 		
-	glEnd();
+	//glEnd();
 	
     // swap the buffers
     SwapBuffers(ghdc);
@@ -508,22 +511,29 @@ void update(void)
 	}
 	
 	animateLine += 0.01f;
-	//if(animateLine <= 0.0f)
+	if(animateLine <= 0.0f)
 	{
 		animateLine = 0.0f;
 	}
 	
-	animateTriangle_X += 0.01f;
-	if(animateTriangle_X >= 0.0f)
+	// Move triangle toward center (0,0)
+    if (animateTriangle_X < -0.01f)
 	{
-		animateTriangle_X = 0.0f;
-	}
+		animateTriangle_X += 0.02f;
+		if (animateTriangle_X > 0.0f)
+		{
+			animateTriangle_X = 0.0f; // Clamp to center
+		}
+    }
 	
-	animateTriangle_Y += 0.01f;
-	if(animateTriangle_Y >= 0.0f)
+	if (animateTriangle_Y < -0.01f)
 	{
-		animateTriangle_Y = 0.0f;
-	}
+		animateTriangle_Y += 0.02f;
+		if (animateTriangle_Y > 0.0f)
+		{
+			animateTriangle_Y = 0.0f; // Clamp to center
+		}
+    }
 	
 	animateCircle_X -= 0.01f;
 	if(animateCircle_X <= 0.0f)

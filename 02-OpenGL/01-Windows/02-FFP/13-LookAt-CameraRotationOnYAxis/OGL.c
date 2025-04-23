@@ -1,11 +1,14 @@
 // Camera Rotating About Y-Axis
 
 #define UNICODE
+#define _USE_MATH_DEFINES
 
 // Std Header Files
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
+
 // OpenGL Header Files
 #include <gl/GL.h>
 #include <gl/GLU.h>
@@ -36,6 +39,7 @@ BOOL gbEscKeyPressed = FALSE; // exit key press related
 // Rotation angles
 float angleCube = 0.0f;
 float anglePyramid = 0.0f;
+GLfloat cameraAngle = 0.0f;
 
 // OpenGL related global variables
 HDC ghdc = NULL;
@@ -414,134 +418,77 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, 0.0f, -12.0f);
+	glTranslatef(0.0f, 0.0f, -3.0f);
+	
+	// Camera parameters
+    GLfloat radius = 3.0f;  // Distance from object
+    GLfloat camX = radius * sin(cameraAngle * (M_PI / 180.0f));
+    GLfloat camZ = radius * cos(cameraAngle * (M_PI / 180.0f));
+
+    // Set up rotating camera
+    gluLookAt(camX, 0.0f, camZ,  // Camera position (orbiting around origin)
+              0.0f, 0.0f, 0.0f,  // Look at point (center of pyramid)
+              0.0f, 1.0f, 0.0f); // Up vector
 	
 	glScalef(0.9f, 0.9f, 0.9f);
 	
 	// Rotate
 	glRotatef(45.0f, 0.0f, 1.0f, 0.0f);
 	
-    // Triangle Drawing Code
     glBegin(GL_TRIANGLES);
-	
-	// Front Face
-	glColor3f(1.0f, 0.0f, 0.0f);
-    glVertex3f(0.0f, 1.0f, 0.0f);	// apex
-	
-	glColor3f(0.0f, 1.0f, 0.0f);
-	glVertex3f(-1.0f, -1.0f, 1.0f);	// front left 
-	
-	glColor3f(0.0f, 0.0f, 1.0f);
-	glVertex3f(1.0f, -1.0f, 1.0f);	// front right
-	
-	// Right Face
-	glColor3f(1.0f, 0.0f, 0.0f);
-    glVertex3f(0.0f, 1.0f, 0.0f);	// apex
-	
-	glColor3f(0.0f, 0.0f, 1.0f);
-	glVertex3f(1.0f, -1.0f, 1.0f);	// right - left
-	
-	glColor3f(0.0f, 1.0f, 0.0f);
-	glVertex3f(1.0f, -1.0f, -1.0f);
-	
-	// Back Face
-    glColor3f(1.0f, 0.0f, 0.0f);	
-	glVertex3f(0.0f, 1.0f, 0.0f);	// apex
-	
-	glColor3f(0.0f, 0.0f, 1.0f);
-	glVertex3f(1.0f, -1.0f, -1.0f);
-	
-	glColor3f(0.0f, 1.0f, 0.0f);
-	glVertex3f(-1.0f, -1.0f, -1.0f);
-	
-	// Left Face
+
+    // apex
     glColor3f(1.0f, 0.0f, 0.0f);
-	glVertex3f(0.0f, 1.0f, 0.0f);	// apex
-	
-	glColor3f(0.0f, 0.0f, 1.0f);
-	glVertex3f(-1.0f, -1.0f, -1.0f);
-	
-	glColor3f(0.0f, 1.0f, 0.0f);
-	glVertex3f(-1.0f, -1.0f, 1.0f);
-		
-    glEnd();
+    glVertex3f(0.0f, 1.0f, 0.0f);
 
-	// Set it to identity matrix
-	glLoadIdentity();
-	
-	// Calculate camera position for circular motion around Y-axis
-    //float radius = 12.0f;
-    //float cameraX = radius * sin(angleCube);
-    //float cameraZ = radius * cos(angleCube);
+    // left bottom
+    glColor3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(-1.0f, -1.0f, 1.0f);
 
-    // Use gluLookAt() to set the camera view
-    glLoadIdentity();
-	gluLookAt(0.0f, 0.0f, 12.0f, // Camera position
-                  0.0f, 0.0f, 0.0f,          // Look at the pyramid
-                  0.0f, 1.0f, 0.0f);           // Up vector
-	
-	glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
-	
-	// Translate rectangle backwards by z
-	glTranslatef(-1.0f, 0.0f, -5.0f);
-	
-	glScalef(0.2f, 0.2f, 0.2f); // Scales the cube to half its size.
-	
-	// Rotate
-	//glRotatef(angleCube, 1.0f, 1.0f, 1.0f);
-	//glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
-	//glRotatef(angleCube, 0.0f, 0.0f, 1.0f);
-	
-    // Rectangle Drawing Code
-    glBegin(GL_QUADS);
-	
-	// Front Face
-	// all z positive
-	glColor3f(1.0f, 0.0f, 0.0f);	// red
-    glVertex3f(1.0f, 1.0f, 1.0f);	// Right Top
-	glVertex3f(-1.0f, 1.0f, 1.0f);	// Left Top
-    glVertex3f(-1.0f, -1.0f, 1.0f);	// Left Bottom
-    glVertex3f(1.0f, -1.0f, 1.0f);	// Right Bottom
+    // right bottom
+    glColor3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(1.0f, -1.0f, 1.0f);
 
-	// Right Face
-	glColor3f(0.0f, 1.0f, 0.0f);	// blue
-    glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back
-	glVertex3f(1.0f, 1.0f, 1.0f);	// Left Top Front
-    glVertex3f(1.0f, -1.0f, 1.0f);	// Left Bottom Front
-    glVertex3f(1.0f, -1.0f, -1.0f);	// Right Bottom	Back
+    // right face
+    // apex
+    glColor3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(0.0f, 1.0f, 0.0f);
 
-	// Back Face
-	// all z negative
-	glColor3f(0.0f, 0.0f, 1.0f);	// green
-    glVertex3f(-1.0f, 1.0f, -1.0f);	// Right Top Back
-	glVertex3f(1.0f, 1.0f, -1.0f);	// Left Top Front
-    glVertex3f(1.0f, -1.0f, -1.0f);	// Left Bottom Front
-    glVertex3f(-1.0f, -1.0f, -1.0f);	// Right Bottom	Back
-	
-	// Left Face
-	glColor3f(0.0f, 1.0f, 1.0f);	// cyan
-    glVertex3f(-1.0f, 1.0f, 1.0f);	// Right Top Back
-	glVertex3f(-1.0f, 1.0f, -1.0f);	// Left Top Front
-    glVertex3f(-1.0f, -1.0f, -1.0f);	// Left Bottom Front
-    glVertex3f(-1.0f, -1.0f, 1.0f);	// Right Bottom	Back
+    // left bottom
+    glColor3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(1.0f, -1.0f, 1.0f);
 
-	// Top Face
-	glColor3f(1.0f, 0.0f, 1.0f);	// magenta
-    glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back
-	glVertex3f(-1.0f, 1.0f, -1.0f);	// Left Top Back
-    glVertex3f(-1.0f, 1.0f, 1.0f);	// Left Bottom Front
-    glVertex3f(1.0f, 1.0f, 1.0f);	// Right Bottom	Front
+    // right bottom
+    glColor3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(1.0f, -1.0f, -1.0f);
 
-	// Bottom Face
-	glColor3f(1.0f, 1.0f, 0.0f);	// yellow
-    glVertex3f(1.0f, -1.0f, -1.0f);	// Right Top Back
-	glVertex3f(-1.0f, -1.0f, -1.0f);	// Left Top Front
-    glVertex3f(-1.0f, -1.0f, 1.0f);	// Left Bottom Front
-    glVertex3f(1.0f, -1.0f, 1.0f);	// Right Bottom	Back
+    // back face
+    // apex
+    glColor3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(0.0f, 1.0f, 0.0f);
 
+    // left face
+    glColor3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(1.0f, -1.0f, -1.0f);
+
+    // right face
+    glColor3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(-1.0f, -1.0f, -1.0f);
+
+    // left surface
+    // apex
+    glColor3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(0.0f, 1.0f, 0.0f);
+
+    // left bottom
+    glColor3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(-1.0f, -1.0f, -1.0f);
+
+    // right bottom
+    glColor3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(-1.0f, -1.0f, 1.0f);
 
     glEnd();
-	
 	
     // swap the buffers
     SwapBuffers(ghdc);
@@ -549,17 +496,12 @@ void display(void)
 
 void update(void)
 {
-	angleCube = angleCube + 0.05f;
-	if(angleCube >= 360.0f)
+	cameraAngle += 0.05f;  // Rotation speed
+    if(cameraAngle >= 360.0f)
 	{
-		angleCube -= 360.0f;
+		cameraAngle -= 360.0f;
 	}
 	
-	//anglePyramid = anglePyramid + 0.05f;
-	if(anglePyramid >= 360.0f)
-	{
-		anglePyramid -= 360.0f;
-	}
 }
 
 void uninitialize(void)

@@ -409,11 +409,11 @@ void resize(int width, int height)
 	perspectiveMatrix[7] = 0;
     perspectiveMatrix[8] = (right + left) / (right - left);
     perspectiveMatrix[9] = (top + bottom) / (top - bottom);
-    perspectiveMatrix[10] = - (glFar + glNear) / (glFar - glNear);
+    perspectiveMatrix[10] = -(glFar + glNear) / (glFar - glNear);
     perspectiveMatrix[11] = -1.0f;
 	perspectiveMatrix[12] = 0;
 	perspectiveMatrix[13] = 0;
-    perspectiveMatrix[14] = - (2.0f * glFar * glNear) / (glFar - glNear);
+    perspectiveMatrix[14] = -(2.0f * glFar * glNear) / (glFar - glNear);
     perspectiveMatrix[15] = 0.0f;
 
     glLoadMatrixf(perspectiveMatrix);
