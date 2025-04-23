@@ -1,4 +1,0 @@
-glColor3f(1.0f, 0.6f, 0.2f);	// Orange
-glColor3f(1.0f, 1.0f, 1.0f);	// White
-glColor3f(0.07f, 0.53f, 0.03f);	// Green
-	

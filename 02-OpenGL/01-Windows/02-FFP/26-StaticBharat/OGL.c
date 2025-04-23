@@ -405,7 +405,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-3.5f, -0.5f, -6.0f);
+	glTranslatef(-3.5f, -0.5f, -7.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
 	
@@ -430,7 +430,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-3.5f, -0.5f, -6.0f);
+	glTranslatef(-3.5f, -0.5f, -7.0f);
 	
 	glScalef(0.5f, 0.8f, 1.0f);
 	
@@ -455,7 +455,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-3.5f, -1.4f, -6.0f);
+	glTranslatef(-3.5f, -1.4f, -7.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
 	
@@ -480,7 +480,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-2.7f, -0.67f, -6.0f);
+	glTranslatef(-2.7f, -0.67f, -7.0f);
 	
 	glScalef(0.5f, 1.7f, 1.0f);
 	
@@ -505,7 +505,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-2.7f, -1.37f, -6.0f);
+	glTranslatef(-2.7f, -1.37f, -7.0f);
 	
 	glScalef(0.5f, 1.45f, 1.0f);
 	
@@ -529,7 +529,7 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(-3.2f, 0.5f, -6.0f);
+	glTranslatef(-3.2f, 0.5f, -7.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -553,7 +553,7 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(-3.2f, -0.4f, -6.0f);
+	glTranslatef(-3.2f, -0.4f, -7.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -577,7 +577,7 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(-3.2f, -1.2f, -6.0f);
+	glTranslatef(-3.2f, -1.2f, -7.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -607,7 +607,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-2.2f, -0.7f, -6.0f);
+	glTranslatef(-2.2f, -0.7f, -7.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -632,7 +632,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-2.2f, -0.7f, -6.0f);
+	glTranslatef(-2.2f, -0.7f, -7.0f);
 	
 	glScalef(0.5f, 1.0f, 1.0f);
 	
@@ -657,7 +657,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-2.2f, -1.8f, -6.0f);
+	glTranslatef(-2.2f, -1.8f, -7.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -683,7 +683,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-1.4f, -0.7f, -6.0f);
+	glTranslatef(-1.4f, -0.7f, -7.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -708,7 +708,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-1.4f, -0.7f, -6.0f);
+	glTranslatef(-1.4f, -0.7f, -7.0f);
 	
 	glScalef(0.5f, 1.0f, 1.0f);
 	
@@ -733,7 +733,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-1.4f, -1.8f, -6.0f);
+	glTranslatef(-1.4f, -1.8f, -7.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -757,7 +757,7 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(-1.8f, -0.4f, -6.0f);
+	glTranslatef(-1.8f, -0.4f, -7.0f);
 	
 	glScalef(1.5f, 0.5f, 1.0f);
 	
@@ -786,7 +786,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, -0.67f, -6.0f);
+	glTranslatef(0.0f, -0.67f, -7.0f);
 	
 	glScalef(0.5f, 1.7f, 1.0f);
 	
@@ -811,7 +811,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, -0.7f, -6.0f);
+	glTranslatef(0.0f, -0.7f, -7.0f);
 	
 	glScalef(0.5f, 1.0f, 1.0f);
 	
@@ -836,7 +836,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, -1.8f, -6.0f);
+	glTranslatef(0.0f, -1.8f, -7.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -862,7 +862,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-0.8f, -0.5f, -6.0f);
+	glTranslatef(-0.8f, -0.5f, -7.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
 	
@@ -887,7 +887,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-0.8f, -0.7f, -6.0f);
+	glTranslatef(-0.8f, -0.7f, -7.0f);
 	
 	glScalef(0.5f, 1.0f, 1.0f);
 	
@@ -912,7 +912,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-0.8f, -1.8f, -6.0f);
+	glTranslatef(-0.8f, -1.8f, -7.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -936,7 +936,7 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(-0.4f, -0.4f, -6.0f);
+	glTranslatef(-0.4f, -0.4f, -7.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -960,7 +960,7 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(-0.4f, 0.5f, -6.0f);
+	glTranslatef(-0.4f, 0.5f, -7.0f);
 	
 	glScalef(1.5f, 0.5f, 1.0f);
 	
@@ -991,7 +991,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.5f, -0.5f, -6.0f);
+	glTranslatef(0.5f, -0.5f, -7.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
 	
@@ -1016,7 +1016,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.5f, -0.7f, -6.0f);
+	glTranslatef(0.5f, -0.7f, -7.0f);
 	
 	glScalef(0.5f, 1.0f, 1.0f);
 	
@@ -1041,7 +1041,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.5f, -1.8f, -6.0f);
+	glTranslatef(0.5f, -1.8f, -7.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -1065,7 +1065,7 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(0.8f, -0.4f, -6.0f);
+	glTranslatef(0.8f, -0.4f, -7.0f);
 	
 	glScalef(1.4f, 0.5f, 1.0f);
 	
@@ -1089,7 +1089,7 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(0.74f, 0.5f, -6.0f);
+	glTranslatef(0.74f, 0.5f, -7.0f);
 	
 	glScalef(1.7f, 0.5f, 1.0f);
 	
@@ -1114,7 +1114,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(1.18f, -0.66f, -6.0f);
+	glTranslatef(1.18f, -0.66f, -7.0f);
 	
 	glScalef(0.5f, 1.69f, 1.0f);
 	
@@ -1139,7 +1139,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.8f, -1.7f, -6.0f);
+	glTranslatef(0.8f, -1.72f, -7.0f);
 	
 	glScalef(0.5f, 1.9f, 1.0f);
 	
@@ -1152,30 +1152,314 @@ void display(void)
 	glVertex3f(-0.4f, 0.8f, 0.0f);	// left top
 	
 	glColor3f(0.07f, 0.53f, 0.03f);	// Green
-	glVertex3f(0.0f, 0.4f, 0.0f);	// left bottom
+	glVertex3f(0.5f, 0.37f, 0.0f);	// left bottom
 	
 	glColor3f(0.07f, 0.53f, 0.03f);	// Green
-	glVertex3f(0.4f, 0.4f, 0.0f);	// right bottom
+	glVertex3f(0.9f, 0.37f, 0.0f);	// right bottom
 	
 	glEnd();
 	
+	
+	
 	// Draw A
+	// Draw | left
+	// Draw | 1 left
+	// Set it to identity matrix
+	glLoadIdentity();
+	
+	// Translate Triangle backwards by z
+	glTranslatef(1.7f, -0.67f, -7.0f);
+	
+	glScalef(0.5f, 1.7f, 1.0f);
+	
 	glBegin(GL_QUADS);
 	
-	glVertex3f(0.0f, 0.0f, 0.0f);
-	glVertex3f(0.0f, 0.0f, 0.0f);
-	glVertex3f(0.0f, 0.0f, 0.0f);
-	glVertex3f(0.0f, 0.0f, 0.0f);
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(0.2f, 0.8f, 0.0f);	// right top
+	
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(-0.2f, 0.8f, 0.0f);	// left top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.4f, 0.0f);	// left bottom
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.4f, 0.0f);	// right bottom
+	
+	glEnd();
+	
+	// Draw | 2 left
+	// Set it to identity matrix
+	glLoadIdentity();
+	
+	// Translate Triangle backwards by z
+	glTranslatef(1.7f, -0.7f, -7.0f);
+	
+	glScalef(0.5f, 1.0f, 1.0f);
+	
+	glBegin(GL_QUADS);
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.8f, 0.0f);	// right top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.8f, 0.0f);	// left top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.4f, 0.0f);	// left bottom
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.4f, 0.0f);	// right bottom
+	
+	glEnd();
+	
+	// Draw | 3 left
+	// Set it to identity matrix
+	glLoadIdentity();
+	
+	// Translate Triangle backwards by z
+	glTranslatef(1.7f, -1.8f, -7.0f);
+	
+	glScalef(0.5f, 2.0f, 1.0f);
+	
+	glBegin(GL_QUADS);
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.8f, 0.0f);	// right top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.8f, 0.0f);	// left top
+	
+	glColor3f(0.07f, 0.53f, 0.03f);	// Green
+	glVertex3f(-0.2f, 0.4f, 0.0f);	// left bottom
+	
+	glColor3f(0.07f, 0.53f, 0.03f);	// Green
+	glVertex3f(0.2f, 0.4f, 0.0f);	// right bottom
+	
+	glEnd();
+	
+	// Draw | right
+	// Draw | 1 left
+	// Set it to identity matrix
+	glLoadIdentity();
+	
+	// Translate Triangle backwards by z
+	glTranslatef(2.5f, -0.5f, -7.0f);
+	
+	glScalef(0.5f, 1.5f, 1.0f);
+	
+	glBegin(GL_QUADS);
+	
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(0.2f, 0.8f, 0.0f);	// right top
+	
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(-0.2f, 0.8f, 0.0f);	// left top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.4f, 0.0f);	// left bottom
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.4f, 0.0f);	// right bottom
+	
+	glEnd();
+	
+	// Draw | 2 left
+	// Set it to identity matrix
+	glLoadIdentity();
+	
+	// Translate Triangle backwards by z
+	glTranslatef(2.5f, -0.7f, -7.0f);
+	
+	glScalef(0.5f, 1.0f, 1.0f);
+	
+	glBegin(GL_QUADS);
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.8f, 0.0f);	// right top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.8f, 0.0f);	// left top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.4f, 0.0f);	// left bottom
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.4f, 0.0f);	// right bottom
+	
+	glEnd();
+	
+	// Draw | 3 left
+	// Set it to identity matrix
+	glLoadIdentity();
+	
+	// Translate Triangle backwards by z
+	glTranslatef(2.5f, -1.8f, -7.0f);
+	
+	glScalef(0.5f, 2.0f, 1.0f);
+	
+	glBegin(GL_QUADS);
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.8f, 0.0f);	// right top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.8f, 0.0f);	// left top
+	
+	glColor3f(0.07f, 0.53f, 0.03f);	// Green
+	glVertex3f(-0.2f, 0.4f, 0.0f);	// left bottom
+	
+	glColor3f(0.07f, 0.53f, 0.03f);	// Green
+	glVertex3f(0.2f, 0.4f, 0.0f);	// right bottom
+	
+	glEnd();
+	
+	// Draw - middle 
+	// Set it to identity matrix
+	glLoadIdentity();
+	
+	glTranslatef(2.0f, -0.4f, -7.0f);
+	
+	glScalef(2.0f, 0.5f, 1.0f);
+	
+	glBegin(GL_QUADS);
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.8f, 0.0f);	// right top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.8f, 0.0f);	// left top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.4f, 0.0f);	// left bottom
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.4f, 0.0f);	// right bottom
+	
+	glEnd();
+	
+	// Draw - top 
+	// Set it to identity matrix
+	glLoadIdentity();
+	
+	glTranslatef(2.1f, 0.5f, -7.0f);
+	
+	glScalef(1.5f, 0.5f, 1.0f);
+	
+	glBegin(GL_QUADS);
+	
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(0.2f, 0.8f, 0.0f);	// right top
+	
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(-0.2f, 0.8f, 0.0f);	// left top
+	
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(-0.2f, 0.4f, 0.0f);	// left bottom
+	
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(0.2f, 0.4f, 0.0f);	// right bottom
 	
 	glEnd();
 	
 	// Draw T
+	// Draw | right
+	// Draw | 1 left
+	// Set it to identity matrix
+	glLoadIdentity();
+	
+	// Translate Triangle backwards by z
+	glTranslatef(3.5f, -0.5f, -7.0f);
+	
+	glScalef(0.5f, 1.5f, 1.0f);
+	
 	glBegin(GL_QUADS);
 	
-	glVertex3f(0.0f, 0.0f, 0.0f);
-	glVertex3f(0.0f, 0.0f, 0.0f);
-	glVertex3f(0.0f, 0.0f, 0.0f);
-	glVertex3f(0.0f, 0.0f, 0.0f);
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(0.2f, 0.8f, 0.0f);	// right top
+	
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(-0.2f, 0.8f, 0.0f);	// left top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.4f, 0.0f);	// left bottom
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.4f, 0.0f);	// right bottom
+	
+	glEnd();
+	
+	// Draw | 2 left
+	// Set it to identity matrix
+	glLoadIdentity();
+	
+	// Translate Triangle backwards by z
+	glTranslatef(3.5f, -0.7f, -7.0f);
+	
+	glScalef(0.5f, 1.0f, 1.0f);
+	
+	glBegin(GL_QUADS);
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.8f, 0.0f);	// right top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.8f, 0.0f);	// left top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.4f, 0.0f);	// left bottom
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.4f, 0.0f);	// right bottom
+	
+	glEnd();
+	
+	// Draw | 3 left
+	// Set it to identity matrix
+	glLoadIdentity();
+	
+	// Translate Triangle backwards by z
+	glTranslatef(3.5f, -1.8f, -7.0f);
+	
+	glScalef(0.5f, 2.0f, 1.0f);
+	
+	glBegin(GL_QUADS);
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(0.2f, 0.8f, 0.0f);	// right top
+	
+	glColor3f(1.0f, 1.0f, 1.0f);	// White
+	glVertex3f(-0.2f, 0.8f, 0.0f);	// left top
+	
+	glColor3f(0.07f, 0.53f, 0.03f);	// Green
+	glVertex3f(-0.2f, 0.4f, 0.0f);	// left bottom
+	
+	glColor3f(0.07f, 0.53f, 0.03f);	// Green
+	glVertex3f(0.2f, 0.4f, 0.0f);	// right bottom
+	
+	glEnd();
+	
+	// Draw - top 
+	// Set it to identity matrix
+	glLoadIdentity();
+	
+	glTranslatef(3.5f, 0.5f, -7.0f);
+	
+	glScalef(2.5f, 0.5f, 1.0f);
+	
+	glBegin(GL_QUADS);
+	
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(0.2f, 0.8f, 0.0f);	// right top
+	
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(-0.2f, 0.8f, 0.0f);	// left top
+	
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(-0.2f, 0.4f, 0.0f);	// left bottom
+	
+	glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+	glVertex3f(0.2f, 0.4f, 0.0f);	// right bottom
 	
 	glEnd();
 	
