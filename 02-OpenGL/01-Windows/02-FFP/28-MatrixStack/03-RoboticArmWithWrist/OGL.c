@@ -551,7 +551,7 @@ void display(void)
 	
 	// 2nd finger index
 	glPushMatrix();
-	glTranslatef(0.1f, -0.3f, 0.0f);
+	glTranslatef(0.5f, -0.3f, 0.0f);
 	
 	// scale along x and y and z
 	glScalef(1.0f, 0.6f, 1.0f);
