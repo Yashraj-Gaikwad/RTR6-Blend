@@ -46,16 +46,10 @@ FILE *gpFile = NULL;
 BOOL gbActiveWindow = FALSE;  // active window variable
 BOOL gbEscKeyPressed = FALSE; // exit key press related
 
-// Rotation angles
-float angleTriangle = 0.0f;
-
 // OpenGL related global variables
 HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
-// Solar system related variables
-int year = 0;
-int date = 0;
 GLUquadric *quadric = NULL;
 
 
@@ -247,31 +241,6 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
             }
             break;
 		
-		case 'D':
-			
-			date = (date + 6) % 360;
-			
-		break;
-		
-		case 'd':
-			
-			date = (date - 6) % 360;
-		
-		break;
-		
-		case 'Y':
-        
-			year = (year + 3) % 360;
-		
-		break;
-		
-		case 'y':
-           
-		   year = (year - 3) % 360;
-		
-		break;
-		
-		
         default:
             break;
         }
@@ -461,7 +430,7 @@ void display(void)
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
     // make sun white
-    glColor3f(1.0f, 1.0f, 1.0f);
+    //glColor3f(1.0f, 1.0f, 1.0f);
 
     gluSphere(quadric, 0.75f, 30, 30); // glBegin and glEnd is inside this function
 
