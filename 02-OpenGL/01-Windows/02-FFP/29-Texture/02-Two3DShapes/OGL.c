@@ -488,7 +488,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate rectangle backwards by z
-	glTranslatef(2.0f, 0.0f, -5.0f);
+	glTranslatef(2.0f, 0.0f, -7.0f);
 	
 	glScalef(0.8f, 0.8f, 0.8f);
 	
@@ -600,7 +600,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-2.0f, 0.0f, -5.0f);
+	glTranslatef(-2.0f, 0.0f, -7.0f);
 	
 	glScalef(0.9f, 0.9f, 0.9f);
 	

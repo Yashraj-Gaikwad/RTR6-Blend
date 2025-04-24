@@ -515,7 +515,7 @@ void display(void)
     glRotatef((GLfloat)Earthdate, 0.0f, 0.0f, 1.0f);
 
     // set earths polygon property
-    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
     glColor3f(0.4f, 0.7f, 1.0f);
 
@@ -534,7 +534,7 @@ void display(void)
     glRotatef((GLfloat)Moondate, 0.0f, 0.0f, 1.0f);
 
     // set earths polygon property
-    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
     // Pale grayish-white color for the moon
 	glColor3f(0.9f, 0.9f, 0.85f);
