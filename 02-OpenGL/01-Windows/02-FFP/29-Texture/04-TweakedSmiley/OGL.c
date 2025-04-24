@@ -212,21 +212,25 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 		
 		// key1
         case '1':
+		case VK_NUMPAD1:
 			SmileyKeyPressed = 1;
 		break;
 		
 		// key2
 		case '2':
+		case VK_NUMPAD2:
 			SmileyKeyPressed = 2;
 		break;
 		
 		// key3
 		case '3':
+		case VK_NUMPAD3:
 			SmileyKeyPressed = 3;
 		break;
 		
 		// key4
 		case '4':
+		case VK_NUMPAD4:
 			SmileyKeyPressed = 4;
 		break;
 				
