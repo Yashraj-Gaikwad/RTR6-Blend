@@ -314,7 +314,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 					vpX = 0;
 					vpY = 0;
 
-					resize(width, height);
+					resize(width/3, height);
 					glViewport(vpX, vpY, width, height);
 				}
 				break;
@@ -331,7 +331,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 					vpX = 0;
 					vpY = windowHeight / 2;
 
-					resize(width, height);
+					resize(width/3, height);
 					glViewport(vpX, vpY, width, height);
 				}
 				break;
