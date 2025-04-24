@@ -560,7 +560,7 @@ void display(void)
     glClear(GL_COLOR_BUFFER_BIT);
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, 0.0f, -3.0f);
+	glTranslatef(0.0f, 0.0f, -5.0f);
 	
 	// Set Matrix to Model View Mode
 	// view and model transformation

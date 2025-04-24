@@ -1,0 +1,20 @@
+// Main body - bluish grey
+glColor3f(0.5f, 0.55f, 0.6f);
+// Draw fuselage here...
+
+// Underside - lighter grey
+glColor3f(0.65f, 0.7f, 0.75f);
+// Draw underside wings or belly...
+
+// Indian flag roundel
+// Saffron outer ring
+glColor3f(1.0f, 0.5f, 0.0f);
+// Draw outer circle...
+
+// White middle ring
+glColor3f(1.0f, 1.0f, 1.0f);
+// Draw middle circle...
+
+// Green inner circle
+glColor3f(0.0f, 0.6f, 0.0f);
+// Draw inner circle...

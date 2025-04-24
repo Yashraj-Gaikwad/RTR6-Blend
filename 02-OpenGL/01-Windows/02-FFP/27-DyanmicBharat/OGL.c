@@ -40,7 +40,7 @@ HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
 // BHARAT animation variables
-GLfloat animateB = -1.0f;
+GLfloat animateB = -5.0f;
 
 GLfloat animateH_X = -1.0f;
 GLfloat animateH_Y = 1.0f;
@@ -65,6 +65,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
     void toggleFullscreen(void);
     void update(void);
 	void resize(int, int);
+	void drawFighterPlane();
 
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
@@ -419,21 +420,27 @@ void display(void)
 	//glColor3f(0.07f, 0.53f, 0.03f);	// Green
 	
 	// All letters will be in Grey Color at start.
-	glColor3f(0.75f, 0.75f, 0.75f);
+	//glColor3f(0.75f, 0.75f, 0.75f);
 	
 	// Draw B
 	// B: Left to Right movement to center. = only x axis
+	
+	glLoadIdentity();
+	
+	glTranslatef(1.0f, -0.5f, -7.0f);
+	
+	drawFighterPlane();
 	
 	// Draw | 1 left
 	// Set it to identity matrix
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-3.5f, -0.5f, -7.0f);
+	//glTranslatef(-3.5f, -0.5f, -7.0f);
+	
+	glTranslatef(animateB, -0.5f, -7.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
-	
-	glTranslatef(animateB, 0.0f, 0.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -1499,9 +1506,28 @@ void display(void)
 
 void update(void)
 {
-	animateB += 0.01f;
+	animateB += 0.5f;
 	if(animateB >= -3.5f)
+	{
 		animateB = -3.5f;
+	}
+		
+	
+}
+
+void drawFighterPlane() {
+    
+	// draw Body
+	glBegin(GL_QUADS);
+	
+	glColor3f(0.5f, 0.55f, 0.6f);	// bluish grey
+	
+	glVertex3f(0.2f, 0.2f, 0.0f);	// top right
+	glVertex3f(-0.2f, 0.2f, 0.0f);	// top left
+	glVertex3f(-0.2f, -0.2f, 0.0f);	// bottom left
+	glVertex3f(0.2f, -0.2f, 0.0f);	// bottom right
+	
+	glEnd();
 	
 }
 
