@@ -499,51 +499,31 @@ void display(void)
     // after drawing sphere we need to go back to the original to draw earth hence restore the matrix 
     glPopMatrix();
 
-    // code for earth
-    // again save this matrix to let us comeback again 
-    glPushMatrix();
+    // Earth
+	glPushMatrix();
+		glRotatef((GLfloat)Earthyear, 0.0f, 1.0f, 0.0f);
+		glTranslatef(1.5f, 0.0f, 0.0f);
+		glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+		glRotatef((GLfloat)Earthdate, 0.0f, 0.0f, 1.0f);
 
-    // let the earth allow to revovle around the sun 
-    glRotatef((GLfloat)Earthyear, 0.0f, 1.0f, 0.0f);
+		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		glColor3f(0.4f, 0.7f, 1.0f);
+		gluSphere(quadric, 0.2f, 20, 20);
 
-    glTranslatef(1.5f, 0.0f, 0.0f);
+		// Moon relative to Earth
+		glPushMatrix();
+			glRotatef((GLfloat)Moonyear, 0.0f, 0.0f, 1.0f); // Changed to y-axis
+			glTranslatef(0.5f, 0.0f, 0.0f);
+			glRotatef(90.0f, 0.0f, 0.0f, 1.0f);
+			glRotatef((GLfloat)Moondate, 0.0f, 0.0f, 1.0f);
 
-    // adjust the pole of sphere of earth
-    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+			glColor3f(0.9f, 0.9f, 0.85f);
+			gluSphere(quadric, 0.1f, 10, 10);
+		glPopMatrix();
 
-    // let the earth spin/rotate around itself
-    glRotatef((GLfloat)Earthdate, 0.0f, 0.0f, 1.0f);
+	glPopMatrix();
 
-    // set earths polygon property
-    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-
-    glColor3f(0.4f, 0.7f, 1.0f);
-
-    gluSphere(quadric, 0.2f, 20, 20);
-	
-	// MOON
-    // let the earth allow to revovle around the sun 
-    glRotatef((GLfloat)Moonyear, 0.0f, 0.0f, 1.0f);
-
-    glTranslatef(0.5f, 0.0f, 0.0f);
-
-    // adjust the pole of sphere of earth
-    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
-
-    // let the earth spin/rotate around itself
-    glRotatef((GLfloat)Moondate, 0.0f, 0.0f, 1.0f);
-
-    // set earths polygon property
-    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-
-    // Pale grayish-white color for the moon
-	glColor3f(0.9f, 0.9f, 0.85f);
-
-    gluSphere(quadric, 0.1f, 20, 20);
-
-    // to go back to origin 
-    glPopMatrix();
-	
 
     // Swap buffers
     SwapBuffers(ghdc);
