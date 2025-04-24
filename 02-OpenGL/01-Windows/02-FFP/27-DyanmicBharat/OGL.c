@@ -1,11 +1,12 @@
 // Perspective
-
 #define UNICODE
 
 // Std Header Files
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <mmsystem.h>
+
 // OpenGL Header Files
 #include <gl/GL.h>
 #include <gl/GLU.h>
@@ -16,6 +17,7 @@
 // OpenGL related libraries
 #pragma comment(lib, "opengl32.lib")
 #pragma comment(lib, "glu32.lib")
+#pragma comment(lib, "winmm.lib")
 
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
@@ -33,10 +35,26 @@ FILE *gpFile = NULL;
 BOOL gbActiveWindow = FALSE;  // active window variable
 BOOL gbEscKeyPressed = FALSE; // exit key press related
 
-
 // OpenGL related global variables
 HDC ghdc = NULL;
 HGLRC ghrc = NULL;
+
+// BHARAT animation variables
+GLfloat animateB = -1.0f;
+
+GLfloat animateH_X = -1.0f;
+GLfloat animateH_Y = 1.0f;
+
+GLfloat animateA_X_1 = -1.0f;
+GLfloat animateA_Y_1 = -1.0f;
+
+GLfloat animateR_X = 1.0f;
+GLfloat animateR_Y = 1.0f;
+
+GLfloat animateA_X_2 = 1.0f;
+GLfloat animateA_Y_2 = -1.0f;
+
+GLfloat animateT = 1.0f;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -177,7 +195,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
     case WM_CREATE:
         ZeroMemory((void *)&wpPrev, sizeof(WINDOWPLACEMENT));
         wpPrev.length = sizeof(WINDOWPLACEMENT);
-
+		
+		PlaySound(TEXT("Anamikas_Anamveera_1963.wav"), NULL, SND_ASYNC | SND_LOOP);
+		
         break;
 
     case WM_SETFOCUS:
@@ -398,7 +418,11 @@ void display(void)
 	//glColor3f(1.0f, 1.0f, 1.0f);	// White
 	//glColor3f(0.07f, 0.53f, 0.03f);	// Green
 	
+	// All letters will be in Grey Color at start.
+	glColor3f(0.75f, 0.75f, 0.75f);
+	
 	// Draw B
+	// B: Left to Right movement to center. = only x axis
 	
 	// Draw | 1 left
 	// Set it to identity matrix
@@ -408,6 +432,8 @@ void display(void)
 	glTranslatef(-3.5f, -0.5f, -7.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
+	
+	glTranslatef(animateB, 0.0f, 0.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -600,7 +626,7 @@ void display(void)
 	
 	
 	// Draw H
-	
+	// H: Left Top corner to center = both X and Y
 	// Draw | left
 	// Draw | 1 left
 	// Set it to identity matrix
@@ -780,6 +806,7 @@ void display(void)
 	
 	
 	// Draw A
+	// A: Left Bottom corner to center. = both X and Y
 	// Draw | left
 	// Draw | 1 left
 	// Set it to identity matrix
@@ -985,6 +1012,7 @@ void display(void)
 	
 	
 	// Draw R
+	// R: Right Top corner to center. = both X and Y
 	// Draw | left
 	// Draw | 1 left
 	// Set it to identity matrix
@@ -1162,6 +1190,7 @@ void display(void)
 	
 	
 	// Draw A
+	// A: Right Bottom corner to center = both X and Y
 	// Draw | left
 	// Draw | 1 left
 	// Set it to identity matrix
@@ -1363,6 +1392,7 @@ void display(void)
 	glEnd();
 	
 	// Draw T
+	// T: Right to Left movement to center =  only X
 	// Draw | right
 	// Draw | 1 left
 	// Set it to identity matrix
@@ -1469,6 +1499,9 @@ void display(void)
 
 void update(void)
 {
+	animateB += 0.01f;
+	if(animateB >= -3.5f)
+		animateB = -3.5f;
 	
 }
 

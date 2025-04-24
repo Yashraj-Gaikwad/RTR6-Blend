@@ -45,15 +45,15 @@ float angleTriangle = 0.0f;
 float angleCircle = 0.0f;
 
 // animate from top
-float animateLine = 1.0f;
+float animateLine = 3.0f;
 
 // animate from left bottom
-float animateTriangle_X = -1.5f;
-float animateTriangle_Y = -1.5f;
+float animateTriangle_X = -1.0f;
+float animateTriangle_Y = -1.0f;
 
 // animate from right bottom
-float animateCircle_X = 1.0f;
-float animateCircle_Y = -1.0f;
+float animateCircle_X = 2.0f;
+float animateCircle_Y = -2.0f;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -447,7 +447,7 @@ void display(void)
 	// Animate Triangle
 	glLoadIdentity();
 	
-	glTranslatef(0.0f, 0.0f, -3.0f); // Move camera back by 5 units
+	glTranslatef(0.0f, 0.0f, -1.0f);
 	
 	// Translate to current animated position
     glTranslatef(animateTriangle_X, animateTriangle_Y, 0.0f);
@@ -468,29 +468,29 @@ void display(void)
 	glEnd();
 	
 	// Animate Circle
-	//glLoadIdentity();
+	glLoadIdentity();
+	glTranslatef(0.0f, 0.0f, -1.0f);
 	
-	//glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
+	glTranslatef(animateCircle_X, animateCircle_Y, 0.0f);
 	
-	//glRotatef(angleCircle, 0.0f, 1.0f, 0.0f);
-	
-	//glTranslatef(animateCircle_X, animateCircle_Y, 0.0f);
+	glRotatef(angleCircle, 0.0f, 1.0f, 0.0f);
 	
 	// Circle
-	//drawCircle(Ix, Iy, radius);
+	drawCircle(Ix, Iy, radius);
 	
 	// Animate Line
-	//glLoadIdentity();
+	glLoadIdentity();
+	glTranslatef(0.0f, 0.0f, -1.0f);
 	
-	//glTranslatef(0.0f, 0.0f, animateLine);
+	glTranslatef(0.0f, animateLine, 0.0f);
 	
 	// Line
-	//glBegin(GL_LINES);
+	glBegin(GL_LINES);
 	
-	//glVertex3f(0.0f, 0.2f, 0.0f);
-	//glVertex3f(0.0f, -0.2f, 0.0f);	
+	glVertex3f(0.0f, 0.2f, 0.0f);
+	glVertex3f(0.0f, -0.2f, 0.0f);	
 		
-	//glEnd();
+	glEnd();
 	
     // swap the buffers
     SwapBuffers(ghdc);
@@ -498,50 +498,44 @@ void display(void)
 
 void update(void)
 {
-	angleTriangle += 0.1f;
+	angleTriangle += 0.2f;
 	if(angleTriangle >= 360.0f)
 	{
 		angleTriangle -= 360.0f;
 	}
 	
-	angleCircle += 0.04f;
+	angleCircle += 0.2f;
 	if(angleCircle >= 360.0f)
 	{
 		angleCircle -= 360.0f;
 	}
 	
-	animateLine += 0.01f;
+	animateLine -= 0.0001f;
 	if(animateLine <= 0.0f)
 	{
 		animateLine = 0.0f;
 	}
 	
 	// Move triangle toward center (0,0)
-    if (animateTriangle_X < -0.01f)
+	animateTriangle_X += 0.0001f;
+	if (animateTriangle_X >= 0.0f)
 	{
-		animateTriangle_X += 0.02f;
-		if (animateTriangle_X > 0.0f)
-		{
-			animateTriangle_X = 0.0f; // Clamp to center
-		}
-    }
-	
-	if (animateTriangle_Y < -0.01f)
+		animateTriangle_X = 0.0f; // Clamp to center
+	}
+    
+	animateTriangle_Y += 0.0001f;
+	if (animateTriangle_Y >= 0.0f)
 	{
-		animateTriangle_Y += 0.02f;
-		if (animateTriangle_Y > 0.0f)
-		{
-			animateTriangle_Y = 0.0f; // Clamp to center
-		}
-    }
+		animateTriangle_Y = 0.0f; // Clamp to center
+	}
 	
-	animateCircle_X -= 0.01f;
+	animateCircle_X -= 0.0001f;
 	if(animateCircle_X <= 0.0f)
 	{
 		animateCircle_X = 0.0f;
 	}
 	
-	animateCircle_Y += 0.01f;
+	animateCircle_Y += 0.0001f;
 	if(animateCircle_Y >= 0.0f)
 	{
 		animateCircle_Y = 0.0f;
@@ -549,15 +543,17 @@ void update(void)
 }
 
 void drawCircle(GLfloat x, GLfloat y, GLfloat radius) {
-    int triangleAmount = 100; // Higher = smoother circle
-    GLfloat twicePi = 2.0f * 3.14159f;
+    const int segments = 100; // Renamed for clarity
+    const GLfloat twicePi = 2.0f * 3.14159f;
 
+    glColor3f(1.0f, 1.0f, 1.0f); // Set color once
     glBegin(GL_LINE_LOOP);
-    glColor3f(1.0f, 1.0f, 1.0f); 
-    for (int i = 0; i <= triangleAmount; i++) {
-        glVertex2f(
-            x + (radius * cos(i * twicePi / triangleAmount)),
-            y + (radius * sin(i * twicePi / triangleAmount))
+    for (int i = 0; i < segments; i++) {
+        GLfloat angle = i * twicePi / segments;
+        glVertex3f(
+            x + (radius * cosf(angle)),
+            y + (radius * sinf(angle)),
+			0.0f
         );
     }
     glEnd();
