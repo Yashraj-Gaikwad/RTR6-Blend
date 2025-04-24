@@ -309,7 +309,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 					windowHeight = rect.bottom - rect.top;
 
 					width = windowWidth;
-					height = windowHeight / 2;
+					height = windowHeight/2;
 
 					vpX = 0;
 					vpY = 0;
