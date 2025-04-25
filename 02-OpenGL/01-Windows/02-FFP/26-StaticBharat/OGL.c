@@ -812,7 +812,7 @@ void display(void)
 	// Translate Triangle backwards by z
 	glTranslatef(0.0f, -0.7f, -6.0f);
 	
-	glScalef(0.5f, 1.0f, 1.0f);
+	glScalef(0.5f, 0.9f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -1194,7 +1194,7 @@ void display(void)
 	// Translate Triangle backwards by z
 	glTranslatef(1.7f, -0.7f, -6.0f);
 	
-	glScalef(0.5f, 1.0f, 1.0f);
+	glScalef(0.5f, 0.9f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
