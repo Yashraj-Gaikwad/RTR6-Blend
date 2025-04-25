@@ -510,12 +510,15 @@ void display(void)
 	glPopMatrix();
 	
 	// Code for Palm
+
+    // 
+    glTranslatef(1.0f, 0.0f, 0.0f);
 	
 	// Z axis rotation
 	glRotatef((GLfloat) palm, 0.0f, 0.0f, 1.0f);
 	
 	// go ahead on x axis
-	glTranslatef(1.5f, 0.0f, 0.0f);
+	glTranslatef(0.5f, 0.0f, 0.0f);
 	
 	// go ahead on x axis
 	//glTranslatef(1.0f, 0.0f, 0.0f);
