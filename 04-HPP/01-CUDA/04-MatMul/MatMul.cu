@@ -13,7 +13,7 @@ Matrix Multiplication
 #include "helper_timer.h"
 
 // macros
-#define BLOCK_WIDTH 1024
+#define BLOCK_WIDTH 32
 
 // global variables
 int *hostA = NULL;
@@ -99,7 +99,7 @@ int main(void)
 	{
 		printf("\x1b[31m There is no CUDA Supported device on this system. \n");
 		
-		return;
+		return -1;
 	}
 	
 	else
