@@ -516,7 +516,7 @@ void display(void)
 	glRotatef((GLfloat) palm, 0.0f, 0.0f, 1.0f);
 	
 	// go ahead on x axis
-	glTranslatef(0.5f, 0.0f, 0.0f);
+	glTranslatef(0.1f, 0.0f, 0.0f);
 	
 	// go ahead on x axis
 	//glTranslatef(1.0f, 0.0f, 0.0f);
@@ -525,12 +525,12 @@ void display(void)
 	glPushMatrix();
 	
 	// scale along x and y and z
-	glScalef(1.9f, 1.0f, 1.0f);
+	glScalef(1.0f, 1.0f, 1.0f);
 	
 	// brown
 	glColor3f(0.5f, 0.35f, 0.05f);
 	
-	gluSphere(quadric, 0.3f, 10, 10);
+	gluSphere(quadric, 0.3f, 20, 20);
 	
 	// go back
 	glPopMatrix();
@@ -539,7 +539,7 @@ void display(void)
 	// thumb
 	// go ahead on x axis
 	glPushMatrix();
-	glTranslatef(0.4f, 0.4f, 0.0f);
+	glTranslatef(0.2f, 0.4f, 0.0f);
 	
 	glRotatef(80.0f, 0.0f, 0.0f, 1.0f);
 	
@@ -555,7 +555,7 @@ void display(void)
 	
 	// 2nd finger index
 	glPushMatrix();
-	glTranslatef(0.7f, 0.2f, 0.0f);
+	glTranslatef(0.5f, 0.2f, 0.0f);
 	
 	// scale along x and y and z
 	glScalef(1.0f, 0.4f, 1.0f);
@@ -569,7 +569,7 @@ void display(void)
 	
 	// 3rd finger middle
 	glPushMatrix();
-	glTranslatef(0.7f, 0.0f, 0.0f);
+	glTranslatef(0.6f, 0.0f, 0.0f);
 	
 	// scale along x and y and z
 	glScalef(1.6f, 0.4f, 1.0f);
@@ -583,7 +583,7 @@ void display(void)
 	
 	// 4th finger 
 	glPushMatrix();
-	glTranslatef(0.6f, -0.17f, 0.0f);
+	glTranslatef(0.5f, -0.17f, 0.0f);
 	
 	// scale along x and y and z
 	glScalef(1.3f, 0.4f, 1.0f);
@@ -598,7 +598,7 @@ void display(void)
 	// 5th finger pinky
 	glPushMatrix();
 	
-	glTranslatef(0.55f, -0.32f, 0.0f);
+	glTranslatef(0.4f, -0.32f, 0.0f);
 	
 	// scale along x and y and z
 	glScalef(1.0f, 0.3f, 1.0f);
