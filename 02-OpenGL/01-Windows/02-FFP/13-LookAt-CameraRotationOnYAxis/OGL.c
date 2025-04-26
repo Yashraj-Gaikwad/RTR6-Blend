@@ -418,18 +418,9 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, 0.0f, -3.0f);
+	glTranslatef(0.0f, 0.0f, -12.0f);
 	
 	// Camera parameters
-    GLfloat radius = 3.0f;  // Distance from object
-    GLfloat camX = radius * sin(cameraAngle * (M_PI / 180.0f));
-    GLfloat camZ = radius * cos(cameraAngle * (M_PI / 180.0f));
-
-    // Set up rotating camera
-    gluLookAt(camX, 0.0f, camZ,  // Camera position (orbiting around origin)
-              0.0f, 0.0f, 0.0f,  // Look at point (center of pyramid)
-              0.0f, 1.0f, 0.0f); // Up vector
-	
 	glScalef(0.9f, 0.9f, 0.9f);
 	
 	// Rotate
@@ -490,16 +481,83 @@ void display(void)
 
     glEnd();
 	
+	// cube
+	// Set it to identity matrix
+	glLoadIdentity();
+	
+	// Set up rotating camera
+    gluLookAt(0.0f, 0.0f, -10.0f,  
+              0.0f, 0.0f, 0.0f,  
+              0.0f, 1.0f, 0.0f); // Up vector
+	
+	// Rotate
+	glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
+	
+	// Translate Triangle backwards by z
+	glTranslatef(0.0f, 0.0f, -5.0f);
+	
+	glScalef(0.2f, 0.2f, 0.2f);
+	
+    // Rectangle Drawing Code
+    glBegin(GL_QUADS);
+	
+	// Front Face
+	// all z positive
+	glColor3f(1.0f, 0.0f, 0.0f);	// red
+    glVertex3f(1.0f, 1.0f, 1.0f);	// Right Top
+	glVertex3f(-1.0f, 1.0f, 1.0f);	// Left Top
+    glVertex3f(-1.0f, -1.0f, 1.0f);	// Left Bottom
+    glVertex3f(1.0f, -1.0f, 1.0f);	// Right Bottom
+
+	// Right Face
+	glColor3f(0.0f, 1.0f, 0.0f);	// blue
+    glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back
+	glVertex3f(1.0f, 1.0f, 1.0f);	// Left Top Front
+    glVertex3f(1.0f, -1.0f, 1.0f);	// Left Bottom Front
+    glVertex3f(1.0f, -1.0f, -1.0f);	// Right Bottom	Back
+
+	// Back Face
+	// all z negative
+	glColor3f(0.0f, 0.0f, 1.0f);	// green
+    glVertex3f(-1.0f, 1.0f, -1.0f);	// Right Top Back
+	glVertex3f(1.0f, 1.0f, -1.0f);	// Left Top Front
+    glVertex3f(1.0f, -1.0f, -1.0f);	// Left Bottom Front
+    glVertex3f(-1.0f, -1.0f, -1.0f);	// Right Bottom	Back
+	
+	// Left Face
+	glColor3f(0.0f, 1.0f, 1.0f);	// cyan
+    glVertex3f(-1.0f, 1.0f, 1.0f);	// Right Top Back
+	glVertex3f(-1.0f, 1.0f, -1.0f);	// Left Top Front
+    glVertex3f(-1.0f, -1.0f, -1.0f);	// Left Bottom Front
+    glVertex3f(-1.0f, -1.0f, 1.0f);	// Right Bottom	Back
+
+	// Top Face
+	glColor3f(1.0f, 0.0f, 1.0f);	// magenta
+    glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back
+	glVertex3f(-1.0f, 1.0f, -1.0f);	// Left Top Back
+    glVertex3f(-1.0f, 1.0f, 1.0f);	// Left Bottom Front
+    glVertex3f(1.0f, 1.0f, 1.0f);	// Right Bottom	Front
+
+	// Bottom Face
+	glColor3f(1.0f, 1.0f, 0.0f);	// yellow
+    glVertex3f(1.0f, -1.0f, -1.0f);	// Right Top Back
+	glVertex3f(-1.0f, -1.0f, -1.0f);	// Left Top Front
+    glVertex3f(-1.0f, -1.0f, 1.0f);	// Left Bottom Front
+    glVertex3f(1.0f, -1.0f, 1.0f);	// Right Bottom	Back
+
+
+    glEnd();
+	
     // swap the buffers
     SwapBuffers(ghdc);
 }
 
 void update(void)
 {
-	cameraAngle += 0.05f;  // Rotation speed
-    if(cameraAngle >= 360.0f)
+	angleCube += 0.05f;  // Rotation speed
+    if(angleCube >= 360.0f)
 	{
-		cameraAngle -= 360.0f;
+		angleCube -= 360.0f;
 	}
 	
 }
