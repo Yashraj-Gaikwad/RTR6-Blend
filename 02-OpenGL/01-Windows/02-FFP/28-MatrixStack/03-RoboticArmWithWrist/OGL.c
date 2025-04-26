@@ -510,8 +510,6 @@ void display(void)
 	glPopMatrix();
 	
 	// Code for Palm
-
-    // 
     glTranslatef(1.0f, 0.0f, 0.0f);
 	
 	// Z axis rotation
@@ -527,7 +525,7 @@ void display(void)
 	glPushMatrix();
 	
 	// scale along x and y and z
-	glScalef(2.0f, 1.2f, 1.0f);
+	glScalef(1.9f, 1.0f, 1.0f);
 	
 	// brown
 	glColor3f(0.5f, 0.35f, 0.05f);

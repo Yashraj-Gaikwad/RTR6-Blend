@@ -40,10 +40,11 @@ HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
 // BHARAT animation variables
-GLfloat animateB = -5.0f;
+GLfloat animateB = -5.0f;	// left
 
-GLfloat animateH_X = -1.0f;
-GLfloat animateH_Y = 1.0f;
+// left top
+GLfloat animateH_X = -3.0f;
+GLfloat animateH_Y = 3.0f;
 
 GLfloat animateA_X_1 = -1.0f;
 GLfloat animateA_Y_1 = -1.0f;
@@ -197,7 +198,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         ZeroMemory((void *)&wpPrev, sizeof(WINDOWPLACEMENT));
         wpPrev.length = sizeof(WINDOWPLACEMENT);
 		
-		PlaySound(TEXT("Anamikas_Anamveera_1963.wav"), NULL, SND_ASYNC | SND_LOOP);
+		PlaySound(TEXT("Song.wav"), NULL, SND_ASYNC | SND_LOOP);
 		
         break;
 
@@ -425,11 +426,11 @@ void display(void)
 	// Draw B
 	// B: Left to Right movement to center. = only x axis
 	
-	glLoadIdentity();
+	//glLoadIdentity();
 	
-	glTranslatef(1.0f, -0.5f, -7.0f);
+	//glTranslatef(1.0f, -0.5f, -7.0f);
 	
-	drawFighterPlane();
+	//drawFighterPlane();
 	
 	// Draw | 1 left
 	// Set it to identity matrix
@@ -463,7 +464,9 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-3.5f, -0.5f, -7.0f);
+	//glTranslatef(-3.5f, -0.5f, -7.0f);
+	
+	glTranslatef(animateB, -0.5f, -7.0f);
 	
 	glScalef(0.5f, 0.8f, 1.0f);
 	
@@ -488,8 +491,9 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-3.5f, -1.4f, -7.0f);
+	//glTranslatef(-3.5f, -1.4f, -7.0f);
 	
+	glTranslatef(animateB, -1.4f, -7.0f);
 	glScalef(0.5f, 1.5f, 1.0f);
 	
 	glBegin(GL_QUADS);
@@ -513,7 +517,9 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-2.7f, -0.67f, -7.0f);
+	//glTranslatef(-2.7f, -0.67f, -7.0f);
+	
+	glTranslatef(animateB + 0.8f, -0.67f, -7.0f);
 	
 	glScalef(0.5f, 1.7f, 1.0f);
 	
@@ -538,7 +544,9 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-2.7f, -1.37f, -7.0f);
+	//glTranslatef(-2.7f, -1.37f, -7.0f);
+	
+	glTranslatef(animateB + 0.8f, -1.37f, -7.0f);
 	
 	glScalef(0.5f, 1.45f, 1.0f);
 	
@@ -562,7 +570,8 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(-3.2f, 0.5f, -7.0f);
+	//glTranslatef(-3.2f, 0.5f, -7.0f);
+	glTranslatef(animateB + 0.3f, 0.5f, -7.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -586,7 +595,8 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(-3.2f, -0.4f, -7.0f);
+	//glTranslatef(-3.2f, -0.4f, -7.0f);
+	glTranslatef(animateB + 0.3f, -0.4f, -7.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -610,7 +620,8 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(-3.2f, -1.2f, -7.0f);
+	//glTranslatef(-3.2f, -1.2f, -7.0f);
+	glTranslatef(animateB + 0.3f, -1.2f, -7.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -640,7 +651,9 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-2.2f, -0.7f, -7.0f);
+	//glTranslatef(-2.2f, -0.7f, -7.0f);
+	
+	glTranslatef(animateH_X, animateH_Y, -7.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -847,7 +860,7 @@ void display(void)
 	// Translate Triangle backwards by z
 	glTranslatef(0.0f, -0.7f, -7.0f);
 	
-	glScalef(0.5f, 1.0f, 1.0f);
+	glScalef(0.5f, 0.9f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -1231,7 +1244,7 @@ void display(void)
 	// Translate Triangle backwards by z
 	glTranslatef(1.7f, -0.7f, -7.0f);
 	
-	glScalef(0.5f, 1.0f, 1.0f);
+	glScalef(0.5f, 0.9f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -1506,13 +1519,23 @@ void display(void)
 
 void update(void)
 {
-	animateB += 0.5f;
+	animateB += 0.0001f;
 	if(animateB >= -3.5f)
 	{
 		animateB = -3.5f;
 	}
-		
 	
+	animateH_X += 0.0001f;
+	if(animateH_X >= -2.2f)
+	{
+		animateH_X = -2.2f;
+	}	
+	
+	animateH_Y -= 0.0001f;
+	if(animateH_Y <= -0.7f)
+	{
+		animateH_Y = -0.7f;
+	}
 }
 
 void drawFighterPlane() {
