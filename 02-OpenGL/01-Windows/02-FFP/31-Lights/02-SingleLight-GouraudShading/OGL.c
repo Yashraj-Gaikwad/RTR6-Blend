@@ -418,13 +418,7 @@ int initialize(void)
 	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
 	
 	// warmup resize
-	RECT rect;
-	if (GetClientRect(hwnd, &rect)) {
-		int width = rect.right - rect.left;
-		int height = rect.bottom - rect.top;
-		// Use width and height as needed
-		resize(width, height);
-	}
+	resize(WIN_WIDTH, WIN_HEIGHT);
 	
     return (0); 
 }
