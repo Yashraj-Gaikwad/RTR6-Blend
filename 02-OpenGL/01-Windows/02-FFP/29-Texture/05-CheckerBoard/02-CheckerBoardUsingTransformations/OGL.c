@@ -490,7 +490,7 @@ void display(void)
 	glLoadIdentity();
 	
 	// Translate Square backwards by z
-	glTranslatef(-1.0f, 0.0f, -4.0f);
+	glTranslatef(-1.0f, 0.0f, -4.5f);
 	
 	// bind
 	glBindTexture(GL_TEXTURE_2D, texture_checkerboard);
@@ -515,7 +515,7 @@ void display(void)
 	
 	glLoadIdentity();
 	
-	glTranslatef(1.5f, 0.0f, -4.0f);
+	glTranslatef(1.5f, 0.0f, -4.5f);
 	
 	glRotatef(50.0f, 0.0f, 0.5f, 0.0f);
 	
