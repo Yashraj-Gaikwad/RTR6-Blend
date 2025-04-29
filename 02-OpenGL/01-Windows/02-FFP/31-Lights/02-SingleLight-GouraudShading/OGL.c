@@ -62,9 +62,10 @@ GLfloat lightPosition[] = {100.0f, 100.0f, 100.0f, 1.0f};	// x,y,z,w
 // Materials
 GLfloat materialAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};
 
-GLfloat materialDiffuse[] = {0.5f, 0.2f, 0.7f, 1.0f};
+GLfloat materialDiffuse[] = {0.5f, 0.2f, 0.7f, 1.0f};	// color of object
 
-GLfloat materialSpecular[] = {0.7f, 0.7f, 0.7f, 1.0f};
+GLfloat materialSpecular[] = {0.7f, 0.7f, 0.7f, 1.0f};	// grey
+
 GLfloat materialShininess[] = {128.0f};
 
 BOOL bLight = FALSE;
