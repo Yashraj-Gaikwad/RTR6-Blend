@@ -44,7 +44,10 @@ HGLRC ghrc = NULL;
 GLfloat lightAmbient0[] = {0.0f, 0.0f, 0.0f, 1.0f};	// no light
 GLfloat lightDiffuse0[] = {1.0f, 0.0f, 0.0f, 1.0f};	// red light
 GLfloat lightSpecular0[] = {1.0f, 0.0f, 0.0f, 1.0f};	// red light
-GLfloat lightPosition0[] = {-2.0f, 0.0f, 0.0f, 1.0f};	// x,y,z,w
+GLfloat lightPosition0[] = {-2.0f, 0.0f, 0.0f, 1.0f};	// x,y,z,w	
+
+// w = 0 = directional light
+// w = 1 = positional light
 
 // Lights 1
 GLfloat lightAmbient1[] = {0.0f, 0.0f, 0.0f, 1.0f};	// no light

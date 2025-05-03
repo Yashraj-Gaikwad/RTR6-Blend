@@ -344,7 +344,9 @@ int initialize(void)
 	glEnable(GL_DEPTH_TEST);	//
 	glDepthFunc(GL_LEQUAL);		// 
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);	// Nicest appreance for coorection
-	
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
 	
     // OpenGL code starts
     // Tell opengl to Choose the color to clear the screen
@@ -1064,9 +1066,9 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(0.8f, -0.4f, -8.0f);
+	glTranslatef(0.9f, -0.42f, -8.0f);
 	
-	glScalef(1.4f, 0.5f, 1.0f);
+	glScalef(1.9f, 0.55f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
