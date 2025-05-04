@@ -45,22 +45,22 @@ GLUquadric *quadric = NULL;
 GLfloat lightAmbient0[] = {0.0f, 0.0f, 0.0f, 1.0f};	// no light
 GLfloat lightDiffuse0[] = {1.0f, 0.0f, 0.0f, 1.0f};	// red light
 GLfloat lightSpecular0[] = {1.0f, 0.0f, 0.0f, 1.0f};	// red light
-GLfloat lightPosition0[] = {-2.0f, 0.0f, 0.0f, 1.0f};	// x,y,z,w	
+GLfloat lightPosition0[] = {0.0f, 0.0f, 0.0f, 1.0f};	// x,y,z,w	
 
 // w = 0 = directional light
 // w = 1 = positional light
 
 // Lights 1
 GLfloat lightAmbient1[] = {0.0f, 0.0f, 0.0f, 1.0f};	// no light
-GLfloat lightDiffuse1[] = {0.0f, 0.0f, 1.0f, 1.0f};	// blue light
-GLfloat lightSpecular1[] = {0.0f, 0.0f, 1.0f, 1.0f};	// blue light
-GLfloat lightPosition1[] = {2.0f, 0.0f, 0.0f, 1.0f};	// x,y,z,w
+GLfloat lightDiffuse1[] = {0.0f, 1.0f, 0.0f, 1.0f};	// green light
+GLfloat lightSpecular1[] = {0.0f, 1.0f, 0.0f, 1.0f};	// green light
+GLfloat lightPosition1[] = {0.0f, 0.0f, 0.0f, 1.0f};	// x,y,z,w
 
 // Lights 2
 GLfloat lightAmbient2[] = {0.0f, 0.0f, 0.0f, 1.0f};	// no light
-GLfloat lightDiffuse2[] = {0.0f, 1.0f, 0.0f, 1.0f};	// green light
-GLfloat lightSpecular2[] = {0.0f, 1.0f, 0.0f, 1.0f};	// green light
-GLfloat lightPosition2[] = {0.0f, 2.0f, 0.0f, 1.0f};	// x,y,z,w
+GLfloat lightDiffuse2[] = {0.0f, 0.0f, 1.0f, 1.0f};	// blue light
+GLfloat lightSpecular2[] = {0.0f, 0.0f, 1.0f, 1.0f};	// blue light
+GLfloat lightPosition2[] = {0.0f, 0.0f, 0.0f, 1.0f};	// x,y,z,w
 
 // Materials
 GLfloat materialAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};	// black
@@ -70,6 +70,9 @@ GLfloat materialShininess = 50.0f;
 
 BOOL bLight = FALSE;
 
+GLfloat lightAngle0 = 0.0f;
+GLfloat lightAngle1 = 0.0f;
+GLfloat lightAngle2 = 0.0f;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -401,36 +404,38 @@ int initialize(void)
 	// Initialize Quadric
 	quadric = gluNewQuadric();
 	
+	// set sun's polygon property 
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+
 	// Light Configuration 0
 	glLightfv(GL_LIGHT0, GL_AMBIENT, lightAmbient0);	// light float array, ambient lighting
 	glLightfv(GL_LIGHT0, GL_DIFFUSE, lightDiffuse0);	// diffused lighting
-	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition0);	// light position
 	glLightfv(GL_LIGHT0, GL_SPECULAR, lightSpecular0);	// light specular
+	//glLightfv(GL_LIGHT0, GL_POSITION, lightPosition0);	// light position
 	
 	glEnable(GL_LIGHT0);
 	
 	// Light Configuration 1
 	glLightfv(GL_LIGHT1, GL_AMBIENT, lightAmbient1);	// light float array, ambient lighting
 	glLightfv(GL_LIGHT1, GL_DIFFUSE, lightDiffuse1);	// diffused lighting
-	glLightfv(GL_LIGHT1, GL_POSITION, lightPosition1);	// light position
+	//glLightfv(GL_LIGHT1, GL_POSITION, lightPosition1);	// light position
 	glLightfv(GL_LIGHT1, GL_SPECULAR, lightSpecular1);	// light specular
 	
 	glEnable(GL_LIGHT1);
 	
 	// Light Configuration 1
-	glLightfv(GL_LIGHT1, GL_AMBIENT, lightAmbient2);	// light float array, ambient lighting
-	glLightfv(GL_LIGHT1, GL_DIFFUSE, lightDiffuse2);	// diffused lighting
-	glLightfv(GL_LIGHT1, GL_POSITION, lightPosition2);	// light position
-	glLightfv(GL_LIGHT1, GL_SPECULAR, lightSpecular2);	// light specular
+	glLightfv(GL_LIGHT2, GL_AMBIENT, lightAmbient2);	// light float array, ambient lighting
+	glLightfv(GL_LIGHT2, GL_DIFFUSE, lightDiffuse2);	// diffused lighting
+	//glLightfv(GL_LIGHT2, GL_POSITION, lightPosition2);	// light position
+	glLightfv(GL_LIGHT2, GL_SPECULAR, lightSpecular2);	// light specular
 	
 	glEnable(GL_LIGHT2);
 	
 	// Material Configuration
-	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, materialAmbient);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, materialDiffuse);
-	glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, materialShininess);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, materialSpecular);
-	
+	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
+	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 	
 	// warmup resize
 	RECT rect;
@@ -484,29 +489,80 @@ void display(void)
     // set to identity matrix
     glLoadIdentity();
 	
+	glPushMatrix();
+	
 	// Translate Triangle backwards by z
 	glTranslatef(0.0f, 0.0f, -3.0f);
 	
+	// Red light rotatation
+	glPushMatrix();
+	
     // adjust the poles of the sphere of sun
-    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);  // as the poles are aligned in z-axis that too horizontal..using right hand rule we can see thumb as x-axis and hence we are rotating by x-axis
+    glRotatef(lightAngle0, 1.0f, 0.0f, 0.0f);  // as the poles are aligned in z-axis that too horizontal..using right hand rule we can see thumb as x-axis and hence we are rotating by x-axis
 
-    // set sun's polygon property 
-    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-
+	lightPosition0[2] = lightAngle0;	// dont touch [0] because it is x axis, you can touch [1],[2]
+	
+	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition0);
+	
+	glPopMatrix();
+	
+	// Green Light Rotation
+	glPushMatrix();
+	
+	glRotatef(lightAngle1, 0.0f, 1.0f, 0.0f);
+	
+	lightPosition1[0] = lightAngle1;
+	
+	glLightfv(GL_LIGHT1, GL_POSITION, lightPosition1);
+	
+	glPopMatrix();
+	
+	// Blue Light Rotation
+	glPushMatrix();
+	
+	glRotatef(lightAngle2, 0.0f, 0.0f, 1.0f);
+	
+	lightPosition2[1] = lightAngle2;
+	
+	glLightfv(GL_LIGHT2, GL_POSITION, lightPosition2);
+	
+	glPopMatrix();
+	
     // make sun white
     //glColor3f(1.0f, 1.0f, 1.0f);
 	
 	glNormal3f(0.0f, 0.0f, 1.0f);
 	
     gluSphere(quadric, 0.75f, 30, 30); // glBegin and glEnd is inside this function
-
+	
+	glPopMatrix();
+	
     // Swap buffers
     SwapBuffers(ghdc);
 }
 
 void update(void)
 {
+	lightAngle0 += 0.05f;
+	if(lightAngle0 >= 360.0f)
+	{
+		lightAngle0 -= 360.0f;
+	}
+		
 	
+	lightAngle1 += 0.05f;
+	if(lightAngle1 >= 360.0f)
+	{
+		lightAngle1 -= 360.0f;
+	}
+		
+	
+	lightAngle2 += 0.05f;
+	if(lightAngle2 >= 360.0f)
+	{
+		lightAngle2 -= 360.0f;
+	}
+		
 }
 
 void uninitialize(void)
