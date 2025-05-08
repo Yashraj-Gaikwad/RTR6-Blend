@@ -1,2 +1,2 @@
 #pragma once
-#define YAG_ICON 699
+#define MY_ICON 699

@@ -450,54 +450,60 @@ void display(void)
 	
 	// push this matrix into matrix stack
 	glPushMatrix();
-	
-	// Code for ARM
-	// Z axis rotation
-	glRotatef((GLfloat) shoulder, 0.0f, 0.0f, 1.0f);
-	
-	// translate to x
-	glTranslatef(1.0f, 0.0f, 0.0f);
-	
-	// we have to come here again
-	glPushMatrix();
-	
-	// scale along x and y and z
-	glScalef(2.1f, 0.6f, 1.0f);
-	
-	// brown
-	glColor3f(0.5f, 0.35f, 0.05f);
-	
-	gluSphere(quadric, 0.5f, 10, 10);
-	
-	// go back
-	glPopMatrix();
+	{
+		// Code for ARM
+		// Z axis rotation
+		glRotatef((GLfloat) shoulder, 0.0f, 0.0f, 1.0f);
+		
+		// translate to x
+		glTranslatef(1.0f, 0.0f, 0.0f);
+		
+		// we have to come here again
+		glPushMatrix();
+		{
+			// scale along x and y and z
+			glScalef(2.1f, 0.6f, 1.0f);
+			
+			// brown
+			glColor3f(0.5f, 0.35f, 0.05f);
+			
+			gluSphere(quadric, 0.5f, 10, 10);
+			
+			// go back
+			glPopMatrix();
 
-	// Code for Forearm
-	// go ahead on x axis
-	glTranslatef(1.0f, 0.0f, 0.0f);
-	
-	// Z axis rotation
-	glRotatef((GLfloat) elbow, 0.0f, 0.0f, 1.0f);
-	
-	// go ahead on x axis
-	glTranslatef(1.0f, 0.0f, 0.0f);
-	
-	// we have to come here again
-	glPushMatrix();
-	
-	// scale along x and y and z
-	glScalef(2.1f, 0.6f, 1.0f);
-	
-	// brown
-	glColor3f(0.5f, 0.35f, 0.05f);
-	
-	gluSphere(quadric, 0.5f, 10, 10);
-	
-	// go back
-	glPopMatrix();
-	
-	// common to both
-	glPopMatrix();
+		}
+		
+		// Code for Forearm
+		// go ahead on x axis
+		glTranslatef(1.0f, 0.0f, 0.0f);
+		
+		// Z axis rotation
+		glRotatef((GLfloat) elbow, 0.0f, 0.0f, 1.0f);
+		
+		// go ahead on x axis
+		glTranslatef(1.0f, 0.0f, 0.0f);
+		
+		// we have to come here again
+		glPushMatrix();
+		{
+			// scale along x and y and z
+			glScalef(2.1f, 0.6f, 1.0f);
+			
+			// brown
+			glColor3f(0.5f, 0.35f, 0.05f);
+			
+			gluSphere(quadric, 0.5f, 10, 10);
+			
+			// go back
+			glPopMatrix();
+			
+		}		
+		
+		// common to both
+		glPopMatrix();
+		
+	}	
 	
     // swap the buffers
     SwapBuffers(ghdc);
