@@ -471,7 +471,6 @@ void display(void)
 			
 			// go back
 			glPopMatrix();
-
 		}
 		
 		// Code for Forearm
