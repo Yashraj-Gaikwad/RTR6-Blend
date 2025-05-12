@@ -353,7 +353,6 @@ int initialize(void)
 	glDepthFunc(GL_LEQUAL);		// 
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);	// Nicest appreance for coorection
 	
-	
     // OpenGL code starts
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -370,13 +369,7 @@ int initialize(void)
 	
 	
 	// warmup resize
-	RECT rect;
-	if (GetClientRect(hwnd, &rect)) {
-		int width = rect.right - rect.left;
-		int height = rect.bottom - rect.top;
-		// Use width and height as needed
-		resize(width, height);
-	}
+	resize(WIN_WIDTH, WIN_HEIGHT);
 	
     return (0); 
 }

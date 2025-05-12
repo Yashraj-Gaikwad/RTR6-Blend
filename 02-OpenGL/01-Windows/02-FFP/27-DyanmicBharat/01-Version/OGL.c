@@ -1,3 +1,48 @@
+/*
+Dynamic BHARAT:
+-All Letters created using OpenGL Primitives and should be
+in Upper Case.
+-All letters will be in Grey Color at start.
+-Letters will have translation as below from outside of the
+screen to its original placement.
+B: Left to Right movement to center.
+H: Left Top corner to center.
+A: Left Bottom corner to center.
+R: Right Top corner to center.
+A: Right Bottom corner to center.
+T: Right to Left movement to center.
+
+-Once all letters have settled at their place three planes will
+come from left side of screen with animation as below:
+1. Middle plane will come from the Left and towards the
+Right end and follow the Horizontal line in the middle of
+Letters.
+2. Top plane will come from the Top Left corner of the
+screen in a Curve movement , and will merge with the
+Middle plane and follow the Horizontal Path in Middle of
+BHARAT.
+3. Bottom plane will come from the Bottom Left corner of
+the screen in Curve movement, will merge with the Middle
+plane and follow the Horizontal path.
+4. After flying over the letter ‘T’
+, Top and bottom plane will
+follow the Curve movement towards Right Top and Right
+Bottom Respectively
+
+5. Once the planes pass over each letter, a Tricolor quad will
+Fade In in Middle of the Letter using Blending.
+Rules for Plane:
+-All 3 planes must be of the same Shape drawn using
+primitives and will have Bluish,Grey etc. metallic colors like
+fighter planes.
+-Planes will have a small IAF Insignia/Logo of circular
+shape. (Concentric circle of Orange,White,Green Color)
+-The Tail of planes will show Flame of Orange,White,Green
+for Top,Middle,Bottom planes respectively
+
+
+*/
+
 // Perspective
 #define UNICODE
 
@@ -54,10 +99,8 @@ GLfloat animateA_X_1 = -17.0f;
 GLfloat animateA_Y_1 = -17.5f;
 
 // right top
-//GLfloat animateR_X = 20.0f;
-GLfloat animateR_X = 0.0f;
-//GLfloat animateR_Y = 19.0f;
-GLfloat animateR_Y = 0.0f;
+GLfloat animateR_X = 20.0f;
+GLfloat animateR_Y = 19.0f;
 
 // right bottom
 GLfloat animateA_X_2 = 26.0f;
@@ -67,9 +110,9 @@ GLfloat animateA_Y_2 = -25.0f;
 GLfloat animateT = 30.0f;
 
 //GLfloat animatePlane1 = -35.0f;
-GLfloat animatePlane1 = 1.0f;
-GLfloat animatePlane2 = -35.0f;
-GLfloat animatePlane3 = -35.0f;
+GLfloat animatePlane1 = -25.0f;	// white
+GLfloat animatePlane2 = -19.0f;	// orange
+GLfloat animatePlane3 = -25.5f;	// green
 
 GLfloat blendB = 0.0f; // Start at 0 (invisible), animate to 1 (fully visible)
 GLfloat blendH = 0.0f;
@@ -78,16 +121,15 @@ GLfloat blendR = 0.0f;
 GLfloat blendA2 = 0.0f;
 GLfloat blendT = 0.0f;
 
-// In your drawFighterPlane2 function:
-float P0_x = -10.0f, P0_y = 7.0f;
-float P1_x = -5.0f,  P1_y = 3.0f;
-float P2_x = 0.0f,   P2_y = 1.0f;
+// Example points (customize as needed)
+GLfloat P0[2] = {-6.0f, 4.0f};   // Start point (off-screen)
+GLfloat P1[2] = {-5.0f, 2.0f};    // Curve control point 1
+GLfloat P2[2] = {-4.0f, 0.6f};    // End of start curve/start of straight
 
-// In your draw function:
-//glLoadIdentity();
-//glTranslatef(x, y, -6.4f);
-//glScalef(1.5f, 0.5f, 1.0f);
-// ...draw your plane body...
+GLfloat P3[2] = {4.0f, 0.6f};     // End of straight/start of end curve
+
+GLfloat P4[2] = {5.0f, 2.0f};     // Curve control point 2
+GLfloat P5[2] = {6.0f, 4.0f};    // End point (off-screen right)
 
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
@@ -493,7 +535,7 @@ void display(void)
 	drawGrayA2();
 	drawGrayT();
 	
-	if (animatePlane1 >= -2.0f)  drawColoredB();   // B appears later
+	if (animatePlane1 >= -3.0f)  drawColoredB();   // B appears later
 	if (animatePlane1 >=  -1.0f)  drawColoredH();   // H appears next
 	if (animatePlane1 >=  0.0f)  drawColoredA1();  // First A
 	if (animatePlane1 >=  1.0f)  drawColoredR();   // R
@@ -1310,9 +1352,9 @@ void drawGrayR()
 	// Translate Triangle backwards by z
 	// glTranslatef(0.8f, -1.72f, -7.0f);
 	
-	glTranslatef(animateR_X + 0.2f, animateR_Y - 1.20f, -7.0f);
+	glTranslatef(animateR_X + 0.29f, animateR_Y - 1.16f, -7.0f);
 	
-	glScalef(0.5f, 1.9f, 1.0f);
+	glScalef(0.5f, 1.8f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -2449,9 +2491,9 @@ void drawColoredR()
 	// Translate Triangle backwards by z
 	// glTranslatef(0.8f, -1.72f, -7.0f);
 	
-	glTranslatef(animateR_X + 0.3f, animateR_Y - 1.24f, -7.0f);
+	glTranslatef(animateR_X + 0.29f, animateR_Y - 1.16f, -7.0f);
 	
-	glScalef(0.5f, 1.9f, 1.0f);
+	glScalef(0.5f, 1.8f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -2506,9 +2548,9 @@ void drawColoredA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(1.7f, -0.7f, -7.0f);
+	glTranslatef(1.7f, -0.41f, -7.0f);
 	
-	glScalef(0.5f, 0.9f, 1.0f);
+	glScalef(0.5f, 0.52f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -2582,9 +2624,9 @@ void drawColoredA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(2.5f, -0.7f, -7.0f);
+	glTranslatef(2.5f, -0.49f, -7.0f);
 	
-	glScalef(0.5f, 1.0f, 1.0f);
+	glScalef(0.5f, 0.73f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -2631,9 +2673,9 @@ void drawColoredA2()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(2.0f, -0.4f, -7.0f);
+	glTranslatef(2.1f, -0.4f, -7.0f);
 	
-	glScalef(2.0f, 0.5f, 1.0f);
+	glScalef(1.5f, 0.5f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -2712,9 +2754,9 @@ void drawColoredT()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(3.5f, -0.7f, -7.0f);
+	glTranslatef(3.5f, -0.49f, -7.0f);
 	
-	glScalef(0.5f, 1.0f, 1.0f);
+	glScalef(0.5f, 0.73f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -2787,11 +2829,32 @@ void drawColoredT()
 // orange
 void drawFighterPlane2() {
     
-	// Calculate current position
-	float t = animatePlane2; // goes from 0.0 to 1.0
-
-	float x = (1-t)*(1-t)*P0_x + 2*(1-t)*t*P1_x + t*t*P2_x;
-	float y = (1-t)*(1-t)*P0_y + 2*(1-t)*t*P1_y + t*t*P2_y;
+	//float t = (current_time - start_time) / total_animation_time;
+	float t = animatePlane2 / 17.0f;
+	float plane_x, plane_y;
+	
+	if (t < 0.3f) {
+		// Start curve (Quadratic Bezier)
+		float u = t / 0.3f;
+		float x = (1-u)*(1-u)*P0[0] + 2*(1-u)*u*P1[0] + u*u*P2[0];
+		float y = (1-u)*(1-u)*P0[1] + 2*(1-u)*u*P1[1] + u*u*P2[1];
+		plane_x = x;
+		plane_y = y;
+	} else if (t < 0.7f) {
+		// Straight line
+		float u = (t - 0.3f) / 0.4f;
+		float x = (1-u)*P2[0] + u*P3[0];
+		float y = (1-u)*P2[1] + u*P3[1];
+		plane_x = x;
+		plane_y = y;
+	} else {
+		// End curve (Quadratic Bezier)
+		float u = (t - 0.7f) / 0.3f;
+		float x = (1-u)*(1-u)*P3[0] + 2*(1-u)*u*P4[0] + u*u*P5[0];
+		float y = (1-u)*(1-u)*P3[1] + 2*(1-u)*u*P4[1] + u*u*P5[1];
+		plane_x = x;
+		plane_y = y;
+	}
 
 	// glColor3f(1.0f, 0.6f, 0.2f);	// Orange
 	
@@ -2799,9 +2862,10 @@ void drawFighterPlane2() {
 	glLoadIdentity();
 	
 	//glTranslatef(0.0f, -0.4f, -7.0f);
-	glTranslatef(animatePlane2, 0.6f, -7.0f);
-	//glTranslatef(x, y, -7.0f);
-	
+	//glTranslatef(animatePlane2, 0.6f, -7.0f);
+
+	glTranslatef(plane_x, plane_y, -7.0f);
+
 	// glScalef(7.0f, 1.5f, 1.0f);
 	glScalef(1.5f, 0.5f, 1.0f);
 	
@@ -4033,77 +4097,47 @@ void update(void)
 {
 	if (animatePlane1 >= -3.0f && blendB <= 1.0f)
 	{
-		blendB += 0.001f; // Adjust speed as needed
+		blendB += 0.0001f; 
 	}
 	
 	if (animatePlane1 >= -1.0f && blendH <= 1.0f)
 	{
-		blendH += 0.001f; // Adjust speed as needed
+		blendH += 0.0001f; 
 	}
 
 	if (animatePlane1 >= -1.0f && blendA1 <= 1.0f)
 	{
-		blendA1 += 0.001f; // Adjust speed as needed
+		blendA1 += 0.0001f; 
 	}
 
 	if (animatePlane1 >= 0.0f && blendR <= 1.0f)
 	{
-		blendR += 0.001f; // Adjust speed as needed
+		blendR += 0.0001f; 
 	}
 
 	if (animatePlane1 >= 3.0f && blendA2 <= 1.0f)
 	{
-		blendA2 += 0.001f; // Adjust speed as needed
+		blendA2 += 0.0001f; 
 	}
 
 	if (animatePlane1 >= 4.0f && blendT <= 1.0f)
 	{
-		blendT += 0.001f; // Adjust speed as needed
+		blendT += 0.0001f; 
 	}
 
-	if (blendB >= 1.0f)
-	{
-		//blendB = 0.0f;
-	}
-	
-	if (blendH >= 1.0f)
-	{
-		blendH = 0.0f;
-	}
-
-	if (blendA1 >= 1.0f)
-	{
-		blendA1 = 0.0f;
-	}
-	
-	if (blendR >= 1.0f)
-	{
-		blendR = 0.0f;
-	}
-	
-	if (blendA2 >= 1.0f)
-	{
-		blendA2 = 0.0f;
-	}
-	
-	if (blendT >= 1.0f)
-	{
-		blendT = 0.0f;
-	}
-	
-	animatePlane1 += 0.0003f;
+	animatePlane1 += 0.0002f;
 	if(animatePlane1 >= 25.0f)
 	{
 		animatePlane1 = 25.0f;
 	}
 	
-	animatePlane2 += 0.0003f;
+	animatePlane2 += 0.0002f;
 	if(animatePlane2 >= 25.0f)
 	{
 		animatePlane2 = 25.0f;
 	}
 	
-	animatePlane3 += 0.0003f;
+	animatePlane3 += 0.0002f;
 	if(animatePlane3 >= 25.0f)
 	{
 		animatePlane3 = 25.0f;
@@ -4170,6 +4204,7 @@ void update(void)
 	}	
 	
 }
+
 
 void uninitialize(void)
 {
