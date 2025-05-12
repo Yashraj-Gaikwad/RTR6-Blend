@@ -24,10 +24,10 @@
 #define MIN_LIMIT_CUBE_TRANSLATE_X -4.0f
 
 #define MAX_LIMIT_CUBE_TRANSLATE_Y 3.0f
-#define MIN_LIMIT_CUBE_TRANSLATE_Y 0.0f
+#define MIN_LIMIT_CUBE_TRANSLATE_Y 1.5f
 
-#define CLOSEST_LIMIT_CUBE_TRANSLATE_Z 2.0f
-#define FARTHEST_LIMIT_CUBE_TRANSLATE_Z -5.0f
+#define CLOSEST_LIMIT_CUBE_TRANSLATE_Z 1.5f
+#define FARTHEST_LIMIT_CUBE_TRANSLATE_Z -6.0f
 
 #define INCREMENT 0.05f
 #define DECREMENT 0.05f
@@ -68,7 +68,7 @@ GLfloat materialShininess = 128.0f;
 // Texture related global variables
 GLuint texture_marble;
 GLfloat translateCubeX = 0.0f;
-GLfloat translateCubeY =  1.0f;
+GLfloat translateCubeY =  1.5f;
 GLfloat translateCubeZ = 0.0f;
 GLfloat cubeScale = 0.25f;
 
@@ -397,6 +397,7 @@ int initialize(void)
     pfd.cBlueBits = 8;
     pfd.cAlphaBits = 8;
 	pfd.cDepthBits = 32;	// 24 in mobile
+	pfd.cStencilBits = 32;	// 24 in mobile
 
     // Get DC
     ghdc = GetDC(hwnd);
@@ -610,14 +611,35 @@ void display(void)
 	
 	// enable sentcil test 
 	glEnable(GL_STENCIL_TEST);
+	
 	// always pass the sentcil test
 	glStencilFunc(GL_ALWAYS, 1, 1);
 	
 	// what should i do when the stencil test passes
 	// in directx depth and stencil buffer are same
+	// replace all the values in stencil buffer with 2nd param of glStencilFunc
 	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 	
+	// This call will not render the floor
+	// this is the definition of the stencil buffer
+	drawFloor();
+	
 	// Render the Reflected cube
+	// re enable depth test 
+	glEnable(GL_DEPTH_TEST);
+	
+	// render all
+	glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);	// do you want to render r,g,b,a 
+	
+	// always pass the sentcil test
+	// draw only at 1
+	glStencilFunc(GL_EQUAL, 1, 1);
+	
+	// what should i do when the stencil test passes
+	// in directx depth and stencil buffer are same
+	// replace all the values in stencil buffer with 2nd param of glStencilFunc
+	glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+	
 	// pushing camera matrix
 	glPushMatrix();
 	
@@ -635,14 +657,14 @@ void display(void)
 	
 	glPopMatrix();
 	
-	
+	// Render the floor
+	glDisable(GL_STENCIL_TEST);
 	
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	
 	glColor4f(1.0f, 1.0f, 1.0f, 0.7f);
 	
-	// Render the floor
 	drawFloor();
 		
 	glDisable(GL_BLEND);
