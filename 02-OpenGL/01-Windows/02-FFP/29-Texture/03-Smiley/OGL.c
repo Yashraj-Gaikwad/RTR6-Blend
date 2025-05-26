@@ -433,7 +433,6 @@ BOOL LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
 	return bResult;
 }
 
-
 void resize(int width, int height)
 {
     // Adjust height

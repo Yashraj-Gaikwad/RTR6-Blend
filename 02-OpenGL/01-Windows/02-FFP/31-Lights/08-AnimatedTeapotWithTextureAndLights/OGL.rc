@@ -1,3 +1,6 @@
 #include "OGL.h"
 
 YAG_ICON ICON Icon.ico
+IDBITMAP_MARBLE BITMAP marble.bmp
+
+

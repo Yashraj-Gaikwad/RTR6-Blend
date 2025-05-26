@@ -20,14 +20,14 @@
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
 
-#define MAX_LIMIT_CUBE_TRANSLATE_X 3.0f
-#define MIN_LIMIT_CUBE_TRANSLATE_X -3.0f
+#define MAX_LIMIT_CUBE_TRANSLATE_X 6.0f
+#define MIN_LIMIT_CUBE_TRANSLATE_X -6.0f
 
-#define MAX_LIMIT_CUBE_TRANSLATE_Y 3.0f
-#define MIN_LIMIT_CUBE_TRANSLATE_Y -3.0f
+#define MAX_LIMIT_CUBE_TRANSLATE_Y 5.0f
+#define MIN_LIMIT_CUBE_TRANSLATE_Y -5.0f
 
-#define CLOSEST_LIMIT_CUBE_TRANSLATE_Z 5.0f
-#define FARTHEST_LIMIT_CUBE_TRANSLATE_Z 2.5f
+#define CLOSEST_LIMIT_CUBE_TRANSLATE_Z 4.0f
+#define FARTHEST_LIMIT_CUBE_TRANSLATE_Z 1.0f
 
 #define INCREMENT 0.05f
 #define DECREMENT 0.05f
@@ -69,7 +69,7 @@ GLfloat materialShininess = 128.0f;
 GLuint texture_marble;
 GLfloat translateCubeX = 0.0f;
 GLfloat translateCubeY =  0.0f;
-GLfloat translateCubeZ = 3.0f;
+GLfloat translateCubeZ = 2.0f;
 GLfloat cubeScale = 0.25f;
 
 
@@ -582,7 +582,7 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	gluLookAt(0.0f, 0.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+	gluLookAt(0.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
 	
 	// Render the actual cube
 	// pushing camera matrix
@@ -678,7 +678,7 @@ void drawFloor()
 	glPushMatrix();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, 0.0f, -2.0f);
+	glTranslatef(0.0f, 0.0f, 0.0f);
 	
 	//glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
 	

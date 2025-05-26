@@ -17,13 +17,16 @@ come from left side of screen with animation as below:
 1. Middle plane will come from the Left and towards the
 Right end and follow the Horizontal line in the middle of
 Letters.
+
 2. Top plane will come from the Top Left corner of the
 screen in a Curve movement , and will merge with the
 Middle plane and follow the Horizontal Path in Middle of
 BHARAT.
+
 3. Bottom plane will come from the Bottom Left corner of
 the screen in Curve movement, will merge with the Middle
 plane and follow the Horizontal path.
+
 4. After flying over the letter ‘T’
 , Top and bottom plane will
 follow the Curve movement towards Right Top and Right
@@ -39,7 +42,6 @@ fighter planes.
 shape. (Concentric circle of Orange,White,Green Color)
 -The Tail of planes will show Flame of Orange,White,Green
 for Top,Middle,Bottom planes respectively
-
 
 */
 
@@ -109,10 +111,9 @@ GLfloat animateA_Y_2 = -25.0f;
 // right
 GLfloat animateT = 30.0f;
 
-//GLfloat animatePlane1 = -35.0f;
-GLfloat animatePlane1 = -25.0f;	// white
-GLfloat animatePlane2 = -19.0f;	// orange
-GLfloat animatePlane3 = -25.5f;	// green
+GLfloat animatePlane1 = -26.0f;	// white
+GLfloat animatePlane2 = -16.0f;	// orange
+GLfloat animatePlane3 = -16.0f;	// green
 
 GLfloat blendB = 0.0f; // Start at 0 (invisible), animate to 1 (fully visible)
 GLfloat blendH = 0.0f;
@@ -121,16 +122,19 @@ GLfloat blendR = 0.0f;
 GLfloat blendA2 = 0.0f;
 GLfloat blendT = 0.0f;
 
-// Example points (customize as needed)
-GLfloat P0[2] = {-6.0f, 4.0f};   // Start point (off-screen)
-GLfloat P1[2] = {-5.0f, 2.0f};    // Curve control point 1
-GLfloat P2[2] = {-4.0f, 0.6f};    // End of start curve/start of straight
+// PLane 2 Points Top Orange
+GLfloat plane2_P0[2] = {-8.0f, 5.0f};   // Start point (off-screen left)
+GLfloat plane2_P1[2] = {-6.0f, -2.0f};   // Control point 1 (pulls up)
+GLfloat plane2_P2[2] = {10.0f, -2.0f};    // Control point 2 (pulls up)
+GLfloat plane2_P3[2] = {10.0f, 12.0f};    // End point (off-screen right)
 
-GLfloat P3[2] = {4.0f, 0.6f};     // End of straight/start of end curve
+// PLane 3 Points Bottom Green
+GLfloat plane3_P0[2] = {-8.0f, -5.0f};   // Start point (off-screen left, bottom)
+GLfloat plane3_P1[2] = {-6.0f, 1.0f};   // Control point 1 (mid-left, pulls up)
+GLfloat plane3_P2[2] = {10.0f, 1.0f};    // Control point 2 (mid-right, pulls up)
+GLfloat plane3_P3[2] = {10.0f, -12.0f};    // End point (off-screen right, bottom)
 
-GLfloat P4[2] = {5.0f, 2.0f};     // Curve control point 2
-GLfloat P5[2] = {6.0f, 4.0f};    // End point (off-screen right)
-
+void drawBezierCurve(GLfloat P0[2], GLfloat P1[2], GLfloat P2[2], GLfloat P3[2], int segments);
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -275,7 +279,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         ZeroMemory((void *)&wpPrev, sizeof(WINDOWPLACEMENT));
         wpPrev.length = sizeof(WINDOWPLACEMENT);
 		
-		//PlaySound(TEXT("Song.wav"), NULL, SND_ASYNC | SND_LOOP);
+		//PlaySound(TEXT("Song.wav"), NULL, SND_ASYNC);
 		
         break;
 
@@ -528,6 +532,8 @@ void display(void)
 	// All letters will be in Grey Color at start.
 	//glColor3f(0.75f, 0.75f, 0.75f);
 	
+	//drawBezierCurve(plane2_P0, plane2_P1, plane2_P2, plane2_P3, 100);  // 100 segments = smoother curve
+	
 	drawGrayB();
 	drawGrayH();
 	drawGrayA1();
@@ -535,16 +541,42 @@ void display(void)
 	drawGrayA2();
 	drawGrayT();
 	
-	if (animatePlane1 >= -3.0f)  drawColoredB();   // B appears later
-	if (animatePlane1 >=  -1.0f)  drawColoredH();   // H appears next
-	if (animatePlane1 >=  0.0f)  drawColoredA1();  // First A
-	if (animatePlane1 >=  1.0f)  drawColoredR();   // R
-	if (animatePlane1 >=  3.0f)  drawColoredA2();  // Second A
-	if (animatePlane1 >= 4.0f)  drawColoredT();   // T appears last
+	if (animatePlane1 >= -3.0f)
+	{
+		drawColoredB();   // B appears later
+	}
+		
+	if (animatePlane1 >=  -2.5f)  
+	{
+		drawColoredH();   // H appears next
+	}
+		
+	if (animatePlane1 >=  -1.5f)  
+	{
+		drawColoredA1();  // First A
+	}
+		
+	if (animatePlane1 >=  1.0f) 
+	{
+		drawColoredR();   // R
+	}
+		
+	if (animatePlane1 >=  1.5f)
+	{
+		drawColoredA2();  // Second A
+	}
+		
+	if (animatePlane1 >= 3.0f)  
+	{
+		drawColoredT();   // T appears last
+	}
+		
 
 	drawFighterPlane1();
 	drawFighterPlane2();
 	drawFighterPlane3();
+	
+	//drawBezierCurve(plane2_P0, plane2_P1, plane2_P2, plane2_P3, 100);  // 100 segments = smoother curve
 	
     // swap the buffers
     SwapBuffers(ghdc);
@@ -559,9 +591,9 @@ void drawGrayB()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	//glTranslatef(-3.5f, -0.5f, -7.0f);
+	//glTranslatef(-3.5f, -0.5f, -8.0f);
 	
-	glTranslatef(animateB, -0.5f, -7.0f);
+	glTranslatef(animateB, -0.5f, -8.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
 	
@@ -586,9 +618,9 @@ void drawGrayB()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	//glTranslatef(-3.5f, -0.5f, -7.0f);
+	//glTranslatef(-3.5f, -0.5f, -8.0f);
 	
-	glTranslatef(animateB, -0.5f, -7.0f);
+	glTranslatef(animateB, -0.5f, -8.0f);
 	
 	glScalef(0.5f, 0.8f, 1.0f);
 	
@@ -613,9 +645,9 @@ void drawGrayB()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	//glTranslatef(-3.5f, -1.4f, -7.0f);
+	//glTranslatef(-3.5f, -1.4f, -8.0f);
 	
-	glTranslatef(animateB, -1.4f, -7.0f);
+	glTranslatef(animateB, -1.4f, -8.0f);
 	glScalef(0.5f, 1.5f, 1.0f);
 	
 	glBegin(GL_QUADS);
@@ -639,9 +671,9 @@ void drawGrayB()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	//glTranslatef(-2.7f, -0.67f, -7.0f);
+	//glTranslatef(-2.7f, -0.67f, -8.0f);
 	
-	glTranslatef(animateB + 0.8f, -0.67f, -7.0f);
+	glTranslatef(animateB + 0.8f, -0.67f, -8.0f);
 	
 	glScalef(0.5f, 1.7f, 1.0f);
 	
@@ -666,9 +698,9 @@ void drawGrayB()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	//glTranslatef(-2.7f, -1.37f, -7.0f);
+	//glTranslatef(-2.7f, -1.37f, -8.0f);
 	
-	glTranslatef(animateB + 0.8f, -1.37f, -7.0f);
+	glTranslatef(animateB + 0.8f, -1.37f, -8.0f);
 	
 	glScalef(0.5f, 1.45f, 1.0f);
 	
@@ -692,8 +724,8 @@ void drawGrayB()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	//glTranslatef(-3.2f, 0.5f, -7.0f);
-	glTranslatef(animateB + 0.3f, 0.5f, -7.0f);
+	//glTranslatef(-3.2f, 0.5f, -8.0f);
+	glTranslatef(animateB + 0.3f, 0.5f, -8.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -717,8 +749,8 @@ void drawGrayB()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	//glTranslatef(-3.2f, -0.4f, -7.0f);
-	glTranslatef(animateB + 0.3f, -0.4f, -7.0f);
+	//glTranslatef(-3.2f, -0.4f, -8.0f);
+	glTranslatef(animateB + 0.3f, -0.4f, -8.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -742,8 +774,8 @@ void drawGrayB()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	//glTranslatef(-3.2f, -1.2f, -7.0f);
-	glTranslatef(animateB + 0.3f, -1.2f, -7.0f);
+	//glTranslatef(-3.2f, -1.2f, -8.0f);
+	glTranslatef(animateB + 0.3f, -1.2f, -8.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -775,9 +807,9 @@ void drawGrayH()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	//glTranslatef(-2.2f, -0.7f, -7.0f);
+	//glTranslatef(-2.2f, -0.7f, -8.0f);
 	
-	glTranslatef(animateH_X, animateH_Y, -7.0f);
+	glTranslatef(animateH_X, animateH_Y, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -802,9 +834,9 @@ void drawGrayH()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	//glTranslatef(-2.2f, -0.7f, -7.0f);
+	//glTranslatef(-2.2f, -0.7f, -8.0f);
 	
-	glTranslatef(animateH_X, animateH_Y, -7.0f);
+	glTranslatef(animateH_X, animateH_Y, -8.0f);
 	
 	glScalef(0.5f, 1.0f, 1.0f);
 	
@@ -829,9 +861,9 @@ void drawGrayH()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	//glTranslatef(-2.2f, -1.8f, -7.0f);
+	//glTranslatef(-2.2f, -1.8f, -8.0f);
 	
-	glTranslatef(animateH_X, animateH_Y - 1.1f, -7.0f);
+	glTranslatef(animateH_X, animateH_Y - 1.1f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -857,9 +889,9 @@ void drawGrayH()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(-1.4f, -0.7f, -7.0f);
+	// glTranslatef(-1.4f, -0.7f, -8.0f);
 	
-	glTranslatef(animateH_X + 0.8f, animateH_Y, -7.0f);
+	glTranslatef(animateH_X + 0.8f, animateH_Y, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -884,9 +916,9 @@ void drawGrayH()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(-1.4f, -0.7f, -7.0f);
+	// glTranslatef(-1.4f, -0.7f, -8.0f);
 	
-	glTranslatef(animateH_X + 0.8f, animateH_Y, -7.0f);
+	glTranslatef(animateH_X + 0.8f, animateH_Y, -8.0f);
 	
 	glScalef(0.5f, 1.0f, 1.0f);
 	
@@ -911,9 +943,9 @@ void drawGrayH()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(-1.4f, -1.8f, -7.0f);
+	// glTranslatef(-1.4f, -1.8f, -8.0f);
 	
-	glTranslatef(animateH_X + 0.8f, animateH_Y - 1.1f, -7.0f);
+	glTranslatef(animateH_X + 0.8f, animateH_Y - 1.1f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -937,8 +969,8 @@ void drawGrayH()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	// glTranslatef(-1.8f, -0.4f, -7.0f);
-	glTranslatef(animateH_X + 0.4f, animateH_Y + 0.3f, -7.0f);
+	// glTranslatef(-1.8f, -0.4f, -8.0f);
+	glTranslatef(animateH_X + 0.4f, animateH_Y + 0.3f, -8.0f);
 	
 	glScalef(1.5f, 0.5f, 1.0f);
 	
@@ -970,9 +1002,9 @@ void drawGrayA1()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(0.0f, -0.67f, -7.0f);
+	// glTranslatef(0.0f, -0.67f, -8.0f);
 	
-	glTranslatef(animateA_X_1, animateA_Y_1, -7.0f);
+	glTranslatef(animateA_X_1, animateA_Y_1, -8.0f);
 	
 	glScalef(0.5f, 1.7f, 1.0f);
 	
@@ -997,9 +1029,9 @@ void drawGrayA1()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(0.0f, -0.7f, -7.0f);
+	// glTranslatef(0.0f, -0.7f, -8.0f);
 	
-	glTranslatef(animateA_X_1, animateA_Y_1 - 0.03, -7.0f);
+	glTranslatef(animateA_X_1, animateA_Y_1 - 0.03, -8.0f);
 	
 	glScalef(0.5f, 0.9f, 1.0f);
 	
@@ -1024,9 +1056,9 @@ void drawGrayA1()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(0.0f, -1.8f, -7.0f);
+	// glTranslatef(0.0f, -1.8f, -8.0f);
 	
-	glTranslatef(animateA_X_1, animateA_Y_1 - 1.14, -7.0f);
+	glTranslatef(animateA_X_1, animateA_Y_1 - 1.14, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -1052,9 +1084,9 @@ void drawGrayA1()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(-0.8f, -0.5f, -7.0f);
+	// glTranslatef(-0.8f, -0.5f, -8.0f);
 	
-	glTranslatef(animateA_X_1 - 0.8f, animateA_Y_1 + 0.16, -7.0f);
+	glTranslatef(animateA_X_1 - 0.8f, animateA_Y_1 + 0.16, -8.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
 	
@@ -1079,9 +1111,9 @@ void drawGrayA1()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(-0.8f, -0.7f, -7.0f);
+	// glTranslatef(-0.8f, -0.7f, -8.0f);
 	
-	glTranslatef(animateA_X_1 - 0.8f, animateA_Y_1 + 0.07, -7.0f);
+	glTranslatef(animateA_X_1 - 0.8f, animateA_Y_1 + 0.07, -8.0f);
 	
 	glScalef(0.5f, 1.0f, 1.0f);
 	
@@ -1106,9 +1138,9 @@ void drawGrayA1()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(-0.8f, -1.8f, -7.0f);
+	// glTranslatef(-0.8f, -1.8f, -8.0f);
 	
-	glTranslatef(animateA_X_1 - 0.8f, animateA_Y_1 - 1.13, -7.0f);
+	glTranslatef(animateA_X_1 - 0.8f, animateA_Y_1 - 1.13, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -1132,8 +1164,8 @@ void drawGrayA1()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	// glTranslatef(-0.4f, -0.4f, -7.0f);
-	glTranslatef(animateA_X_1 - 0.4f, animateA_Y_1 + 0.27f, -7.0f);
+	// glTranslatef(-0.4f, -0.4f, -8.0f);
+	glTranslatef(animateA_X_1 - 0.4f, animateA_Y_1 + 0.27f, -8.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -1157,8 +1189,8 @@ void drawGrayA1()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	// glTranslatef(-0.4f, 0.5f, -7.0f);
-	glTranslatef(animateA_X_1 - 0.4f, animateA_Y_1 + 1.17f, -7.0f);
+	// glTranslatef(-0.4f, 0.5f, -8.0f);
+	glTranslatef(animateA_X_1 - 0.4f, animateA_Y_1 + 1.17f, -8.0f);
 	
 	glScalef(1.5f, 0.5f, 1.0f);
 	
@@ -1190,9 +1222,9 @@ void drawGrayR()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(0.5f, -0.5f, -7.0f);
+	// glTranslatef(0.5f, -0.5f, -8.0f);
 	
-	glTranslatef(animateR_X, animateR_Y, -7.0f);
+	glTranslatef(animateR_X, animateR_Y, -8.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
 	
@@ -1217,9 +1249,9 @@ void drawGrayR()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(0.5f, -0.7f, -7.0f);
+	// glTranslatef(0.5f, -0.7f, -8.0f);
 	
-	glTranslatef(animateR_X, animateR_Y - 0.2f, -7.0f);
+	glTranslatef(animateR_X, animateR_Y - 0.2f, -8.0f);
 	
 	glScalef(0.5f, 1.0f, 1.0f);
 	
@@ -1244,9 +1276,9 @@ void drawGrayR()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(0.5f, -1.8f, -7.0f);
+	// glTranslatef(0.5f, -1.8f, -8.0f);
 	
-	glTranslatef(animateR_X, animateR_Y - 1.3f, -7.0f);
+	glTranslatef(animateR_X, animateR_Y - 1.3f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -1272,7 +1304,7 @@ void drawGrayR()
 	
 	// glTranslatef(1.0f, -0.49f, -8.0f);
 	
-	glTranslatef(animateR_X + 0.38f, animateR_Y + 0.04f, -7.0f);
+	glTranslatef(animateR_X + 0.38f, animateR_Y + 0.04f, -8.0f);
 	
 	glScalef(2.0f, 0.60f, 1.0f);
 	
@@ -1296,9 +1328,9 @@ void drawGrayR()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	// glTranslatef(0.74f, 0.5f, -7.0f);
+	// glTranslatef(0.74f, 0.5f, -8.0f);
 	
-	glTranslatef(animateR_X + 0.34f, animateR_Y + 1.00f, -7.0f);
+	glTranslatef(animateR_X + 0.34f, animateR_Y + 1.00f, -8.0f);
 	
 	glScalef(1.2f, 0.5f, 1.0f);
 	
@@ -1323,9 +1355,9 @@ void drawGrayR()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(1.18f, -0.66f, -7.0f);
+	// glTranslatef(1.18f, -0.66f, -8.0f);
 	
-	glTranslatef(animateR_X + 0.68f, animateR_Y - 0.16f, -7.0f);
+	glTranslatef(animateR_X + 0.68f, animateR_Y - 0.16f, -8.0f);
 	
 	glScalef(0.5f, 1.69f, 1.0f);
 	
@@ -1350,9 +1382,9 @@ void drawGrayR()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(0.8f, -1.72f, -7.0f);
+	// glTranslatef(0.8f, -1.72f, -8.0f);
 	
-	glTranslatef(animateR_X + 0.29f, animateR_Y - 1.16f, -7.0f);
+	glTranslatef(animateR_X + 0.29f, animateR_Y - 1.16f, -8.0f);
 	
 	glScalef(0.5f, 1.8f, 1.0f);
 	
@@ -1384,9 +1416,9 @@ void drawGrayA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(1.7f, -0.67f, -7.0f);
+	// glTranslatef(1.7f, -0.67f, -8.0f);
 	
-	glTranslatef(animateA_X_2, animateA_Y_2 + 0.03f, -7.0f);
+	glTranslatef(animateA_X_2, animateA_Y_2 + 0.03f, -8.0f);
 	
 	glScalef(0.5f, 1.7f, 1.0f);
 	
@@ -1411,9 +1443,9 @@ void drawGrayA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(1.7f, -0.7f, -7.0f);
+	// glTranslatef(1.7f, -0.7f, -8.0f);
 	
-	glTranslatef(animateA_X_2, animateA_Y_2, -7.0f);
+	glTranslatef(animateA_X_2, animateA_Y_2, -8.0f);
 	
 	glScalef(0.5f, 0.9f, 1.0f);
 	
@@ -1438,9 +1470,9 @@ void drawGrayA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(1.7f, -1.8f, -7.0f);
+	// glTranslatef(1.7f, -1.8f, -8.0f);
 	
-	glTranslatef(animateA_X_2, animateA_Y_2 - 1.1f, -7.0f);
+	glTranslatef(animateA_X_2, animateA_Y_2 - 1.1f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -1466,9 +1498,9 @@ void drawGrayA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(2.5f, -0.5f, -7.0f);
+	// glTranslatef(2.5f, -0.5f, -8.0f);
 	
-	glTranslatef(animateA_X_2 + 0.8f, animateA_Y_2 + 0.2f, -7.0f);
+	glTranslatef(animateA_X_2 + 0.8f, animateA_Y_2 + 0.2f, -8.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
 	
@@ -1493,9 +1525,9 @@ void drawGrayA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(2.5f, -0.7f, -7.0f);
+	// glTranslatef(2.5f, -0.7f, -8.0f);
 	
-	glTranslatef(animateA_X_2 + 0.8f, animateA_Y_2, -7.0f);
+	glTranslatef(animateA_X_2 + 0.8f, animateA_Y_2, -8.0f);
 	
 	glScalef(0.5f, 1.0f, 1.0f);
 	
@@ -1520,9 +1552,9 @@ void drawGrayA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(2.5f, -1.8f, -7.0f);
+	// glTranslatef(2.5f, -1.8f, -8.0f);
 	
-	glTranslatef(animateA_X_2 + 0.8f, animateA_Y_2 - 1.1f, -7.0f);
+	glTranslatef(animateA_X_2 + 0.8f, animateA_Y_2 - 1.1f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -1546,9 +1578,9 @@ void drawGrayA2()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	// glTranslatef(2.0f, -0.4f, -7.0f);
+	// glTranslatef(2.0f, -0.4f, -8.0f);
 	
-	glTranslatef(animateA_X_2 + 0.5f, animateA_Y_2 + 0.3f, -7.0f);
+	glTranslatef(animateA_X_2 + 0.5f, animateA_Y_2 + 0.3f, -8.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -1572,9 +1604,9 @@ void drawGrayA2()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	// glTranslatef(2.1f, 0.5f, -7.0f);
+	// glTranslatef(2.1f, 0.5f, -8.0f);
 	
-	glTranslatef(animateA_X_2 + 0.4f, animateA_Y_2 + 1.2f, -7.0f);
+	glTranslatef(animateA_X_2 + 0.4f, animateA_Y_2 + 1.2f, -8.0f);
 	
 	glScalef(1.5f, 0.5f, 1.0f);
 	
@@ -1606,9 +1638,9 @@ void drawGrayT()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(3.5f, -0.5f, -7.0f);
+	// glTranslatef(3.5f, -0.5f, -8.0f);
 	
-	glTranslatef(animateT, -0.5f, -7.0f);
+	glTranslatef(animateT, -0.5f, -8.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
 	
@@ -1633,9 +1665,9 @@ void drawGrayT()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(3.5f, -0.7f, -7.0f);
+	// glTranslatef(3.5f, -0.7f, -8.0f);
 	
-	glTranslatef(animateT, -0.7f, -7.0f);
+	glTranslatef(animateT, -0.7f, -8.0f);
 	
 	glScalef(0.5f, 1.0f, 1.0f);
 	
@@ -1660,9 +1692,9 @@ void drawGrayT()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(3.5f, -1.8f, -7.0f);
+	// glTranslatef(3.5f, -1.8f, -8.0f);
 	
-	glTranslatef(animateT, -1.8f, -7.0f);
+	glTranslatef(animateT, -1.8f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -1686,9 +1718,9 @@ void drawGrayT()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	// glTranslatef(3.5f, 0.5f, -7.0f);
+	// glTranslatef(3.5f, 0.5f, -8.0f);
 	
-	glTranslatef(animateT, 0.5f, -7.0f);
+	glTranslatef(animateT, 0.5f, -8.0f);
 	
 	glScalef(2.5f, 0.5f, 1.0f);
 	
@@ -1719,9 +1751,9 @@ void drawColoredB()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	//glTranslatef(-3.5f, -0.5f, -7.0f);
+	//glTranslatef(-3.5f, -0.5f, -8.0f);
 	
-	glTranslatef(animateB, -0.38f, -7.0f);
+	glTranslatef(animateB, -0.38f, -8.0f);
 	
 	glScalef(0.5f, 1.35f, 1.0f);
 	
@@ -1746,9 +1778,9 @@ void drawColoredB()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	//glTranslatef(-3.5f, -0.5f, -7.0f);
+	//glTranslatef(-3.5f, -0.5f, -8.0f);
 	
-	glTranslatef(animateB, -0.16f, -7.0f);
+	glTranslatef(animateB, -0.16f, -8.0f);
 	
 	glScalef(0.5f, 0.4f, 1.0f);
 	
@@ -1773,9 +1805,9 @@ void drawColoredB()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	//glTranslatef(-3.5f, -1.4f, -7.0f);
+	//glTranslatef(-3.5f, -1.4f, -8.0f);
 	
-	glTranslatef(animateB, -1.4f, -7.0f);
+	glTranslatef(animateB, -1.4f, -8.0f);
 	glScalef(0.5f, 1.5f, 1.0f);
 	
 	glBegin(GL_QUADS);
@@ -1799,9 +1831,9 @@ void drawColoredB()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	//glTranslatef(-2.7f, -0.67f, -7.0f);
+	//glTranslatef(-2.7f, -0.67f, -8.0f);
 	
-	glTranslatef(animateB + 0.8f, -0.67f, -7.0f);
+	glTranslatef(animateB + 0.8f, -0.67f, -8.0f);
 	
 	glScalef(0.5f, 1.7f, 1.0f);
 	
@@ -1826,9 +1858,9 @@ void drawColoredB()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	//glTranslatef(-2.7f, -1.37f, -7.0f);
+	//glTranslatef(-2.7f, -1.37f, -8.0f);
 	
-	glTranslatef(animateB + 0.8f, -1.37f, -7.0f);
+	glTranslatef(animateB + 0.8f, -1.37f, -8.0f);
 	
 	glScalef(0.5f, 1.45f, 1.0f);
 	
@@ -1852,8 +1884,8 @@ void drawColoredB()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	//glTranslatef(-3.2f, 0.5f, -7.0f);
-	glTranslatef(animateB + 0.3f, 0.5f, -7.0f);
+	//glTranslatef(-3.2f, 0.5f, -8.0f);
+	glTranslatef(animateB + 0.3f, 0.5f, -8.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -1877,8 +1909,8 @@ void drawColoredB()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	//glTranslatef(-3.2f, -0.4f, -7.0f);
-	glTranslatef(animateB + 0.3f, -0.4f, -7.0f);
+	//glTranslatef(-3.2f, -0.4f, -8.0f);
+	glTranslatef(animateB + 0.3f, -0.4f, -8.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -1902,8 +1934,8 @@ void drawColoredB()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	//glTranslatef(-3.2f, -1.2f, -7.0f);
-	glTranslatef(animateB + 0.3f, -1.2f, -7.0f);
+	//glTranslatef(-3.2f, -1.2f, -8.0f);
+	glTranslatef(animateB + 0.3f, -1.2f, -8.0f);
 	
 	glScalef(2.0f, 0.5f, 1.0f);
 	
@@ -1935,9 +1967,9 @@ void drawColoredH()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-2.2f, -0.7f, -7.0f);
+	glTranslatef(-2.2f, -0.7f, -8.0f);
 	
-	//glTranslatef(animateH_X, animateH_Y, -7.0f);
+	//glTranslatef(animateH_X, animateH_Y, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -1962,9 +1994,9 @@ void drawColoredH()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-2.2f, -0.5f, -7.0f);
+	glTranslatef(-2.2f, -0.5f, -8.0f);
 	
-	//glTranslatef(animateH_X, animateH_Y, -7.0f);
+	//glTranslatef(animateH_X, animateH_Y, -8.0f);
 	
 	glScalef(0.5f, 0.75f, 1.0f);
 	
@@ -1989,9 +2021,9 @@ void drawColoredH()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-2.2f, -1.8f, -7.0f);
+	glTranslatef(-2.2f, -1.8f, -8.0f);
 	
-	//glTranslatef(animateH_X, animateH_Y - 1.1f, -7.0f);
+	//glTranslatef(animateH_X, animateH_Y - 1.1f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -2017,7 +2049,7 @@ void drawColoredH()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-1.4f, -0.7f, -7.0f);
+	glTranslatef(-1.4f, -0.7f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -2042,7 +2074,7 @@ void drawColoredH()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-1.4f, -0.5f, -7.0f);
+	glTranslatef(-1.4f, -0.5f, -8.0f);
 	
 	glScalef(0.5f, 0.75f, 1.0f);
 	
@@ -2067,7 +2099,7 @@ void drawColoredH()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-1.4f, -1.8f, -7.0f);
+	glTranslatef(-1.4f, -1.8f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -2091,7 +2123,7 @@ void drawColoredH()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(-1.8f, -0.4f, -7.0f);
+	glTranslatef(-1.8f, -0.4f, -8.0f);
 	
 	glScalef(1.5f, 0.5f, 1.0f);
 	
@@ -2123,7 +2155,7 @@ void drawColoredA1()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, -0.67f, -7.0f);
+	glTranslatef(0.0f, -0.67f, -8.0f);
 	
 	glScalef(0.5f, 1.7f, 1.0f);
 	
@@ -2148,7 +2180,7 @@ void drawColoredA1()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, -0.41f, -7.0f);
+	glTranslatef(0.0f, -0.41f, -8.0f);
 	
 	glScalef(0.5f, 0.52f, 1.0f);
 	
@@ -2173,7 +2205,7 @@ void drawColoredA1()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, -1.8f, -7.0f);
+	glTranslatef(0.0f, -1.8f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -2199,7 +2231,7 @@ void drawColoredA1()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-0.8f, -0.67f, -7.0f);
+	glTranslatef(-0.8f, -0.67f, -8.0f);
 	
 	glScalef(0.5f, 1.7f, 1.0f);
 	
@@ -2224,7 +2256,7 @@ void drawColoredA1()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-0.8f, -0.41f, -7.0f);
+	glTranslatef(-0.8f, -0.41f, -8.0f);
 	
 	glScalef(0.5f, 0.52f, 1.0f);
 	
@@ -2249,7 +2281,7 @@ void drawColoredA1()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(-0.8f, -1.8f, -7.0f);
+	glTranslatef(-0.8f, -1.8f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -2273,7 +2305,7 @@ void drawColoredA1()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(-0.4f, -0.4f, -7.0f);
+	glTranslatef(-0.4f, -0.4f, -8.0f);
 	
 	glScalef(1.5f, 0.5f, 1.0f);
 	
@@ -2297,7 +2329,7 @@ void drawColoredA1()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(-0.4f, 0.5f, -7.0f);
+	glTranslatef(-0.4f, 0.5f, -8.0f);
 	
 	glScalef(1.5f, 0.5f, 1.0f);
 	
@@ -2329,9 +2361,9 @@ void drawColoredR()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.5f, -0.5f, -7.0f);
+	glTranslatef(0.5f, -0.5f, -8.0f);
 	
-	//glTranslatef(animateR_X, animateR_Y, -7.0f);
+	//glTranslatef(animateR_X, animateR_Y, -8.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
 	
@@ -2356,11 +2388,11 @@ void drawColoredR()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.5f, -0.49f, -7.0f);
+	glTranslatef(0.5f, -0.5f, -8.0f);
 	
-	//glTranslatef(animateR_X, animateR_Y - 0.2f, -7.0f);
+	//glTranslatef(animateR_X, animateR_Y - 0.2f, -8.0f);
 	
-	glScalef(0.5f, 0.73f, 1.0f);
+	glScalef(0.5f, 0.75f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -2383,9 +2415,9 @@ void drawColoredR()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(0.5f, -1.8f, -7.0f);
+	glTranslatef(0.5f, -1.8f, -8.0f);
 	
-	//glTranslatef(animateR_X, animateR_Y - 1.3f, -7.0f);
+	//glTranslatef(animateR_X, animateR_Y - 1.3f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -2411,7 +2443,7 @@ void drawColoredR()
 	
 	//glTranslatef(1.0f, -0.49f, -8.0f);
 	
-	glTranslatef(animateR_X + 0.44f, animateR_Y + 0.04f, -7.0f);
+	glTranslatef(animateR_X + 0.44f, animateR_Y + 0.04f, -8.0f);
 	
 	glScalef(1.7f, 0.60f, 1.0f);
 	
@@ -2435,9 +2467,9 @@ void drawColoredR()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	// glTranslatef(0.74f, 0.5f, -7.0f);
+	// glTranslatef(0.74f, 0.5f, -8.0f);
 	
-	glTranslatef(animateR_X + 0.34f, animateR_Y + 1.00f, -7.0f);
+	glTranslatef(animateR_X + 0.34f, animateR_Y + 1.00f, -8.0f);
 	
 	glScalef(1.2f, 0.5f, 1.0f);
 	
@@ -2462,9 +2494,9 @@ void drawColoredR()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(1.18f, -0.66f, -7.0f);
+	// glTranslatef(1.18f, -0.66f, -8.0f);
 	
-	glTranslatef(animateR_X + 0.68f, animateR_Y - 0.16f, -7.0f);
+	glTranslatef(animateR_X + 0.68f, animateR_Y - 0.16f, -8.0f);
 	
 	glScalef(0.5f, 1.69f, 1.0f);
 	
@@ -2489,9 +2521,9 @@ void drawColoredR()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	// glTranslatef(0.8f, -1.72f, -7.0f);
+	// glTranslatef(0.8f, -1.72f, -8.0f);
 	
-	glTranslatef(animateR_X + 0.29f, animateR_Y - 1.16f, -7.0f);
+	glTranslatef(animateR_X + 0.29f, animateR_Y - 1.16f, -8.0f);
 	
 	glScalef(0.5f, 1.8f, 1.0f);
 	
@@ -2523,7 +2555,7 @@ void drawColoredA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(1.7f, -0.67f, -7.0f);
+	glTranslatef(1.7f, -0.67f, -8.0f);
 	
 	glScalef(0.5f, 1.7f, 1.0f);
 	
@@ -2548,7 +2580,7 @@ void drawColoredA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(1.7f, -0.41f, -7.0f);
+	glTranslatef(1.7f, -0.41f, -8.0f);
 	
 	glScalef(0.5f, 0.52f, 1.0f);
 	
@@ -2573,7 +2605,7 @@ void drawColoredA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(1.7f, -1.8f, -7.0f);
+	glTranslatef(1.7f, -1.8f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -2599,7 +2631,7 @@ void drawColoredA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(2.5f, -0.5f, -7.0f);
+	glTranslatef(2.5f, -0.5f, -8.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
 	
@@ -2624,9 +2656,9 @@ void drawColoredA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(2.5f, -0.49f, -7.0f);
+	glTranslatef(2.5f, -0.5f, -8.0f);
 	
-	glScalef(0.5f, 0.73f, 1.0f);
+	glScalef(0.5f, 0.75f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -2649,7 +2681,7 @@ void drawColoredA2()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(2.5f, -1.8f, -7.0f);
+	glTranslatef(2.5f, -1.8f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -2673,7 +2705,7 @@ void drawColoredA2()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(2.1f, -0.4f, -7.0f);
+	glTranslatef(2.1f, -0.4f, -8.0f);
 	
 	glScalef(1.5f, 0.5f, 1.0f);
 	
@@ -2697,7 +2729,7 @@ void drawColoredA2()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(2.1f, 0.5f, -7.0f);
+	glTranslatef(2.1f, 0.5f, -8.0f);
 	
 	glScalef(1.5f, 0.5f, 1.0f);
 	
@@ -2729,7 +2761,7 @@ void drawColoredT()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(3.5f, -0.5f, -7.0f);
+	glTranslatef(3.5f, -0.5f, -8.0f);
 	
 	glScalef(0.5f, 1.5f, 1.0f);
 	
@@ -2754,9 +2786,9 @@ void drawColoredT()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(3.5f, -0.49f, -7.0f);
+	glTranslatef(3.5f, -0.5f, -8.0f);
 	
-	glScalef(0.5f, 0.73f, 1.0f);
+	glScalef(0.5f, 0.75f, 1.0f);
 	
 	glBegin(GL_QUADS);
 	
@@ -2779,7 +2811,7 @@ void drawColoredT()
 	glLoadIdentity();
 	
 	// Translate Triangle backwards by z
-	glTranslatef(3.5f, -1.8f, -7.0f);
+	glTranslatef(3.5f, -1.8f, -8.0f);
 	
 	glScalef(0.5f, 2.0f, 1.0f);
 	
@@ -2803,7 +2835,7 @@ void drawColoredT()
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-	glTranslatef(3.5f, 0.5f, -7.0f);
+	glTranslatef(3.5f, 0.5f, -8.0f);
 	
 	glScalef(2.5f, 0.5f, 1.0f);
 	
@@ -2825,47 +2857,72 @@ void drawColoredT()
 	
 }
 
+void drawBezierCurve(GLfloat P0[2], GLfloat P1[2], GLfloat P2[2], GLfloat P3[2], int segments) {
+    glColor3f(1.0f, 1.0f, 0.0f);  // Yellow color for the curve
+    glLineWidth(2.0f);
+	glBegin(GL_LINE_STRIP);
+
+    for (int i = 0; i <= segments; ++i) {
+        float t = (float)i / segments;
+        float u = 1.0f - t;
+        float tt = t * t;
+        float uu = u * u;
+        float uuu = uu * u;
+        float ttt = tt * t;
+
+        float x = uuu * P0[0] + 3 * uu * t * P1[0] + 3 * u * tt * P2[0] + ttt * P3[0];
+        float y = uuu * P0[1] + 3 * uu * t * P1[1] + 3 * u * tt * P2[1] + ttt * P3[1];
+
+        glVertex3f(x, y, -8.0f);
+    }
+
+    glEnd();
+}
 
 // orange
 void drawFighterPlane2() {
     
-	//float t = (current_time - start_time) / total_animation_time;
-	float t = animatePlane2 / 17.0f;
-	float plane_x, plane_y;
-	
-	if (t < 0.3f) {
-		// Start curve (Quadratic Bezier)
-		float u = t / 0.3f;
-		float x = (1-u)*(1-u)*P0[0] + 2*(1-u)*u*P1[0] + u*u*P2[0];
-		float y = (1-u)*(1-u)*P0[1] + 2*(1-u)*u*P1[1] + u*u*P2[1];
-		plane_x = x;
-		plane_y = y;
-	} else if (t < 0.7f) {
-		// Straight line
-		float u = (t - 0.3f) / 0.4f;
-		float x = (1-u)*P2[0] + u*P3[0];
-		float y = (1-u)*P2[1] + u*P3[1];
-		plane_x = x;
-		plane_y = y;
-	} else {
-		// End curve (Quadratic Bezier)
-		float u = (t - 0.7f) / 0.3f;
-		float x = (1-u)*(1-u)*P3[0] + 2*(1-u)*u*P4[0] + u*u*P5[0];
-		float y = (1-u)*(1-u)*P3[1] + 2*(1-u)*u*P4[1] + u*u*P5[1];
-		plane_x = x;
-		plane_y = y;
-	}
+	float t = animatePlane2 / 25.0f;
+	if (t < 0.0f) t = 0.0f;
+	if (t > 1.0f) t = 1.0f;
 
+    float u = t;
+    float plane_x = pow(1 - u, 3) * plane2_P0[0] + 
+              3 * pow(1 - u, 2) * u * plane2_P1[0] +
+              3 * (1 - u) * pow(u, 2) * plane2_P2[0] +
+              pow(u, 3) * plane2_P3[0];
+
+    float plane_y = pow(1 - u, 3) * plane2_P0[1] + 
+              3 * pow(1 - u, 2) * u * plane2_P1[1] +
+              3 * (1 - u) * pow(u, 2) * plane2_P2[1] +
+              pow(u, 3) * plane2_P3[1];
+
+    // Tangent for rotation
+    float dx = -3 * pow(1 - u, 2) * plane2_P0[0] + 
+               3 * (pow(1 - u, 2) - 2 * u * (1 - u)) * plane2_P1[0] +
+               3 * ((2 * u * (1 - u)) - pow(u, 2)) * plane2_P2[0] + 
+               3 * pow(u, 2) * plane2_P3[0];
+
+    float dy = -3 * pow(1 - u, 2) * plane2_P0[1] + 
+               3 * (pow(1 - u, 2) - 2 * u * (1 - u)) * plane2_P1[1] +
+               3 * ((2 * u * (1 - u)) - pow(u, 2)) * plane2_P2[1] + 
+               3 * pow(u, 2) * plane2_P3[1];
+
+    float angle_rad = atan2(dy, dx);
+    float angle_deg = angle_rad * (180.0f / M_PI);
+	
 	// glColor3f(1.0f, 0.6f, 0.2f);	// Orange
 	
 	// Body
 	glLoadIdentity();
 	
-	//glTranslatef(0.0f, -0.4f, -7.0f);
-	//glTranslatef(animatePlane2, 0.6f, -7.0f);
+	//glTranslatef(0.0f, -0.4f, -8.0f);
+	//glTranslatef(animatePlane2, 0.6f, -8.0f);
 
-	glTranslatef(plane_x, plane_y, -7.0f);
-
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
 	// glScalef(7.0f, 1.5f, 1.0f);
 	glScalef(1.5f, 0.5f, 1.0f);
 	
@@ -2883,11 +2940,16 @@ void drawFighterPlane2() {
 	// top missile 1
 	glLoadIdentity();
 	
-	//glTranslatef(0.0f, -0.2f, -7.0f);
-	glTranslatef(animatePlane2, 0.8f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.0f, -0.2f, -8.0f);
+	//glTranslatef(animatePlane2, 0.8f, -8.0f);
+	
+	glTranslatef(0.0f, 0.2f, 0.0f);           // 3. Local Y-offset (now rotated)
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
-	glScalef(0.3f, 0.3f, 1.0f);
+	glScalef(0.3f, 0.3f, 1.0f);               // 4. Scale
 	
     glColor3f(0.7f, 0.7f, 0.7f);  // Silver (light gray)
 	
@@ -2900,11 +2962,15 @@ void drawFighterPlane2() {
 	
 	glEnd();
 	
+	// cone 1
 	glLoadIdentity();
 	
-	// cone
-	//glTranslatef(0.24f, 0.16f, -7.0f);
-	glTranslatef(animatePlane2 + 0.24f, 1.16f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.24f, 0.16f, -8.0f);
+	//glTranslatef(animatePlane2 + 0.24f, 1.16f, -8.0f);
+	glTranslatef(0.24f, 0.56f, 0.0f);
 	
 	// glScalef(0.5f, 0.1f, 1.0f);
 	glScalef(0.12f, 0.05f, 1.0f);
@@ -2922,9 +2988,13 @@ void drawFighterPlane2() {
 	// top missile 2
 	glLoadIdentity();
 	
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
 	//glTranslatef(0.03f, -0.15f, -5.0f);
-	//glTranslatef(animatePlane2 + 0.01f, -0.86f, -7.0f);
-	glTranslatef(animatePlane2 + 0.01f, 0.14f, -7.0f);
+	//glTranslatef(animatePlane2 + 0.01f, -0.86f, -8.0f);
+	//glTranslatef(animatePlane2 + 0.01f, 0.14f, -8.0f);
+	glTranslatef(0.05f, -0.35f, 0.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -2940,11 +3010,15 @@ void drawFighterPlane2() {
 	
 	glEnd();
 	
-	// cone 
+	// cone 2
 	glLoadIdentity();
 	
-	//glTranslatef(0.29f, 0.06f, -7.0f);
-	glTranslatef(animatePlane2 + 0.29f, 1.06f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.29f, 0.06f, -8.0f);
+	//glTranslatef(animatePlane2 + 0.29f, 1.06f, -8.0f);
+	glTranslatef(0.29f, 0.46, 0.0f);
 	
 	// glScalef(0.5f, 0.1f, 1.0f);
 	glScalef(0.12f, 0.05f, 1.0f);
@@ -2962,8 +3036,12 @@ void drawFighterPlane2() {
 	// bottom missile 1
 	glLoadIdentity();
 	
-	//glTranslatef(0.05f, -0.3f, -7.0f);
-	glTranslatef(animatePlane2 + 0.05f, 0.7f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.05f, -0.3f, -8.0f);
+	//glTranslatef(animatePlane2 + 0.05f, 0.7f, -8.0f);
+	glTranslatef(0.05, 0.1f, 0.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -2979,11 +3057,15 @@ void drawFighterPlane2() {
 	
 	glEnd();
 	
-	// cone
+	// cone 1
 	glLoadIdentity();
 	
-	//glTranslatef(0.29f, -0.39f, -7.0f);
-	glTranslatef(animatePlane2 + 0.29f, 0.61f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.29f, -0.39f, -8.0f);
+	//glTranslatef(animatePlane2 + 0.29f, 0.61f, -8.0f);
+	glTranslatef(0.29f, 0.01f, 0.0f);
 	
 	// glScalef(0.5f, 0.1f, 1.0f);
 	glScalef(0.12f, 0.05f, 1.0f);
@@ -3001,11 +3083,15 @@ void drawFighterPlane2() {
 	// bottom missile 2
 	glLoadIdentity();
 	
-	//glTranslatef(0.05f, -0.75f, -7.0f);
-	glTranslatef(animatePlane2 + 0.05f, 0.25f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.05f, -0.75f, -8.0f);
+	//glTranslatef(animatePlane2 + 0.05f, 0.25f, -8.0f);
+	glTranslatef(0.1f, -0.45f, 0.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
-	glScalef(0.3f, 0.3f, 1.0f);
+	glScalef(0.2f, 0.3f, 1.0f);
 	
     glColor3f(0.7f, 0.7f, 0.7f);  // Silver (light gray)
 	
@@ -3018,11 +3104,15 @@ void drawFighterPlane2() {
 	
 	glEnd();
 	
-	// cone
+	// cone 2
 	glLoadIdentity();
 	
-	//glTranslatef(0.25f, -0.5f, -7.0f);
-	glTranslatef(animatePlane2 + 0.25f, 0.5f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.25f, -0.5f, -8.0f);
+	//glTranslatef(animatePlane2 + 0.25f, 0.5f, -8.0f);
+	glTranslatef(0.25f, -0.09f, 0.0f);
 	
 	// glScalef(0.5f, 0.1f, 1.0f);
 	glScalef(0.12f, 0.05f, 1.0f);
@@ -3042,8 +3132,12 @@ void drawFighterPlane2() {
 	// left
 	glLoadIdentity();
 	
-	//glTranslatef(0.0f, -0.12f, -7.0f);
-	glTranslatef(animatePlane2, 0.88f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.0f, -0.12f, -8.0f);
+	//glTranslatef(animatePlane2, 0.88f, -8.0f);
+	glTranslatef(0.0f, 0.28f, 0.0f);
 	
 	// glScalef(2.0f, 1.0f, 1.0f);
 	glScalef(0.4f, 0.3f, 1.0f);
@@ -3069,8 +3163,12 @@ void drawFighterPlane2() {
 	// Right
 	glLoadIdentity();
 	
-	//glTranslatef(0.0f, -0.65f, -7.0f);
-	glTranslatef(animatePlane2, 0.35f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.0f, -0.65f, -8.0f);
+	//glTranslatef(animatePlane2, 0.35f, -8.0f);
+	glTranslatef(0.0f, -0.25f, 0.0f);
 	
 	// glScalef(2.0f, 1.0f, 1.0f);
 	glScalef(0.4f, 0.3f, 1.0f);
@@ -3094,8 +3192,12 @@ void drawFighterPlane2() {
 	// Top
 	glLoadIdentity();
 	
-	//glTranslatef(0.3f, -0.4f, -7.0f);
-	glTranslatef(animatePlane2 + 0.3f, 0.6f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.3f, -0.4f, -8.0f);
+	//glTranslatef(animatePlane2 + 0.3f, 0.6f, -8.0f);
+	glTranslatef(0.3f, 0.0f, 0.0f);
 	
 	// glScalef(5.0f, 0.6f, 1.0f);
 	glScalef(1.5f, 0.2f, 1.0f);
@@ -3113,9 +3215,13 @@ void drawFighterPlane2() {
 	// Bottom
 	glLoadIdentity();
 	
-	//glTranslatef(-0.3f, 0.05f, -7.0f);
-	glTranslatef(animatePlane2 - 0.3f, 1.05f, -7.0f);
-
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(-0.3f, 0.05f, -8.0f);
+	//glTranslatef(animatePlane2 - 0.3f, 1.05f, -8.0f);
+	glTranslatef(-0.3f, 0.45f, 0.0f);
+	
 	// glScalef(2.0f, 0.2f, 1.0f);
 	glScalef(0.7f, 0.1f, 1.0f);
 	
@@ -3135,8 +3241,12 @@ void drawFighterPlane2() {
 	// top wing
 	glLoadIdentity();
 	
-	//glTranslatef(0.05f, -0.93f, -7.0f);
-	glTranslatef(animatePlane2 + 0.006f, 0.9f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.05f, -0.93f, -8.0f);
+	//glTranslatef(animatePlane2 + 0.006f, 0.9f, -8.0f);
+	glTranslatef(0.006f, 0.3f, 0.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3155,8 +3265,12 @@ void drawFighterPlane2() {
 	// bottom wing
 	glLoadIdentity();
 	
-	//glTranslatef(0.02f, -0.95f, -7.0f);
-	glTranslatef(animatePlane2 + 0.02f, 0.05f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.02f, -0.95f, -8.0f);
+	//glTranslatef(animatePlane2 + 0.02f, 0.05f, -8.0f);
+	glTranslatef(0.02f, -0.55f, 0.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3175,8 +3289,12 @@ void drawFighterPlane2() {
 	// Draw Cockpit
 	glLoadIdentity();
 	
-	//glTranslatef(0.2f, -0.35f, -7.0f);
-	glTranslatef(animatePlane2 + 0.2f, 0.65f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.2f, -0.35f, -8.0f);
+	//glTranslatef(animatePlane2 + 0.2f, 0.65f, -8.0f);
+	glTranslatef(0.2f, 0.05f, 0.0f);
 	
 	// glScalef(1.0f, 0.5f, 1.0f);
 	glScalef(0.2f, 0.2f, 1.0f);
@@ -3194,8 +3312,12 @@ void drawFighterPlane2() {
 		
 	glLoadIdentity();
 	
-	//glTranslatef(0.36f, -0.25f, -7.0f);
-	glTranslatef(animatePlane2 + 0.36f, 0.75f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(0.36f, -0.25f, -8.0f);
+	//glTranslatef(animatePlane2 + 0.36f, 0.75f, -8.0f);
+	glTranslatef(0.36f, 0.15f, 0.0f);
 	
 	// glScalef(1.0f, 0.25f, 1.0f);
 	glScalef(0.3f, 0.1f, 1.0f);
@@ -3214,8 +3336,12 @@ void drawFighterPlane2() {
 	// left
 	glLoadIdentity();
 	
-	//glTranslatef(-0.3f, -0.05f, -7.0f);
-	glTranslatef(animatePlane2 - 0.3f, 0.95f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(-0.3f, -0.05f, -8.0f);
+	//glTranslatef(animatePlane2 - 0.3f, 0.95f, -8.0f);
+	glTranslatef(-0.3f, 0.35f, 0.0f);
 	
 	// glScalef(0.7f, 0.4f, 1.0f);
 	glScalef(0.2f, 0.1f, 1.0f);
@@ -3236,8 +3362,12 @@ void drawFighterPlane2() {
 	// right
 	glLoadIdentity();
 	
-	//glTranslatef(-0.28f, -0.35f, -7.0f);
-	glTranslatef(animatePlane2 - 0.28f, 0.65f, -7.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);      // 1. Move to plane center
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f);    // 2. Apply plane rotation
+	
+	//glTranslatef(-0.28f, -0.35f, -8.0f);
+	//glTranslatef(animatePlane2 - 0.28f, 0.65f, -8.0f);
+	glTranslatef(-0.28f, 0.05f, 0.0f);
 	
 	// glScalef(0.7f, 0.4f, 1.0f);
 	glScalef(0.2f, 0.1f, 1.0f);
@@ -3260,17 +3390,11 @@ void drawFighterPlane2() {
 // white
 void drawFighterPlane1() {
     
-	// glColor3f(0.0f, 0.5f, 0.0f); // Military green or olive
-	// glColor3f(0.3f, 0.3f, 0.3f); // Dark gray
-	// glColor3f(0.0f, 0.5f, 1.0f); // Baby blue
-	// glColor3f(0.5f, 0.5f, 0.5f); // Gray
-	// glColor3f(0.0f, 0.5f, 0.5f); // Blue-green
-	
 	// Body
 	glLoadIdentity();
 	
-	//glTranslatef(0.0f, -0.4f, -7.0f);
-	glTranslatef(animatePlane1, -0.4f, -7.0f);
+	//glTranslatef(0.0f, -0.4f, -8.0f);
+	glTranslatef(animatePlane1, -0.4f, -8.0f);
 	
 	// glScalef(7.0f, 1.5f, 1.0f);
 	glScalef(1.5f, 0.5f, 1.0f);
@@ -3289,8 +3413,8 @@ void drawFighterPlane1() {
 	// top missile 1
 	glLoadIdentity();
 	
-	//glTranslatef(0.0f, -0.2f, -7.0f);
-	glTranslatef(animatePlane1, -0.2f, -7.0f);
+	//glTranslatef(0.0f, -0.2f, -8.0f);
+	glTranslatef(animatePlane1, -0.2f, -8.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3309,8 +3433,8 @@ void drawFighterPlane1() {
 	glLoadIdentity();
 	
 	// cone
-	//glTranslatef(0.24f, 0.16f, -7.0f);
-	glTranslatef(animatePlane1 + 0.24f, 0.16f, -7.0f);
+	//glTranslatef(0.24f, 0.16f, -8.0f);
+	glTranslatef(animatePlane1 + 0.24f, 0.16f, -8.0f);
 	
 	// glScalef(0.5f, 0.1f, 1.0f);
 	glScalef(0.12f, 0.05f, 1.0f);
@@ -3329,7 +3453,7 @@ void drawFighterPlane1() {
 	glLoadIdentity();
 	
 	//glTranslatef(0.03f, -0.15f, -5.0f);
-	glTranslatef(animatePlane1 + 0.01f, -0.86f, -7.0f);
+	glTranslatef(animatePlane1 + 0.01f, -0.86f, -8.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3348,8 +3472,8 @@ void drawFighterPlane1() {
 	// cone 
 	glLoadIdentity();
 	
-	//glTranslatef(0.29f, 0.06f, -7.0f);
-	glTranslatef(animatePlane1 + 0.29f, 0.06f, -7.0f);
+	//glTranslatef(0.29f, 0.06f, -8.0f);
+	glTranslatef(animatePlane1 + 0.29f, 0.06f, -8.0f);
 	
 	// glScalef(0.5f, 0.1f, 1.0f);
 	glScalef(0.12f, 0.05f, 1.0f);
@@ -3367,8 +3491,8 @@ void drawFighterPlane1() {
 	// bottom missile 1
 	glLoadIdentity();
 	
-	//glTranslatef(0.05f, -0.3f, -7.0f);
-	glTranslatef(animatePlane1 + 0.05f, -0.3f, -7.0f);
+	//glTranslatef(0.05f, -0.3f, -8.0f);
+	glTranslatef(animatePlane1 + 0.05f, -0.3f, -8.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3387,8 +3511,8 @@ void drawFighterPlane1() {
 	// cone
 	glLoadIdentity();
 	
-	//glTranslatef(0.29f, -0.39f, -7.0f);
-	glTranslatef(animatePlane1 + 0.29f, -0.39f, -7.0f);
+	//glTranslatef(0.29f, -0.39f, -8.0f);
+	glTranslatef(animatePlane1 + 0.29f, -0.39f, -8.0f);
 	
 	// glScalef(0.5f, 0.1f, 1.0f);
 	glScalef(0.12f, 0.05f, 1.0f);
@@ -3406,8 +3530,8 @@ void drawFighterPlane1() {
 	// bottom missile 2
 	glLoadIdentity();
 	
-	//glTranslatef(0.05f, -0.75f, -7.0f);
-	glTranslatef(animatePlane1 + 0.05f, -0.75f, -7.0f);
+	//glTranslatef(0.05f, -0.75f, -8.0f);
+	glTranslatef(animatePlane1 + 0.05f, -0.75f, -8.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3426,8 +3550,8 @@ void drawFighterPlane1() {
 	// cone
 	glLoadIdentity();
 	
-	//glTranslatef(0.25f, -0.5f, -7.0f);
-	glTranslatef(animatePlane1 + 0.25f, -0.5f, -7.0f);
+	//glTranslatef(0.25f, -0.5f, -8.0f);
+	glTranslatef(animatePlane1 + 0.25f, -0.5f, -8.0f);
 	
 	// glScalef(0.5f, 0.1f, 1.0f);
 	glScalef(0.12f, 0.05f, 1.0f);
@@ -3447,8 +3571,8 @@ void drawFighterPlane1() {
 	// left
 	glLoadIdentity();
 	
-	//glTranslatef(0.0f, -0.12f, -7.0f);
-	glTranslatef(animatePlane1, -0.12f, -7.0f);
+	//glTranslatef(0.0f, -0.12f, -8.0f);
+	glTranslatef(animatePlane1, -0.12f, -8.0f);
 	
 	// glScalef(2.0f, 1.0f, 1.0f);
 	glScalef(0.4f, 0.3f, 1.0f);
@@ -3474,8 +3598,8 @@ void drawFighterPlane1() {
 	// Right
 	glLoadIdentity();
 	
-	//glTranslatef(0.0f, -0.65f, -7.0f);
-	glTranslatef(animatePlane1, -0.65f, -7.0f);
+	//glTranslatef(0.0f, -0.65f, -8.0f);
+	glTranslatef(animatePlane1, -0.65f, -8.0f);
 	
 	// glScalef(2.0f, 1.0f, 1.0f);
 	glScalef(0.4f, 0.3f, 1.0f);
@@ -3499,8 +3623,8 @@ void drawFighterPlane1() {
 	// Top
 	glLoadIdentity();
 	
-	//glTranslatef(0.3f, -0.4f, -7.0f);
-	glTranslatef(animatePlane1 + 0.3f, -0.4f, -7.0f);
+	//glTranslatef(0.3f, -0.4f, -8.0f);
+	glTranslatef(animatePlane1 + 0.3f, -0.4f, -8.0f);
 	
 	// glScalef(5.0f, 0.6f, 1.0f);
 	glScalef(1.5f, 0.2f, 1.0f);
@@ -3518,8 +3642,8 @@ void drawFighterPlane1() {
 	// Bottom
 	glLoadIdentity();
 	
-	//glTranslatef(-0.3f, 0.05f, -7.0f);
-	glTranslatef(animatePlane1 - 0.3f, 0.05f, -7.0f);
+	//glTranslatef(-0.3f, 0.05f, -8.0f);
+	glTranslatef(animatePlane1 - 0.3f, 0.05f, -8.0f);
 
 	// glScalef(2.0f, 0.2f, 1.0f);
 	glScalef(0.7f, 0.1f, 1.0f);
@@ -3540,8 +3664,8 @@ void drawFighterPlane1() {
 	// top wing
 	glLoadIdentity();
 	
-	//glTranslatef(0.05f, -0.93f, -7.0f);
-	glTranslatef(animatePlane1 + 0.006f, -0.1f, -7.0f);
+	//glTranslatef(0.05f, -0.93f, -8.0f);
+	glTranslatef(animatePlane1 + 0.006f, -0.1f, -8.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3560,8 +3684,8 @@ void drawFighterPlane1() {
 	// bottom wing
 	glLoadIdentity();
 	
-	//glTranslatef(0.02f, -0.95f, -7.0f);
-	glTranslatef(animatePlane1 + 0.02f, -0.95f, -7.0f);
+	//glTranslatef(0.02f, -0.95f, -8.0f);
+	glTranslatef(animatePlane1 + 0.02f, -0.95f, -8.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3580,8 +3704,8 @@ void drawFighterPlane1() {
 	// Draw Cockpit
 	glLoadIdentity();
 	
-	//glTranslatef(0.2f, -0.35f, -7.0f);
-	glTranslatef(animatePlane1 + 0.2f, -0.35f, -7.0f);
+	//glTranslatef(0.2f, -0.35f, -8.0f);
+	glTranslatef(animatePlane1 + 0.2f, -0.35f, -8.0f);
 	
 	// glScalef(1.0f, 0.5f, 1.0f);
 	glScalef(0.2f, 0.2f, 1.0f);
@@ -3599,8 +3723,8 @@ void drawFighterPlane1() {
 		
 	glLoadIdentity();
 	
-	//glTranslatef(0.36f, -0.25f, -7.0f);
-	glTranslatef(animatePlane1 + 0.36f, -0.25f, -7.0f);
+	//glTranslatef(0.36f, -0.25f, -8.0f);
+	glTranslatef(animatePlane1 + 0.36f, -0.25f, -8.0f);
 	
 	// glScalef(1.0f, 0.25f, 1.0f);
 	glScalef(0.3f, 0.1f, 1.0f);
@@ -3619,8 +3743,8 @@ void drawFighterPlane1() {
 	// left
 	glLoadIdentity();
 	
-	//glTranslatef(-0.3f, -0.05f, -7.0f);
-	glTranslatef(animatePlane1 - 0.3f, -0.05f, -7.0f);
+	//glTranslatef(-0.3f, -0.05f, -8.0f);
+	glTranslatef(animatePlane1 - 0.3f, -0.05f, -8.0f);
 	
 	// glScalef(0.7f, 0.4f, 1.0f);
 	glScalef(0.2f, 0.1f, 1.0f);
@@ -3641,8 +3765,8 @@ void drawFighterPlane1() {
 	// right
 	glLoadIdentity();
 	
-	//glTranslatef(-0.28f, -0.35f, -7.0f);
-	glTranslatef(animatePlane1 - 0.28f, -0.35f, -7.0f);
+	//glTranslatef(-0.28f, -0.35f, -8.0f);
+	glTranslatef(animatePlane1 - 0.28f, -0.35f, -8.0f);
 	
 	// glScalef(0.7f, 0.4f, 1.0f);
 	glScalef(0.2f, 0.1f, 1.0f);
@@ -3665,17 +3789,44 @@ void drawFighterPlane1() {
 // green
 void drawFighterPlane3() {
     
-	// glColor3f(0.0f, 0.5f, 0.0f); // Military green or olive
-	// glColor3f(0.3f, 0.3f, 0.3f); // Dark gray
-	// glColor3f(0.0f, 0.5f, 1.0f); // Baby blue
-	// glColor3f(0.5f, 0.5f, 0.5f); // Gray
-	// glColor3f(0.0f, 0.5f, 0.5f); // Blue-green
+	// Clamp t between 0 and 1
+	float t = animatePlane3 / 25.0f;
+	if (t < 0.0f) t = 0.0f;
+	if (t > 1.0f) t = 1.0f;
+
+	// Bézier position
+	float plane_x = pow(1 - t, 3) * plane3_P0[0] +
+					3 * pow(1 - t, 2) * t * plane3_P1[0] +
+					3 * (1 - t) * pow(t, 2) * plane3_P2[0] +
+					pow(t, 3) * plane3_P3[0];
+
+	float plane_y = pow(1 - t, 3) * plane3_P0[1] +
+					3 * pow(1 - t, 2) * t * plane3_P1[1] +
+					3 * (1 - t) * pow(t, 2) * plane3_P2[1] +
+					pow(t, 3) * plane3_P3[1];
+
+	// Bézier tangent (derivative) for orientation
+	float dx = -3 * pow(1 - t, 2) * plane3_P0[0] +
+			   3 * (pow(1 - t, 2) - 2 * t * (1 - t)) * plane3_P1[0] +
+			   3 * ((2 * t * (1 - t)) - pow(t, 2)) * plane3_P2[0] +
+			   3 * pow(t, 2) * plane3_P3[0];
+
+	float dy = -3 * pow(1 - t, 2) * plane3_P0[1] +
+			   3 * (pow(1 - t, 2) - 2 * t * (1 - t)) * plane3_P1[1] +
+			   3 * ((2 * t * (1 - t)) - pow(t, 2)) * plane3_P2[1] +
+			   3 * pow(t, 2) * plane3_P3[1];
+		   
+    float angle_rad = atan2(dy, dx);
+    float angle_deg = angle_rad * (180.0f / M_PI);
 	
 	// Body
 	glLoadIdentity();
 	
-	//glTranslatef(0.0f, -0.4f, -7.0f);
-	glTranslatef(animatePlane3, -1.4f, -7.0f);
+	//glTranslatef(0.0f, -0.4f, -8.0f);
+	//glTranslatef(animatePlane3, -1.4f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
 	
 	// glScalef(7.0f, 1.5f, 1.0f);
 	glScalef(1.5f, 0.5f, 1.0f);
@@ -3694,8 +3845,13 @@ void drawFighterPlane3() {
 	// top missile 1
 	glLoadIdentity();
 	
-	//glTranslatef(0.0f, -0.2f, -7.0f);
-	glTranslatef(animatePlane3, -1.2f, -7.0f);
+	//glTranslatef(0.0f, -0.2f, -8.0f);
+	//glTranslatef(animatePlane3, -1.2f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.0f, 0.2f, 0.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3714,8 +3870,13 @@ void drawFighterPlane3() {
 	glLoadIdentity();
 	
 	// cone
-	//glTranslatef(0.24f, 0.16f, -7.0f);
-	glTranslatef(animatePlane3 + 0.24f, -0.84f, -7.0f);
+	//glTranslatef(0.24f, 0.16f, -8.0f);
+	//glTranslatef(animatePlane3 + 0.24f, -0.84f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.24f, 0.56f, 0.0f);
 	
 	// glScalef(0.5f, 0.1f, 1.0f);
 	glScalef(0.12f, 0.05f, 1.0f);
@@ -3734,7 +3895,12 @@ void drawFighterPlane3() {
 	glLoadIdentity();
 	
 	//glTranslatef(0.03f, -0.15f, -5.0f);
-	glTranslatef(animatePlane3 + 0.01f, -1.86f, -7.0f);
+	//glTranslatef(animatePlane3 + 0.01f, -1.86f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.01f, -0.46f, 0.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3753,8 +3919,13 @@ void drawFighterPlane3() {
 	// cone 
 	glLoadIdentity();
 	
-	//glTranslatef(0.29f, 0.06f, -7.0f);
-	glTranslatef(animatePlane3 + 0.29f, -0.94f, -7.0f);
+	//glTranslatef(0.29f, 0.06f, -8.0f);
+	//glTranslatef(animatePlane3 + 0.29f, -0.94f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.29f, 0.46f, 0.0f);
 	
 	// glScalef(0.5f, 0.1f, 1.0f);
 	glScalef(0.12f, 0.05f, 1.0f);
@@ -3772,8 +3943,13 @@ void drawFighterPlane3() {
 	// bottom missile 1
 	glLoadIdentity();
 	
-	//glTranslatef(0.05f, -0.3f, -7.0f);
-	glTranslatef(animatePlane3 + 0.05f, -1.3f, -7.0f);
+	//glTranslatef(0.05f, -0.3f, -8.0f);
+	//glTranslatef(animatePlane3 + 0.05f, -1.3f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.05f, 0.1f, 0.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3792,8 +3968,13 @@ void drawFighterPlane3() {
 	// cone
 	glLoadIdentity();
 	
-	//glTranslatef(0.29f, -0.39f, -7.0f);
-	glTranslatef(animatePlane3 + 0.29f, -1.39f, -7.0f);
+	//glTranslatef(0.29f, -0.39f, -8.0f);
+	//glTranslatef(animatePlane3 + 0.29f, -1.39f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.29f, 0.01f, 0.0f);
 	
 	// glScalef(0.5f, 0.1f, 1.0f);
 	glScalef(0.12f, 0.05f, 1.0f);
@@ -3811,8 +3992,13 @@ void drawFighterPlane3() {
 	// bottom missile 2
 	glLoadIdentity();
 	
-	//glTranslatef(0.05f, -0.75f, -7.0f);
-	glTranslatef(animatePlane3 + 0.05f, -1.75f, -7.0f);
+	//glTranslatef(0.05f, -0.75f, -8.0f);
+	//glTranslatef(animatePlane3 + 0.05f, -1.75f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.05f, -0.35f, 0.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3831,8 +4017,13 @@ void drawFighterPlane3() {
 	// cone
 	glLoadIdentity();
 	
-	//glTranslatef(0.25f, -0.5f, -7.0f);
-	glTranslatef(animatePlane3 + 0.25f, -1.5f, -7.0f);
+	//glTranslatef(0.25f, -0.5f, -8.0f);
+	//glTranslatef(animatePlane3 + 0.25f, -1.5f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.25f, -0.1f, 0.0f);
 	
 	// glScalef(0.5f, 0.1f, 1.0f);
 	glScalef(0.12f, 0.05f, 1.0f);
@@ -3852,8 +4043,13 @@ void drawFighterPlane3() {
 	// left
 	glLoadIdentity();
 	
-	//glTranslatef(0.0f, -0.12f, -7.0f);
-	glTranslatef(animatePlane3, -1.12f, -7.0f);
+	//glTranslatef(0.0f, -0.12f, -8.0f);
+	//glTranslatef(animatePlane3, -1.12f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.0f, 0.28f, 0.0f);
 	
 	// glScalef(2.0f, 1.0f, 1.0f);
 	glScalef(0.4f, 0.3f, 1.0f);
@@ -3879,8 +4075,13 @@ void drawFighterPlane3() {
 	// Right
 	glLoadIdentity();
 	
-	//glTranslatef(0.0f, -0.65f, -7.0f);
-	glTranslatef(animatePlane3, -1.65f, -7.0f);
+	//glTranslatef(0.0f, -0.65f, -8.0f);
+	//glTranslatef(animatePlane3, -1.65f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.0f, -0.25f, 0.0f);
 	
 	// glScalef(2.0f, 1.0f, 1.0f);
 	glScalef(0.4f, 0.3f, 1.0f);
@@ -3904,8 +4105,13 @@ void drawFighterPlane3() {
 	// Top
 	glLoadIdentity();
 	
-	//glTranslatef(0.3f, -0.4f, -7.0f);
-	glTranslatef(animatePlane3 + 0.3f, -1.4f, -7.0f);
+	//glTranslatef(0.3f, -0.4f, -8.0f);
+	//glTranslatef(animatePlane3 + 0.3f, -1.4f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.3f, 0.0f, 0.0f);
 	
 	// glScalef(5.0f, 0.6f, 1.0f);
 	glScalef(1.5f, 0.2f, 1.0f);
@@ -3923,9 +4129,14 @@ void drawFighterPlane3() {
 	// Bottom
 	glLoadIdentity();
 	
-	//glTranslatef(-0.3f, 0.05f, -7.0f);
-	glTranslatef(animatePlane3 - 0.3f, -0.95f, -7.0f);
+	//glTranslatef(-0.3f, 0.05f, -8.0f);
+	//glTranslatef(animatePlane3 - 0.3f, -0.95f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
 
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(-0.3f, 0.45f, 0.0f);
+	
 	// glScalef(2.0f, 0.2f, 1.0f);
 	glScalef(0.7f, 0.1f, 1.0f);
 	
@@ -3945,8 +4156,13 @@ void drawFighterPlane3() {
 	// top wing
 	glLoadIdentity();
 	
-	//glTranslatef(0.05f, -0.93f, -7.0f);
-	glTranslatef(animatePlane3 + 0.006f, -1.1f, -7.0f);
+	//glTranslatef(0.05f, -0.93f, -8.0f);
+	//glTranslatef(animatePlane3 + 0.006f, -1.1f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.006f, 0.3f, 0.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3965,8 +4181,13 @@ void drawFighterPlane3() {
 	// bottom wing
 	glLoadIdentity();
 	
-	//glTranslatef(0.02f, -0.95f, -7.0f);
-	glTranslatef(animatePlane3 + 0.02f, -1.95f, -7.0f);
+	//glTranslatef(0.02f, -0.95f, -8.0f);
+	//glTranslatef(animatePlane3 + 0.02f, -1.95f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.02f, -0.55f, 0.0f);
 	
 	// glScalef(1.0f, 1.0f, 1.0f);
 	glScalef(0.3f, 0.3f, 1.0f);
@@ -3985,8 +4206,13 @@ void drawFighterPlane3() {
 	// Draw Cockpit
 	glLoadIdentity();
 	
-	//glTranslatef(0.2f, -0.35f, -7.0f);
-	glTranslatef(animatePlane3 + 0.2f, -1.35f, -7.0f);
+	//glTranslatef(0.2f, -0.35f, -8.0f);
+	//glTranslatef(animatePlane3 + 0.2f, -1.35f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.2f, 0.05f, 0.0f);
 	
 	// glScalef(1.0f, 0.5f, 1.0f);
 	glScalef(0.2f, 0.2f, 1.0f);
@@ -4004,8 +4230,13 @@ void drawFighterPlane3() {
 		
 	glLoadIdentity();
 	
-	//glTranslatef(0.36f, -0.25f, -7.0f);
-	glTranslatef(animatePlane3 + 0.36f, -1.25f, -7.0f);
+	//glTranslatef(0.36f, -0.25f, -8.0f);
+	//glTranslatef(animatePlane3 + 0.36f, -1.25f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(0.36f, 0.15f, 0.0f);
 	
 	// glScalef(1.0f, 0.25f, 1.0f);
 	glScalef(0.3f, 0.1f, 1.0f);
@@ -4024,8 +4255,13 @@ void drawFighterPlane3() {
 	// left
 	glLoadIdentity();
 	
-	//glTranslatef(-0.3f, -0.05f, -7.0f);
-	glTranslatef(animatePlane3 - 0.3f, -1.05f, -7.0f);
+	//glTranslatef(-0.3f, -0.05f, -8.0f);
+	//glTranslatef(animatePlane3 - 0.3f, -1.05f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(-0.3f, 0.35f, 0.0f);
 	
 	// glScalef(0.7f, 0.4f, 1.0f);
 	glScalef(0.2f, 0.1f, 1.0f);
@@ -4046,8 +4282,13 @@ void drawFighterPlane3() {
 	// right
 	glLoadIdentity();
 	
-	//glTranslatef(-0.28f, -0.35f, -7.0f);
-	glTranslatef(animatePlane3 - 0.28f, -1.35f, -7.0f);
+	//glTranslatef(-0.28f, -0.35f, -8.0f);
+	//glTranslatef(animatePlane3 - 0.28f, -1.35f, -8.0f);
+	glTranslatef(plane_x, plane_y, -8.0f);
+	
+	glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+	
+	glTranslatef(-0.28f, 0.05f, 0.0f);
 	
 	// glScalef(0.7f, 0.4f, 1.0f);
 	glScalef(0.2f, 0.1f, 1.0f);
@@ -4092,7 +4333,6 @@ void drawIAFInsignia(float cx, float cy, float cz, float radius) {
     drawFilledCircle(cx, cy, cz, radius * 0.34f, 0.0f, 0.5f, 0.0f); // Dark Green
 }
 
-
 void update(void)
 {
 	if (animatePlane1 >= -3.0f && blendB <= 1.0f)
@@ -4100,27 +4340,27 @@ void update(void)
 		blendB += 0.0001f; 
 	}
 	
-	if (animatePlane1 >= -1.0f && blendH <= 1.0f)
+	if (animatePlane1 >= -2.5f && blendH <= 1.0f)
 	{
 		blendH += 0.0001f; 
 	}
 
-	if (animatePlane1 >= -1.0f && blendA1 <= 1.0f)
+	if (animatePlane1 >= -1.5f && blendA1 <= 1.0f)
 	{
 		blendA1 += 0.0001f; 
 	}
 
-	if (animatePlane1 >= 0.0f && blendR <= 1.0f)
+	if (animatePlane1 >= 1.0f && blendR <= 1.0f)
 	{
 		blendR += 0.0001f; 
 	}
 
-	if (animatePlane1 >= 3.0f && blendA2 <= 1.0f)
+	if (animatePlane1 >= 1.5f && blendA2 <= 1.0f)
 	{
 		blendA2 += 0.0001f; 
 	}
 
-	if (animatePlane1 >= 4.0f && blendT <= 1.0f)
+	if (animatePlane1 >= 3.0f && blendT <= 1.0f)
 	{
 		blendT += 0.0001f; 
 	}
@@ -4204,7 +4444,6 @@ void update(void)
 	}	
 	
 }
-
 
 void uninitialize(void)
 {

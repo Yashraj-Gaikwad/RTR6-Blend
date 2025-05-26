@@ -453,31 +453,6 @@ void resize(int width, int height)
 					0.1f,	// near
 					100.0f);	// far
 	
-	/*
-	// Do orthographic Projection
-	// when users resizes window to maintain aspect ratio
-	if(width <= height)
-	{
-		glOrtho(0.0f, 	// left
-				15.5f, 	// right
-				(0.0f * ((GLfloat)height/(GLfloat)width)),	// bottom
-				(15.5f * ((GLfloat)height/(GLfloat)width)),	// top
-				-10.0f,	// far
-				10.0f);	// near
-	}
-	
-	// width >= height
-	else
-	{
-		glOrtho((0.0f * ((GLfloat)width/(GLfloat)height)), 	// left
-				(15.5f * ((GLfloat)width/(GLfloat)height)), 	// right
-				0.0f,	// bottom
-				15.5f,	// top
-				-10.0f,	// far
-				10.0f);	// near
-	}
-	*/
-	
 }
 
 void display(void)
@@ -496,7 +471,7 @@ void display(void)
     glLoadIdentity();
 	
 	// Move the scene backward so spheres at Z=0 are visible
-    //glTranslatef(0.0f, 0.0f, -20.0f);
+    glTranslatef(0.0f, 0.0f, -20.0f);
 	
 	if(keyPressed == 1)
 	{
