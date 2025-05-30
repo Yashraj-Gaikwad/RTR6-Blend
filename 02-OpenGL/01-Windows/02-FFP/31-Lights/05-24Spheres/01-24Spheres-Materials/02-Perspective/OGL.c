@@ -420,6 +420,8 @@ int initialize(void)
 	glLightModelfv(GL_LIGHT_MODEL_LOCAL_VIEWER, lightModelLocalViewer);
 	
 	glEnable(GL_LIGHT0);
+	glEnable(GL_AUTO_NORMAL);	// gives normals automatically
+	glEnable(GL_NORMALIZE);
 	
 	// warmup resize
 	resize(WIN_WIDTH, WIN_HEIGHT);
@@ -438,7 +440,8 @@ void resize(int width, int height)
 
     // Set the viewport
 	// viewport transformation
-    glViewport(0, 0, (GLsizei)width, (GLsizei)height);
+    //glViewport(0, 0, (GLsizei)width, (GLsizei)height);
+	glViewport(-100, -100, (GLsizei)width - 100, (GLsizei)height - 100);
 	
 	// Set Matrix Projection Mode
 	glMatrixMode(GL_PROJECTION);
@@ -470,8 +473,12 @@ void display(void)
     // set to identity matrix
     glLoadIdentity();
 	
+	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
+	
 	// Move the scene backward so spheres at Z=0 are visible
-    glTranslatef(0.0f, 0.0f, -20.0f);
+    //glTranslatef(0.0f, 0.0f, -5.0f);
+	
+	//gluLookAt(0.0f, 0.0f, 10.0f, 0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f);
 	
 	if(keyPressed == 1)
 	{
@@ -494,11 +501,6 @@ void display(void)
 		
 		lightPosition[1] = angleForZRotation;
 	}
-	
-	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
-	
-	glEnable(GL_AUTO_NORMAL);	// gives normals automatically
-	glEnable(GL_NORMALIZE);
 	
 	// Draw 24 spheres
 	draw24Spheres();

@@ -46,7 +46,7 @@ BOOL bLight = FALSE;
 GLfloat angle = 0.0f;
 
 // r,g,b,a
-// values - Book
+// values - OpenGL Shading Language 4.0 by Packt Book
 GLfloat lightAmbient[] = {0.4f, 0.4f, 0.4f, 1.0f};	// dark grey
 GLfloat lightDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f}; // white light
 GLfloat lightPosition[] = {100.0f, 100.0f, 100.0f, 1.0f};	// x, y, z, w

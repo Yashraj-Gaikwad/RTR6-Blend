@@ -367,7 +367,6 @@ int initialize(void)
 	// Enable Texturing
 	glEnable(GL_TEXTURE_2D);
 	
-	
 	// warmup resize
 	resize(WIN_WIDTH, WIN_HEIGHT);
 	

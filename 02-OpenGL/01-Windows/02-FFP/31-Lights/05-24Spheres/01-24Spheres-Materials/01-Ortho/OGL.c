@@ -497,6 +497,8 @@ void display(void)
 	{
 		glRotatef(angleForXRotation, 1.0f, 0.0f, 0.0f);
 		
+		lightPosition[0] = 0;
+		lightPosition[1] = 0;
 		lightPosition[2] = angleForXRotation;
 		
 	}
@@ -506,13 +508,18 @@ void display(void)
 		glRotatef(angleForYRotation, 0.0f, 1.0f, 0.0f);
 		
 		lightPosition[0] = angleForYRotation;
+		lightPosition[1] = 0;
+		lightPosition[2] = 0;
+		
 	}
 	
 	else if(keyPressed == 3)
 	{
 		glRotatef(angleForZRotation, 0.0f, 0.0f, 1.0f);
 		
+		lightPosition[0] = 0;
 		lightPosition[1] = angleForZRotation;
+		lightPosition[2] = 0;
 	}
 	
 	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
@@ -1346,19 +1353,19 @@ void update(void)
 	angleForXRotation += 0.1f;
 	if(angleForXRotation >= 360.0f)
 	{
-		angleForXRotation -= 360.0f;
+		//angleForXRotation -= 360.0f;
 	}
 	
 	angleForYRotation += 0.1f;
 	if(angleForYRotation >= 360.0f)
 	{
-		angleForYRotation -= 360.0f;
+		//angleForYRotation -= 360.0f;
 	}
 	
 	angleForZRotation += 0.1f;
 	if(angleForZRotation >= 360.0f)
 	{
-		angleForZRotation -= 360.0f;
+		//angleForZRotation -= 360.0f;
 	}
 }
 
