@@ -1356,7 +1356,6 @@ void update(void)
 		//angleForXRotation -= 360.0f;
 	}
 	
-	
 	angleForYRotation += 0.1f;
 	if(angleForYRotation >= 360.0f)
 	{
