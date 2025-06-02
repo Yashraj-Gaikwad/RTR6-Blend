@@ -1,6 +1,7 @@
 #!/bin/bash
 clear
-gcc OGL.c -o OGL -lGL -lGLU -lglut
-./OGL
+gcc -c XWindow.c 
+gcc -o XWindow XWindow.o -lX11 
+./XWindow
 
 
