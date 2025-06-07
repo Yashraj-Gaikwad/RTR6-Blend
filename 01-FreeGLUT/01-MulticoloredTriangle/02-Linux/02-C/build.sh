@@ -1,6 +1,7 @@
 #!/bin/bash
 clear
-gcc OGL.c -o OGL -lGL -lGLU -lglut
+gcc -c OGL.c
+gcc -o OGL OGL.o -lGL -lGLU -lglut
 ./OGL
 
 
