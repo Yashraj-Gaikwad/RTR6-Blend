@@ -3,6 +3,9 @@
 #include <GL/freeglut.h>
 #include <stdio.h>
 
+// Xlib Header Files
+#include <X11/Xlib.h>  // Xlib APIs
+#include <X11/Xutil.h> //
 
 // global variable declarations
 BOOL bFullscreen = FALSE;
