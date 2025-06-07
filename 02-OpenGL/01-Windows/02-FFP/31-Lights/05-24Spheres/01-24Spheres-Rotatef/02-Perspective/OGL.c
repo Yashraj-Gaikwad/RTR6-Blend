@@ -441,7 +441,7 @@ void resize(int width, int height)
     // Set the viewport
 	// viewport transformation
     //glViewport(0, 0, (GLsizei)width, (GLsizei)height);
-	glViewport(-100, -100, (GLsizei)width - 100, (GLsizei)height - 100);
+	glViewport(-800, -500, (GLsizei)width + 400, (GLsizei)height + 400);
 	
 	// Set Matrix Projection Mode
 	glMatrixMode(GL_PROJECTION);
@@ -451,7 +451,7 @@ void resize(int width, int height)
 	
 	// Do prespective Projection
 	// Projection transformation
-	gluPerspective(80.0f, 	// FOV-Y = field of view
+	gluPerspective(75.0f, 	// FOV-Y = field of view
 					(GLfloat)width/ (GLfloat)height, 	// aspect ration
 					0.1f,	// near
 					100.0f);	// far
@@ -472,6 +472,8 @@ void display(void)
 
     // set to identity matrix
     glLoadIdentity();
+	
+	//gluLookAt(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
 	
 	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
 	

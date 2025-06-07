@@ -57,19 +57,27 @@ GLUquadric *quadric = NULL;
 GLfloat lightAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};	// no light
 GLfloat lightDiffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white light
 GLfloat lightSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white light
-GLfloat lightPosition[] = {100.0f, 100.0f, 100.0f, 1.0f};	// x,y,z,w
+GLfloat lightPosition[] = {0.0f, 10.0f, 0.0f, 1.0f};
 
-// Materials
-GLfloat materialAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};
+GLfloat mat_diffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};   // White diffuse
+GLfloat mat_ambient[] = {0.0f, 0.0f, 0.0f, 1.0f};   // Soft ambient
+GLfloat mat_specular[] = {0.5f, 0.5f, 0.5f, 1.0f};  // Some specular
+GLfloat mat_shininess = 10.0;
 
-GLfloat materialDiffuse[] = {0.5f, 0.2f, 0.7f, 1.0f};	// color of object
+GLfloat spotLightDirection[] = {0.0f, -1.0f, 0.0f, 1.0f};
 
-GLfloat materialSpecular[] = {0.7f, 0.7f, 0.7f, 1.0f};	// grey
+const GLfloat angleCutOff = 30.0f;
+const GLfloat angleExponent = 30.0f;
 
-GLfloat materialShininess[] = {128.0f};
 
 BOOL bLight = FALSE;
 
+// Grid dimensions
+int GRID_SIZE = 50;         // Number of quads along one dimension (e.g., 50x50)
+float QUAD_SIZE = 0.5f;     // Size of each individual quad
+
+void drawFloor();
+	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
     // local funtions
@@ -407,16 +415,31 @@ int initialize(void)
 	// Light Configuration
 	glLightfv(GL_LIGHT0, GL_AMBIENT, lightAmbient);	// light float array, ambient lighting
 	glLightfv(GL_LIGHT0, GL_DIFFUSE, lightDiffuse);	// diffused lighting
-	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);	// light position
 	glLightfv(GL_LIGHT0, GL_SPECULAR, lightSpecular);	// light specular
 	
-	glEnable(GL_LIGHT0);
+	// spotlight
+	glLightfv(GL_LIGHT0, GL_SPOT_DIRECTION, spotLightDirection);
 	
-	// Material Configuration
-	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
-	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
-	glMaterialfv(GL_FRONT, GL_SHININESS, materialShininess);
-	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+	// Set the cutoff angle (in degrees, max is 90)
+	glLightf(GL_LIGHT0, GL_SPOT_CUTOFF, angleCutOff);
+
+	// Set the spotlight exponent for concentration (higher = more focused)
+	glLightf(GL_LIGHT0, GL_SPOT_EXPONENT, angleExponent);
+
+	// Set attenuation factors for realistic light falloff
+	glLightf(GL_LIGHT0, GL_CONSTANT_ATTENUATION, 1.5f);
+	glLightf(GL_LIGHT0, GL_LINEAR_ATTENUATION, 0.01f);
+	glLightf(GL_LIGHT0, GL_QUADRATIC_ATTENUATION, 0.01f);
+	
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, mat_diffuse);
+	glMaterialfv(GL_FRONT, GL_AMBIENT, mat_ambient);
+	glMaterialfv(GL_FRONT, GL_SPECULAR, mat_specular);
+	glMaterialf(GL_FRONT, GL_SHININESS, mat_shininess);
+
+	glEnable(GL_LIGHT0);
+	glEnable(GL_AUTO_NORMAL);	// gives normals automatically
+	glEnable(GL_NORMALIZE);		// for auto scaling of normals
+	glEnable(GL_COLOR_MATERIAL);
 	
 	// warmup resize
 	resize(WIN_WIDTH, WIN_HEIGHT);
@@ -461,30 +484,60 @@ void display(void)
     //Set matrix to model view mode
     glMatrixMode(GL_MODELVIEW);
 
-    // set to identity matrix
     glLoadIdentity();
+    
+    gluLookAt(0.0, 10.0, 40.0,  // Camera position (x, y, z)
+              0.0, 0.0, 0.0,    // Look-at point (x, y, z)
+              0.0, 1.0, 0.0);   // Up vector (y-axis is up)
 	
-	// Translate Triangle backwards by z
-	glTranslatef(0.0f, 0.0f, -8.0f);
+	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);	// light position
 	
-	glScalef(2.0f, 2.0f, 2.0f);
+    // Draw the horizontal floor made of white quads
+    drawFloor();
 	
-    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);  
-
-    // make sun white
-    glColor3f(1.0f, 1.0f, 1.0f);
-
-    glBegin(GL_QUADS);
-	
-	glVertex3f(1.0f, 1.0f, 1.0f);
-	glVertex3f(-1.0f, 1.0f, 1.0f);
-	glVertex3f(-1.0f, -1.0f, 1.0f);
-	glVertex3f(1.0f, -1.0f, 1.0f);	
-	
-	glEnd();
-
     // Swap buffers
     SwapBuffers(ghdc);
+}
+
+// Function to draw the 50x50 grid of quads as a horizontal floor
+void drawFloor() {
+	
+	//float GRID_SPACING = QUAD_SIZE + 0.1f; // Spacing between quads (set to QUAD_SIZE for no gaps)
+	float GRID_SPACING = QUAD_SIZE; // Spacing between quads (set to QUAD_SIZE for no gaps)
+    
+	// Set the drawing color to white for all quads
+    glColor3f(1.0f, 1.0f, 1.0f);
+
+    // Save the current modelview matrix before applying transformations for the floor
+    glPushMatrix();
+
+    // Translate the entire grid so its effective center is at the origin (0,0,0)
+    glTranslatef(-GRID_SIZE * GRID_SPACING / 2.0f + QUAD_SIZE / 2.0f,
+                 -5.0f,
+                 -GRID_SIZE * GRID_SPACING / 2.0f + QUAD_SIZE / 2.0f);
+
+    // Loop through rows and columns to draw each quad
+    for (int i = 0; i < GRID_SIZE; ++i) {
+        for (int j = 0; j < GRID_SIZE; ++j) {
+            
+            // The floor lies on the XZ plane, so Y is always 0.0f.
+            float x_pos = i * GRID_SPACING;
+            float z_pos = j * GRID_SPACING;
+
+            glBegin(GL_QUADS);
+			glNormal3f(0.0f, 1.0f, 0.0f); 
+    
+            // The quad is drawn horizontally on the XZ plane.
+            glVertex3f(x_pos - QUAD_SIZE/2, 0.0f, z_pos - QUAD_SIZE/2);  // Bottom-left
+            glVertex3f(x_pos + QUAD_SIZE/2, 0.0f, z_pos - QUAD_SIZE/2);  // Bottom-right
+            glVertex3f(x_pos + QUAD_SIZE/2, 0.0f, z_pos + QUAD_SIZE/2);  // Top-right
+            glVertex3f(x_pos - QUAD_SIZE/2, 0.0f, z_pos + QUAD_SIZE/2);  // Top-left
+            glEnd(); // End drawing the quad
+        }
+    }
+
+    
+    glPopMatrix();
 }
 
 void update(void)
