@@ -1,3 +1,2 @@
 Program Started Successfully 
-initialize():completed successfully
 Program Exited Successfully 

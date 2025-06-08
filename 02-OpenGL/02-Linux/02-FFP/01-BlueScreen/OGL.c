@@ -1,409 +1,360 @@
-// Fullscreen window
-
-#define UNICODE
-
-// Std Header Files
-#include <windows.h>
+// Standard Header Files
 #include <stdio.h>
 #include <stdlib.h>
-// OpenGL Header Files
-#include <gl/GL.h>
-// Custom Header Files
-#include "OGL.h"
+#include <memory.h>
 
-// OpenGL related libraries
-#pragma comment(lib, "opengl32.lib")
+// XLib Header Files
+#include <X11/Xlib.h>
+#include <X11/Xutil.h>  // for visualInfo and related API
+#include <X11/XKBlib.h> // for keyboard related XLib API's function
 
+// OpenGL related header files
+#include <GL/gl.h>
+#include <GL/glu.h>
+#include <GL/glx.h>
+
+// Macros
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
 
-// global functions
-LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
-
-// global variables
-HWND hwnd = NULL;
-WINDOWPLACEMENT wpPrev = {sizeof(wpPrev)};
-BOOL gbFullScreen = FALSE;
-DWORD dwStyle;
+// Global variables
+Display *gpDisplay = NULL;
+Window window;
+Colormap colormap; // ot should be free though it is a structure
+XVisualInfo *visualInfo = NULL;
+Bool bFullscreen = False;
 char LogFileName[] = "Log.txt";
 FILE *gpFile = NULL;
-BOOL gbActiveWindow = FALSE;  // active window variable
-BOOL gbEscKeyPressed = FALSE; // exit key press related
+Bool bActiveWindow = False;
 
-// OpenGL related global variables
-HDC ghdc = NULL;
-HGLRC ghrc = NULL;
+// OpenGL related variables
+GLXContext glxContext = NULL;
 
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
+int main(void)
 {
-    // local funtions
+    // Function Declaration
+    void toggleFullscreen(void);
+    void uninitialize(void);
     int initialize(void);
     void resize(int, int);
     void display(void);
-    void uninitialize(void);
-    void toggleFullscreen(void);
     void update(void);
 
-    // local variables
-    static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
-    MSG message;
-    WNDCLASSEXW wndclass; //  Use WNDCLASSEXW (wide-character version)
-    BOOL bDone = FALSE;
+    // variable declaration
+    int defaultScreen;
+    int defaultDepth;
+    XSetWindowAttributes windowAttributes;
+    Atom windowManagerDeleteAtom;
+    XEvent event;
+    Screen *screen = NULL;
+    int screenWidth, screenHeight;
+    KeySym keySym;                                                                                                                             // keySymbol
+    char keys[26];                                                                                                                             // Although we need only 0th index, conventionally the array size is equal to the size of alphabets ethier capital or small or both
+    int framebufferAttributes[] = {GLX_DOUBLEBUFFER, GLX_RGBA, GLX_RED_SIZE, 8, GLX_GREEN_SIZE, 8, GLX_BLUE_SIZE, 8, GLX_ALPHA_SIZE, 8, None}; // property array must be terminated by 0 or None in X11
 
-    // Create log file
+    Bool bDone = False;
+
+    // code
+
+    // create log filelength
     gpFile = fopen(LogFileName, "w");
+
     if (gpFile == NULL)
     {
-        MessageBox(NULL, TEXT("Log File Creation Failed"), TEXT("Error"), MB_OK);
-        exit(0);
+        printf("Log File Creation Failed. \n");
+
+        uninitialize();
+        exit(EXIT_SUCCESS);
     }
     else
     {
         fprintf(gpFile, "Program Started Successfully \n");
     }
 
-    // Window class properties
-    wndclass.cbSize = sizeof(WNDCLASSEXW);               //  Use WNDCLASSEXW
-    wndclass.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC; // own device context for opengl
-    wndclass.lpfnWndProc = WndProc;
-    wndclass.cbClsExtra = 0;
-    wndclass.cbWndExtra = 0;
-    wndclass.hInstance = hInstance;
-    wndclass.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(YAG_ICON)); //  Large icon
-    wndclass.hCursor = LoadCursor(NULL, IDC_ARROW);
-    wndclass.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
-    wndclass.lpszMenuName = NULL;
-    wndclass.lpszClassName = szAppName;
-    wndclass.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(YAG_ICON)); //  Small icon (for title bar)
-
-    if (!RegisterClassExW(&wndclass)) //  Use RegisterClassExW
+    gpDisplay = XOpenDisplay(NULL); // XLib API like getStockObject was 1st // xClient connects to xServer step1 // give command echo $DISPLAY answer should be 0:0
+    if (gpDisplay == NULL)
     {
-        MessageBox(NULL, TEXT("This program requires Windows NT!"), szAppName, MB_ICONERROR);
-        return 0;
+        fprintf(gpFile, "XOpenDsiplay falied to connect with the XServer.\n");
+        uninitialize();
+        exit(EXIT_FAILURE);
     }
 
-    // Get screen dimensions
-    int screenWidth = GetSystemMetrics(SM_CXSCREEN);
-    int screenHeight = GetSystemMetrics(SM_CYSCREEN);
+    // Create the default screen object
+    defaultScreen = XDefaultScreen(gpDisplay); // default number de screen cha
 
-    // Define window dimensions
-    int windowWidth = 800;
-    int windowHeight = 600;
+    // Get default depth
+    defaultDepth = XDefaultDepth(gpDisplay, defaultScreen);
 
-    // Calculate the centered position
-    int posX = (screenWidth - windowWidth) / 2;
-    int posY = (screenHeight - windowHeight) / 2;
+    visualInfo = glXChooseVisual(gpDisplay, defaultScreen, framebufferAttributes);
+    if (visualInfo == None)
+    {
+        fprintf(gpFile, "glXChooseVisual Failed. \n");
+        uninitialize();
+        exit(EXIT_FAILURE);
+    }
 
-    hwnd = CreateWindowW(szAppName, TEXT("Fullscreen Toggle"),
-                         WS_OVERLAPPEDWINDOW,
-                         posX, posY, windowWidth, windowHeight,
-                         NULL, NULL, hInstance, NULL);
+    // Set Window Attributes(Properties)
+    memset((void *)&windowAttributes, 0, sizeof(XSetWindowAttributes));
 
-    ShowWindow(hwnd, SW_SHOW);
-    UpdateWindow(hwnd);
+    windowAttributes.border_pixel = 0; // default de
+    windowAttributes.background_pixmap = 0;
+    windowAttributes.background_pixel = XBlackPixel(gpDisplay, visualInfo->screen);
+    windowAttributes.colormap = XCreateColormap(gpDisplay,
+                                                XRootWindow(gpDisplay, visualInfo->screen),
+                                                visualInfo->visual,
+                                                AllocNone);
+    windowAttributes.event_mask = KeyPressMask | ButtonPressMask | FocusChangeMask | StructureNotifyMask | ExposureMask; // PointerMotionMask is for WM_MOSUSEMOVE, VisibilityChangeMask for hide and show window
+    // Create the window
+    window = XCreateWindow(
+        gpDisplay,
+        XRootWindow(gpDisplay, visualInfo->screen), 0, 0, WIN_WIDTH, WIN_HEIGHT, 0, visualInfo->depth, InputOutput, visualInfo->visual, CWBorderPixel | CWBackPixel | CWEventMask | CWColormap, &windowAttributes
+
+    );
+
+    if (!window)
+    {
+        fprintf(gpFile, "XCreateWindowFailed. \n");
+        uninitialize();
+        exit(EXIT_FAILURE);
+    }
+
+    // Create Atom for Window Manager to Destory the Window
+    windowManagerDeleteAtom = XInternAtom(gpDisplay, "WM_DELETE_WINDOW", True); // true jevha alwaya tayar kar
+    XSetWMProtocols(gpDisplay, window, &windowManagerDeleteAtom, 1);
+
+    // Set Window Title
+    XStoreName(gpDisplay, window, "Yashraj-Gaikwad-XWindow");
+
+    // Map the window to show it
+    XMapWindow(gpDisplay, window);
+
+    // Centering of Window
+    screen = XScreenOfDisplay(gpDisplay, visualInfo->screen);
+    screenWidth = XWidthOfScreen(screen);
+    screenHeight = XHeightOfScreen(screen);
+    XMoveWindow(gpDisplay, window, screenWidth / 2 - WIN_WIDTH / 2, screenHeight / 2 - WIN_HEIGHT / 2);
 
     // initialize
-    int result = initialize();
-    if (result != 0)
+    int iResult = initialize();
+    if (iResult == -1)
     {
-        fprintf(gpFile, "initialize(): Fail\n");
-        DestroyWindow(hwnd);
-        hwnd = NULL;
-    }
-    else
-    {
-        fprintf(gpFile, "initialize():completed successfully\n");
-    }
-
-    // Set this window as foregroung and active window
-    SetForegroundWindow(hwnd);
-    SetFocus(hwnd);
-
-    // Game loop
-    while (!bDone)
-    {
-        if (PeekMessage(&message, NULL, 0, 0, PM_REMOVE))
-        {
-            if (message.message == WM_QUIT)
-            {
-                bDone = TRUE;
-            }
-            else
-            {
-                TranslateMessage(&message);
-                DispatchMessage(&message);
-            }
-        }
-        else
-        {
-            if (gbActiveWindow)
-            {
-                if (gbEscKeyPressed)
-                {
-                    bDone = TRUE;
-                }
-                else
-                {
-                    display();
-                    update();
-                }
-            }
-        }
-    }
-
-    return message.wParam;
-}
-
-LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
-{
-    // local variables declarations
-
-    // code
-    switch (message)
-    {
-
-    case WM_CREATE:
-        ZeroMemory((void *)&wpPrev, sizeof(WINDOWPLACEMENT));
-        wpPrev.length = sizeof(WINDOWPLACEMENT);
-
-        break;
-
-    case WM_SETFOCUS:
-        gbActiveWindow = TRUE;
-        break;
-
-    case WM_KILLFOCUS:
-        gbActiveWindow = FALSE;
-        break;
-
-    case WM_ERASEBKGND:
-
-        return (0);
-
-    case WM_SIZE:
-        resize(LOWORD(lParam), HIWORD(lParam)); // width, height
-
-        break;
-
-    case WM_KEYDOWN:
-        switch (wParam)
-        {
-        case VK_ESCAPE:
-            gbEscKeyPressed = TRUE;
-            break;
-
-        default:
-            break;
-        }
-        break;
-
-    case WM_CHAR:
-        switch (wParam)
-        {
-        case 'F':
-        case 'f':
-            if (gbFullScreen == FALSE)
-            {
-                toggleFullscreen();
-                gbFullScreen = TRUE;
-            }
-            else
-            {
-                toggleFullscreen();
-                gbFullScreen = FALSE;
-            }
-            break;
-
-        default:
-            break;
-        }
-
-        break;
-
-    case WM_CLOSE:
+        fprintf(gpFile, "Initialize Failed. \n");
         uninitialize();
-
-        break;
-
-    case WM_DESTROY:
-        PostQuitMessage(0);
-        return 0;
+        exit(EXIT_FAILURE);
     }
 
-    return DefWindowProc(hwnd, message, wParam, lParam);
-}
-
-void toggleFullscreen(void)
-{
-    // variable declarations
-    MONITORINFO monitorInfo = {sizeof(MONITORINFO)};
-
-    if (gbFullScreen == FALSE)
+    // Game Loop
+    while (bDone == False)
     {
-        dwStyle = GetWindowLong(hwnd, GWL_STYLE);
-
-        if (dwStyle & WS_OVERLAPPEDWINDOW)
+        // returns pending events from msg queue
+        while (XPending(gpDisplay))
         {
-            if (GetWindowPlacement(hwnd, &wpPrev) &&
-                GetMonitorInfo(MonitorFromWindow(hwnd, MONITORINFOF_PRIMARY), &monitorInfo))
+            XNextEvent(gpDisplay, &event); // getmessage
+            switch (event.type)
             {
+            case MapNotify:
+                break;
+            // WM_SETFOCUS
+            case FocusIn:
+                bActiveWindow = True;
+                break;
+            // WM_KILLFOCUS
+            case FocusOut:
+                bActiveWindow = False;
+                break;
+            case ConfigureNotify:
+                resize(event.xconfigure.width, event.xconfigure.height);
+                break;
 
-                SetWindowLong(hwnd, GWL_STYLE, dwStyle & ~WS_OVERLAPPEDWINDOW);
-                SetWindowPos(hwnd, HWND_TOP,
-                             monitorInfo.rcMonitor.left,
-                             monitorInfo.rcMonitor.top,
-                             monitorInfo.rcMonitor.right - monitorInfo.rcMonitor.left,
-                             monitorInfo.rcMonitor.bottom - monitorInfo.rcMonitor.top,
-                             SWP_NOZORDER | SWP_FRAMECHANGED);
+            case KeyPress:
+                // For Escape Key
+                keySym = XkbKeycodeToKeysym(gpDisplay, event.xkey.keycode, 0, 0);
+                switch (keySym)
+                {
+                case XK_Escape:
+                    bDone = True;
+                    break;
+
+                default:
+                    break;
+                }
+
+                // For Alphabetic Keypress
+                XLookupString(&event.xkey, keys, sizeof(keys), NULL, NULL);
+                switch (keys[0])
+                {
+                case 'F':
+                case 'f':
+                    if (bFullscreen == False)
+                    {
+                        toggleFullscreen();
+                        bFullscreen = True;
+                    }
+                    else
+                    {
+                        toggleFullscreen();
+                        bFullscreen = False;
+                    }
+                    break;
+
+                default:
+                    break;
+                }
+                break;
+
+            case ButtonPress:
+                break;
+            
+            // WM_PAINT
+            case Expose:
+                break;
+
+            case 33: // WM_DESTROY 33
+                bDone = True;
+                break;
+
+            default:
+                break;
             }
+
         }
-        ShowCursor(FALSE);
+        // Rendering
+        if(bActiveWindow == True)
+        {
+            display();
+            update();
+        }
+        
+
     }
-    else
-    {
-        SetWindowLong(hwnd, GWL_STYLE, dwStyle | WS_OVERLAPPEDWINDOW);
-        SetWindowPlacement(hwnd, &wpPrev);
-        SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0,
-                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER | SWP_NOZORDER | SWP_FRAMECHANGED);
-        ShowCursor(TRUE);
-    }
+
+    uninitialize();
+    return (0);
 }
 
 int initialize(void)
 {
-    PIXELFORMATDESCRIPTOR pfd;
-    int iPixelFormatIndex = 0;
+    // code
+    glxContext = glXCreateContext(gpDisplay, visualInfo, NULL, True);
 
-    // Pixelformat descriptor initialization
-    ZeroMemory((void *)&pfd, sizeof(PIXELFORMATDESCRIPTOR));
-
-    pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
-    pfd.nVersion = 1;
-    // draw on window, supports opengl, double buffering
-    pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
-    pfd.iPixelType = PFD_TYPE_RGBA; // red, green, blue, alpha
-    pfd.cColorBits = 32;    // 32 bits
-    pfd.cRedBits = 8;   // 8 bits
-    pfd.cGreenBits = 8; // 8 bits
-    pfd.cBlueBits = 8;  // 8 bits
-    pfd.cAlphaBits = 8; // 8 bits
-
-    // Get DC
-    ghdc = GetDC(hwnd);
-    if (ghdc == NULL)
+    if(glxContext == NULL)
     {
-        fprintf(gpFile, "GetDC Function Failed \n");
-        return (-1);
+        fprintf(gpFile, "glXCreateContext Failed. \n");
+        exit(EXIT_FAILURE);
     }
 
-    // Get matching pixel format index using hdc and pfd
-    iPixelFormatIndex = ChoosePixelFormat(ghdc, &pfd);
-    if (iPixelFormatIndex == 0)
-    {
-        fprintf(gpFile, "ChoosePixelFormat Failed \n");
-        return (-2);
-    }
+    glXMakeCurrent(gpDisplay, window, glxContext);
+    
+    // Depth
 
-    // Select the pixelformat of found index
-    if (SetPixelFormat(ghdc, iPixelFormatIndex, &pfd) == FALSE)
-    {
-        fprintf(gpFile, "SetPixelFormat Failed \n");
-        return (-3);
-    }
-
-    // Create rendering context using hdc, pfd, and iPixelFormatIndex
-    // Bridging API
-    ghrc = wglCreateContext(ghdc);
-    if (ghrc == NULL)
-    {
-        fprintf(gpFile, "wglCreateContext Failed \n");
-        return (-4);
-    }
-
-    if (wglMakeCurrent(ghdc, ghrc) == FALSE)
-    {
-        fprintf(gpFile, "wglMakeCurrent Failed \n");
-        return (-5);
-    }
-
-    // OpenGL code starts
-    // Tell opengl to Choose the color to clear the screen
+    // clear color
     glClearColor(0.0f, 0.0f, 1.0f, 1.0f);
 
-    return (0); 
+    return 0;
 }
 
 void resize(int width, int height)
 {
-    // Adjust height
-    if (height <= 0)
+    // code
+    if(height <= 0)
     {
         height = 1;
     }
 
-    // Set the viewport
-    // 0 - left and right corner of window
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
 }
 
 void display(void)
 {
-    // Clear opengl buffers
+    // code
     glClear(GL_COLOR_BUFFER_BIT);
 
-    // swap the buffers
-    SwapBuffers(ghdc);
+    glXSwapBuffers(gpDisplay, window);
 }
 
 void update(void)
 {
+    // code
+}
 
+void toggleFullscreen(void)
+{
+    // variable declaration
+
+    // code
+    Atom windowManagerNormalStateAtom = XInternAtom(gpDisplay, "_NET_WM_STATE", False); // false asel tar tyar kar nhai tar nahi
+    Atom windowManagerFullscreenStateAtom = XInternAtom(gpDisplay, "_NET_WM_STATE_FULLSCREEN", False);
+
+    XEvent event;
+    memset((void *)&event, 0x00, sizeof(XEvent));
+
+    event.type = ClientMessage;
+    event.xclient.window = window;
+    event.xclient.message_type = windowManagerNormalStateAtom;
+    event.xclient.format = 32;
+    event.xclient.data.l[0] = bFullscreen ? 0 : 1; // union ahe/
+    event.xclient.data.l[1] = windowManagerFullscreenStateAtom;
+
+    // Send Above Event To X Server
+    XSendEvent(gpDisplay,
+               XRootWindow(gpDisplay, visualInfo->screen),
+               False,
+               SubstructureNotifyMask,
+               &event);
 }
 
 void uninitialize(void)
 {
-    // function declarations
-    //
+    GLXContext currentContext = glXGetCurrentContext();
 
-    // code
-
-    // if fullscreen then restore to normal
-    if (gbFullScreen == TRUE)
+    if(currentContext && currentContext == glxContext)
     {
-        toggleFullscreen();
-        gbFullScreen = FALSE;
+        glXMakeCurrent(gpDisplay, 0, 0);
     }
 
-    // Make HDC as current context by releasing rendering context and current context
-    if (wglGetCurrentContext() == ghrc)
+    if(glxContext)
     {
-        wglMakeCurrent(NULL, NULL);
+        glXDestroyContext(gpDisplay, glxContext);
+        glxContext = NULL;
     }
 
-    // Delete rendering Context
-    if (ghrc)
+    if(visualInfo)
     {
-        wglDeleteContext(ghrc);
-        ghrc = NULL;
+        free(visualInfo);
+        visualInfo = NULL;
     }
+    
 
-    // Release DC
-    if (ghdc)
-    {
-        ReleaseDC(hwnd, ghdc);
-        ghdc = NULL;
-    }
-
-    if (hwnd)
-    {
-        DestroyWindow(hwnd);
-    }
-	
-	// Close the log file
+    // Close the file
     if (gpFile)
     {
         fprintf(gpFile, "Program Exited Successfully \n");
+
         fclose(gpFile);
         gpFile = NULL;
     }
+
+    if (window)
+    {
+        XDestroyWindow(gpDisplay, window);
+    }
+
+    if (colormap)
+    {
+        XFreeColormap(gpDisplay, colormap);
+    }
+
+    if (gpDisplay)
+    {
+        XCloseDisplay(gpDisplay);
+        gpDisplay = NULL;
+    }
 }
+
+/*
+command prompt:
+gcc -c -o XWindow.o XWindow.c
+gcc -o XWindow XWindow.o -lX11
+gcc ./XWindow
+
+*/

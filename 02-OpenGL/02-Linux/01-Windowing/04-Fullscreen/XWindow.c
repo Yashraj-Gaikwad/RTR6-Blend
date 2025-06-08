@@ -1,184 +1,235 @@
-// first window in x11
+// Standard Header Files
+#include<stdio.h>
+#include<stdlib.h>
+#include<memory.h>
 
-// Std Header Files
-#include <stdio.h>	// printf
-#include <stdlib.h> // for exit
-#include <memory.h> // for memset
-
-// Xlib Header Files
-#include <X11/Xlib.h>  // Xlib APIs
-#include <X11/Xutil.h> //
+// XLib Header Files
+#include<X11/Xlib.h>
+#include<X11/Xutil.h> // for visualInfo and related API
+#include<X11/XKBlib.h> // for keyboard related XLib API's function
 
 // Macros
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
 
 // Global variables
-Display *gpDisplay = NULL; // 77 members struct, interface between Xserver and Xclient
-XVisualInfo visualInfo;	   // X11's gpu device context
-Window window;			   // window object
-Colormap colormap;		   // hardware ds, should be global and freeded later tho it is a struct object
-Screen *screen = NULL;
+Display *gpDisplay = NULL;
+Window window;
+Colormap colormap; // ot should be free though it is a structure
+XVisualInfo visualInfo;
+Bool bFullscreen = False;
 
-int screenWidth, screenHeight = 0;
-
-// Global functions
 
 int main(void)
 {
-	// local variables
-	int defaultScreen;
-	int defaultDepth;
-	Status status;
-	Atom windowManagerDeleteAtom;
-	XEvent event;
+    // Function Declaration
+    void toggleFullscreen(void);
+    void uninitialize(void);
 
-	// function declarations
-	void uninitialize(void);
+    // variable declaration
+    int defaultScreen;
+    int defaultDepth;
+    Status status;
+    XSetWindowAttributes windowAttributes;
+    Atom windowManagerDeleteAtom;
+    XEvent event;
+    Screen* screen = NULL;
+    int screenWidth, screenHeight;
+    KeySym keySym; // keySymbol
+    char keys[26]; // Although we need only 0th index, conventionally the array size is equal to the size of alphabets ethier capital or small or both 
+    
+    // code
+    gpDisplay = XOpenDisplay(NULL); // XLib API like getStockObject was 1st // xClient connects to xServer step1 // give command echo $DISPLAY answer should be 0:0
+    if(gpDisplay == NULL)
+    {
+        printf("XOpenDsiplay falied to connect with the XServer.\n");
+        uninitialize();
+        exit(EXIT_FAILURE);
+    }
 
-	// code
+    // Create the default screen object
+    defaultScreen = XDefaultScreen(gpDisplay); // default number de screen cha
 
-	// Display Connection
-	gpDisplay = XOpenDisplay(NULL);
+    // Get default depth
+    defaultDepth = XDefaultDepth(gpDisplay, defaultScreen);
 
-	// error checking
-	if (gpDisplay == NULL)
-	{
-		printf("XOpenDisplay failed to connect with the XServer \n");
-		exit(EXIT_FAILURE);
-	}
+    memset((void*) &visualInfo, 0, sizeof(XVisualInfo));
 
-	// create the default screen object
-	defaultScreen = XDefaultScreen(gpDisplay);
+    
+    // Get Visual Info
+    status = XMatchVisualInfo(gpDisplay, defaultScreen, defaultDepth, TrueColor, &visualInfo);
+    if(status == 0)
+    {
+        printf("XMatchVisualInfo Failed");
+        uninitialize();
+        exit(EXIT_FAILURE);
+    }
 
-	// get default depth
-	defaultDepth = XDefaultDepth(gpDisplay, defaultScreen);
+    // Set Window Attributes(Properties)
+    memset((void*)&windowAttributes, 0, sizeof(XSetWindowAttributes));
 
-	// Initialze struct to 0
-	memset((void *)&visualInfo, 0, sizeof(XVisualInfo));
+    windowAttributes.border_pixel = 0; // default de
+    windowAttributes.background_pixmap = 0;
+    windowAttributes.background_pixel = XBlackPixel(gpDisplay, visualInfo.screen);
+    windowAttributes.colormap = XCreateColormap(gpDisplay, 
+                                                XRootWindow(gpDisplay,visualInfo.screen),
+                                                visualInfo.visual,
+                                                AllocNone);
+    windowAttributes.event_mask = KeyPressMask | ButtonPressMask | FocusChangeMask | StructureNotifyMask | ExposureMask; // PointerMotionMask is for WM_MOSUSEMOVE, VisibilityChangeMask for hide and show window
+    // Create the window
+    window = XCreateWindow(
+                            gpDisplay,
+                            XRootWindow(gpDisplay,visualInfo.screen)
+                            , 0, 0, WIN_WIDTH, WIN_HEIGHT, 0, visualInfo.depth, InputOutput, visualInfo.visual, CWBorderPixel | CWBackPixel | CWEventMask | CWColormap, &windowAttributes
 
-	// Get Visual Info
-	// X11's Pixel Format Descriptor
-	// TrueColor = 32bit color = r,g,b,a
-	status = XMatchVisualInfo(gpDisplay, defaultScreen, defaultDepth, TrueColor, &visualInfo);
+    );
 
-	// visual info also gives us screen which is same as default Screen
+    if(!window)
+    {
+        printf("XCreateWindowFailed");
+        uninitialize();
+        exit(EXIT_FAILURE);
+    }
 
-	// error checking
-	if (status == 0)
-	{
-		printf("XMatchVisualInfo Failed. \n");
-		uninitialize();
-		exit(EXIT_FAILURE);
-	}
+    // Create Atom for Window Manager to Destory the Window
+    windowManagerDeleteAtom = XInternAtom(gpDisplay,"WM_DELETE_WINDOW",True); // true jevha alwaya tayar kar
+    XSetWMProtocols(gpDisplay,window,&windowManagerDeleteAtom, 1);
 
-	// Set window attributes
-	XSetWindowAttributes(windowAttributes);
+    // Set Window Title
+    XStoreName(gpDisplay,window,"Yashraj-Gaikwad-XWindow");
 
-	// Initialize to 0
-	memset((void *)&windowAttributes, 0, sizeof(XSetWindowAttributes));
+    // Map the window to show it
+    XMapWindow(gpDisplay, window);
 
-	// set window attributes
-	windowAttributes.border_pixel = 0;																								 // default
-	windowAttributes.background_pixmap = 0;																							 // no background, color, PPM = portable pix map
-	windowAttributes.background_pixel = XBlackPixel(gpDisplay, visualInfo.screen);													 // black color
-	windowAttributes.colormap = XCreateColormap(gpDisplay, XRootWindow(gpDisplay, visualInfo.screen), visualInfo.visual, AllocNone); // color map
+    // Centering of Window
+    screen = XScreenOfDisplay(gpDisplay, visualInfo.screen);
+    screenWidth = XWidthOfScreen(screen);
+    screenHeight = XHeightOfScreen(screen);
+    XMoveWindow(gpDisplay, window, screenWidth / 2 - WIN_WIDTH / 2, screenHeight / 2 - WIN_HEIGHT / 2);
 
-	// store colormap
-	colormap = windowAttributes.colormap;
+    // Message Loop
+    while(1)
+    {
+        XNextEvent(gpDisplay,&event); //getmessage
+        switch(event.type)
+        {
+        case MapNotify:
+            break;
+        case FocusIn:
+            break;
+        case FocusOut:
+            break;
+        case ConfigureNotify:
+            break;
 
-	// create window
-	window = XCreateWindow(gpDisplay,
-						   XRootWindow(gpDisplay, visualInfo.screen),
-						   0, // x, later center window
-						   0, // y
-						   WIN_WIDTH,
-						   WIN_HEIGHT,
-						   0, // border width default
-						   visualInfo.depth,
-						   InputOutput,											   // IO
-						   visualInfo.visual,									   // gpu info
-						   CWBorderPixel | CWBackPixel | CWEventMask | CWColormap, // Macros
-						   &windowAttributes);
+        case KeyPress:
+            // For Escape Key
+            keySym = XkbKeycodeToKeysym(gpDisplay, event.xkey.keycode, 0, 0);
+            switch (keySym)
+            {
+            case XK_Escape:
+                uninitialize();
+                exit(EXIT_SUCCESS);
+                break;
 
-	// error checking
-	if (!window)
-	{
-		printf("XCreateWindow() failed. \n");
-		uninitialize();
-		exit(EXIT_FAILURE);
-	}
+            default:
+                break;
+            }
 
-	// Create Atom for window manager to destroy the window
-	// XProtocol
-	// WM = Window Manager
-	// Xlib's True
-	windowManagerDeleteAtom = XInternAtom(gpDisplay, "WM_DELETE_WINDOW", True);
+            // For Alphabetic Keypress
+            XLookupString(&event.xkey, keys, sizeof(keys), NULL, NULL);
+            switch (keys[0])
+            {
+            case 'F':
+            case 'f':
+                if (bFullscreen == False)
+                {
+                    toggleFullscreen();
+                    bFullscreen = True;
+                }
+                else
+                {
+                    toggleFullscreen();
+                    bFullscreen = False;
+                }
+                break;
 
-	// WM protocol
-	XSetWMProtocols(gpDisplay, window, &windowManagerDeleteAtom, 1);
+            default:
+                break;
+            }
+            break;
 
-	// map the window to show it, show window in memory
-	XMapWindow(gpDisplay, window);
+        case ButtonPress:
+            break;
 
-	// Set Window Title
-	XStoreName(gpDisplay, window, "Yashraj-Gaikwad-XWindow");
+        case Expose:
+            break;
 
-	// Set Event Mask
-	// windowAttributes.event_mask
-	// XSelectInput(event_mask)
+        case 33: // WM_DESTROY 33
+             uninitialize();
+             exit(EXIT_SUCCESS);
+             break;
 
-	// Centering of window
-	screen = XScreenOfDisplay(gpDisplay, visualInfo.screen);
+        default:
+             break;
+        }
+    }
 
-	screenWidth = XWidthOfScreen(screen);
-	screenHeight = XHeightOfScreen(screen);
+    uninitialize();
+    return(0);
+}
 
-	XMoveWindow(gpDisplay, window, (screenWidth/2) - (WIN_WIDTH/2), (screenHeight/2) - (WIN_HEIGHT/2));
-	
-	// Message Loop
-	while (1)
-	{
-		XNextEvent(gpDisplay, &event); // getmsg()
+void toggleFullscreen(void)
+{
+    // variable declaration
+   
+    // code
+    Atom windowManagerNormalStateAtom = XInternAtom(gpDisplay, "_NET_WM_STATE", False); // false asel tar tyar kar nhai tar nahi
+    Atom windowManagerFullscreenStateAtom = XInternAtom(gpDisplay, "_NET_WM_STATE_FULLSCREEN", False);
 
-		// wndproc inside msg loop
-		// event struct is of 33 members
-		switch (event.type)
-		{
-		case 33: // WM_DESTROY, Atom specific, window manager neutral
+    XEvent event;
+    memset((void*)&event, 0x00, sizeof(XEvent));
 
-			uninitialize();
-			exit(EXIT_SUCCESS);
+    event.type = ClientMessage;
+    event.xclient.window = window;
+    event.xclient.message_type = windowManagerNormalStateAtom;
+    event.xclient.format = 32;
+    event.xclient.data.l[0] = bFullscreen ? 0 : 1; //union ahe/
+    event.xclient.data.l[1] = windowManagerFullscreenStateAtom;
+   
+    // Send Above Event To X Server
+    XSendEvent(gpDisplay,
+        XRootWindow(gpDisplay, visualInfo.screen),
+        False,
+        SubstructureNotifyMask,
+        &event);
 
-			break;
-
-		default:
-			break;
-		}
-	}
-
-	// Exit program
-	uninitialize();
-
-	return 0;
 }
 
 void uninitialize(void)
 {
-	// code
-	if (window)
-	{
-		XDestroyWindow(gpDisplay, window);
-	}
+    if(window)
+    {
+        XDestroyWindow(gpDisplay, window);
+    }
 
-	if (colormap)
-	{
-		XFreeColormap(gpDisplay, colormap);
-	}
+    if(colormap)
+    {
+        XFreeColormap(gpDisplay, colormap);
+    }
 
-	if (gpDisplay)
-	{
-		XCloseDisplay(gpDisplay);
-		gpDisplay = NULL;
-	}
+    if(gpDisplay)
+    {
+        XCloseDisplay(gpDisplay);
+        gpDisplay = NULL;
+    }
 }
+
+
+/*
+command prompt:
+gcc -c -o XWindow.o XWindow.c 
+gcc -o XWindow XWindow.o -lX11
+gcc ./XWindow
+
+*/
