@@ -41,12 +41,6 @@ Bool bActiveWindow = False;     // Flag indicating if the window currently has k
 // OpenGL related global variables
 GLXContext glxContext = NULL; // The OpenGL rendering context. This holds the state for OpenGL commands.
 
-// X11 Core Font related global variables
-GC gc = NULL;                                     // Graphics Context for X11 2D drawing (used for text).
-XFontStruct *pFontStruct = NULL;                  // Structure holding details about the loaded X11 font.
-char *text_message = "Yashraj Gaikwad - XWindow"; // The text string to be displayed on the window.
-XColor textColor;                                 // Stores the allocated X11 color for the text.
-
 // Window dimensions, updated during resize events for proper drawing calculations.
 int currentWinWidth = WIN_WIDTH;
 int currentWinHeight = WIN_HEIGHT;
@@ -422,18 +416,6 @@ void uninitialize(void)
     {
         glXDestroyContext(gpDisplay, glxContext); // Destroy the OpenGL context.
         glxContext = NULL;                        // Set pointer to NULL to prevent dangling pointer issues.
-    }
-
-    // --- X11 Core Font (2D Text) Cleanup ---
-    if (pFontStruct)
-    {                                      // Check if a font was loaded.
-        XFreeFont(gpDisplay, pFontStruct); // Free the XFontStruct resource.
-        pFontStruct = NULL;
-    }
-    if (gc)
-    {                           // Check if a Graphics Context was created.
-        XFreeGC(gpDisplay, gc); // Free the Graphics Context resource.
-        gc = NULL;
     }
 
     // --- XLib Resource Cleanup ---
