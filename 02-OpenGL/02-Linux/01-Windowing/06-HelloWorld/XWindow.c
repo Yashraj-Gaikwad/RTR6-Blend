@@ -15,7 +15,7 @@
 // Global variables
 Display *gpDisplay = NULL;
 Window window;
-Colormap colormap; // ot should be free though it is a structure
+Colormap colormap; // it should be free though it is a structure
 XVisualInfo visualInfo;
 Bool bFullscreen = False;
 char LogFileName[] = "Log.txt";
@@ -48,7 +48,7 @@ int main(void)
     int strLength;
     int strWidth;
     int fontHeight;
-    char str[] = "Hello World!!!";
+    char str[] = "HELLO WORLD!!!";
 
     // code
 
@@ -70,7 +70,7 @@ int main(void)
     gpDisplay = XOpenDisplay(NULL); // XLib API like getStockObject was 1st // xClient connects to xServer step1 // give command echo $DISPLAY answer should be 0:0
     if (gpDisplay == NULL)
     {
-        fprintf(gpFile, "XOpenDsiplay falied to connect with the XServer.\n");
+        fprintf(gpFile, "XOpenDisplay falied to connect with the XServer.\n");
         uninitialize();
         exit(EXIT_FAILURE);
     }
@@ -102,6 +102,7 @@ int main(void)
                                                 XRootWindow(gpDisplay, visualInfo.screen),
                                                 visualInfo.visual,
                                                 AllocNone);
+    colormap = windowAttributes.colormap;
     windowAttributes.event_mask = KeyPressMask | ButtonPressMask | FocusChangeMask | StructureNotifyMask | ExposureMask; // PointerMotionMask is for WM_MOSUSEMOVE, VisibilityChangeMask for hide and show window
 
     // Create the window
@@ -304,11 +305,3 @@ void uninitialize(void)
         gpDisplay = NULL;
     }
 }
-
-/*
-command prompt:
-gcc -c -o XWindow.o XWindow.c
-gcc -o XWindow XWindow.o -lX11
-gcc ./XWindow
-
-*/
