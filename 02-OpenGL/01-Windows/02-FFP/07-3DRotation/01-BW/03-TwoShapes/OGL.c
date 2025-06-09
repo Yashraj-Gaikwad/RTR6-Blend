@@ -49,7 +49,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
     void uninitialize(void);
     void toggleFullscreen(void);
     void update(void);
-	void resize(int, int);
+    void resize(int, int);
 
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
@@ -286,8 +286,8 @@ void toggleFullscreen(void)
 
 int initialize(void)
 {
-	// function declarations
-	
+    // function declarations
+
     PIXELFORMATDESCRIPTOR pfd;
     int iPixelFormatIndex = 0;
 
@@ -303,7 +303,7 @@ int initialize(void)
     pfd.cGreenBits = 8;
     pfd.cBlueBits = 8;
     pfd.cAlphaBits = 8;
-	pfd.cDepthBits = 32;	// 24 in mobile
+    pfd.cDepthBits = 32; // 24 in mobile
 
     // Get DC
     ghdc = GetDC(hwnd);
@@ -341,29 +341,29 @@ int initialize(void)
         fprintf(gpFile, "wglMakeCurrent Failed \n");
         return (-5);
     }
-	
-	// Depth Related Code
-	glShadeModel(GL_SMOOTH);		// Smooth rendering
-	glClearDepth(1.0f);			// 
-	glEnable(GL_DEPTH_TEST);	//
-	glDepthFunc(GL_LEQUAL);		// 
-	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);	// Nicest appreance for coorection
-	
-	
+
+    // Depth Related Code
+    glShadeModel(GL_SMOOTH);                           // Smooth rendering
+    glClearDepth(1.0f);                                //
+    glEnable(GL_DEPTH_TEST);                           //
+    glDepthFunc(GL_LEQUAL);                            //
+    glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST); // Nicest appreance for coorection
+
     // OpenGL code starts
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-	
-	// warmup resize
-	RECT rect;
-	if (GetClientRect(hwnd, &rect)) {
-		int width = rect.right - rect.left;
-		int height = rect.bottom - rect.top;
-		// Use width and height as needed
-		resize(width, height);
-	}
-	
-    return (0); 
+
+    // warmup resize
+    RECT rect;
+    if (GetClientRect(hwnd, &rect))
+    {
+        int width = rect.right - rect.left;
+        int height = rect.bottom - rect.top;
+        // Use width and height as needed
+        resize(width, height);
+    }
+
+    return (0);
 }
 
 void resize(int width, int height)
@@ -375,152 +375,149 @@ void resize(int width, int height)
     }
 
     // Set the viewport
-	// viewport transformation
+    // viewport transformation
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
-	
-	// Set Matrix Projection Mode
-	glMatrixMode(GL_PROJECTION);
-	
-	// Set to Identity Matrix
-	glLoadIdentity();
-	
-	// Do prespective Projection
-	// Projection transformation
-	gluPerspective(45.0f, 	// FOV-Y = field of view
-					(GLfloat)width/ (GLfloat)height, 	// aspect ration
-					0.1f,	// near
-					100.0f);	// far
-	
+
+    // Set Matrix Projection Mode
+    glMatrixMode(GL_PROJECTION);
+
+    // Set to Identity Matrix
+    glLoadIdentity();
+
+    // Do prespective Projection
+    // Projection transformation
+    gluPerspective(45.0f,                            // FOV-Y = field of view
+                   (GLfloat)width / (GLfloat)height, // aspect ration
+                   0.1f,                             // near
+                   100.0f);                          // far
 }
 
 void display(void)
 {
     // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	
-	// Set Matrix to Model View Mode
-	// view and model transformation
-	// model view duality
-	glMatrixMode(GL_MODELVIEW);
-	
-	// Set it to identity matrix
-	glLoadIdentity();
-	
-	// Translate rectangle backwards by z
-	glTranslatef(2.0f, 0.0f, -5.0f);
-	
-	glScalef(0.8f, 0.8f, 0.8f);
-	
-	// Rotate
-	glRotatef(angleCube, 1.0f, 1.0f, 1.0f);
-	//glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
-	//glRotatef(angleCube, 0.0f, 0.0f, 1.0f);
-	
+
+    // Set Matrix to Model View Mode
+    // view and model transformation
+    // model view duality
+    glMatrixMode(GL_MODELVIEW);
+
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate rectangle backwards by z
+    glTranslatef(2.0f, 0.0f, -5.0f);
+
+    glScalef(0.8f, 0.8f, 0.8f);
+
+    // Rotate
+    glRotatef(angleCube, 1.0f, 1.0f, 1.0f);
+    // glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
+    // glRotatef(angleCube, 0.0f, 0.0f, 1.0f);
+
     // Rectangle Drawing Code
     glBegin(GL_QUADS);
-	
-	// Front Face
-	// all z positive
-	////glColor3f(1.0f, 0.0f, 0.0f);	// red
-    glVertex3f(1.0f, 1.0f, 1.0f);	// Right Top
-	glVertex3f(-1.0f, 1.0f, 1.0f);	// Left Top
-    glVertex3f(-1.0f, -1.0f, 1.0f);	// Left Bottom
-    glVertex3f(1.0f, -1.0f, 1.0f);	// Right Bottom
 
-	// Right Face
-	//glColor3f(0.0f, 1.0f, 0.0f);	// blue
-    glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back
-	glVertex3f(1.0f, 1.0f, 1.0f);	// Left Top Front
-    glVertex3f(1.0f, -1.0f, 1.0f);	// Left Bottom Front
-    glVertex3f(1.0f, -1.0f, -1.0f);	// Right Bottom	Back
+    // Front Face
+    // all z positive
+    ////glColor3f(1.0f, 0.0f, 0.0f);	// red
+    glVertex3f(1.0f, 1.0f, 1.0f);   // Right Top
+    glVertex3f(-1.0f, 1.0f, 1.0f);  // Left Top
+    glVertex3f(-1.0f, -1.0f, 1.0f); // Left Bottom
+    glVertex3f(1.0f, -1.0f, 1.0f);  // Right Bottom
 
-	// Back Face
-	// all z negative
-	//glColor3f(0.0f, 0.0f, 1.0f);	// green
-    glVertex3f(-1.0f, 1.0f, -1.0f);	// Right Top Back
-	glVertex3f(1.0f, 1.0f, -1.0f);	// Left Top Front
-    glVertex3f(1.0f, -1.0f, -1.0f);	// Left Bottom Front
-    glVertex3f(-1.0f, -1.0f, -1.0f);	// Right Bottom	Back
-	
-	// Left Face
-	//glColor3f(0.0f, 1.0f, 1.0f);	// cyan
-    glVertex3f(-1.0f, 1.0f, 1.0f);	// Right Top Back
-	glVertex3f(-1.0f, 1.0f, -1.0f);	// Left Top Front
-    glVertex3f(-1.0f, -1.0f, -1.0f);	// Left Bottom Front
-    glVertex3f(-1.0f, -1.0f, 1.0f);	// Right Bottom	Back
+    // Right Face
+    // glColor3f(0.0f, 1.0f, 0.0f);	// blue
+    glVertex3f(1.0f, 1.0f, -1.0f);  // Right Top Back
+    glVertex3f(1.0f, 1.0f, 1.0f);   // Left Top Front
+    glVertex3f(1.0f, -1.0f, 1.0f);  // Left Bottom Front
+    glVertex3f(1.0f, -1.0f, -1.0f); // Right Bottom	Back
 
-	// Top Face
-	//glColor3f(1.0f, 0.0f, 1.0f);	// magenta
-    glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back
-	glVertex3f(-1.0f, 1.0f, -1.0f);	// Left Top Back
-    glVertex3f(-1.0f, 1.0f, 1.0f);	// Left Bottom Front
-    glVertex3f(1.0f, 1.0f, 1.0f);	// Right Bottom	Front
+    // Back Face
+    // all z negative
+    // glColor3f(0.0f, 0.0f, 1.0f);	// green
+    glVertex3f(-1.0f, 1.0f, -1.0f);  // Right Top Back
+    glVertex3f(1.0f, 1.0f, -1.0f);   // Left Top Front
+    glVertex3f(1.0f, -1.0f, -1.0f);  // Left Bottom Front
+    glVertex3f(-1.0f, -1.0f, -1.0f); // Right Bottom	Back
 
-	// Bottom Face
-	//glColor3f(1.0f, 1.0f, 0.0f);	// yellow
-    glVertex3f(1.0f, -1.0f, -1.0f);	// Right Top Back
-	glVertex3f(-1.0f, -1.0f, -1.0f);	// Left Top Front
-    glVertex3f(-1.0f, -1.0f, 1.0f);	// Left Bottom Front
-    glVertex3f(1.0f, -1.0f, 1.0f);	// Right Bottom	Back
+    // Left Face
+    // glColor3f(0.0f, 1.0f, 1.0f);	// cyan
+    glVertex3f(-1.0f, 1.0f, 1.0f);   // Right Top Back
+    glVertex3f(-1.0f, 1.0f, -1.0f);  // Left Top Front
+    glVertex3f(-1.0f, -1.0f, -1.0f); // Left Bottom Front
+    glVertex3f(-1.0f, -1.0f, 1.0f);  // Right Bottom	Back
 
+    // Top Face
+    // glColor3f(1.0f, 0.0f, 1.0f);	// magenta
+    glVertex3f(1.0f, 1.0f, -1.0f);  // Right Top Back
+    glVertex3f(-1.0f, 1.0f, -1.0f); // Left Top Back
+    glVertex3f(-1.0f, 1.0f, 1.0f);  // Left Bottom Front
+    glVertex3f(1.0f, 1.0f, 1.0f);   // Right Bottom	Front
+
+    // Bottom Face
+    // glColor3f(1.0f, 1.0f, 0.0f);	// yellow
+    glVertex3f(1.0f, -1.0f, -1.0f);  // Right Top Back
+    glVertex3f(-1.0f, -1.0f, -1.0f); // Left Top Front
+    glVertex3f(-1.0f, -1.0f, 1.0f);  // Left Bottom Front
+    glVertex3f(1.0f, -1.0f, 1.0f);   // Right Bottom	Back
 
     glEnd();
-	
-	// Set it to identity matrix
-	glLoadIdentity();
-	
-	// Translate Triangle backwards by z
-	glTranslatef(-2.0f, 0.0f, -5.0f);
-	
-	glScalef(0.9f, 0.9f, 0.9f);
-	
-	// Rotate
-	glRotatef(anglePyramid, 0.0f, 1.0f, 0.0f);
-	
+
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(-2.0f, 0.0f, -5.0f);
+
+    glScalef(0.9f, 0.9f, 0.9f);
+
+    // Rotate
+    glRotatef(anglePyramid, 0.0f, 1.0f, 0.0f);
+
     // Triangle Drawing Code
     glBegin(GL_TRIANGLES);
-	
-	// Front Face
-	//glColor3f(1.0f, 0.0f, 0.0f);
-    glVertex3f(0.0f, 1.0f, 0.0f);	// apex
-	
-	//glColor3f(0.0f, 1.0f, 0.0f);
-	glVertex3f(-1.0f, -1.0f, 1.0f);	// front left 
-	
-	//glColor3f(0.0f, 0.0f, 1.0f);
-	glVertex3f(1.0f, -1.0f, 1.0f);	// front right
-	
-	// Right Face
-	//glColor3f(1.0f, 0.0f, 0.0f);
-    glVertex3f(0.0f, 1.0f, 0.0f);	// apex
-	
-	//glColor3f(0.0f, 0.0f, 1.0f);
-	glVertex3f(1.0f, -1.0f, 1.0f);	// right - left
-	
-	//glColor3f(0.0f, 1.0f, 0.0f);
-	glVertex3f(1.0f, -1.0f, -1.0f);
-	
-	// Back Face
-    //glColor3f(1.0f, 0.0f, 0.0f);	
-	glVertex3f(0.0f, 1.0f, 0.0f);	// apex
-	
-	//glColor3f(0.0f, 0.0f, 1.0f);
-	glVertex3f(1.0f, -1.0f, -1.0f);
-	
-	////glColor3f(0.0f, 1.0f, 0.0f);
-	glVertex3f(-1.0f, -1.0f, -1.0f);
-	
-	// Left Face
-    //glColor3f(1.0f, 0.0f, 0.0f);
-	glVertex3f(0.0f, 1.0f, 0.0f);	// apex
-	
-	//glColor3f(0.0f, 1.0f, 0.0f);
-	glVertex3f(-1.0f, -1.0f, -1.0f);
-	
-	//////glColor3f(0.0f, 0.0f, 1.0f);
-	glVertex3f(-1.0f, -1.0f, 1.0f);
-	
-	
+
+    // Front Face
+    // glColor3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(0.0f, 1.0f, 0.0f); // apex
+
+    // glColor3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(-1.0f, -1.0f, 1.0f); // front left
+
+    // glColor3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(1.0f, -1.0f, 1.0f); // front right
+
+    // Right Face
+    // glColor3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(0.0f, 1.0f, 0.0f); // apex
+
+    // glColor3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(1.0f, -1.0f, 1.0f); // right - left
+
+    // glColor3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(1.0f, -1.0f, -1.0f);
+
+    // Back Face
+    // glColor3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(0.0f, 1.0f, 0.0f); // apex
+
+    // glColor3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(1.0f, -1.0f, -1.0f);
+
+    ////glColor3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(-1.0f, -1.0f, -1.0f);
+
+    // Left Face
+    // glColor3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(0.0f, 1.0f, 0.0f); // apex
+
+    // glColor3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(-1.0f, -1.0f, -1.0f);
+
+    //////glColor3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(-1.0f, -1.0f, 1.0f);
+
     glEnd();
 
     // swap the buffers
@@ -529,23 +526,22 @@ void display(void)
 
 void update(void)
 {
-	angleCube = angleCube + 0.05f;
-	if(angleCube >= 360.0f)
-	{
-		angleCube -= 360.0f;
-	}
-	
-	anglePyramid = anglePyramid + 0.05f;
-	if(anglePyramid >= 360.0f)
-	{
-		anglePyramid -= 360.0f;
-	}
+    angleCube = angleCube + 0.05f;
+    if (angleCube >= 360.0f)
+    {
+        angleCube -= 360.0f;
+    }
+
+    anglePyramid = anglePyramid + 0.05f;
+    if (anglePyramid >= 360.0f)
+    {
+        anglePyramid -= 360.0f;
+    }
 }
 
 void uninitialize(void)
 {
     // function declarations
-    
 
     // code
 

@@ -348,7 +348,6 @@ int initialize(void)
 	glDepthFunc(GL_LEQUAL);		// 
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);	// Nicest appreance for coorection
 	
-	
     // OpenGL code starts
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
