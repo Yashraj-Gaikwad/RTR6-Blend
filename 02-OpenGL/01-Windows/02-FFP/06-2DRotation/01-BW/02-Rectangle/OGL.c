@@ -386,17 +386,17 @@ void display(void)
     // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT);
 	
+    // Set Matrix to Model View Mode
+	glMatrixMode(GL_MODELVIEW);
+	
+	// Set it to identity matrix
+	glLoadIdentity();
+    
 	// Translate Triangle backwards by z
 	glTranslatef(0.0f, 0.0f, -4.0f);
 	
 	// Rotate
 	glRotatef(angleRectangle, 1.0f, 0.0f, 0.0f);
-	
-	// Set Matrix to Model View Mode
-	glMatrixMode(GL_MODELVIEW);
-	
-	// Set it to identity matrix
-	glLoadIdentity();
 	
     // Rectangle Drawing Code
     glBegin(GL_QUADS);
