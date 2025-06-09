@@ -398,13 +398,8 @@ void display(void)
 	// Translate Triangle backwards by z
 	//glTranslatef(0.0f, 0.0f, -2.0f);
 	
-	
 	// Rotate
 	//glRotatef(angleTriangle, 0.0f, 1.0f, 0.0f);
-	
-	//gluLookAt(	0.0f, 0.0f, 4.0f, 
-				//0.0f, 0.0f, 0.0f,
-				//0.0f, 0.0f, 0.0f);
 	
     // Triangle Drawing Code
     glBegin(GL_TRIANGLES);
