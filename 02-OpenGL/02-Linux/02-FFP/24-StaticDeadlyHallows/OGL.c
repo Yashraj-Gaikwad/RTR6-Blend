@@ -6,6 +6,7 @@
 #include <stdio.h>  // For standard input/output functions (e.g., fopen, fprintf, printf)
 #include <stdlib.h> // For general utility functions (e.g., exit, malloc, free)
 #include <memory.h> // For memory manipulation functions (e.g., memset)
+#include <math.h>
 
 // XLib (X Window System Library) Header Files
 #include <X11/Xlib.h>   // Core Xlib functions for display connection, window management, events.
@@ -21,6 +22,7 @@
 // ======================================================================================================
 // Macros
 // ======================================================================================================
+#define _USE_MATH_DEFINES
 #define WIN_WIDTH 800  // Initial width of the application window.
 #define WIN_HEIGHT 600 // Initial height of the application window.
 
@@ -58,6 +60,7 @@ int initialize(void);        // Sets up the X11 window and OpenGL rendering cont
 void resize(int, int);       // Handles window resizing events and updates OpenGL viewport.
 void display(void);          // Contains the OpenGL and X11 2D drawing commands for a single frame.
 void update(void);           // Placeholder for animation or game logic that updates scene state.
+void drawCircle(GLfloat x, GLfloat y, GLfloat radius);
 
 // ======================================================================================================
 // main() Function - The Entry Point of the Application
@@ -373,6 +376,27 @@ void resize(int width, int height)
 // ======================================================================================================
 void display(void)
 {
+    // Triangle vertices (A, B, C)
+	GLfloat Ax = 0.0f, Ay = 0.2f;
+	GLfloat Bx = -0.2f, By = -0.2f;
+	GLfloat Cx = 0.2f, Cy = -0.2f;
+
+	// Calculate side lengths
+	GLfloat a = sqrt(pow(Bx - Cx, 2) + pow(By - Cy, 2)); // BC
+	GLfloat b = sqrt(pow(Ax - Cx, 2) + pow(Ay - Cy, 2)); // AC
+	GLfloat c = sqrt(pow(Bx - Ax, 2) + pow(By - Ay, 2)); // AB
+
+	// Calculate incenter (Ix, Iy)
+	GLfloat Ix = (a * Ax + b * Bx + c * Cx) / (a + b + c);
+	GLfloat Iy = (a * Ay + b * By + c * Cy) / (a + b + c);
+
+	// Calculate area using Heron's formula
+	GLfloat semiperimeter = (a + b + c) / 2;
+	GLfloat area = sqrt(semiperimeter * (semiperimeter - a) * (semiperimeter - b) * (semiperimeter - c));
+
+	// Inradius
+	GLfloat radius = (2 * area) / (a + b + c);
+
     // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	
@@ -384,8 +408,45 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
+	glTranslatef(0.0f, 0.0f, -1.0f); // Move camera back by 5 units
+	
+	glLineWidth(2.0f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+		
+	glBegin(GL_LINE_LOOP); // Use GL_LINE_LOOP for a hollow outline
+
+	glVertex2f(Ax, Ay); // Vertex A
+	glVertex2f(Bx, By); // Vertex B
+	glVertex2f(Cx, Cy); // Vertex C
+	
+	glEnd();
+
+	glBegin(GL_LINES);
+	
+	glVertex3f(0.0f, 0.2f, 0.0f);
+	glVertex3f(0.0f, -0.2f, 0.0f);	
+		
+	glEnd();
+	
+	drawCircle(Ix, Iy, radius);
+
     // swap the buffers
     glXSwapBuffers(gpDisplay, window);
+}
+
+void drawCircle(GLfloat x, GLfloat y, GLfloat radius) {
+    int triangleAmount = 100; // Higher = smoother circle
+    GLfloat twicePi = 2.0f * 3.14159f;
+
+    glBegin(GL_LINE_LOOP);
+    glColor3f(1.0f, 1.0f, 1.0f); 
+    for (int i = 0; i <= triangleAmount; i++) {
+        glVertex2f(
+            x + (radius * cos(i * twicePi / triangleAmount)),
+            y + (radius * sin(i * twicePi / triangleAmount))
+        );
+    }
+    glEnd();
 }
 
 // ======================================================================================================

@@ -6,6 +6,7 @@
 #include <stdio.h>  // For standard input/output functions (e.g., fopen, fprintf, printf)
 #include <stdlib.h> // For general utility functions (e.g., exit, malloc, free)
 #include <memory.h> // For memory manipulation functions (e.g., memset)
+#include <math.h>
 
 // XLib (X Window System Library) Header Files
 #include <X11/Xlib.h>   // Core Xlib functions for display connection, window management, events.
@@ -21,6 +22,7 @@
 // ======================================================================================================
 // Macros
 // ======================================================================================================
+#define _USE_MATH_DEFINES
 #define WIN_WIDTH 800  // Initial width of the application window.
 #define WIN_HEIGHT 600 // Initial height of the application window.
 
@@ -59,6 +61,8 @@ void resize(int, int);       // Handles window resizing events and updates OpenG
 void display(void);          // Contains the OpenGL and X11 2D drawing commands for a single frame.
 void update(void);           // Placeholder for animation or game logic that updates scene state.
 
+void drawCircle(float cx, float cy, float r, int num_segments);
+
 // ======================================================================================================
 // main() Function - The Entry Point of the Application
 // ======================================================================================================
@@ -77,14 +81,14 @@ int main(void)
 
     // Attributes array for GLX to choose a suitable OpenGL visual (framebuffer configuration).
     int framebufferAttributes[] = {
-        GLX_DOUBLEBUFFER,  // Request double buffering for smooth animations (drawing to back buffer, then swapping).
-        GLX_RGBA,          // Request RGBA color mode (Red, Green, Blue, Alpha components).
-        GLX_RED_SIZE, 8,   // Request 8 bits for the Red color component.
-        GLX_GREEN_SIZE, 8, // Request 8 bits for the Green color component.
-        GLX_BLUE_SIZE, 8,  // Request 8 bits for the Blue color component.
-        GLX_ALPHA_SIZE, 8, // Request 8 bits for the Alpha (transparency) component.
+        GLX_DOUBLEBUFFER,   // Request double buffering for smooth animations (drawing to back buffer, then swapping).
+        GLX_RGBA,           // Request RGBA color mode (Red, Green, Blue, Alpha components).
+        GLX_RED_SIZE, 8,    // Request 8 bits for the Red color component.
+        GLX_GREEN_SIZE, 8,  // Request 8 bits for the Green color component.
+        GLX_BLUE_SIZE, 8,   // Request 8 bits for the Blue color component.
+        GLX_ALPHA_SIZE, 8,  // Request 8 bits for the Alpha (transparency) component.
         GLX_DEPTH_SIZE, 24, // For 3d depth buffer
-        None               // This marks the end of the attribute list.
+        None                // This marks the end of the attribute list.
     };
 
     Bool bDone = False; // Loop control flag; set to True to exit the main event loop.
@@ -320,12 +324,12 @@ int initialize(void)
     glXMakeCurrent(gpDisplay, window, glxContext);
 
     // Depth Related Code
-	glShadeModel(GL_SMOOTH);		// Smooth rendering
-	glClearDepth(1.0f);			// 
-	glEnable(GL_DEPTH_TEST);	//
-	glDepthFunc(GL_LEQUAL);		// 
-	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);	// Nicest appreance for coorection
-	
+    glShadeModel(GL_SMOOTH);                           // Smooth rendering
+    glClearDepth(1.0f);                                //
+    glEnable(GL_DEPTH_TEST);                           //
+    glDepthFunc(GL_LEQUAL);                            //
+    glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST); // Nicest appreance for coorection
+
     // 3. Set OpenGL Clear Color
     // Sets the color that glClear(GL_COLOR_BUFFER_BIT) will use (RGBA values).
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -348,24 +352,23 @@ void resize(int width, int height)
     {
         height = 1;
     }
-    
+
     // Set the viewport
-	// viewport transformation
+    // viewport transformation
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
-	
-	// Set Matrix Projection Mode
-	glMatrixMode(GL_PROJECTION);
-	
-	// Set to Identity Matrix
-	glLoadIdentity();
-	
-	// Do prespective Projection
-	// Projection transformation
-	gluPerspective(45.0f, 	// FOV-Y = field of view
-					(GLfloat)width/ (GLfloat)height, 	// aspect ration
-					0.1f,	// near
-					100.0f);	// far
-	
+
+    // Set Matrix Projection Mode
+    glMatrixMode(GL_PROJECTION);
+
+    // Set to Identity Matrix
+    glLoadIdentity();
+
+    // Do prespective Projection
+    // Projection transformation
+    gluPerspective(45.0f,                            // FOV-Y = field of view
+                   (GLfloat)width / (GLfloat)height, // aspect ration
+                   0.1f,                             // near
+                   100.0f);                          // far
 }
 
 // ======================================================================================================
@@ -375,17 +378,58 @@ void display(void)
 {
     // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	
-	// Set Matrix to Model View Mode
-	// view and model transformation
-	// model view duality
-	glMatrixMode(GL_MODELVIEW);
-	
-	// Set it to identity matrix
-	glLoadIdentity();
-	
+
+    // Set Matrix to Model View Mode
+    // view and model transformation
+    // model view duality
+    glMatrixMode(GL_MODELVIEW);
+
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    glTranslatef(0.0f, 0.0f, -2.0f); // Move camera back by 5 units
+
+    GLfloat ArrayOfColors[10][3] = {
+        {1.0f, 0.0f, 0.0f}, // red
+        {0.0f, 1.0f, 0.0f}, // green
+        {0.0f, 0.0f, 1.0f}, // blue
+        {0.0f, 1.0f, 1.0f}, // cyan
+        {1.0f, 0.0f, 1.0f}, // magenta
+        {1.0f, 1.0f, 0.0f}, // yellow
+        {1.0f, 1.0f, 1.0f}, // white
+        {0.5f, 0.0f, 0.5f}, // purple
+        {0.5f, 0.5f, 0.5f}, // grey
+        {1.0f, 0.5f, 0.0f}  // orange
+    };
+
+    glLineWidth(4.0f);
+
+    for (int j = 0; j < 10; j++) // Use an integer index
+    {
+        float i = 0.08f * (j + 1); // Calculate i based on j
+
+        glColor3f(ArrayOfColors[j][0], ArrayOfColors[j][1], ArrayOfColors[j][2]);
+
+        drawCircle(0.0f, 0.0f, i, 100);
+    }
+
     // swap the buffers
     glXSwapBuffers(gpDisplay, window);
+}
+
+void drawCircle(float cx, float cy, float r, int num_segments)
+{
+    glBegin(GL_LINE_LOOP);
+
+    for (int i = 0; i < num_segments; i++)
+    {
+        float theta = 2.0f * acos(-1) * ((float)(i) / (float)(num_segments));
+        float x = r * cosf(theta);
+        float y = r * sinf(theta);
+        glVertex2f(x + cx, y + cy);
+    }
+
+    glEnd();
 }
 
 // ======================================================================================================
@@ -393,7 +437,6 @@ void display(void)
 // ======================================================================================================
 void update(void)
 {
-	
 }
 
 // ======================================================================================================
@@ -401,7 +444,7 @@ void update(void)
 // ======================================================================================================
 void toggleFullscreen(void)
 {
-    
+
     // Get the Atom for the "_NET_WM_STATE" property, which controls window state changes.
     Atom windowManagerNormalStateAtom = XInternAtom(gpDisplay, "_NET_WM_STATE", False);
     // Get the Atom for the "_NET_WM_STATE_FULLSCREEN" state.

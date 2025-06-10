@@ -46,7 +46,13 @@ int currentWinWidth = WIN_WIDTH;
 int currentWinHeight = WIN_HEIGHT;
 
 // Rotation angles
+float angleCube = 0.0f;
 float anglePyramid = 0.0f;
+
+// Texture related global variables
+GLuint texture_stone;
+GLuint texture_kundali;
+
 
 // ======================================================================================================
 // Function Declarations (Prototypes) - Tell the compiler about functions defined later in the file.
@@ -83,7 +89,6 @@ int main(void)
         GLX_GREEN_SIZE, 8, // Request 8 bits for the Green color component.
         GLX_BLUE_SIZE, 8,  // Request 8 bits for the Blue color component.
         GLX_ALPHA_SIZE, 8, // Request 8 bits for the Alpha (transparency) component.
-        GLX_DEPTH_SIZE, 24, // For 3d depth buffer
         None               // This marks the end of the attribute list.
     };
 
@@ -296,6 +301,8 @@ int main(void)
 // ======================================================================================================
 int initialize(void)
 {
+    Bool LoadGLTexture(GLuint*, TCHAR[]);
+
     // --- OpenGL Initialization ---
 
     // 1. Create OpenGL Rendering Context
@@ -330,7 +337,78 @@ int initialize(void)
     // Sets the color that glClear(GL_COLOR_BUFFER_BIT) will use (RGBA values).
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
+    // Load Textures
+	if(LoadGLTexture(&texture_stone, MAKEINTRESOURCE(IDBITMAP_STONE)) == FALSE)
+	{
+		fprintf(gpFile, "LoadGLTexture Failed for Stone \n");
+        return (-6);
+	}
+	
+	if(LoadGLTexture(&texture_kundali, MAKEINTRESOURCE(IDBITMAP_KUNDALI)) == FALSE)
+	{
+		fprintf(gpFile, "LoadGLTexture Failed for Kundali \n");
+        return (-7);
+	}
+	
+	// Enable Texturing
+	glEnable(GL_TEXTURE_2D);
+	
     return 0; // Initialization successful.
+}
+
+Bool LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
+{
+	// variable declarations
+	HBITMAP hBitmap = NULL;
+	BITMAP bmp;
+	BOOL bResult = FALSE;
+	
+	// code
+	// Load the bitmap as image
+	// LR - load resource
+	// GetModuleHandle to get hInstance
+	// 0, 0 = width, height = default
+	// DIB = device independent bitmap
+	hBitmap = (HBITMAP)LoadImage(GetModuleHandle(NULL), imageResourceId, IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
+	
+	if(hBitmap)
+	{
+		bResult = TRUE;
+		
+		// Get bitmap struct from loaded bitmap image
+		GetObject(hBitmap, sizeof(BITMAP), &bmp);
+		
+		// Generate opengl texture object
+		glGenTextures(1, texture);
+		
+		// Bind to the new structure
+		glBindTexture(GL_TEXTURE_2D, *texture);
+		
+		// Unpack the image into memory for faster loading
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+		
+		// Mipmapping
+		// MAG - magnified object when object is near
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		
+		// MIN - minification when object is far
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+		
+		// Combination of two functions
+		// GLenum target, GLint components, GLint width, GLint height, GLenum format, GLenum type, const void *data
+		gluBuild2DMipmaps(GL_TEXTURE_2D, 3, bmp.bmWidth, bmp.bmHeight, GL_BGR_EXT, GL_UNSIGNED_BYTE, bmp.bmBits);
+		
+		// Unbind
+		glBindTexture(GL_TEXTURE_2D, 0);
+		
+		// Delete Object
+		DeleteObject(hBitmap);
+		
+		hBitmap = NULL;
+		
+	}
+
+	return bResult;
 }
 
 // ======================================================================================================
@@ -384,6 +462,77 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
+	// Translate Triangle backwards by z
+	glTranslatef(0.0f, 0.0f, -5.0f);
+	
+	glScalef(0.9f, 0.9f, 0.9f);
+	
+	// Rotate
+	glRotatef(anglePyramid, 0.0f, 1.0f, 0.0f);
+	
+	// bind
+	glBindTexture(GL_TEXTURE_2D, texture_stone);
+	
+    // Triangle Drawing Code
+    glBegin(GL_TRIANGLES);
+	
+	// Front Face
+	//glColor3f(1.0f, 0.0f, 0.0f);
+	glTexCoord2f(0.5f, 1.0f);
+    glVertex3f(0.0f, 1.0f, 0.0f);	// apex
+	
+	//glColor3f(0.0f, 1.0f, 0.0f);
+	glTexCoord2f(0.0f, 0.0f);
+	glVertex3f(-1.0f, -1.0f, 1.0f);	// front left 
+	
+	//glColor3f(0.0f, 0.0f, 1.0f);
+	glTexCoord2f(1.0f, 0.0f);
+	glVertex3f(1.0f, -1.0f, 1.0f);	// front right
+	
+	// Right Face
+	//glColor3f(1.0f, 0.0f, 0.0f);
+	glTexCoord2f(0.5f, 1.0f);
+    glVertex3f(0.0f, 1.0f, 0.0f);	// apex
+	
+	//glColor3f(0.0f, 0.0f, 1.0f);
+	glTexCoord2f(1.0f, 0.0f);
+	glVertex3f(1.0f, -1.0f, 1.0f);	// right - left
+	
+	//glColor3f(0.0f, 1.0f, 0.0f);
+	glTexCoord2f(0.0f, 0.0f);
+	glVertex3f(1.0f, -1.0f, -1.0f);
+	
+	// Back Face
+    //glColor3f(1.0f, 0.0f, 0.0f);
+	glTexCoord2f(0.5f, 1.0f);
+	glVertex3f(0.0f, 1.0f, 0.0f);	// apex
+	
+	//glColor3f(0.0f, 0.0f, 1.0f);
+	glTexCoord2f(0.0f, 1.0f);
+	glVertex3f(1.0f, -1.0f, -1.0f);
+	
+	////glColor3f(0.0f, 1.0f, 0.0f);
+	glTexCoord2f(0.0f, 0.0f);
+	glVertex3f(-1.0f, -1.0f, -1.0f);
+	
+	// Left Face
+    //glColor3f(1.0f, 0.0f, 0.0f);
+	glTexCoord2f(0.5f, 1.0f);
+	glVertex3f(0.0f, 1.0f, 0.0f);	// apex
+	
+	//glColor3f(0.0f, 1.0f, 0.0f);
+	glTexCoord2f(0.0f, 1.0f);
+	glVertex3f(-1.0f, -1.0f, -1.0f);
+	
+	//////glColor3f(0.0f, 0.0f, 1.0f);
+	glTexCoord2f(0.0f, 0.0f);
+	glVertex3f(-1.0f, -1.0f, 1.0f);
+	
+    glEnd();
+	
+	// Unbind texture
+	glBindTexture(GL_TEXTURE_2D, 0);
+	
     // swap the buffers
     glXSwapBuffers(gpDisplay, window);
 }
@@ -393,7 +542,17 @@ void display(void)
 // ======================================================================================================
 void update(void)
 {
+	angleCube = angleCube + 0.5f;
+	if(angleCube >= 360.0f)
+	{
+		angleCube -= 360.0f;
+	}
 	
+	anglePyramid = anglePyramid + 0.5f;
+	if(anglePyramid >= 360.0f)
+	{
+		anglePyramid -= 360.0f;
+	}
 }
 
 // ======================================================================================================
@@ -436,6 +595,18 @@ void toggleFullscreen(void)
 // ======================================================================================================
 void uninitialize(void)
 {
+    if(texture_kundali)
+	{
+		glDeleteTextures(1, &texture_kundali);
+		texture_kundali = 0;
+	}
+	
+	if(texture_stone)
+	{
+		glDeleteTextures(1, &texture_stone);
+		texture_stone = 0;
+	}
+	
     // --- OpenGL Context Cleanup ---
     GLXContext currentContext = glXGetCurrentContext(); // Get the currently bound GLX context.
     // Check if there's a current context and if it's ours.

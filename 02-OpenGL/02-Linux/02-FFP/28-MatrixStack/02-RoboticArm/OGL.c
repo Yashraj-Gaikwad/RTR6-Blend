@@ -6,6 +6,7 @@
 #include <stdio.h>  // For standard input/output functions (e.g., fopen, fprintf, printf)
 #include <stdlib.h> // For general utility functions (e.g., exit, malloc, free)
 #include <memory.h> // For memory manipulation functions (e.g., memset)
+#include <math.h>
 
 // XLib (X Window System Library) Header Files
 #include <X11/Xlib.h>   // Core Xlib functions for display connection, window management, events.
@@ -21,6 +22,7 @@
 // ======================================================================================================
 // Macros
 // ======================================================================================================
+#define _USE_MATH_DEFINES
 #define WIN_WIDTH 800  // Initial width of the application window.
 #define WIN_HEIGHT 600 // Initial height of the application window.
 
@@ -47,6 +49,11 @@ int currentWinHeight = WIN_HEIGHT;
 
 // Rotation angles
 float anglePyramid = 0.0f;
+
+// Robotic Arm related variables
+int shoulder = 0;
+int elbow = 0;
+GLUquadric *quadric = NULL;
 
 // ======================================================================================================
 // Function Declarations (Prototypes) - Tell the compiler about functions defined later in the file.
@@ -77,14 +84,14 @@ int main(void)
 
     // Attributes array for GLX to choose a suitable OpenGL visual (framebuffer configuration).
     int framebufferAttributes[] = {
-        GLX_DOUBLEBUFFER,  // Request double buffering for smooth animations (drawing to back buffer, then swapping).
-        GLX_RGBA,          // Request RGBA color mode (Red, Green, Blue, Alpha components).
-        GLX_RED_SIZE, 8,   // Request 8 bits for the Red color component.
-        GLX_GREEN_SIZE, 8, // Request 8 bits for the Green color component.
-        GLX_BLUE_SIZE, 8,  // Request 8 bits for the Blue color component.
-        GLX_ALPHA_SIZE, 8, // Request 8 bits for the Alpha (transparency) component.
+        GLX_DOUBLEBUFFER,   // Request double buffering for smooth animations (drawing to back buffer, then swapping).
+        GLX_RGBA,           // Request RGBA color mode (Red, Green, Blue, Alpha components).
+        GLX_RED_SIZE, 8,    // Request 8 bits for the Red color component.
+        GLX_GREEN_SIZE, 8,  // Request 8 bits for the Green color component.
+        GLX_BLUE_SIZE, 8,   // Request 8 bits for the Blue color component.
+        GLX_ALPHA_SIZE, 8,  // Request 8 bits for the Alpha (transparency) component.
         GLX_DEPTH_SIZE, 24, // For 3d depth buffer
-        None               // This marks the end of the attribute list.
+        None                // This marks the end of the attribute list.
     };
 
     Bool bDone = False; // Loop control flag; set to True to exit the main event loop.
@@ -259,6 +266,31 @@ int main(void)
                         bFullscreen = False;
                     }
                     break;
+
+                    case 'S':
+			
+                    shoulder = (shoulder + 3) % 360;
+                    
+                break;
+                
+                case 's':
+                    
+                    shoulder = (shoulder - 3) % 360;
+                
+                break;
+                
+                case 'E':
+                
+                    elbow = (elbow + 3) % 360;
+                
+                break;
+                
+                case 'e':
+                   
+                   elbow = (elbow - 3) % 360;
+                
+                break;
+                
                 default:
                     break;
                 }
@@ -320,15 +352,19 @@ int initialize(void)
     glXMakeCurrent(gpDisplay, window, glxContext);
 
     // Depth Related Code
-	glShadeModel(GL_SMOOTH);		// Smooth rendering
-	glClearDepth(1.0f);			// 
-	glEnable(GL_DEPTH_TEST);	//
-	glDepthFunc(GL_LEQUAL);		// 
-	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);	// Nicest appreance for coorection
-	
+    glShadeModel(GL_SMOOTH);                           // Smooth rendering
+    glClearDepth(1.0f);                                //
+    glEnable(GL_DEPTH_TEST);                           //
+    glDepthFunc(GL_LEQUAL);                            //
+    glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST); // Nicest appreance for coorection
+
     // 3. Set OpenGL Clear Color
     // Sets the color that glClear(GL_COLOR_BUFFER_BIT) will use (RGBA values).
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+
+    // Initialize Quadric
+	quadric = gluNewQuadric();
+	
 
     return 0; // Initialization successful.
 }
@@ -348,24 +384,23 @@ void resize(int width, int height)
     {
         height = 1;
     }
-    
+
     // Set the viewport
-	// viewport transformation
+    // viewport transformation
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
-	
-	// Set Matrix Projection Mode
-	glMatrixMode(GL_PROJECTION);
-	
-	// Set to Identity Matrix
-	glLoadIdentity();
-	
-	// Do prespective Projection
-	// Projection transformation
-	gluPerspective(45.0f, 	// FOV-Y = field of view
-					(GLfloat)width/ (GLfloat)height, 	// aspect ration
-					0.1f,	// near
-					100.0f);	// far
-	
+
+    // Set Matrix Projection Mode
+    glMatrixMode(GL_PROJECTION);
+
+    // Set to Identity Matrix
+    glLoadIdentity();
+
+    // Do prespective Projection
+    // Projection transformation
+    gluPerspective(45.0f,                            // FOV-Y = field of view
+                   (GLfloat)width / (GLfloat)height, // aspect ration
+                   0.1f,                             // near
+                   100.0f);                          // far
 }
 
 // ======================================================================================================
@@ -375,14 +410,79 @@ void display(void)
 {
     // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    // Set Matrix to Model View Mode
+    // view and model transformation
+    // model view duality
+    glMatrixMode(GL_MODELVIEW);
+
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Common for arm and forearm
 	
-	// Set Matrix to Model View Mode
-	// view and model transformation
-	// model view duality
-	glMatrixMode(GL_MODELVIEW);
+	// Fill front and back of polygon
+	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 	
-	// Set it to identity matrix
-	glLoadIdentity();
+	// Do basic translation
+	// go behind by 12
+	glTranslatef(0.5f, 0.5f, -12.0f);
+	
+	// push this matrix into matrix stack
+	glPushMatrix();
+	{
+		// Code for ARM
+		// Z axis rotation
+		glRotatef((GLfloat) shoulder, 0.0f, 0.0f, 1.0f);
+		
+		// translate to x
+		glTranslatef(1.0f, 0.0f, 0.0f);
+		
+		// we have to come here again
+		glPushMatrix();
+		{
+			// scale along x and y and z
+			glScalef(2.1f, 0.6f, 1.0f);
+			
+			// brown
+			glColor3f(0.5f, 0.35f, 0.05f);
+			
+			gluSphere(quadric, 0.5f, 10, 10);
+			
+			// go back
+			glPopMatrix();
+		}
+		
+		// Code for Forearm
+		// go ahead on x axis
+		glTranslatef(1.0f, 0.0f, 0.0f);
+		
+		// Z axis rotation
+		glRotatef((GLfloat) elbow, 0.0f, 0.0f, 1.0f);
+		
+		// go ahead on x axis
+		glTranslatef(1.0f, 0.0f, 0.0f);
+		
+		// we have to come here again
+		glPushMatrix();
+		{
+			// scale along x and y and z
+			glScalef(2.1f, 0.6f, 1.0f);
+			
+			// brown
+			glColor3f(0.5f, 0.35f, 0.05f);
+			
+			gluSphere(quadric, 0.5f, 10, 10);
+			
+			// go back
+			glPopMatrix();
+			
+		}		
+		
+		// common to both
+		glPopMatrix();
+		
+	}	
 	
     // swap the buffers
     glXSwapBuffers(gpDisplay, window);
@@ -393,7 +493,6 @@ void display(void)
 // ======================================================================================================
 void update(void)
 {
-	
 }
 
 // ======================================================================================================
@@ -401,7 +500,7 @@ void update(void)
 // ======================================================================================================
 void toggleFullscreen(void)
 {
-    
+
     // Get the Atom for the "_NET_WM_STATE" property, which controls window state changes.
     Atom windowManagerNormalStateAtom = XInternAtom(gpDisplay, "_NET_WM_STATE", False);
     // Get the Atom for the "_NET_WM_STATE_FULLSCREEN" state.
@@ -436,6 +535,13 @@ void toggleFullscreen(void)
 // ======================================================================================================
 void uninitialize(void)
 {
+    if(quadric)
+	{
+		gluDeleteQuadric(quadric);	
+		quadric = NULL;
+		
+	}
+
     // --- OpenGL Context Cleanup ---
     GLXContext currentContext = glXGetCurrentContext(); // Get the currently bound GLX context.
     // Check if there's a current context and if it's ours.

@@ -383,6 +383,52 @@ void display(void)
 	
 	// Set it to identity matrix
 	glLoadIdentity();
+
+    glTranslatef(0.0f, 0.0f, -2.0f); // Move camera back by 5 units
+	
+	// 10 concentric hollow triangles
+	// Having multiple colors in the following sequence r, g, b, c, m, y, white, purple, grey, orange.
+	
+	GLfloat ArrayOfColors[10][3] = {
+    {1.0f, 0.0f, 0.0f},      // red
+    {0.0f, 1.0f, 0.0f},      // green
+    {0.0f, 0.0f, 1.0f},      // blue
+    {0.0f, 1.0f, 1.0f},      // cyan
+    {1.0f, 0.0f, 1.0f},      // magenta 
+    {1.0f, 1.0f, 0.0f},      // yellow
+    {1.0f, 1.0f, 1.0f},      // white
+    {0.5f, 0.0f, 0.5f},      // purple 
+    {0.5f, 0.5f, 0.5f},      // grey
+    {1.0f, 0.5f, 0.0f}       // orange 
+};
+
+glLineWidth(4.0f);
+
+for (int j = 0; j < 10; j++) // Use an integer index
+{
+    float i = 0.08f * (j + 1); // Calculate i based on j
+	
+	glColor3f(ArrayOfColors[j][0], ArrayOfColors[j][1], ArrayOfColors[j][2]);
+	
+	// Squares
+    glBegin(GL_LINES);
+	
+	glVertex3f(-i, i, 0.0f);
+	glVertex3f(-i, -i, 0.0f);	
+	
+	glVertex3f(-i, -i, 0.0f);
+	glVertex3f(i, -i, 0.0f);	
+	
+	glVertex3f(i, -i, 0.0f);	
+	glVertex3f(i, i, 0.0f);	
+	
+	glVertex3f(-i, i, 0.0f);
+	glVertex3f(i, i, 0.0f);	
+	
+	glEnd();
+
+}
+
 	
     // swap the buffers
     glXSwapBuffers(gpDisplay, window);
