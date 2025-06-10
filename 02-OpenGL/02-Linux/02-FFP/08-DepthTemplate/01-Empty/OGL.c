@@ -6,6 +6,7 @@
 #include <stdio.h>  // For standard input/output functions (e.g., fopen, fprintf, printf)
 #include <stdlib.h> // For general utility functions (e.g., exit, malloc, free)
 #include <memory.h> // For memory manipulation functions (e.g., memset)
+#include <math.h>
 
 // XLib (X Window System Library) Header Files
 #include <X11/Xlib.h>   // Core Xlib functions for display connection, window management, events.
@@ -21,6 +22,7 @@
 // ======================================================================================================
 // Macros
 // ======================================================================================================
+#define _USE_MATH_DEFINES
 #define WIN_WIDTH 800  // Initial width of the application window.
 #define WIN_HEIGHT 600 // Initial height of the application window.
 

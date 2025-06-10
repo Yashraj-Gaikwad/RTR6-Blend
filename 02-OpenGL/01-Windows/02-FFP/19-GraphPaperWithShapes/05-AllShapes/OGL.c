@@ -35,6 +35,7 @@ char LogFileName[] = "Log.txt";
 FILE *gpFile = NULL;
 BOOL gbActiveWindow = FALSE;  // active window variable
 BOOL gbEscKeyPressed = FALSE; // exit key press related
+
 BOOL gbCircleKeyPressed = FALSE; // circle toggle
 BOOL gbSquareKeyPressed = FALSE; // square toggle
 BOOL gbTriangleKeyPressed = FALSE; // triangle toggle
