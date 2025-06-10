@@ -48,7 +48,14 @@ int currentWinWidth = WIN_WIDTH;
 int currentWinHeight = WIN_HEIGHT;
 
 // Rotation angles
-float anglePyramid = 0.0f;
+float angleCube = 0.0f;
+
+// r,g,b,a
+GLfloat lightAmbient[] = {0.5f, 0.5f, 0.5f, 1.0f};  // grey
+GLfloat lightDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f}; // white light
+GLfloat lightPosition[] = {0.0f, 0.0f, 2.0f, 1.0f}; // x, y, z, w
+
+Bool bLight = False;
 
 // ======================================================================================================
 // Function Declarations (Prototypes) - Tell the compiler about functions defined later in the file.
@@ -79,14 +86,14 @@ int main(void)
 
     // Attributes array for GLX to choose a suitable OpenGL visual (framebuffer configuration).
     int framebufferAttributes[] = {
-        GLX_DOUBLEBUFFER,  // Request double buffering for smooth animations (drawing to back buffer, then swapping).
-        GLX_RGBA,          // Request RGBA color mode (Red, Green, Blue, Alpha components).
-        GLX_RED_SIZE, 8,   // Request 8 bits for the Red color component.
-        GLX_GREEN_SIZE, 8, // Request 8 bits for the Green color component.
-        GLX_BLUE_SIZE, 8,  // Request 8 bits for the Blue color component.
-        GLX_ALPHA_SIZE, 8, // Request 8 bits for the Alpha (transparency) component.
+        GLX_DOUBLEBUFFER,   // Request double buffering for smooth animations (drawing to back buffer, then swapping).
+        GLX_RGBA,           // Request RGBA color mode (Red, Green, Blue, Alpha components).
+        GLX_RED_SIZE, 8,    // Request 8 bits for the Red color component.
+        GLX_GREEN_SIZE, 8,  // Request 8 bits for the Green color component.
+        GLX_BLUE_SIZE, 8,   // Request 8 bits for the Blue color component.
+        GLX_ALPHA_SIZE, 8,  // Request 8 bits for the Alpha (transparency) component.
         GLX_DEPTH_SIZE, 24, // For 3d depth buffer
-        None               // This marks the end of the attribute list.
+        None                // This marks the end of the attribute list.
     };
 
     Bool bDone = False; // Loop control flag; set to True to exit the main event loop.
@@ -261,6 +268,23 @@ int main(void)
                         bFullscreen = False;
                     }
                     break;
+
+                case 'L':
+                case 'l':
+
+                    if (bLight == False)
+                    {
+                        bLight = True;
+                        glEnable(GL_LIGHTING);
+                    }
+                    else
+                    {
+                        bLight = False;
+                        glDisable(GL_LIGHTING);
+                    }
+
+                    break;
+
                 default:
                     break;
                 }
@@ -322,15 +346,23 @@ int initialize(void)
     glXMakeCurrent(gpDisplay, window, glxContext);
 
     // Depth Related Code
-	glShadeModel(GL_SMOOTH);		// Smooth rendering
-	glClearDepth(1.0f);			// 
-	glEnable(GL_DEPTH_TEST);	//
-	glDepthFunc(GL_LEQUAL);		// 
-	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);	// Nicest appreance for coorection
-	
+    glShadeModel(GL_SMOOTH);                           // Smooth rendering
+    glClearDepth(1.0f);                                //
+    glEnable(GL_DEPTH_TEST);                           //
+    glDepthFunc(GL_LEQUAL);                            //
+    glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST); // Nicest appreance for coorection
+
     // 3. Set OpenGL Clear Color
     // Sets the color that glClear(GL_COLOR_BUFFER_BIT) will use (RGBA values).
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+
+    // Light Configuration
+	glLightfv(GL_LIGHT0, GL_AMBIENT, lightAmbient);	// light float array, ambient lighting
+	glLightfv(GL_LIGHT0, GL_DIFFUSE, lightDiffused);	// diffused lighting
+	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);	// light position
+	
+	glEnable(GL_LIGHT0);
+	
 
     return 0; // Initialization successful.
 }
@@ -350,24 +382,23 @@ void resize(int width, int height)
     {
         height = 1;
     }
-    
+
     // Set the viewport
-	// viewport transformation
+    // viewport transformation
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
-	
-	// Set Matrix Projection Mode
-	glMatrixMode(GL_PROJECTION);
-	
-	// Set to Identity Matrix
-	glLoadIdentity();
-	
-	// Do prespective Projection
-	// Projection transformation
-	gluPerspective(45.0f, 	// FOV-Y = field of view
-					(GLfloat)width/ (GLfloat)height, 	// aspect ration
-					0.1f,	// near
-					100.0f);	// far
-	
+
+    // Set Matrix Projection Mode
+    glMatrixMode(GL_PROJECTION);
+
+    // Set to Identity Matrix
+    glLoadIdentity();
+
+    // Do prespective Projection
+    // Projection transformation
+    gluPerspective(45.0f,                            // FOV-Y = field of view
+                   (GLfloat)width / (GLfloat)height, // aspect ration
+                   0.1f,                             // near
+                   100.0f);                          // far
 }
 
 // ======================================================================================================
@@ -377,14 +408,78 @@ void display(void)
 {
     // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    // Set Matrix to Model View Mode
+    // view and model transformation
+    // model view duality
+    glMatrixMode(GL_MODELVIEW);
+
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+	glTranslatef(0.0f, 0.0f, -5.0f);
 	
-	// Set Matrix to Model View Mode
-	// view and model transformation
-	// model view duality
-	glMatrixMode(GL_MODELVIEW);
+	// Rotate
+	glRotatef(angleCube, 1.0f, 1.0f, 1.0f);
+	//glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
+	//glRotatef(angleCube, 0.0f, 0.0f, 1.0f);
 	
-	// Set it to identity matrix
-	glLoadIdentity();
+    // Rectangle Drawing Code
+    glBegin(GL_QUADS);
+	
+	// Front Face
+	// all z positive
+	glNormal3f(0.0f, 0.0f, 1.0f);
+	
+    glVertex3f(1.0f, 1.0f, 1.0f);	// Right Top
+	glVertex3f(-1.0f, 1.0f, 1.0f);	// Left Top
+    glVertex3f(-1.0f, -1.0f, 1.0f);	// Left Bottom
+    glVertex3f(1.0f, -1.0f, 1.0f);	// Right Bottom
+
+	// Right Face
+	glNormal3f(1.0f, 0.0f, 0.0f);
+	
+    glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back
+	glVertex3f(1.0f, 1.0f, 1.0f);	// Left Top Front
+    glVertex3f(1.0f, -1.0f, 1.0f);	// Left Bottom Front
+    glVertex3f(1.0f, -1.0f, -1.0f);	// Right Bottom	Back
+
+	// Back Face
+	// all z negative
+	glNormal3f(0.0f, 0.0f, -1.0f);
+	
+    glVertex3f(-1.0f, 1.0f, -1.0f);	// Right Top Back
+	glVertex3f(1.0f, 1.0f, -1.0f);	// Left Top Front
+    glVertex3f(1.0f, -1.0f, -1.0f);	// Left Bottom Front
+    glVertex3f(-1.0f, -1.0f, -1.0f);	// Right Bottom	Back
+	
+	// Left Face
+	glNormal3f(-1.0f, 0.0f, 0.0f);
+	
+    glVertex3f(-1.0f, 1.0f, 1.0f);	// Right Top Back
+	glVertex3f(-1.0f, 1.0f, -1.0f);	// Left Top Front
+    glVertex3f(-1.0f, -1.0f, -1.0f);	// Left Bottom Front
+    glVertex3f(-1.0f, -1.0f, 1.0f);	// Right Bottom	Back
+
+	// Top Face
+	glNormal3f(0.0f, 1.0f, 0.0f);
+	
+    glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back
+	glVertex3f(-1.0f, 1.0f, -1.0f);	// Left Top Back
+    glVertex3f(-1.0f, 1.0f, 1.0f);	// Left Bottom Front
+    glVertex3f(1.0f, 1.0f, 1.0f);	// Right Bottom	Front
+
+	// Bottom Face
+	glNormal3f(0.0f, -1.0f, 0.0f);
+	
+    glVertex3f(1.0f, -1.0f, -1.0f);	// Right Top Back
+	glVertex3f(-1.0f, -1.0f, -1.0f);	// Left Top Front
+    glVertex3f(-1.0f, -1.0f, 1.0f);	// Left Bottom Front
+    glVertex3f(1.0f, -1.0f, 1.0f);	// Right Bottom	Back
+
+
+    glEnd();
 	
     // swap the buffers
     glXSwapBuffers(gpDisplay, window);
@@ -395,7 +490,11 @@ void display(void)
 // ======================================================================================================
 void update(void)
 {
-	
+    angleCube = angleCube + 0.5f;
+	if(angleCube >= 360.0f)
+	{
+		angleCube -= 360.0f;
+	}
 }
 
 // ======================================================================================================
@@ -403,7 +502,7 @@ void update(void)
 // ======================================================================================================
 void toggleFullscreen(void)
 {
-    
+
     // Get the Atom for the "_NET_WM_STATE" property, which controls window state changes.
     Atom windowManagerNormalStateAtom = XInternAtom(gpDisplay, "_NET_WM_STATE", False);
     // Get the Atom for the "_NET_WM_STATE_FULLSCREEN" state.
