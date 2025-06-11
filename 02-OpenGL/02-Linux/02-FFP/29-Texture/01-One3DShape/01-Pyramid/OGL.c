@@ -338,13 +338,13 @@ int initialize(void)
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
     // Load Textures
-	if(LoadGLTexture(&texture_stone, MAKEINTRESOURCE(IDBITMAP_STONE)) == FALSE)
+	if(LoadGLTexture(&texture_stone, MAKEINTRESOURCE(IDBITMAP_STONE)) == False)
 	{
 		fprintf(gpFile, "LoadGLTexture Failed for Stone \n");
         return (-6);
 	}
 	
-	if(LoadGLTexture(&texture_kundali, MAKEINTRESOURCE(IDBITMAP_KUNDALI)) == FALSE)
+	if(LoadGLTexture(&texture_kundali, MAKEINTRESOURCE(IDBITMAP_KUNDALI)) == False)
 	{
 		fprintf(gpFile, "LoadGLTexture Failed for Kundali \n");
         return (-7);
@@ -361,7 +361,7 @@ Bool LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
 	// variable declarations
 	HBITMAP hBitmap = NULL;
 	BITMAP bmp;
-	BOOL bResult = FALSE;
+	Bool bResult = False;
 	
 	// code
 	// Load the bitmap as image
@@ -373,7 +373,7 @@ Bool LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
 	
 	if(hBitmap)
 	{
-		bResult = TRUE;
+		bResult = True;
 		
 		// Get bitmap struct from loaded bitmap image
 		GetObject(hBitmap, sizeof(BITMAP), &bmp);

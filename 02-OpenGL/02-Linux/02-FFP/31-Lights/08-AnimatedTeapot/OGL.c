@@ -19,6 +19,9 @@
 #include <GL/glu.h> // OpenGL Utility Library (GLU) - provides helpful functions (e.g., for perspective), though not extensively used here.
 #include <GL/glx.h> // OpenGL X Extension - critical for integrating OpenGL rendering with X Window System.
 
+// Custom Headers
+#include "model.h"
+
 // ======================================================================================================
 // Macros
 // ======================================================================================================
@@ -47,25 +50,28 @@ GLXContext glxContext = NULL; // The OpenGL rendering context. This holds the st
 int currentWinWidth = WIN_WIDTH;
 int currentWinHeight = WIN_HEIGHT;
 
-// Rotation angles
-float angleCube = 0.0f;
-
-// Albedo PBR Superbible 7th edition
-// Lights
-GLfloat lightAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};	// no light
-GLfloat lightDiffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white light
-GLfloat lightSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white light
-GLfloat lightPosition[] = {100.0f, 100.0f, 100.0f, 1.0f};	// x,y,z,w
-
-// Materials
-GLfloat materialAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};
-GLfloat materialDiffuse[] = {0.5f, 0.2f, 0.7f, 1.0f};	// color of object
-GLfloat materialSpecular[] = {0.7f, 0.7f, 0.7f, 1.0f};	// grey
-GLfloat materialShininess[] = {128.0f};
-
+// Teapot related global variables
+Bool bAnimate = 0.0f;
+Bool bTexture = False;
 Bool bLight = False;
 
-GLUquadric *quadric = NULL;
+GLfloat angle = 0.0f;
+
+// r,g,b,a
+// values - OpenGL Shading Language 4.0 by Packt Book
+GLfloat lightAmbient[] = {0.4f, 0.4f, 0.4f, 1.0f};	// dark grey
+GLfloat lightDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f}; // white light
+GLfloat lightPosition[] = {100.0f, 100.0f, 100.0f, 1.0f};	// x, y, z, w
+GLfloat lightSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white
+
+GLfloat materialAmbient[] = {0.9f, 0.5f, 0.3f, 1.0f};	// orange
+GLfloat materialDiffused[] = {0.9f, 0.5f, 0.3f, 1.0f}; // orange
+GLfloat materialSpecular[] = {0.8f, 0.8f, 0.8f, 1.0f};	// light grey
+GLfloat materialShininess[] = {128.0f};
+
+// Texture related global variables
+GLuint texture_marble;
+
 
 // ======================================================================================================
 // Function Declarations (Prototypes) - Tell the compiler about functions defined later in the file.
@@ -279,22 +285,52 @@ int main(void)
                     }
                     break;
 
-                case 'L':
-                case 'l':
-
-                    if (bLight == False)
-                    {
-                        bLight = True;
-                        glEnable(GL_LIGHTING);
-                    }
-                    else
-                    {
-                        bLight = False;
-                        glDisable(GL_LIGHTING);
-                    }
-
+                    case 'A':
+                    case 'a':
+                        
+                        if (bAnimate == False)
+                        {
+                            bAnimate = True;				
+                        }
+                        else
+                        {              
+                            bAnimate = False;				
+                        }
+                    
                     break;
-
+                    
+                    case 'L':
+                    case 'l':
+                        
+                        if (bLight == False)
+                        {
+                            bLight = True;
+                            glEnable(GL_LIGHTING);
+                        }
+                        else
+                        {              
+                            bLight = False;
+                            glDisable(GL_LIGHTING);
+                        }
+                    
+                    break;
+                    
+                    case 'T':
+                    case 't':
+                        
+                        if (bTexture == False)
+                        {                
+                            glEnable(GL_TEXTURE_2D);
+                            bTexture = True;
+                        }
+                        else
+                        {                              
+                            glDisable(GL_TEXTURE_2D);
+                            bTexture = False;
+                        }
+                    
+                    break;
+                    
                 default:
                     break;
                 }
@@ -366,30 +402,92 @@ int initialize(void)
     // Sets the color that glClear(GL_COLOR_BUFFER_BIT) will use (RGBA values).
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
-    // Initialize Quadric
-	quadric = gluNewQuadric();
-	
-	// set sun's polygon property 
-    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-
-	// Light Configuration
+    // Light Configuration
 	glLightfv(GL_LIGHT0, GL_AMBIENT, lightAmbient);	// light float array, ambient lighting
-	glLightfv(GL_LIGHT0, GL_DIFFUSE, lightDiffuse);	// diffused lighting
+	glLightfv(GL_LIGHT0, GL_DIFFUSE, lightDiffused);	// diffused lighting
 	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);	// light position
-	glLightfv(GL_LIGHT0, GL_SPECULAR, lightSpecular);	// light specular
+	glLightfv(GL_LIGHT0, GL_SPECULAR, lightSpecular);	// lightSpecular
 	
 	glEnable(GL_LIGHT0);
+	glEnable(GL_AUTO_NORMAL);	// gives normals automatically
+	glEnable(GL_NORMALIZE);		// for auto scaling of normals
 	
-	// Material Configuration
-	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
-	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
-	glMaterialfv(GL_FRONT, GL_SHININESS, materialShininess);
-	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, materialAmbient);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, materialDiffused);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, materialSpecular);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, materialShininess);
 	
-	glEnable(GL_LIGHT0);
+	// Load Textures
+	if(LoadGLTexture(&texture_marble, MAKEINTRESOURCE(IDBITMAP_MARBLE)) == False)
+	{
+		fprintf(gpFile, "LoadGLTexture Failed for MARBLE \n");
+        return (-6);
+	}
+	
+	// Enable Texturing
+	//glEnable(GL_TEXTURE_2D);
 	
 
     return 0; // Initialization successful.
+}
+
+Bool LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
+{
+	// variable declarations
+	HBITMAP hBitmap = NULL;
+	BITMAP bmp;
+	Bool bResult = False;
+	
+	// code
+	// Load the bitmap as image
+	// LR - load resource
+	// GetModuleHandle to get hInstance
+	// 0, 0 = width, height = default
+	// DIB = device independent bitmap
+	// win32 api
+	hBitmap = (HBITMAP)LoadImage(GetModuleHandle(NULL), imageResourceId, IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
+	
+	if(hBitmap)
+	{
+		bResult = True;
+		
+		// Get bitmap struct from loaded bitmap image
+		// win32 api
+		GetObject(hBitmap, sizeof(BITMAP), &bmp);
+		
+		// Generate opengl texture object
+		glGenTextures(1, texture);
+		
+		// Bind to the new structure
+		glBindTexture(GL_TEXTURE_2D, *texture);
+		
+		// Unpack the image into memory for faster loading, rgba
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+		
+		// Mipmapping
+		// MAG - magnified object when object is near
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		
+		// MIN - minification when object is far
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+		
+		// Combination of two functions = glTexImage2D, glGenerateMipMap
+		// GLenum target, GLint components, GLint width, GLint height, GLenum format, GLenum type, const void *data
+		// BGR - flip image
+		gluBuild2DMipmaps(GL_TEXTURE_2D, 3, bmp.bmWidth, bmp.bmHeight, GL_BGR_EXT, GL_UNSIGNED_BYTE, bmp.bmBits);
+		
+		// Unbind
+		glBindTexture(GL_TEXTURE_2D, 0);
+		
+		// Delete Object
+		// win32 api
+		DeleteObject(hBitmap);
+		
+		hBitmap = NULL;
+		
+	}
+
+	return bResult;
 }
 
 // ======================================================================================================
@@ -442,17 +540,36 @@ void display(void)
     // Set it to identity matrix
     glLoadIdentity();
 
-    // Translate Triangle backwards by z
-	glTranslatef(0.0f, 0.0f, -3.0f);
+    glTranslatef(0.0f, 0.0f, -1.5f);
 	
-    // adjust the poles of the sphere of sun
-    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);  // as the poles are aligned in z-axis that too horizontal..using right hand rule we can see thumb as x-axis and hence we are rotating by x-axis
+	glRotatef(angle, 0.0f, 1.0f, 0.0f);
+	
+	glBindTexture(GL_TEXTURE_2D, texture_marble);
+	glBegin(GL_TRIANGLES);
+	
+	int num_faces = sizeof(face_indices) / sizeof(face_indices[0]);
+	
+	for(int i = 0; i < num_faces; i++)
+	{
+		for(int j = 0; j < 3; j++)
+		{			
+			int vertex_index = face_indices[i][j];
+			int normal_index = face_indices[i][j+3];
+			int texture_index = face_indices[i][j+6];
 
-    // make sun white
-    //glColor3f(1.0f, 1.0f, 1.0f);
+			glNormal3f(normals[normal_index][0], normals[normal_index][1], normals[normal_index][2]);
 
-    gluSphere(quadric, 1.0f, 50, 50); // glBegin and glEnd is inside this function
+			glTexCoord2f(textures[texture_index][0], textures[texture_index][1]);
 
+			glVertex3f(vertices[vertex_index][0], vertices[vertex_index][1], vertices[vertex_index][2]);
+
+		}
+	}
+	
+	glEnd();
+	
+	glBindTexture(GL_TEXTURE_2D, 0);
+	
     // swap the buffers
     glXSwapBuffers(gpDisplay, window);
 }
@@ -462,7 +579,11 @@ void display(void)
 // ======================================================================================================
 void update(void)
 {
-    
+    angle += 0.5f;
+	if(angle >= 360.0f)
+	{
+		//angle = 0.0f;
+	}   
 }
 
 // ======================================================================================================
@@ -505,12 +626,12 @@ void toggleFullscreen(void)
 // ======================================================================================================
 void uninitialize(void)
 {
-    if(quadric)
+    if(texture_marble)
 	{
-		gluDeleteQuadric(quadric);	
-		quadric = NULL;
-		
+		glDeleteTextures(1, &texture_marble);
+		texture_marble = 0;
 	}
+	
     
     // --- OpenGL Context Cleanup ---
     GLXContext currentContext = glXGetCurrentContext(); // Get the currently bound GLX context.
