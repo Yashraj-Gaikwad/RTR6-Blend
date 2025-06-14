@@ -59,6 +59,8 @@ GLfloat angleForZRotation = 0.0f;
 
 GLint keyPressed = -1;
 
+int viewport_width, viewport_height;
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
     // local funtions
@@ -215,7 +217,10 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 
     case WM_SIZE:
         resize(LOWORD(lParam), HIWORD(lParam)); // width, height
-
+		
+		viewport_width = LOWORD(lParam);
+		viewport_height = HIWORD(lParam);
+		
         break;
 
     case WM_KEYDOWN:
@@ -440,8 +445,7 @@ void resize(int width, int height)
 
     // Set the viewport
 	// viewport transformation
-    //glViewport(0, 0, (GLsizei)width, (GLsizei)height);
-	glViewport(-800, -500, (GLsizei)width + 400, (GLsizei)height + 400);
+    glViewport(0, 0, (GLsizei)width, (GLsizei)height);
 	
 	// Set Matrix Projection Mode
 	glMatrixMode(GL_PROJECTION);
@@ -475,8 +479,6 @@ void display(void)
 	
 	//gluLookAt(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
 	
-	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
-	
 	// Move the scene backward so spheres at Z=0 are visible
     //glTranslatef(0.0f, 0.0f, -5.0f);
 	
@@ -504,6 +506,8 @@ void display(void)
 		lightPosition[1] = angleForZRotation;
 	}
 	
+	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
+	
 	// Draw 24 spheres
 	draw24Spheres();
 	
@@ -513,6 +517,9 @@ void display(void)
 
 void draw24Spheres()
 {
+	RECT rect;
+	int width, height;
+	
 	// variable declarations
 	GLfloat materialAmbient[4];
 	GLfloat materialDiffuse[4];
@@ -549,13 +556,22 @@ void draw24Spheres()
 	materialShininess = 0.6f * 128;
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
+	GetClientRect(hwnd, &rect);
+	width = rect.right - rect.left;
+	height = rect.bottom - rect.top;
+	
+	glViewport(0, height - (height/6), width/4, height/6);
+	//glViewport(-1200, -630, 2600, 1300);
+	
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 	
 	// x will increment by 6.0f horizontally
 	// y will decrement by 2.0f vertically
-	glTranslatef(1.5f, 14.0f, -20.0f);
+	
+	//glTranslatef(1.5f, 14.0f, -20.0f);
+	glTranslatef(0.0f, 0.0f, -2.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 	//glPopMatrix();
@@ -587,9 +603,13 @@ void draw24Spheres()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
+	glViewport(0, height - (height/3), width/4, height/6);
+	
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(1.5f, 11.5f, -20.0f);
+	
+	// glTranslatef(1.5f, 11.5f, -20.0f);
+	glTranslatef(0.0f, 0.0f, -2.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -622,7 +642,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(1.5f, 9.0f, -20.0f);
+	
+	glViewport(0, height - (height/2), width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(1.5f, 9.0f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -655,7 +679,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(1.5f, 6.5f, -20.0f);
+	
+	glViewport(0, height/3, width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(1.5f, 6.5f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -688,7 +716,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(1.5f, 4.0f, -20.0f);
+	
+	glViewport(0, height/6, width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(1.5f, 4.0f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -721,7 +753,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(1.5f, 1.5f, -20.0f);
+	
+	glViewport(0, 0, width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(1.5f, 1.5f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 	// *******************************************************
@@ -756,7 +792,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(7.5f, 14.0f, -20.0f);
+	
+	glViewport(width/4, height - (height/6), width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(7.5f, 14.0f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -789,7 +829,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(7.5f, 11.5f, -20.0f);
+	
+	glViewport(width/4, height - (height/3), width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(7.5f, 11.5f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -822,7 +866,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(7.5f, 9.0f, -20.0f);
+	
+	glViewport(width/4, height - (height/2), width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(7.5f, 9.0f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -855,7 +903,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(7.5f, 6.5f, -20.0f);
+	
+	glViewport(width/4, height/3, width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(7.5f, 6.5f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -888,7 +940,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(7.5f, 4.0f, -20.0f);
+	
+	glViewport(width/4, height/6, width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(7.5f, 4.0f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -921,7 +977,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(7.5f, 1.5f, -20.0f);
+	
+	glViewport(width/4, 0, width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(7.5f, 1.5f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 	// *******************************************************
@@ -956,7 +1016,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(13.5f, 14.0f, -20.0f);
+	
+	glViewport(width/2, height - (height/6), width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(13.5f, 14.0f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -989,7 +1053,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(13.5f, 11.5f, -20.0f);
+	
+	glViewport(width/2, height - (height/3), width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(13.5f, 11.5f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -1022,7 +1090,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(13.5f, 9.0f, -20.0f);
+	
+	glViewport(width/2, height - (height/2), width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(13.5f, 9.0f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -1055,7 +1127,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(13.5f, 6.5f, -20.0f);
+	
+	glViewport(width/2, height/3, width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(13.5f, 6.5f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -1088,7 +1164,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(13.5f, 4.0f, -20.0f);
+	
+	glViewport(width/2, height/6, width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(13.5f, 4.0f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -1121,7 +1201,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(13.5f, 1.5f, -20.0f);
+	
+	glViewport(width/2, 0, width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(13.5f, 1.5f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 	// *******************************************************
@@ -1156,7 +1240,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(19.5f, 14.0f, -20.0f);
+	
+	glViewport(width - (width/4), height - (height/6), width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(19.5f, 14.0f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -1189,7 +1277,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(19.5f, 11.5f, -20.0f);
+	
+	glViewport(width - (width/4), height - (height/3), width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(19.5f, 11.5f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -1222,7 +1314,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(19.5f, 9.0f, -20.0f);
+	
+	glViewport(width - (width/4), height - (height/2), width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(19.5f, 9.0f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -1255,7 +1351,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(19.5f, 6.5f, -20.0f);
+	
+	glViewport(width - (width/4), height/3, width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(19.5f, 6.5f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -1288,7 +1388,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(19.5f, 4.0f, -20.0f);
+	
+	glViewport(width - (width/4), height/6, width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(19.5f, 4.0f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 
@@ -1321,7 +1425,11 @@ void draw24Spheres()
 	// geometry
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glTranslatef(19.5f, 1.5f, -20.0f);
+	
+	glViewport(width - (width/4), 0, width/4, height/6);
+	glTranslatef(0.0f, 0.0f, -2.0f);
+	
+	//glTranslatef(19.5f, 1.5f, -20.0f);
 	gluSphere(quadric, 1.0f, 30, 30);
 	// *******************************************************
 	// *******************************************************
@@ -1334,19 +1442,19 @@ void update(void)
 	angleForXRotation += 0.1f;
 	if(angleForXRotation >= 360.0f)
 	{
-		angleForXRotation -= 360.0f;
+		//angleForXRotation -= 360.0f;
 	}
 	
 	angleForYRotation += 0.1f;
 	if(angleForYRotation >= 360.0f)
 	{
-		angleForYRotation -= 360.0f;
+		//angleForYRotation -= 360.0f;
 	}
 	
 	angleForZRotation += 0.1f;
 	if(angleForZRotation >= 360.0f)
 	{
-		angleForZRotation -= 360.0f;
+		//angleForZRotation -= 360.0f;
 	}
 }
 
