@@ -509,6 +509,8 @@ void display(void)
 	
 	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
 	
+	glLoadIdentity();
+	
 	glEnable(GL_AUTO_NORMAL);	// gives normals automatically
 	glEnable(GL_NORMALIZE);
 	

@@ -59,8 +59,6 @@ GLfloat angleForZRotation = 0.0f;
 
 GLint keyPressed = -1;
 
-int viewport_width, viewport_height;
-
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
     // local funtions
