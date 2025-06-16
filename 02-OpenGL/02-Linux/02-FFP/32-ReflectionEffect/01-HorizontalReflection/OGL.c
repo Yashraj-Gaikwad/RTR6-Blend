@@ -6,7 +6,6 @@
 #include <stdio.h>  // For standard input/output functions (e.g., fopen, fprintf, printf)
 #include <stdlib.h> // For general utility functions (e.g., exit, malloc, free)
 #include <memory.h> // For memory manipulation functions (e.g., memset)
-#include <math.h>
 
 // XLib (X Window System Library) Header Files
 #include <X11/Xlib.h>   // Core Xlib functions for display connection, window management, events.
@@ -19,10 +18,12 @@
 #include <GL/glu.h> // OpenGL Utility Library (GLU) - provides helpful functions (e.g., for perspective), though not extensively used here.
 #include <GL/glx.h> // OpenGL X Extension - critical for integrating OpenGL rendering with X Window System.
 
+// SOIL
+#include <SOIL/SOIL.h>
+
 // ======================================================================================================
 // Macros
 // ======================================================================================================
-#define _USE_MATH_DEFINES
 #define WIN_WIDTH 800  // Initial width of the application window.
 #define WIN_HEIGHT 600 // Initial height of the application window.
 
@@ -35,8 +36,8 @@
 #define CLOSEST_LIMIT_CUBE_TRANSLATE_Z 1.5f
 #define FARTHEST_LIMIT_CUBE_TRANSLATE_Z -6.0f
 
-#define INCREMENT 0.5f
-#define DECREMENT 0.5f
+#define INCREMENT 0.05f
+#define DECREMENT 0.05f
 
 // ======================================================================================================
 // Global Variables
@@ -59,9 +60,6 @@ GLXContext glxContext = NULL; // The OpenGL rendering context. This holds the st
 int currentWinWidth = WIN_WIDTH;
 int currentWinHeight = WIN_HEIGHT;
 
-// Rotation angles
-float angleCube = 0.0f;
-
 // r,g,b,a
 GLfloat lightAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};   // black
 GLfloat lightDiffused[] = {1.0f, 0.0f, 0.0f, 1.0f};  // red light
@@ -81,6 +79,9 @@ GLfloat translateCubeX = 0.0f;
 GLfloat translateCubeY = 1.5f;
 GLfloat translateCubeZ = 0.0f;
 GLfloat cubeScale = 0.25f;
+
+// Rotation angles
+float angleCube = 0.0f;
 
 // ======================================================================================================
 // Function Declarations (Prototypes) - Tell the compiler about functions defined later in the file.
@@ -111,14 +112,14 @@ int main(void)
 
     // Attributes array for GLX to choose a suitable OpenGL visual (framebuffer configuration).
     int framebufferAttributes[] = {
-        GLX_DOUBLEBUFFER,   // Request double buffering for smooth animations (drawing to back buffer, then swapping).
-        GLX_RGBA,           // Request RGBA color mode (Red, Green, Blue, Alpha components).
-        GLX_RED_SIZE, 8,    // Request 8 bits for the Red color component.
-        GLX_GREEN_SIZE, 8,  // Request 8 bits for the Green color component.
-        GLX_BLUE_SIZE, 8,   // Request 8 bits for the Blue color component.
-        GLX_ALPHA_SIZE, 8,  // Request 8 bits for the Alpha (transparency) component.
-        GLX_DEPTH_SIZE, 24, // For 3d depth buffer
-        None                // This marks the end of the attribute list.
+        GLX_DOUBLEBUFFER,  // Request double buffering for smooth animations (drawing to back buffer, then swapping).
+        GLX_RGBA,          // Request RGBA color mode (Red, Green, Blue, Alpha components).
+        GLX_RED_SIZE, 8,   // Request 8 bits for the Red color component.
+        GLX_GREEN_SIZE, 8, // Request 8 bits for the Green color component.
+        GLX_BLUE_SIZE, 8,  // Request 8 bits for the Blue color component.
+        GLX_ALPHA_SIZE, 8, // Request 8 bits for the Alpha (transparency) component.
+        GLX_DEPTH_SIZE, 24,
+        None // This marks the end of the attribute list.
     };
 
     Bool bDone = False; // Loop control flag; set to True to exit the main event loop.
@@ -272,6 +273,60 @@ int main(void)
                 case XK_Escape:   // If the Escape key is pressed.
                     bDone = True; // Set flag to exit the main loop.
                     break;
+
+                    // translate cube to right
+                case XK_Right: // Corresponds to VK_RIGHT
+                    if (translateCubeX <= MAX_LIMIT_CUBE_TRANSLATE_X)
+                    {
+                        translateCubeX += INCREMENT;
+                    }
+                    fprintf(gpFile, "Right arrow pressed. translateCubeX: %.2f\n", translateCubeX);
+                    break;
+
+                case XK_Left: // Corresponds to VK_LEFT
+                    if (translateCubeX >= MIN_LIMIT_CUBE_TRANSLATE_X)
+                    {
+                        translateCubeX -= DECREMENT;
+                    }
+                    fprintf(gpFile, "Left arrow pressed. translateCubeX: %.2f\n", translateCubeX);
+                    break;
+
+                case XK_Up: // Corresponds to VK_UP
+                    if (translateCubeY <= MAX_LIMIT_CUBE_TRANSLATE_Y)
+                    {
+                        translateCubeY += INCREMENT;
+                    }
+                    fprintf(gpFile, "Up arrow pressed. translateCubeY: %.2f\n", translateCubeY);
+                    break;
+
+                case XK_Down: // Corresponds to VK_DOWN
+                    if (translateCubeY >= MIN_LIMIT_CUBE_TRANSLATE_Y)
+                    {
+                        translateCubeY -= DECREMENT;
+                    }
+                    fprintf(gpFile, "Down arrow pressed. translateCubeY: %.2f\n", translateCubeY);
+                    break;
+
+                // Translate towards camera
+                case XK_KP_Add: // Numpad '+'
+                case XK_plus:   // Main keyboard '+' (often shifted '=')
+                    if (translateCubeZ <= CLOSEST_LIMIT_CUBE_TRANSLATE_Z)
+                    {
+                        translateCubeZ += INCREMENT;
+                    }
+                    fprintf(gpFile, "Add pressed. translateCubeZ: %.2f\n", translateCubeZ);
+                    break;
+
+                // Translate away from camera
+                case XK_KP_Subtract: // Numpad '-'
+                case XK_minus:       // Main keyboard '-'
+                    if (translateCubeZ >= FARTHEST_LIMIT_CUBE_TRANSLATE_Z)
+                    {
+                        translateCubeZ -= DECREMENT;
+                    }
+                    fprintf(gpFile, "Subtract pressed. translateCubeZ: %.2f\n", translateCubeZ);
+                    break;
+
                 default:
                     break;
                 }
@@ -293,6 +348,7 @@ int main(void)
                         bFullscreen = False;
                     }
                     break;
+
                 default:
                     break;
                 }
@@ -300,71 +356,9 @@ int main(void)
             case ButtonPress: // Occurs when a mouse button is pressed.
                 break;
             case Expose: // Occurs when part of the window needs to be redrawn (e.g., uncovered).
-                // For continuous OpenGL rendering in a game loop, the 'display()' function
-                // being called in the main loop is usually sufficient. XDrawString below
-                // would also redraw on expose events since it's in display().
                 break;
-            case XK_Escape:   // ClientMessage event, specifically the WM_DELETE_WINDOW protocol (value 33).
+            case 33:          // ClientMessage event, specifically the WM_DELETE_WINDOW protocol (value 33).
                 bDone = True; // Set flag to exit the main loop (user clicked close button).
-                break;
-
-                // translate cube to right
-            case XK_Right:
-
-                if (translateCubeX <= MAX_LIMIT_CUBE_TRANSLATE_X)
-                {
-                    translateCubeX += INCREMENT;
-                }
-
-                break;
-
-            case XK_Left:
-
-                if (translateCubeX >= MIN_LIMIT_CUBE_TRANSLATE_X)
-                {
-                    translateCubeX -= DECREMENT;
-                }
-
-                break;
-
-            case XK_Up:
-
-                if (translateCubeY <= MAX_LIMIT_CUBE_TRANSLATE_Y)
-                {
-                    translateCubeY += INCREMENT;
-                }
-
-                break;
-
-            case XK_Down:
-
-                if (translateCubeY >= MIN_LIMIT_CUBE_TRANSLATE_Y)
-                {
-                    translateCubeY -= DECREMENT;
-                }
-
-                break;
-
-            // translate towards camera
-            case XK_KP_Add:
-            case XK_plus:
-
-                if (translateCubeZ <= CLOSEST_LIMIT_CUBE_TRANSLATE_Z)
-                {
-                    translateCubeZ += INCREMENT;
-                }
-
-                break;
-
-            // translate away from camera
-            case XK_KP_Subtract:
-            case XK_minus:
-
-                if (translateCubeZ >= FARTHEST_LIMIT_CUBE_TRANSLATE_Z)
-                {
-                    translateCubeZ -= DECREMENT;
-                }
-
                 break;
 
             default:
@@ -390,9 +384,8 @@ int main(void)
 // ======================================================================================================
 int initialize(void)
 {
-    // function declarations
-	Bool LoadGLTexture(GLuint*, TCHAR[]);
-	
+    Bool LoadGLTexture(GLuint * tex, const char *);
+
     // --- OpenGL Initialization ---
 
     // 1. Create OpenGL Rendering Context
@@ -428,91 +421,82 @@ int initialize(void)
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
     // Light Configuration
-	glLightfv(GL_LIGHT0, GL_AMBIENT, lightAmbient);	// light float array, ambient lighting
-	glLightfv(GL_LIGHT0, GL_DIFFUSE, lightDiffused);	// diffused lighting
-	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);	// light position
-	glLightfv(GL_LIGHT0, GL_SPECULAR, lightSpecular);	// lightSpecular
-	
-	glEnable(GL_LIGHT0);
-	glEnable(GL_AUTO_NORMAL);	// gives normals automatically
-	glEnable(GL_NORMALIZE);		// for auto scaling of normals
-	
-	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
-	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffused);
-	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
-	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
-	
-	// Load Textures
-	if(LoadGLTexture(&texture_marble, MAKEINTRESOURCE(IDBITMAP_MARBLE)) == False)
-	{
-		fprintf(gpFile, "LoadGLTexture Failed for MARBLE \n");
+    glLightfv(GL_LIGHT0, GL_AMBIENT, lightAmbient);   // light float array, ambient lighting
+    glLightfv(GL_LIGHT0, GL_DIFFUSE, lightDiffused);  // diffused lighting
+    glLightfv(GL_LIGHT0, GL_POSITION, lightPosition); // light position
+    glLightfv(GL_LIGHT0, GL_SPECULAR, lightSpecular); // lightSpecular
+
+    glEnable(GL_LIGHT0);
+    glEnable(GL_AUTO_NORMAL); // gives normals automatically
+    glEnable(GL_NORMALIZE);   // for auto scaling of normals
+
+    glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
+    glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffused);
+    glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+    glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
+
+    // Load Textures
+    if (LoadGLTexture(&texture_marble, "Marble.bmp") == False)
+    {
+        fprintf(gpFile, "LoadGLTexture Failed for Smiley \n");
         return (-6);
-	}
-	
-	// Enable Texturing
-	glEnable(GL_TEXTURE_2D);
-	
+    }
+
+    // Enable Texturing
+    glEnable(GL_TEXTURE_2D);
 
     return 0; // Initialization successful.
 }
 
-Bool LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
+Bool LoadGLTexture(GLuint *texture, const char *imageFilePath)
 {
-	// variable declarations
-	HBITMAP hBitmap = NULL;
-	BITMAP bmp;
-	Bool bResult = False;
-	
-	// code
-	// Load the bitmap as image
-	// LR - load resource
-	// GetModuleHandle to get hInstance
-	// 0, 0 = width, height = default
-	// DIB = device independent bitmap
-	// win32 api
-	hBitmap = (HBITMAP)LoadImage(GetModuleHandle(NULL), imageResourceId, IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
-	
-	if(hBitmap)
-	{
-		bResult = True;
-		
-		// Get bitmap struct from loaded bitmap image
-		// win32 api
-		GetObject(hBitmap, sizeof(BITMAP), &bmp);
-		
-		// Generate opengl texture object
-		glGenTextures(1, texture);
-		
-		// Bind to the new structure
-		glBindTexture(GL_TEXTURE_2D, *texture);
-		
-		// Unpack the image into memory for faster loading, rgba
-		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-		
-		// Mipmapping
-		// MAG - magnified object when object is near
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		
-		// MIN - minification when object is far
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-		
-		// Combination of two functions = glTexImage2D, glGenerateMipMap
-		// GLenum target, GLint components, GLint width, GLint height, GLenum format, GLenum type, const void *data
-		// BGR - flip image
-		gluBuild2DMipmaps(GL_TEXTURE_2D, 3, bmp.bmWidth, bmp.bmHeight, GL_BGR_EXT, GL_UNSIGNED_BYTE, bmp.bmBits);
-		
-		// Unbind
-		glBindTexture(GL_TEXTURE_2D, 0);
-		
-		// Delete Object
-		// win32 api
-		DeleteObject(hBitmap);
-		
-		hBitmap = NULL;
-		
-	}
+    // variable declarations
+    Bool bResult = False;
+    int width, height;
+    unsigned char *imageData = NULL;
 
-	return bResult;
+    // code
+    // Load the bitmap as image
+    imageData = SOIL_load_image(imageFilePath, &width, &height, NULL, SOIL_LOAD_RGB);
+
+    if (imageData == NULL)
+    {
+        fprintf(gpFile, "Failed to load Image File. \n");
+        return (False);
+    }
+
+    if (imageData)
+    {
+        bResult = True;
+
+        // Generate opengl texture object
+        glGenTextures(1, texture);
+
+        // Bind to the new structure
+        glBindTexture(GL_TEXTURE_2D, *texture);
+
+        // Unpack the image into memory for faster loading
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+
+        // Mipmapping
+        // MAG - magnified object when object is near
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+        // MIN - minification when object is far
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+
+        // Combination of two functions
+        // GLenum target, GLint components, GLint width, GLint height, GLenum format, GLenum type, const void *data
+        gluBuild2DMipmaps(GL_TEXTURE_2D, 3, width, height, GL_RGB, GL_UNSIGNED_BYTE, imageData);
+
+        // free image
+        SOIL_free_image_data(imageData);
+
+        // Unbind
+        glBindTexture(GL_TEXTURE_2D, 0);
+    }
+
+    return bResult;
 }
 
 // ======================================================================================================
@@ -555,9 +539,9 @@ void resize(int width, int height)
 void display(void)
 {
     // function declarations
-	void drawLitCube();
-	void drawFloor();
-	
+    void drawLitCube();
+    void drawFloor();
+
     // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -570,196 +554,193 @@ void display(void)
     glLoadIdentity();
 
     gluLookAt(0.0f, 5.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
-	
-	// Render the actual cube
-	// pushing camera matrix
-	glPushMatrix();
-	
-	// Translate Triangle backwards by z
-	//glTranslatef(0.0f, 0.0f, -5.0f);
-	glTranslatef(translateCubeX, translateCubeY, translateCubeZ);
-	
-	glScalef(cubeScale, cubeScale, cubeScale);
-	
-	// Rotate
-	glRotatef(angleCube, 1.0f, 1.0f, 1.0f);		// tri axial rotation
-	
-	drawLitCube();
-	
-	glPopMatrix();
-	
-	// Define the floor as stencil
-	// disable depth testing
-	glDisable(GL_DEPTH_TEST);
-	
-	// as we are not going to render anything
-	// mask out all the four components
-	glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);	// do you want to render r,g,b,a 
-	
-	// enable sentcil test 
-	glEnable(GL_STENCIL_TEST);
-	
-	// always pass the sentcil test
-	glStencilFunc(GL_ALWAYS, 1, 1);
-	
-	// what should i do when the stencil test passes
-	// in directx depth and stencil buffer are same
-	// replace all the values in stencil buffer with 2nd param of glStencilFunc
-	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
-	
-	// This call will not render the floor
-	// this is the definition of the stencil buffer
-	drawFloor();
-	
-	// Render the Reflected cube
-	// re enable depth test 
-	glEnable(GL_DEPTH_TEST);
-	
-	// render all
-	glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);	// do you want to render r,g,b,a 
-	
-	// always pass the sentcil test
-	// draw only at 1
-	glStencilFunc(GL_EQUAL, 1, 1);
-	
-	// what should i do when the stencil test passes
-	// in directx depth and stencil buffer are same
-	// replace all the values in stencil buffer with 2nd param of glStencilFunc
-	glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
-	
-	// pushing camera matrix
-	glPushMatrix();
-	
-	glScalef(1.0f, -1.0f, 1.0f);
-	
-	// Translate Triangle backwards by z
-	glTranslatef(translateCubeX, translateCubeY, translateCubeZ);
-	
-	glScalef(cubeScale, cubeScale, cubeScale);
-	
-	// Rotate
-	glRotatef(angleCube, 1.0f, 1.0f, 1.0f);		// tri axial rotation
-	
-	drawLitCube();
-	
-	glPopMatrix();
-	
-	// Render the floor
-	glDisable(GL_STENCIL_TEST);
-	
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	
-	glColor4f(1.0f, 1.0f, 1.0f, 0.7f);
-	
-	drawFloor();
-		
-	glDisable(GL_BLEND);
-	
+
+    // Render the actual cube
+    // pushing camera matrix
+    glPushMatrix();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(0.0f, 0.0f, -5.0f);
+    glTranslatef(translateCubeX, translateCubeY, translateCubeZ);
+
+    glScalef(cubeScale, cubeScale, cubeScale);
+
+    // Rotate
+    glRotatef(angleCube, 1.0f, 1.0f, 1.0f); // tri axial rotation
+
+    drawLitCube();
+
+    glPopMatrix();
+
+    // Define the floor as stencil
+    // disable depth testing
+    glDisable(GL_DEPTH_TEST);
+
+    // as we are not going to render anything
+    // mask out all the four components
+    glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE); // do you want to render r,g,b,a
+
+    // enable sentcil test
+    glEnable(GL_STENCIL_TEST);
+
+    // always pass the sentcil test
+    glStencilFunc(GL_ALWAYS, 1, 1);
+
+    // what should i do when the stencil test passes
+    // in directx depth and stencil buffer are same
+    // replace all the values in stencil buffer with 2nd param of glStencilFunc
+    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+
+    // This call will not render the floor
+    // this is the definition of the stencil buffer
+    drawFloor();
+
+    // Render the Reflected cube
+    // re enable depth test
+    glEnable(GL_DEPTH_TEST);
+
+    // render all
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE); // do you want to render r,g,b,a
+
+    // always pass the sentcil test
+    // draw only at 1
+    glStencilFunc(GL_EQUAL, 1, 1);
+
+    // what should i do when the stencil test passes
+    // in directx depth and stencil buffer are same
+    // replace all the values in stencil buffer with 2nd param of glStencilFunc
+    glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+
+    // pushing camera matrix
+    glPushMatrix();
+
+    glScalef(1.0f, -1.0f, 1.0f);
+
+    // Translate Triangle backwards by z
+    glTranslatef(translateCubeX, translateCubeY, translateCubeZ);
+
+    glScalef(cubeScale, cubeScale, cubeScale);
+
+    // Rotate
+    glRotatef(angleCube, 1.0f, 1.0f, 1.0f); // tri axial rotation
+
+    drawLitCube();
+
+    glPopMatrix();
+
+    // Render the floor
+    glDisable(GL_STENCIL_TEST);
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glColor4f(1.0f, 1.0f, 1.0f, 0.7f);
+
+    drawFloor();
+
+    glDisable(GL_BLEND);
+
     // swap the buffers
     glXSwapBuffers(gpDisplay, window);
 }
 
 void drawFloor()
 {
-	glPushMatrix();
-	
-	// Translate Triangle backwards by z
-	glTranslatef(0.0f, -1.0f, -2.0f);
-	
-	glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
-	
-	glScalef(5.0f, 5.0f, 1.0f);
-	
-	// bind
-	glBindTexture(GL_TEXTURE_2D, texture_marble);
-	
+    glPushMatrix();
+
+    // Translate Triangle backwards by z
+    glTranslatef(0.0f, -1.0f, -2.0f);
+
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+
+    glScalef(5.0f, 5.0f, 1.0f);
+
+    // bind
+    glBindTexture(GL_TEXTURE_2D, texture_marble);
+
     // Triangle Drawing Code
     glBegin(GL_QUADS);
 
-	glTexCoord2f(1.0f, 1.0f);
+    glTexCoord2f(1.0f, 1.0f);
     glVertex3f(1.0f, 1.0f, 0.0f);
-	
-	glTexCoord2f(0.0f, 1.0f);
+
+    glTexCoord2f(0.0f, 1.0f);
     glVertex3f(-1.0f, 1.0f, 0.0f);
-	
-	
-	glTexCoord2f(0.0f, 0.0f);
+
+    glTexCoord2f(0.0f, 0.0f);
     glVertex3f(-1.0f, -1.0f, 0.0f);
-	
-	glTexCoord2f(1.0f, 0.0f);
-	glVertex3f(1.0f, -1.0f, 0.0f);
-	
+
+    glTexCoord2f(1.0f, 0.0f);
+    glVertex3f(1.0f, -1.0f, 0.0f);
+
     glEnd();
-	
-	// Unbind texture
-	glBindTexture(GL_TEXTURE_2D, 0);
-	
-	glPopMatrix();
+
+    // Unbind texture
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    glPopMatrix();
 }
 
 void drawLitCube()
 {
-	glEnable(GL_LIGHTING);
-	
+    glEnable(GL_LIGHTING);
+
     // Rectangle Drawing Code
     glBegin(GL_QUADS);
-	
-	// Front Face
-	// all z positive
-	glNormal3f(0.0f, 0.0f, 1.0f);
-    
-	glVertex3f(1.0f, 1.0f, 1.0f);	// Right Top
-	glVertex3f(-1.0f, 1.0f, 1.0f);	// Left Top
-    glVertex3f(-1.0f, -1.0f, 1.0f);	// Left Bottom
-    glVertex3f(1.0f, -1.0f, 1.0f);	// Right Bottom
 
-	// Right Face
-	glNormal3f(1.0f, 0.0f, 0.0f);
-    glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back	
-	glVertex3f(1.0f, 1.0f, 1.0f);	// Left Top Front		
-    glVertex3f(1.0f, -1.0f, 1.0f);	// Left Bottom Front		
-    glVertex3f(1.0f, -1.0f, -1.0f);	// Right Bottom	Back
+    // Front Face
+    // all z positive
+    glNormal3f(0.0f, 0.0f, 1.0f);
 
-	// Back Face
-	// all z negative
-	glNormal3f(0.0f, 0.0f, -1.0f);
-	
-    glVertex3f(-1.0f, 1.0f, -1.0f);	// Right Top Back
-	glVertex3f(1.0f, 1.0f, -1.0f);	// Left Top Front
-    glVertex3f(1.0f, -1.0f, -1.0f);	// Left Bottom Front
-    glVertex3f(-1.0f, -1.0f, -1.0f);	// Right Bottom	Back
-	
-	// Left Face
-	glNormal3f(-1.0f, 0.0f, 0.0f);	
-	
-    glVertex3f(-1.0f, 1.0f, 1.0f);	// Right Top Back		
-	glVertex3f(-1.0f, 1.0f, -1.0f);	// Left Top Front	
-	glVertex3f(-1.0f, -1.0f, -1.0f);	// Left Bottom Front    
-	glVertex3f(-1.0f, -1.0f, 1.0f);	// Right Bottom	Back
+    glVertex3f(1.0f, 1.0f, 1.0f);   // Right Top
+    glVertex3f(-1.0f, 1.0f, 1.0f);  // Left Top
+    glVertex3f(-1.0f, -1.0f, 1.0f); // Left Bottom
+    glVertex3f(1.0f, -1.0f, 1.0f);  // Right Bottom
 
-	// Top Face
-	glNormal3f(0.0f, 1.0f, 0.0f);
-	
-    glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back
-	glVertex3f(-1.0f, 1.0f, -1.0f);	// Left Top Back
-	glVertex3f(-1.0f, 1.0f, 1.0f);	// Left Bottom Front
-	glVertex3f(1.0f, 1.0f, 1.0f);	// Right Bottom	Front
+    // Right Face
+    glNormal3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(1.0f, 1.0f, -1.0f);  // Right Top Back
+    glVertex3f(1.0f, 1.0f, 1.0f);   // Left Top Front
+    glVertex3f(1.0f, -1.0f, 1.0f);  // Left Bottom Front
+    glVertex3f(1.0f, -1.0f, -1.0f); // Right Bottom	Back
 
-	// Bottom Face
-	glNormal3f(0.0f, -1.0f, 0.0f);
-	
-    glVertex3f(1.0f, -1.0f, -1.0f);	// Right Top Back
-	glVertex3f(-1.0f, -1.0f, -1.0f);	// Left Top Front
-	glVertex3f(-1.0f, -1.0f, 1.0f);	// Left Bottom Front
-	glVertex3f(1.0f, -1.0f, 1.0f);	// Right Bottom	Back
+    // Back Face
+    // all z negative
+    glNormal3f(0.0f, 0.0f, -1.0f);
+
+    glVertex3f(-1.0f, 1.0f, -1.0f);  // Right Top Back
+    glVertex3f(1.0f, 1.0f, -1.0f);   // Left Top Front
+    glVertex3f(1.0f, -1.0f, -1.0f);  // Left Bottom Front
+    glVertex3f(-1.0f, -1.0f, -1.0f); // Right Bottom	Back
+
+    // Left Face
+    glNormal3f(-1.0f, 0.0f, 0.0f);
+
+    glVertex3f(-1.0f, 1.0f, 1.0f);   // Right Top Back
+    glVertex3f(-1.0f, 1.0f, -1.0f);  // Left Top Front
+    glVertex3f(-1.0f, -1.0f, -1.0f); // Left Bottom Front
+    glVertex3f(-1.0f, -1.0f, 1.0f);  // Right Bottom	Back
+
+    // Top Face
+    glNormal3f(0.0f, 1.0f, 0.0f);
+
+    glVertex3f(1.0f, 1.0f, -1.0f);  // Right Top Back
+    glVertex3f(-1.0f, 1.0f, -1.0f); // Left Top Back
+    glVertex3f(-1.0f, 1.0f, 1.0f);  // Left Bottom Front
+    glVertex3f(1.0f, 1.0f, 1.0f);   // Right Bottom	Front
+
+    // Bottom Face
+    glNormal3f(0.0f, -1.0f, 0.0f);
+
+    glVertex3f(1.0f, -1.0f, -1.0f);  // Right Top Back
+    glVertex3f(-1.0f, -1.0f, -1.0f); // Left Top Front
+    glVertex3f(-1.0f, -1.0f, 1.0f);  // Left Bottom Front
+    glVertex3f(1.0f, -1.0f, 1.0f);   // Right Bottom	Back
 
     glEnd();
-	
-	glDisable(GL_LIGHTING);
-	
-}
 
+    glDisable(GL_LIGHTING);
+}
 
 // ======================================================================================================
 // update() Function - Placeholder for Animation/Game Logic
@@ -767,10 +748,10 @@ void drawLitCube()
 void update(void)
 {
     angleCube = angleCube + 0.5f;
-	if(angleCube >= 360.0f)
-	{
-		angleCube -= 360.0f;
-	}
+    if (angleCube >= 360.0f)
+    {
+        angleCube -= 360.0f;
+    }
 }
 
 // ======================================================================================================
@@ -813,13 +794,12 @@ void toggleFullscreen(void)
 // ======================================================================================================
 void uninitialize(void)
 {
-    // code
-	if(texture_marble)
-	{
-		glDeleteTextures(1, &texture_marble);
-		texture_marble = 0;
-	}
-	
+    if (texture_marble)
+    {
+        glDeleteTextures(1, &texture_marble);
+        texture_marble = 0;
+    }
+
     // --- OpenGL Context Cleanup ---
     GLXContext currentContext = glXGetCurrentContext(); // Get the currently bound GLX context.
     // Check if there's a current context and if it's ours.
