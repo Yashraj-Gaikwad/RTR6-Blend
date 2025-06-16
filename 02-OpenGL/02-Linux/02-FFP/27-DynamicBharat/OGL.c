@@ -47,8 +47,56 @@ GLXContext glxContext = NULL; // The OpenGL rendering context. This holds the st
 int currentWinWidth = WIN_WIDTH;
 int currentWinHeight = WIN_HEIGHT;
 
-// Rotation angles
-float anglePyramid = 0.0f;
+// BHARAT animation variables
+GLfloat animateB = -9.0f; // left
+
+// left top
+GLfloat animateH_X = -12.0f;
+GLfloat animateH_Y = 9.0f;
+
+// left bottom
+GLfloat animateA_X_1 = -17.0f;
+GLfloat animateA_Y_1 = -17.5f;
+
+// right top
+GLfloat animateR_X = 20.0f;
+GLfloat animateR_Y = 19.0f;
+
+// right bottom
+GLfloat animateA_X_2 = 26.0f;
+GLfloat animateA_Y_2 = -25.0f;
+
+// right
+GLfloat animateT = 30.0f;
+
+GLfloat animatePlane1 = -26.0f; // white
+GLfloat animatePlane2 = -16.0f; // orange
+GLfloat animatePlane3 = -16.0f; // green
+
+GLfloat blendB = 0.0f; // Start at 0 (invisible), animate to 1 (fully visible)
+GLfloat blendH = 0.0f;
+GLfloat blendA1 = 0.0f;
+GLfloat blendR = 0.0f;
+GLfloat blendA2 = 0.0f;
+GLfloat blendT = 0.0f;
+
+// PLane 2 Points Top Orange
+GLfloat plane2_P0[2] = {-8.0f, 5.0f};  // Start point (off-screen left)
+GLfloat plane2_P1[2] = {-6.0f, -2.0f}; // Control point 1 (pulls up)
+GLfloat plane2_P2[2] = {10.0f, -2.0f}; // Control point 2 (pulls up)
+GLfloat plane2_P3[2] = {10.0f, 12.0f}; // End point (off-screen right)
+
+// PLane 3 Points Bottom Green
+GLfloat plane3_P0[2] = {-8.0f, -5.0f};  // Start point (off-screen left, bottom)
+GLfloat plane3_P1[2] = {-6.0f, 1.0f};   // Control point 1 (mid-left, pulls up)
+GLfloat plane3_P2[2] = {10.0f, 1.0f};   // Control point 2 (mid-right, pulls up)
+GLfloat plane3_P3[2] = {10.0f, -12.0f}; // End point (off-screen right, bottom)
+
+void drawBezierCurve(GLfloat P0[2], GLfloat P1[2], GLfloat P2[2], GLfloat P3[2], int segments);
+void drawFighterPlane1();
+void drawFighterPlane2();
+void drawFighterPlane3();
+void drawIAFInsignia(float cx, float cy, float cz, float radius);
 
 // ======================================================================================================
 // Function Declarations (Prototypes) - Tell the compiler about functions defined later in the file.
@@ -79,14 +127,14 @@ int main(void)
 
     // Attributes array for GLX to choose a suitable OpenGL visual (framebuffer configuration).
     int framebufferAttributes[] = {
-        GLX_DOUBLEBUFFER,  // Request double buffering for smooth animations (drawing to back buffer, then swapping).
-        GLX_RGBA,          // Request RGBA color mode (Red, Green, Blue, Alpha components).
-        GLX_RED_SIZE, 8,   // Request 8 bits for the Red color component.
-        GLX_GREEN_SIZE, 8, // Request 8 bits for the Green color component.
-        GLX_BLUE_SIZE, 8,  // Request 8 bits for the Blue color component.
-        GLX_ALPHA_SIZE, 8, // Request 8 bits for the Alpha (transparency) component.
+        GLX_DOUBLEBUFFER,   // Request double buffering for smooth animations (drawing to back buffer, then swapping).
+        GLX_RGBA,           // Request RGBA color mode (Red, Green, Blue, Alpha components).
+        GLX_RED_SIZE, 8,    // Request 8 bits for the Red color component.
+        GLX_GREEN_SIZE, 8,  // Request 8 bits for the Green color component.
+        GLX_BLUE_SIZE, 8,   // Request 8 bits for the Blue color component.
+        GLX_ALPHA_SIZE, 8,  // Request 8 bits for the Alpha (transparency) component.
         GLX_DEPTH_SIZE, 24, // For 3d depth buffer
-        None               // This marks the end of the attribute list.
+        None                // This marks the end of the attribute list.
     };
 
     Bool bDone = False; // Loop control flag; set to True to exit the main event loop.
@@ -322,12 +370,12 @@ int initialize(void)
     glXMakeCurrent(gpDisplay, window, glxContext);
 
     // Depth Related Code
-	glShadeModel(GL_SMOOTH);		// Smooth rendering
-	glClearDepth(1.0f);			// 
-	glEnable(GL_DEPTH_TEST);	//
-	glDepthFunc(GL_LEQUAL);		// 
-	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);	// Nicest appreance for coorection
-	
+    glShadeModel(GL_SMOOTH);                           // Smooth rendering
+    glClearDepth(1.0f);                                //
+    glEnable(GL_DEPTH_TEST);                           //
+    glDepthFunc(GL_LEQUAL);                            //
+    glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST); // Nicest appreance for coorection
+
     // 3. Set OpenGL Clear Color
     // Sets the color that glClear(GL_COLOR_BUFFER_BIT) will use (RGBA values).
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -350,24 +398,23 @@ void resize(int width, int height)
     {
         height = 1;
     }
-    
+
     // Set the viewport
-	// viewport transformation
+    // viewport transformation
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
-	
-	// Set Matrix Projection Mode
-	glMatrixMode(GL_PROJECTION);
-	
-	// Set to Identity Matrix
-	glLoadIdentity();
-	
-	// Do prespective Projection
-	// Projection transformation
-	gluPerspective(45.0f, 	// FOV-Y = field of view
-					(GLfloat)width/ (GLfloat)height, 	// aspect ration
-					0.1f,	// near
-					100.0f);	// far
-	
+
+    // Set Matrix Projection Mode
+    glMatrixMode(GL_PROJECTION);
+
+    // Set to Identity Matrix
+    glLoadIdentity();
+
+    // Do prespective Projection
+    // Projection transformation
+    gluPerspective(45.0f,                            // FOV-Y = field of view
+                   (GLfloat)width / (GLfloat)height, // aspect ration
+                   0.1f,                             // near
+                   100.0f);                          // far
 }
 
 // ======================================================================================================
@@ -375,19 +422,3831 @@ void resize(int width, int height)
 // ======================================================================================================
 void display(void)
 {
+    // function declarations
+    void drawColoredB();
+    void drawColoredH();
+    void drawColoredA1();
+    void drawColoredR();
+    void drawColoredA2();
+    void drawColoredT();
+
+    void drawGrayB();
+    void drawGrayH();
+    void drawGrayA1();
+    void drawGrayR();
+    void drawGrayA2();
+    void drawGrayT();
+
+    void drawFilledCircle(float cx, float cy, float cz, float r, float R, float G, float B);
+    
+
     // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	
-	// Set Matrix to Model View Mode
-	// view and model transformation
-	// model view duality
-	glMatrixMode(GL_MODELVIEW);
-	
-	// Set it to identity matrix
-	glLoadIdentity();
-	
+
+    // Set Matrix to Model View Mode
+    // view and model transformation
+    // model view duality
+    glMatrixMode(GL_MODELVIEW);
+
+    // glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+    // glColor3f(1.0f, 1.0f, 1.0f);	// White
+    // glColor3f(0.07f, 0.53f, 0.03f);	// Green
+
+    // All letters will be in Grey Color at start.
+    // glColor3f(0.75f, 0.75f, 0.75f);
+
+    // drawBezierCurve(plane2_P0, plane2_P1, plane2_P2, plane2_P3, 100);  // 100 segments = smoother curve
+
+    drawGrayB();
+    drawGrayH();
+    drawGrayA1();
+    drawGrayR();
+    drawGrayA2();
+    drawGrayT();
+
+    if (animatePlane1 >= -3.0f)
+    {
+        drawColoredB(); // B appears later
+    }
+
+    if (animatePlane1 >= -2.5f)
+    {
+        drawColoredH(); // H appears next
+    }
+
+    if (animatePlane1 >= -1.5f)
+    {
+        drawColoredA1(); // First A
+    }
+
+    if (animatePlane1 >= 1.0f)
+    {
+        drawColoredR(); // R
+    }
+
+    if (animatePlane1 >= 1.5f)
+    {
+        drawColoredA2(); // Second A
+    }
+
+    if (animatePlane1 >= 3.0f)
+    {
+        drawColoredT(); // T appears last
+    }
+
+    drawFighterPlane1();
+    drawFighterPlane2();
+    drawFighterPlane3();
+
+    // drawBezierCurve(plane2_P0, plane2_P1, plane2_P2, plane2_P3, 100);  // 100 segments = smoother curve
+
     // swap the buffers
     glXSwapBuffers(gpDisplay, window);
+}
+
+void drawGrayB()
+{
+    // Draw B
+    // B: Left to Right movement to center. = only x axis
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-3.5f, -0.5f, -8.0f);
+
+    glTranslatef(animateB, -0.5f, -8.0f);
+
+    glScalef(0.5f, 1.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-3.5f, -0.5f, -8.0f);
+
+    glTranslatef(animateB, -0.5f, -8.0f);
+
+    glScalef(0.5f, 0.8f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-3.5f, -1.4f, -8.0f);
+
+    glTranslatef(animateB, -1.4f, -8.0f);
+    glScalef(0.5f, 1.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 1 right
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-2.7f, -0.67f, -8.0f);
+
+    glTranslatef(animateB + 0.8f, -0.67f, -8.0f);
+
+    glScalef(0.5f, 1.7f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 2 right
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-2.7f, -1.37f, -8.0f);
+
+    glTranslatef(animateB + 0.8f, -1.37f, -8.0f);
+
+    glScalef(0.5f, 1.45f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw - top
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(-3.2f, 0.5f, -8.0f);
+    glTranslatef(animateB + 0.3f, 0.5f, -8.0f);
+
+    glScalef(2.0f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw - middle
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(-3.2f, -0.4f, -8.0f);
+    glTranslatef(animateB + 0.3f, -0.4f, -8.0f);
+
+    glScalef(2.0f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw - bottom
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(-3.2f, -1.2f, -8.0f);
+    glTranslatef(animateB + 0.3f, -1.2f, -8.0f);
+
+    glScalef(2.0f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+}
+
+void drawGrayH()
+{
+    // Draw H
+    // H: Left Top corner to center = both X and Y
+    // Draw | left
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-2.2f, -0.7f, -8.0f);
+
+    glTranslatef(animateH_X, animateH_Y, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-2.2f, -0.7f, -8.0f);
+
+    glTranslatef(animateH_X, animateH_Y, -8.0f);
+
+    glScalef(0.5f, 1.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-2.2f, -1.8f, -8.0f);
+
+    glTranslatef(animateH_X, animateH_Y - 1.1f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | right
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-1.4f, -0.7f, -8.0f);
+
+    glTranslatef(animateH_X + 0.8f, animateH_Y, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-1.4f, -0.7f, -8.0f);
+
+    glTranslatef(animateH_X + 0.8f, animateH_Y, -8.0f);
+
+    glScalef(0.5f, 1.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-1.4f, -1.8f, -8.0f);
+
+    glTranslatef(animateH_X + 0.8f, animateH_Y - 1.1f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw - middle
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(-1.8f, -0.4f, -8.0f);
+    glTranslatef(animateH_X + 0.4f, animateH_Y + 0.3f, -8.0f);
+
+    glScalef(1.5f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+}
+
+void drawGrayA1()
+{
+    // Draw A1
+    // A: Left Bottom corner to center. = both X and Y
+    // Draw | left
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(0.0f, -0.67f, -8.0f);
+
+    glTranslatef(animateA_X_1, animateA_Y_1, -8.0f);
+
+    glScalef(0.5f, 1.7f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(0.0f, -0.7f, -8.0f);
+
+    glTranslatef(animateA_X_1, animateA_Y_1 - 0.03, -8.0f);
+
+    glScalef(0.5f, 0.9f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(0.0f, -1.8f, -8.0f);
+
+    glTranslatef(animateA_X_1, animateA_Y_1 - 1.14, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | right
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-0.8f, -0.5f, -8.0f);
+
+    glTranslatef(animateA_X_1 - 0.8f, animateA_Y_1 + 0.16, -8.0f);
+
+    glScalef(0.5f, 1.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-0.8f, -0.7f, -8.0f);
+
+    glTranslatef(animateA_X_1 - 0.8f, animateA_Y_1 + 0.07, -8.0f);
+
+    glScalef(0.5f, 1.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-0.8f, -1.8f, -8.0f);
+
+    glTranslatef(animateA_X_1 - 0.8f, animateA_Y_1 - 1.13, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw - middle
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(-0.4f, -0.4f, -8.0f);
+    glTranslatef(animateA_X_1 - 0.4f, animateA_Y_1 + 0.27f, -8.0f);
+
+    glScalef(2.0f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw - top
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(-0.4f, 0.5f, -8.0f);
+    glTranslatef(animateA_X_1 - 0.4f, animateA_Y_1 + 1.17f, -8.0f);
+
+    glScalef(1.5f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+}
+
+void drawGrayR()
+{
+    // Draw R
+    // R: Right Top corner to center. = both X and Y
+    // Draw | left
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(0.5f, -0.5f, -8.0f);
+
+    glTranslatef(animateR_X, animateR_Y, -8.0f);
+
+    glScalef(0.5f, 1.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(0.5f, -0.7f, -8.0f);
+
+    glTranslatef(animateR_X, animateR_Y - 0.2f, -8.0f);
+
+    glScalef(0.5f, 1.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(0.5f, -1.8f, -8.0f);
+
+    glTranslatef(animateR_X, animateR_Y - 1.3f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw - middle
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(1.0f, -0.49f, -8.0f);
+
+    glTranslatef(animateR_X + 0.38f, animateR_Y + 0.04f, -8.0f);
+
+    glScalef(2.0f, 0.60f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw - top
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(0.74f, 0.5f, -8.0f);
+
+    glTranslatef(animateR_X + 0.34f, animateR_Y + 1.00f, -8.0f);
+
+    glScalef(1.2f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 1 right
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(1.18f, -0.66f, -8.0f);
+
+    glTranslatef(animateR_X + 0.68f, animateR_Y - 0.16f, -8.0f);
+
+    glScalef(0.5f, 1.69f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // R \
+	// Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(0.8f, -1.72f, -8.0f);
+
+    glTranslatef(animateR_X + 0.29f, animateR_Y - 1.16f, -8.0f);
+
+    glScalef(0.5f, 1.8f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.0f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.4f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(0.5f, 0.37f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(0.9f, 0.37f, 0.0f); // right bottom
+
+    glEnd();
+}
+
+void drawGrayA2()
+{
+    // Draw A2
+    // A: Right Bottom corner to center = both X and Y
+    // Draw | left
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(1.7f, -0.67f, -8.0f);
+
+    glTranslatef(animateA_X_2, animateA_Y_2 + 0.03f, -8.0f);
+
+    glScalef(0.5f, 1.7f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(1.7f, -0.7f, -8.0f);
+
+    glTranslatef(animateA_X_2, animateA_Y_2, -8.0f);
+
+    glScalef(0.5f, 0.9f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(1.7f, -1.8f, -8.0f);
+
+    glTranslatef(animateA_X_2, animateA_Y_2 - 1.1f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | right
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(2.5f, -0.5f, -8.0f);
+
+    glTranslatef(animateA_X_2 + 0.8f, animateA_Y_2 + 0.2f, -8.0f);
+
+    glScalef(0.5f, 1.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(2.5f, -0.7f, -8.0f);
+
+    glTranslatef(animateA_X_2 + 0.8f, animateA_Y_2, -8.0f);
+
+    glScalef(0.5f, 1.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(2.5f, -1.8f, -8.0f);
+
+    glTranslatef(animateA_X_2 + 0.8f, animateA_Y_2 - 1.1f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw - middle
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(2.0f, -0.4f, -8.0f);
+
+    glTranslatef(animateA_X_2 + 0.5f, animateA_Y_2 + 0.3f, -8.0f);
+
+    glScalef(2.0f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw - top
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(2.1f, 0.5f, -8.0f);
+
+    glTranslatef(animateA_X_2 + 0.4f, animateA_Y_2 + 1.2f, -8.0f);
+
+    glScalef(1.5f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+}
+
+void drawGrayT()
+{
+    // Draw T
+    // T: Right to Left movement to center =  only X
+    // Draw | right
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(3.5f, -0.5f, -8.0f);
+
+    glTranslatef(animateT, -0.5f, -8.0f);
+
+    glScalef(0.5f, 1.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(3.5f, -0.7f, -8.0f);
+
+    glTranslatef(animateT, -0.7f, -8.0f);
+
+    glScalef(0.5f, 1.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(3.5f, -1.8f, -8.0f);
+
+    glTranslatef(animateT, -1.8f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // Draw - top
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(3.5f, 0.5f, -8.0f);
+
+    glTranslatef(animateT, 0.5f, -8.0f);
+
+    glScalef(2.5f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.8f, 0.0f); // right top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+
+    glColor3f(0.5f, 0.5f, 0.5f);   // light gray
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+
+    glColor3f(0.5f, 0.5f, 0.5f);  // light gray
+    glVertex3f(0.2f, 0.4f, 0.0f); // right bottom
+
+    glEnd();
+}
+
+void drawColoredB()
+{
+    // Draw B
+    // B: Left to Right movement to center. = only x axis
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-3.5f, -0.5f, -8.0f);
+
+    glTranslatef(animateB, -0.38f, -8.0f);
+
+    glScalef(0.5f, 1.35f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendB); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendB); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-3.5f, -0.5f, -8.0f);
+
+    glTranslatef(animateB, -0.16f, -8.0f);
+
+    glScalef(0.5f, 0.4f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-3.5f, -1.4f, -8.0f);
+
+    glTranslatef(animateB, -1.4f, -8.0f);
+    glScalef(0.5f, 1.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendB); // Green
+    glVertex3f(-0.2f, 0.4f, 0.0f);          // left bottom
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendB); // Green
+    glVertex3f(0.2f, 0.4f, 0.0f);           // right bottom
+
+    glEnd();
+
+    // Draw | 1 right
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-2.7f, -0.67f, -8.0f);
+
+    glTranslatef(animateB + 0.8f, -0.67f, -8.0f);
+
+    glScalef(0.5f, 1.7f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendB); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendB); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw | 2 right
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(-2.7f, -1.37f, -8.0f);
+
+    glTranslatef(animateB + 0.8f, -1.37f, -8.0f);
+
+    glScalef(0.5f, 1.45f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendB); // Green
+    glVertex3f(-0.2f, 0.4f, 0.0f);          // left bottom
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendB); // Green
+    glVertex3f(0.2f, 0.4f, 0.0f);           // right bottom
+
+    glEnd();
+
+    // Draw - top
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(-3.2f, 0.5f, -8.0f);
+    glTranslatef(animateB + 0.3f, 0.5f, -8.0f);
+
+    glScalef(2.0f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendB); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendB); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendB); // Orange
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendB); // Orange
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw - middle
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(-3.2f, -0.4f, -8.0f);
+    glTranslatef(animateB + 0.3f, -0.4f, -8.0f);
+
+    glScalef(2.0f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendB); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw - bottom
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(-3.2f, -1.2f, -8.0f);
+    glTranslatef(animateB + 0.3f, -1.2f, -8.0f);
+
+    glScalef(2.0f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendB); // Green
+    glVertex3f(0.2f, 0.8f, 0.0f);           // right top
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendB); // Green
+    glVertex3f(-0.2f, 0.8f, 0.0f);          // left top
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendB); // Green
+    glVertex3f(-0.2f, 0.4f, 0.0f);          // left bottom
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendB); // Green
+    glVertex3f(0.2f, 0.4f, 0.0f);           // right bottom
+
+    glEnd();
+}
+
+void drawColoredH()
+{
+    // Draw H
+    // H: Left Top corner to center = both X and Y
+    // Draw | left
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(-2.2f, -0.7f, -8.0f);
+
+    // glTranslatef(animateH_X, animateH_Y, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendH); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendH); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(-2.2f, -0.5f, -8.0f);
+
+    // glTranslatef(animateH_X, animateH_Y, -8.0f);
+
+    glScalef(0.5f, 0.75f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(-2.2f, -1.8f, -8.0f);
+
+    // glTranslatef(animateH_X, animateH_Y - 1.1f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendH); // Green
+    glVertex3f(-0.2f, 0.4f, 0.0f);          // left bottom
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendH); // Green
+    glVertex3f(0.2f, 0.4f, 0.0f);           // right bottom
+
+    glEnd();
+
+    // Draw | right
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(-1.4f, -0.7f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendH); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendH); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(-1.4f, -0.5f, -8.0f);
+
+    glScalef(0.5f, 0.75f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(-1.4f, -1.8f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendH); // Green
+    glVertex3f(-0.2f, 0.4f, 0.0f);          // left bottom
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendH); // Green
+    glVertex3f(0.2f, 0.4f, 0.0f);           // right bottom
+
+    glEnd();
+
+    // Draw - middle
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    glTranslatef(-1.8f, -0.4f, -8.0f);
+
+    glScalef(1.5f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendH); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+}
+
+void drawColoredA1()
+{
+    // Draw A1
+    // A: Left Bottom corner to center. = both X and Y
+    // Draw | left
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(0.0f, -0.67f, -8.0f);
+
+    glScalef(0.5f, 1.7f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA1); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA1); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);        // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);         // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(0.0f, -0.41f, -8.0f);
+
+    glScalef(0.5f, 0.52f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);        // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);         // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(0.0f, -1.8f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendA1); // Green
+    glVertex3f(-0.2f, 0.4f, 0.0f);           // left bottom
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendA1); // Green
+    glVertex3f(0.2f, 0.4f, 0.0f);            // right bottom
+
+    glEnd();
+
+    // Draw | right
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(-0.8f, -0.67f, -8.0f);
+
+    glScalef(0.5f, 1.7f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA1); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA1); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);        // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);         // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(-0.8f, -0.41f, -8.0f);
+
+    glScalef(0.5f, 0.52f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);        // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);         // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(-0.8f, -1.8f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendA1); // Green
+    glVertex3f(-0.2f, 0.4f, 0.0f);           // left bottom
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendA1); // Green
+    glVertex3f(0.2f, 0.4f, 0.0f);            // right bottom
+
+    glEnd();
+
+    // Draw - middle
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    glTranslatef(-0.4f, -0.4f, -8.0f);
+
+    glScalef(1.5f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);        // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA1); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);         // right bottom
+
+    glEnd();
+
+    // Draw - top
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    glTranslatef(-0.4f, 0.5f, -8.0f);
+
+    glScalef(1.5f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA1); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA1); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA1); // Orange
+    glVertex3f(-0.2f, 0.4f, 0.0f);        // left bottom
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA1); // Orange
+    glVertex3f(0.2f, 0.4f, 0.0f);         // right bottom
+
+    glEnd();
+}
+
+void drawColoredR()
+{
+    // Draw R
+    // R: Right Top corner to center. = both X and Y
+    // Draw | left
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(0.5f, -0.5f, -8.0f);
+
+    // glTranslatef(animateR_X, animateR_Y, -8.0f);
+
+    glScalef(0.5f, 1.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendR); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendR); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(0.5f, -0.5f, -8.0f);
+
+    // glTranslatef(animateR_X, animateR_Y - 0.2f, -8.0f);
+
+    glScalef(0.5f, 0.75f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(0.5f, -1.8f, -8.0f);
+
+    // glTranslatef(animateR_X, animateR_Y - 1.3f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendR); // Green
+    glVertex3f(-0.2f, 0.4f, 0.0f);          // left bottom
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendR); // Green
+    glVertex3f(0.2f, 0.4f, 0.0f);           // right bottom
+
+    glEnd();
+
+    // Draw - middle
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(1.0f, -0.49f, -8.0f);
+
+    glTranslatef(animateR_X + 0.44f, animateR_Y + 0.04f, -8.0f);
+
+    glScalef(1.7f, 0.60f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw - top
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // glTranslatef(0.74f, 0.5f, -8.0f);
+
+    glTranslatef(animateR_X + 0.34f, animateR_Y + 1.00f, -8.0f);
+
+    glScalef(1.2f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendR); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendR); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendR); // Orange
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendR); // Orange
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw | 1 right
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(1.18f, -0.66f, -8.0f);
+
+    glTranslatef(animateR_X + 0.68f, animateR_Y - 0.16f, -8.0f);
+
+    glScalef(0.5f, 1.69f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendR); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendR); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // R \
+	// Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    // glTranslatef(0.8f, -1.72f, -8.0f);
+
+    glTranslatef(animateR_X + 0.29f, animateR_Y - 1.16f, -8.0f);
+
+    glScalef(0.5f, 1.8f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(-0.0f, 0.8f, 0.0f);       // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendR); // White
+    glVertex3f(-0.4f, 0.8f, 0.0f);       // left top
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendR); // Green
+    glVertex3f(0.5f, 0.37f, 0.0f);          // left bottom
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendR); // Green
+    glVertex3f(0.9f, 0.37f, 0.0f);          // right bottom
+
+    glEnd();
+}
+
+void drawColoredA2()
+{
+    // Draw A2
+    // A: Right Bottom corner to center = both X and Y
+    // Draw | left
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(1.7f, -0.67f, -8.0f);
+
+    glScalef(0.5f, 1.7f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA2); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA2); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);        // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);         // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(1.7f, -0.41f, -8.0f);
+
+    glScalef(0.5f, 0.52f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);        // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);         // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(1.7f, -1.8f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendA2); // Green
+    glVertex3f(-0.2f, 0.4f, 0.0f);           // left bottom
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendA2); // Green
+    glVertex3f(0.2f, 0.4f, 0.0f);            // right bottom
+
+    glEnd();
+
+    // Draw | right
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(2.5f, -0.5f, -8.0f);
+
+    glScalef(0.5f, 1.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA2); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA2); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);        // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);         // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(2.5f, -0.5f, -8.0f);
+
+    glScalef(0.5f, 0.75f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);        // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);         // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(2.5f, -1.8f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendA2); // Green
+    glVertex3f(-0.2f, 0.4f, 0.0f);           // left bottom
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendA2); // Green
+    glVertex3f(0.2f, 0.4f, 0.0f);            // right bottom
+
+    glEnd();
+
+    // Draw - middle
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    glTranslatef(2.1f, -0.4f, -8.0f);
+
+    glScalef(1.5f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);        // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendA2); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);         // right bottom
+
+    glEnd();
+
+    // Draw - top
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    glTranslatef(2.1f, 0.5f, -8.0f);
+
+    glScalef(1.5f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA2); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);         // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA2); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);        // left top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA2); // Orange
+    glVertex3f(-0.2f, 0.4f, 0.0f);        // left bottom
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendA2); // Orange
+    glVertex3f(0.2f, 0.4f, 0.0f);         // right bottom
+
+    glEnd();
+}
+
+void drawColoredT()
+{
+    // Draw T
+    // T: Right to Left movement to center =  only X
+    // Draw | right
+    // Draw | 1 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(3.5f, -0.5f, -8.0f);
+
+    glScalef(0.5f, 1.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendT); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendT); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendT); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendT); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw | 2 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(3.5f, -0.5f, -8.0f);
+
+    glScalef(0.5f, 0.75f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendT); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendT); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendT); // White
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendT); // White
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+
+    // Draw | 3 left
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    // Translate Triangle backwards by z
+    glTranslatef(3.5f, -1.8f, -8.0f);
+
+    glScalef(0.5f, 2.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendT); // White
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 1.0f, 1.0f, blendT); // White
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendT); // Green
+    glVertex3f(-0.2f, 0.4f, 0.0f);          // left bottom
+
+    glColor4f(0.07f, 0.53f, 0.03f, blendT); // Green
+    glVertex3f(0.2f, 0.4f, 0.0f);           // right bottom
+
+    glEnd();
+
+    // Draw - top
+    // Set it to identity matrix
+    glLoadIdentity();
+
+    glTranslatef(3.5f, 0.5f, -8.0f);
+
+    glScalef(2.5f, 0.5f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendT); // Orange
+    glVertex3f(0.2f, 0.8f, 0.0f);        // right top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendT); // Orange
+    glVertex3f(-0.2f, 0.8f, 0.0f);       // left top
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendT); // Orange
+    glVertex3f(-0.2f, 0.4f, 0.0f);       // left bottom
+
+    glColor4f(1.0f, 0.6f, 0.2f, blendT); // Orange
+    glVertex3f(0.2f, 0.4f, 0.0f);        // right bottom
+
+    glEnd();
+}
+
+void drawBezierCurve(GLfloat P0[2], GLfloat P1[2], GLfloat P2[2], GLfloat P3[2], int segments)
+{
+    glColor3f(1.0f, 1.0f, 0.0f); // Yellow color for the curve
+    glLineWidth(2.0f);
+    glBegin(GL_LINE_STRIP);
+
+    for (int i = 0; i <= segments; ++i)
+    {
+        float t = (float)i / segments;
+        float u = 1.0f - t;
+        float tt = t * t;
+        float uu = u * u;
+        float uuu = uu * u;
+        float ttt = tt * t;
+
+        float x = uuu * P0[0] + 3 * uu * t * P1[0] + 3 * u * tt * P2[0] + ttt * P3[0];
+        float y = uuu * P0[1] + 3 * uu * t * P1[1] + 3 * u * tt * P2[1] + ttt * P3[1];
+
+        glVertex3f(x, y, -8.0f);
+    }
+
+    glEnd();
+}
+
+// orange
+void drawFighterPlane2()
+{
+
+    float t = animatePlane2 / 25.0f;
+    if (t < 0.0f)
+        t = 0.0f;
+    if (t > 1.0f)
+        t = 1.0f;
+
+    float u = t;
+    float plane_x = pow(1 - u, 3) * plane2_P0[0] +
+                    3 * pow(1 - u, 2) * u * plane2_P1[0] +
+                    3 * (1 - u) * pow(u, 2) * plane2_P2[0] +
+                    pow(u, 3) * plane2_P3[0];
+
+    float plane_y = pow(1 - u, 3) * plane2_P0[1] +
+                    3 * pow(1 - u, 2) * u * plane2_P1[1] +
+                    3 * (1 - u) * pow(u, 2) * plane2_P2[1] +
+                    pow(u, 3) * plane2_P3[1];
+
+    // Tangent for rotation
+    float dx = -3 * pow(1 - u, 2) * plane2_P0[0] +
+               3 * (pow(1 - u, 2) - 2 * u * (1 - u)) * plane2_P1[0] +
+               3 * ((2 * u * (1 - u)) - pow(u, 2)) * plane2_P2[0] +
+               3 * pow(u, 2) * plane2_P3[0];
+
+    float dy = -3 * pow(1 - u, 2) * plane2_P0[1] +
+               3 * (pow(1 - u, 2) - 2 * u * (1 - u)) * plane2_P1[1] +
+               3 * ((2 * u * (1 - u)) - pow(u, 2)) * plane2_P2[1] +
+               3 * pow(u, 2) * plane2_P3[1];
+
+    float angle_rad = atan2(dy, dx);
+    float angle_deg = angle_rad * (180.0f / M_PI);
+
+    // glColor3f(1.0f, 0.6f, 0.2f);	// Orange
+
+    // Body
+    glLoadIdentity();
+
+    // glTranslatef(0.0f, -0.4f, -8.0f);
+    // glTranslatef(animatePlane2, 0.6f, -8.0f);
+
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    // glScalef(7.0f, 1.5f, 1.0f);
+    glScalef(1.5f, 0.5f, 1.0f);
+
+    glColor3f(0.2f, 0.2f, 0.2f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.2f, 0.8f, 0.0f);  // right top
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+    glVertex3f(0.2f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // top missile 1
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.0f, -0.2f, -8.0f);
+    // glTranslatef(animatePlane2, 0.8f, -8.0f);
+
+    glTranslatef(0.0f, 0.2f, 0.0f); // 3. Local Y-offset (now rotated)
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f); // 4. Scale
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // cone 1
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.24f, 0.16f, -8.0f);
+    // glTranslatef(animatePlane2 + 0.24f, 1.16f, -8.0f);
+    glTranslatef(0.24f, 0.56f, 0.0f);
+
+    // glScalef(0.5f, 0.1f, 1.0f);
+    glScalef(0.12f, 0.05f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // top missile 2
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.03f, -0.15f, -5.0f);
+    // glTranslatef(animatePlane2 + 0.01f, -0.86f, -8.0f);
+    // glTranslatef(animatePlane2 + 0.01f, 0.14f, -8.0f);
+    glTranslatef(0.05f, -0.35f, 0.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // cone 2
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.29f, 0.06f, -8.0f);
+    // glTranslatef(animatePlane2 + 0.29f, 1.06f, -8.0f);
+    glTranslatef(0.29f, 0.46, 0.0f);
+
+    // glScalef(0.5f, 0.1f, 1.0f);
+    glScalef(0.12f, 0.05f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // bottom missile 1
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.05f, -0.3f, -8.0f);
+    // glTranslatef(animatePlane2 + 0.05f, 0.7f, -8.0f);
+    glTranslatef(0.05, 0.1f, 0.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(-0.1f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // cone 1
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.29f, -0.39f, -8.0f);
+    // glTranslatef(animatePlane2 + 0.29f, 0.61f, -8.0f);
+    glTranslatef(0.29f, 0.01f, 0.0f);
+
+    // glScalef(0.5f, 0.1f, 1.0f);
+    glScalef(0.12f, 0.05f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // bottom missile 2
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.05f, -0.75f, -8.0f);
+    // glTranslatef(animatePlane2 + 0.05f, 0.25f, -8.0f);
+    glTranslatef(0.1f, -0.45f, 0.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.2f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(-0.1f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // cone 2
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.25f, -0.5f, -8.0f);
+    // glTranslatef(animatePlane2 + 0.25f, 0.5f, -8.0f);
+    glTranslatef(0.25f, -0.09f, 0.0f);
+
+    // glScalef(0.5f, 0.1f, 1.0f);
+    glScalef(0.12f, 0.05f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // Big Wings
+    // left
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.0f, -0.12f, -8.0f);
+    // glTranslatef(animatePlane2, 0.88f, -8.0f);
+    glTranslatef(0.0f, 0.28f, 0.0f);
+
+    // glScalef(2.0f, 1.0f, 1.0f);
+    glScalef(0.4f, 0.3f, 1.0f);
+
+    // glRotatef(60.0f, 0.0f, 0.0f, 0.0f);
+
+    glColor3f(0.3f, 0.3f, 0.3f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.2f, 1.5f, 0.0f);  // right top
+    glVertex3f(0.0f, 1.5f, 0.0f);  // left top
+    glVertex3f(-0.1f, 0.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    glScalef(1.0f, 1.0f, 1.0f);
+
+    drawIAFInsignia(0.2f, 0.7f, 0.0f, 0.2f);
+
+    // Big Wings
+    // Right
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.0f, -0.65f, -8.0f);
+    // glTranslatef(animatePlane2, 0.35f, -8.0f);
+    glTranslatef(0.0f, -0.25f, 0.0f);
+
+    // glScalef(2.0f, 1.0f, 1.0f);
+    glScalef(0.4f, 0.3f, 1.0f);
+
+    glColor3f(0.3f, 0.3f, 0.3f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 0.4f, 0.0f);  // left bottom
+    glVertex3f(0.2f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(1.0f, 1.0f, 1.0f);
+
+    drawIAFInsignia(0.2f, 1.2f, 0.0f, 0.2f);
+
+    // Top
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.3f, -0.4f, -8.0f);
+    // glTranslatef(animatePlane2 + 0.3f, 0.6f, -8.0f);
+    glTranslatef(0.3f, 0.0f, 0.0f);
+
+    // glScalef(5.0f, 0.6f, 1.0f);
+    glScalef(1.5f, 0.2f, 1.0f);
+
+    glColor3f(0.2f, 0.2f, 0.2f); // Dark gray
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // Bottom
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(-0.3f, 0.05f, -8.0f);
+    // glTranslatef(animatePlane2 - 0.3f, 1.05f, -8.0f);
+    glTranslatef(-0.3f, 0.45f, 0.0f);
+
+    // glScalef(2.0f, 0.2f, 1.0f);
+    glScalef(0.7f, 0.1f, 1.0f);
+
+    glRotatef(180.0f, 0.0f, 0.0f, 1.0f);
+
+    glColor3f(1.0f, 0.6f, 0.2f); // Orange
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // Missiles
+    // top wing
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.05f, -0.93f, -8.0f);
+    // glTranslatef(animatePlane2 + 0.006f, 0.9f, -8.0f);
+    glTranslatef(0.006f, 0.3f, 0.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // bottom wing
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.02f, -0.95f, -8.0f);
+    // glTranslatef(animatePlane2 + 0.02f, 0.05f, -8.0f);
+    glTranslatef(0.02f, -0.55f, 0.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(-0.1f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // Draw Cockpit
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.2f, -0.35f, -8.0f);
+    // glTranslatef(animatePlane2 + 0.2f, 0.65f, -8.0f);
+    glTranslatef(0.2f, 0.05f, 0.0f);
+
+    // glScalef(1.0f, 0.5f, 1.0f);
+    glScalef(0.2f, 0.2f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f); // right top
+    glVertex3f(0.4f, 1.5f, 0.0f); // left top
+    glVertex3f(0.4f, 1.0f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.0f, 0.0f); // right bottom
+
+    glEnd();
+
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(0.36f, -0.25f, -8.0f);
+    // glTranslatef(animatePlane2 + 0.36f, 0.75f, -8.0f);
+    glTranslatef(0.36f, 0.15f, 0.0f);
+
+    // glScalef(1.0f, 0.25f, 1.0f);
+    glScalef(0.3f, 0.1f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // Back wings
+    // left
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(-0.3f, -0.05f, -8.0f);
+    // glTranslatef(animatePlane2 - 0.3f, 0.95f, -8.0f);
+    glTranslatef(-0.3f, 0.35f, 0.0f);
+
+    // glScalef(0.7f, 0.4f, 1.0f);
+    glScalef(0.2f, 0.1f, 1.0f);
+
+    // glRotatef(60.0f, 0.0f, 0.0f, 0.0f);
+
+    glColor3f(0.3f, 0.3f, 0.3f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.1f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.2f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 0.4f, 0.0f);  // left bottom
+    glVertex3f(0.4f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // right
+    glLoadIdentity();
+
+    glTranslatef(plane_x, plane_y, -8.0f);  // 1. Move to plane center
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // 2. Apply plane rotation
+
+    // glTranslatef(-0.28f, -0.35f, -8.0f);
+    // glTranslatef(animatePlane2 - 0.28f, 0.65f, -8.0f);
+    glTranslatef(-0.28f, 0.05f, 0.0f);
+
+    // glScalef(0.7f, 0.4f, 1.0f);
+    glScalef(0.2f, 0.1f, 1.0f);
+
+    // glRotatef(60.0f, 0.0f, 0.0f, 0.0f);
+
+    glColor3f(0.3f, 0.3f, 0.3f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.3f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(-0.3f, 0.4f, 0.0f); // left bottom
+    glVertex3f(0.0f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+}
+
+// white
+void drawFighterPlane1()
+{
+
+    // Body
+    glLoadIdentity();
+
+    // glTranslatef(0.0f, -0.4f, -8.0f);
+    glTranslatef(animatePlane1, -0.4f, -8.0f);
+
+    // glScalef(7.0f, 1.5f, 1.0f);
+    glScalef(1.5f, 0.5f, 1.0f);
+
+    glColor3f(0.2f, 0.2f, 0.2f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.2f, 0.8f, 0.0f);  // right top
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+    glVertex3f(0.2f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // top missile 1
+    glLoadIdentity();
+
+    // glTranslatef(0.0f, -0.2f, -8.0f);
+    glTranslatef(animatePlane1, -0.2f, -8.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    glLoadIdentity();
+
+    // cone
+    // glTranslatef(0.24f, 0.16f, -8.0f);
+    glTranslatef(animatePlane1 + 0.24f, 0.16f, -8.0f);
+
+    // glScalef(0.5f, 0.1f, 1.0f);
+    glScalef(0.12f, 0.05f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // top missile 2
+    glLoadIdentity();
+
+    // glTranslatef(0.03f, -0.15f, -5.0f);
+    glTranslatef(animatePlane1 + 0.01f, -0.86f, -8.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // cone
+    glLoadIdentity();
+
+    // glTranslatef(0.29f, 0.06f, -8.0f);
+    glTranslatef(animatePlane1 + 0.29f, 0.06f, -8.0f);
+
+    // glScalef(0.5f, 0.1f, 1.0f);
+    glScalef(0.12f, 0.05f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // bottom missile 1
+    glLoadIdentity();
+
+    // glTranslatef(0.05f, -0.3f, -8.0f);
+    glTranslatef(animatePlane1 + 0.05f, -0.3f, -8.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(-0.1f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // cone
+    glLoadIdentity();
+
+    // glTranslatef(0.29f, -0.39f, -8.0f);
+    glTranslatef(animatePlane1 + 0.29f, -0.39f, -8.0f);
+
+    // glScalef(0.5f, 0.1f, 1.0f);
+    glScalef(0.12f, 0.05f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // bottom missile 2
+    glLoadIdentity();
+
+    // glTranslatef(0.05f, -0.75f, -8.0f);
+    glTranslatef(animatePlane1 + 0.05f, -0.75f, -8.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(-0.1f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // cone
+    glLoadIdentity();
+
+    // glTranslatef(0.25f, -0.5f, -8.0f);
+    glTranslatef(animatePlane1 + 0.25f, -0.5f, -8.0f);
+
+    // glScalef(0.5f, 0.1f, 1.0f);
+    glScalef(0.12f, 0.05f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // Big Wings
+    // left
+    glLoadIdentity();
+
+    // glTranslatef(0.0f, -0.12f, -8.0f);
+    glTranslatef(animatePlane1, -0.12f, -8.0f);
+
+    // glScalef(2.0f, 1.0f, 1.0f);
+    glScalef(0.4f, 0.3f, 1.0f);
+
+    // glRotatef(60.0f, 0.0f, 0.0f, 0.0f);
+
+    glColor3f(0.3f, 0.3f, 0.3f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.2f, 1.5f, 0.0f);  // right top
+    glVertex3f(0.0f, 1.5f, 0.0f);  // left top
+    glVertex3f(-0.1f, 0.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    glScalef(1.0f, 1.0f, 1.0f);
+
+    drawIAFInsignia(0.2f, 0.7f, 0.0f, 0.2f);
+
+    // Big Wings
+    // Right
+    glLoadIdentity();
+
+    // glTranslatef(0.0f, -0.65f, -8.0f);
+    glTranslatef(animatePlane1, -0.65f, -8.0f);
+
+    // glScalef(2.0f, 1.0f, 1.0f);
+    glScalef(0.4f, 0.3f, 1.0f);
+
+    glColor3f(0.3f, 0.3f, 0.3f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 0.4f, 0.0f);  // left bottom
+    glVertex3f(0.2f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(1.0f, 1.0f, 1.0f);
+
+    drawIAFInsignia(0.2f, 1.2f, 0.0f, 0.2f);
+
+    // Top
+    glLoadIdentity();
+
+    // glTranslatef(0.3f, -0.4f, -8.0f);
+    glTranslatef(animatePlane1 + 0.3f, -0.4f, -8.0f);
+
+    // glScalef(5.0f, 0.6f, 1.0f);
+    glScalef(1.5f, 0.2f, 1.0f);
+
+    glColor3f(0.2f, 0.2f, 0.2f); // Dark gray
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // Bottom
+    glLoadIdentity();
+
+    // glTranslatef(-0.3f, 0.05f, -8.0f);
+    glTranslatef(animatePlane1 - 0.3f, 0.05f, -8.0f);
+
+    // glScalef(2.0f, 0.2f, 1.0f);
+    glScalef(0.7f, 0.1f, 1.0f);
+
+    glRotatef(180.0f, 0.0f, 0.0f, 1.0f);
+
+    glColor3f(1.0f, 1.0f, 1.0f); // Darker orange
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // Missiles
+    // top wing
+    glLoadIdentity();
+
+    // glTranslatef(0.05f, -0.93f, -8.0f);
+    glTranslatef(animatePlane1 + 0.006f, -0.1f, -8.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // bottom wing
+    glLoadIdentity();
+
+    // glTranslatef(0.02f, -0.95f, -8.0f);
+    glTranslatef(animatePlane1 + 0.02f, -0.95f, -8.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(-0.1f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // Draw Cockpit
+    glLoadIdentity();
+
+    // glTranslatef(0.2f, -0.35f, -8.0f);
+    glTranslatef(animatePlane1 + 0.2f, -0.35f, -8.0f);
+
+    // glScalef(1.0f, 0.5f, 1.0f);
+    glScalef(0.2f, 0.2f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f); // right top
+    glVertex3f(0.4f, 1.5f, 0.0f); // left top
+    glVertex3f(0.4f, 1.0f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.0f, 0.0f); // right bottom
+
+    glEnd();
+
+    glLoadIdentity();
+
+    // glTranslatef(0.36f, -0.25f, -8.0f);
+    glTranslatef(animatePlane1 + 0.36f, -0.25f, -8.0f);
+
+    // glScalef(1.0f, 0.25f, 1.0f);
+    glScalef(0.3f, 0.1f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // Back wings
+    // left
+    glLoadIdentity();
+
+    // glTranslatef(-0.3f, -0.05f, -8.0f);
+    glTranslatef(animatePlane1 - 0.3f, -0.05f, -8.0f);
+
+    // glScalef(0.7f, 0.4f, 1.0f);
+    glScalef(0.2f, 0.1f, 1.0f);
+
+    // glRotatef(60.0f, 0.0f, 0.0f, 0.0f);
+
+    glColor3f(0.3f, 0.3f, 0.3f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.1f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.2f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 0.4f, 0.0f);  // left bottom
+    glVertex3f(0.4f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // right
+    glLoadIdentity();
+
+    // glTranslatef(-0.28f, -0.35f, -8.0f);
+    glTranslatef(animatePlane1 - 0.28f, -0.35f, -8.0f);
+
+    // glScalef(0.7f, 0.4f, 1.0f);
+    glScalef(0.2f, 0.1f, 1.0f);
+
+    // glRotatef(60.0f, 0.0f, 0.0f, 0.0f);
+
+    glColor3f(0.3f, 0.3f, 0.3f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.3f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(-0.3f, 0.4f, 0.0f); // left bottom
+    glVertex3f(0.0f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+}
+
+// green
+void drawFighterPlane3()
+{
+
+    // Clamp t between 0 and 1
+    float t = animatePlane3 / 25.0f;
+    if (t < 0.0f)
+        t = 0.0f;
+    if (t > 1.0f)
+        t = 1.0f;
+
+    // Bézier position
+    float plane_x = pow(1 - t, 3) * plane3_P0[0] +
+                    3 * pow(1 - t, 2) * t * plane3_P1[0] +
+                    3 * (1 - t) * pow(t, 2) * plane3_P2[0] +
+                    pow(t, 3) * plane3_P3[0];
+
+    float plane_y = pow(1 - t, 3) * plane3_P0[1] +
+                    3 * pow(1 - t, 2) * t * plane3_P1[1] +
+                    3 * (1 - t) * pow(t, 2) * plane3_P2[1] +
+                    pow(t, 3) * plane3_P3[1];
+
+    // Bézier tangent (derivative) for orientation
+    float dx = -3 * pow(1 - t, 2) * plane3_P0[0] +
+               3 * (pow(1 - t, 2) - 2 * t * (1 - t)) * plane3_P1[0] +
+               3 * ((2 * t * (1 - t)) - pow(t, 2)) * plane3_P2[0] +
+               3 * pow(t, 2) * plane3_P3[0];
+
+    float dy = -3 * pow(1 - t, 2) * plane3_P0[1] +
+               3 * (pow(1 - t, 2) - 2 * t * (1 - t)) * plane3_P1[1] +
+               3 * ((2 * t * (1 - t)) - pow(t, 2)) * plane3_P2[1] +
+               3 * pow(t, 2) * plane3_P3[1];
+
+    float angle_rad = atan2(dy, dx);
+    float angle_deg = angle_rad * (180.0f / M_PI);
+
+    // Body
+    glLoadIdentity();
+
+    // glTranslatef(0.0f, -0.4f, -8.0f);
+    // glTranslatef(animatePlane3, -1.4f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    // glScalef(7.0f, 1.5f, 1.0f);
+    glScalef(1.5f, 0.5f, 1.0f);
+
+    glColor3f(0.2f, 0.2f, 0.2f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.2f, 0.8f, 0.0f);  // right top
+    glVertex3f(-0.2f, 0.8f, 0.0f); // left top
+    glVertex3f(-0.2f, 0.4f, 0.0f); // left bottom
+    glVertex3f(0.2f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // top missile 1
+    glLoadIdentity();
+
+    // glTranslatef(0.0f, -0.2f, -8.0f);
+    // glTranslatef(animatePlane3, -1.2f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.0f, 0.2f, 0.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    glLoadIdentity();
+
+    // cone
+    // glTranslatef(0.24f, 0.16f, -8.0f);
+    // glTranslatef(animatePlane3 + 0.24f, -0.84f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.24f, 0.56f, 0.0f);
+
+    // glScalef(0.5f, 0.1f, 1.0f);
+    glScalef(0.12f, 0.05f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // top missile 2
+    glLoadIdentity();
+
+    // glTranslatef(0.03f, -0.15f, -5.0f);
+    // glTranslatef(animatePlane3 + 0.01f, -1.86f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.01f, -0.46f, 0.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // cone
+    glLoadIdentity();
+
+    // glTranslatef(0.29f, 0.06f, -8.0f);
+    // glTranslatef(animatePlane3 + 0.29f, -0.94f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.29f, 0.46f, 0.0f);
+
+    // glScalef(0.5f, 0.1f, 1.0f);
+    glScalef(0.12f, 0.05f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // bottom missile 1
+    glLoadIdentity();
+
+    // glTranslatef(0.05f, -0.3f, -8.0f);
+    // glTranslatef(animatePlane3 + 0.05f, -1.3f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.05f, 0.1f, 0.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(-0.1f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // cone
+    glLoadIdentity();
+
+    // glTranslatef(0.29f, -0.39f, -8.0f);
+    // glTranslatef(animatePlane3 + 0.29f, -1.39f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.29f, 0.01f, 0.0f);
+
+    // glScalef(0.5f, 0.1f, 1.0f);
+    glScalef(0.12f, 0.05f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // bottom missile 2
+    glLoadIdentity();
+
+    // glTranslatef(0.05f, -0.75f, -8.0f);
+    // glTranslatef(animatePlane3 + 0.05f, -1.75f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.05f, -0.35f, 0.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(-0.1f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // cone
+    glLoadIdentity();
+
+    // glTranslatef(0.25f, -0.5f, -8.0f);
+    // glTranslatef(animatePlane3 + 0.25f, -1.5f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.25f, -0.1f, 0.0f);
+
+    // glScalef(0.5f, 0.1f, 1.0f);
+    glScalef(0.12f, 0.05f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // Big Wings
+    // left
+    glLoadIdentity();
+
+    // glTranslatef(0.0f, -0.12f, -8.0f);
+    // glTranslatef(animatePlane3, -1.12f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.0f, 0.28f, 0.0f);
+
+    // glScalef(2.0f, 1.0f, 1.0f);
+    glScalef(0.4f, 0.3f, 1.0f);
+
+    // glRotatef(60.0f, 0.0f, 0.0f, 0.0f);
+
+    glColor3f(0.3f, 0.3f, 0.3f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.2f, 1.5f, 0.0f);  // right top
+    glVertex3f(0.0f, 1.5f, 0.0f);  // left top
+    glVertex3f(-0.1f, 0.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    glScalef(1.0f, 1.0f, 1.0f);
+
+    drawIAFInsignia(0.2f, 0.7f, 0.0f, 0.2f);
+
+    // Big Wings
+    // Right
+    glLoadIdentity();
+
+    // glTranslatef(0.0f, -0.65f, -8.0f);
+    // glTranslatef(animatePlane3, -1.65f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.0f, -0.25f, 0.0f);
+
+    // glScalef(2.0f, 1.0f, 1.0f);
+    glScalef(0.4f, 0.3f, 1.0f);
+
+    glColor3f(0.3f, 0.3f, 0.3f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 0.4f, 0.0f);  // left bottom
+    glVertex3f(0.2f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(1.0f, 1.0f, 1.0f);
+
+    drawIAFInsignia(0.2f, 1.2f, 0.0f, 0.2f);
+
+    // Top
+    glLoadIdentity();
+
+    // glTranslatef(0.3f, -0.4f, -8.0f);
+    // glTranslatef(animatePlane3 + 0.3f, -1.4f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.3f, 0.0f, 0.0f);
+
+    // glScalef(5.0f, 0.6f, 1.0f);
+    glScalef(1.5f, 0.2f, 1.0f);
+
+    glColor3f(0.2f, 0.2f, 0.2f); // Dark gray
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // Bottom
+    glLoadIdentity();
+
+    // glTranslatef(-0.3f, 0.05f, -8.0f);
+    // glTranslatef(animatePlane3 - 0.3f, -0.95f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(-0.3f, 0.45f, 0.0f);
+
+    // glScalef(2.0f, 0.2f, 1.0f);
+    glScalef(0.7f, 0.1f, 1.0f);
+
+    glRotatef(180.0f, 0.0f, 0.0f, 1.0f);
+
+    glColor3f(0.07f, 0.53f, 0.03f); // Green
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // Missiles
+    // top wing
+    glLoadIdentity();
+
+    // glTranslatef(0.05f, -0.93f, -8.0f);
+    // glTranslatef(animatePlane3 + 0.006f, -1.1f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.006f, 0.3f, 0.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f); // right bottom
+
+    glEnd();
+
+    // bottom wing
+    glLoadIdentity();
+
+    // glTranslatef(0.02f, -0.95f, -8.0f);
+    // glTranslatef(animatePlane3 + 0.02f, -1.95f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.02f, -0.55f, 0.0f);
+
+    // glScalef(1.0f, 1.0f, 1.0f);
+    glScalef(0.3f, 0.3f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(-0.1f, 1.4f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // Draw Cockpit
+    glLoadIdentity();
+
+    // glTranslatef(0.2f, -0.35f, -8.0f);
+    // glTranslatef(animatePlane3 + 0.2f, -1.35f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.2f, 0.05f, 0.0f);
+
+    // glScalef(1.0f, 0.5f, 1.0f);
+    glScalef(0.2f, 0.2f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.8f, 1.5f, 0.0f); // right top
+    glVertex3f(0.4f, 1.5f, 0.0f); // left top
+    glVertex3f(0.4f, 1.0f, 0.0f); // left bottom
+    glVertex3f(0.8f, 1.0f, 0.0f); // right bottom
+
+    glEnd();
+
+    glLoadIdentity();
+
+    // glTranslatef(0.36f, -0.25f, -8.0f);
+    // glTranslatef(animatePlane3 + 0.36f, -1.25f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(0.36f, 0.15f, 0.0f);
+
+    // glScalef(1.0f, 0.25f, 1.0f);
+    glScalef(0.3f, 0.1f, 1.0f);
+
+    glColor3f(0.7f, 0.7f, 0.7f); // Silver (light gray)
+
+    glBegin(GL_TRIANGLES);
+
+    glVertex3f(0.2f, 1.5f, 0.0f); // right top
+    glVertex3f(0.0f, 2.0f, 0.0f); // left top
+    glVertex3f(0.0f, 1.0f, 0.0f); // left bottom (changed Y from 2.0f to 1.0f)
+
+    glEnd();
+
+    // Back wings
+    // left
+    glLoadIdentity();
+
+    // glTranslatef(-0.3f, -0.05f, -8.0f);
+    // glTranslatef(animatePlane3 - 0.3f, -1.05f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(-0.3f, 0.35f, 0.0f);
+
+    // glScalef(0.7f, 0.4f, 1.0f);
+    glScalef(0.2f, 0.1f, 1.0f);
+
+    // glRotatef(60.0f, 0.0f, 0.0f, 0.0f);
+
+    glColor3f(0.3f, 0.3f, 0.3f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.1f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.2f, 1.5f, 0.0f); // left top
+    glVertex3f(0.0f, 0.4f, 0.0f);  // left bottom
+    glVertex3f(0.4f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+
+    // right
+    glLoadIdentity();
+
+    // glTranslatef(-0.28f, -0.35f, -8.0f);
+    // glTranslatef(animatePlane3 - 0.28f, -1.35f, -8.0f);
+    glTranslatef(plane_x, plane_y, -8.0f);
+
+    glRotatef(angle_deg, 0.0f, 0.0f, 1.0f); // Z-axis rotation
+
+    glTranslatef(-0.28f, 0.05f, 0.0f);
+
+    // glScalef(0.7f, 0.4f, 1.0f);
+    glScalef(0.2f, 0.1f, 1.0f);
+
+    // glRotatef(60.0f, 0.0f, 0.0f, 0.0f);
+
+    glColor3f(0.3f, 0.3f, 0.3f); // Deeper dark grey
+
+    glBegin(GL_QUADS);
+
+    glVertex3f(0.3f, 1.5f, 0.0f);  // right top
+    glVertex3f(-0.1f, 1.5f, 0.0f); // left top
+    glVertex3f(-0.3f, 0.4f, 0.0f); // left bottom
+    glVertex3f(0.0f, 0.4f, 0.0f);  // right bottom
+
+    glEnd();
+}
+
+// Function to draw a filled circle
+void drawFilledCircle(float cx, float cy, float cz, float r, float R, float G, float B)
+{
+    int num_segments = 100;
+    glColor3f(R, G, B);
+    glBegin(GL_TRIANGLE_FAN);
+    glVertex3f(cx, cy, cz); // Center
+    for (int i = 0; i <= num_segments; i++)
+    {
+        float theta = 2.0f * 3.1415926f * ((float)i / (float)num_segments);
+        float x = r * cosf(theta);
+        float y = r * sinf(theta);
+        glVertex3f(cx + x, cy + y, cz);
+    }
+    glEnd();
+}
+
+// Function to draw the IAF Insignia
+void drawIAFInsignia(float cx, float cy, float cz, float radius)
+{
+    // Outer circle - Orange
+    drawFilledCircle(cx, cy, cz, radius, 1.0f, 0.6f, 0.0f); // Orange (approx. RGB 255,153,0)
+    // Middle circle - White
+    drawFilledCircle(cx, cy, cz, radius * 0.67f, 1.0f, 1.0f, 1.0f); // White
+    // Inner circle - Green
+    drawFilledCircle(cx, cy, cz, radius * 0.34f, 0.0f, 0.5f, 0.0f); // Dark Green
 }
 
 // ======================================================================================================
@@ -395,7 +4254,113 @@ void display(void)
 // ======================================================================================================
 void update(void)
 {
-	
+    if (animatePlane1 >= -3.0f && blendB <= 1.0f)
+    {
+        blendB += 0.001f;
+    }
+
+    if (animatePlane1 >= -2.5f && blendH <= 1.0f)
+    {
+        blendH += 0.001f;
+    }
+
+    if (animatePlane1 >= -1.5f && blendA1 <= 1.0f)
+    {
+        blendA1 += 0.001f;
+    }
+
+    if (animatePlane1 >= 1.0f && blendR <= 1.0f)
+    {
+        blendR += 0.001f;
+    }
+
+    if (animatePlane1 >= 1.5f && blendA2 <= 1.0f)
+    {
+        blendA2 += 0.001f;
+    }
+
+    if (animatePlane1 >= 3.0f && blendT <= 1.0f)
+    {
+        blendT += 0.001f;
+    }
+
+    animatePlane1 += 0.002f;
+    if (animatePlane1 >= 25.0f)
+    {
+        animatePlane1 = 25.0f;
+    }
+
+    animatePlane2 += 0.002f;
+    if (animatePlane2 >= 25.0f)
+    {
+        animatePlane2 = 25.0f;
+    }
+
+    animatePlane3 += 0.002f;
+    if (animatePlane3 >= 25.0f)
+    {
+        animatePlane3 = 25.0f;
+    }
+
+    animateB += 0.003f;
+    if (animateB >= -3.5f)
+    {
+        animateB = -3.5f;
+    }
+
+    animateH_X += 0.003f;
+    if (animateH_X >= -2.2f)
+    {
+        animateH_X = -2.2f;
+    }
+
+    animateH_Y -= 0.003f;
+    if (animateH_Y <= -0.7f)
+    {
+        animateH_Y = -0.7f;
+    }
+
+    animateA_X_1 += 0.003f;
+    if (animateA_X_1 >= 0.0f)
+    {
+        animateA_X_1 = 0.0f;
+    }
+
+    animateA_Y_1 += 0.003f;
+    if (animateA_Y_1 >= -0.67f)
+    {
+        animateA_Y_1 = -0.67f;
+    }
+
+    animateR_X -= 0.003f;
+    if (animateR_X <= 0.5f)
+    {
+        animateR_X = 0.5f;
+    }
+
+    animateR_Y -= 0.003f;
+    if (animateR_Y <= -0.5f)
+    {
+        animateR_Y = -0.5f;
+    }
+
+    animateA_X_2 -= 0.003f;
+    if (animateA_X_2 <= 1.7f)
+    {
+        animateA_X_2 = 1.7f;
+    }
+
+    animateA_Y_2 += 0.003f;
+    if (animateA_Y_2 >= -0.7f)
+    {
+        animateA_Y_2 = -0.7f;
+    }
+
+    animateT -= 0.003f;
+    if (animateT <= 3.5f)
+    {
+        animateT = 3.5f;
+    }
 }
 
 // ======================================================================================================
@@ -403,7 +4368,7 @@ void update(void)
 // ======================================================================================================
 void toggleFullscreen(void)
 {
-    
+
     // Get the Atom for the "_NET_WM_STATE" property, which controls window state changes.
     Atom windowManagerNormalStateAtom = XInternAtom(gpDisplay, "_NET_WM_STATE", False);
     // Get the Atom for the "_NET_WM_STATE_FULLSCREEN" state.
