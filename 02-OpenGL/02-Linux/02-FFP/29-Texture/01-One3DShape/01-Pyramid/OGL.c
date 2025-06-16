@@ -18,6 +18,9 @@
 #include <GL/glu.h> // OpenGL Utility Library (GLU) - provides helpful functions (e.g., for perspective), though not extensively used here.
 #include <GL/glx.h> // OpenGL X Extension - critical for integrating OpenGL rendering with X Window System.
 
+// SOIL
+#include <SOIL/SOIL.h>
+
 // ======================================================================================================
 // Macros
 // ======================================================================================================
@@ -89,6 +92,7 @@ int main(void)
         GLX_GREEN_SIZE, 8, // Request 8 bits for the Green color component.
         GLX_BLUE_SIZE, 8,  // Request 8 bits for the Blue color component.
         GLX_ALPHA_SIZE, 8, // Request 8 bits for the Alpha (transparency) component.
+        GLX_DEPTH_SIZE, 24,
         None               // This marks the end of the attribute list.
     };
 
@@ -301,7 +305,7 @@ int main(void)
 // ======================================================================================================
 int initialize(void)
 {
-    Bool LoadGLTexture(GLuint*, TCHAR[]);
+    Bool LoadGLTexture(GLuint *tex, const char*);
 
     // --- OpenGL Initialization ---
 
@@ -338,13 +342,13 @@ int initialize(void)
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
     // Load Textures
-	if(LoadGLTexture(&texture_stone, MAKEINTRESOURCE(IDBITMAP_STONE)) == False)
+	if(LoadGLTexture(&texture_stone, "Stone.bmp") == False)
 	{
 		fprintf(gpFile, "LoadGLTexture Failed for Stone \n");
         return (-6);
 	}
 	
-	if(LoadGLTexture(&texture_kundali, MAKEINTRESOURCE(IDBITMAP_KUNDALI)) == False)
+	if(LoadGLTexture(&texture_kundali, "Kundali.bmp") == False)
 	{
 		fprintf(gpFile, "LoadGLTexture Failed for Kundali \n");
         return (-7);
@@ -356,27 +360,26 @@ int initialize(void)
     return 0; // Initialization successful.
 }
 
-Bool LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
+Bool LoadGLTexture(GLuint *texture, const char *imageFilePath)
 {
 	// variable declarations
-	HBITMAP hBitmap = NULL;
-	BITMAP bmp;
 	Bool bResult = False;
-	
+	int width, height;
+    unsigned char *imageData = NULL;
+
 	// code
 	// Load the bitmap as image
-	// LR - load resource
-	// GetModuleHandle to get hInstance
-	// 0, 0 = width, height = default
-	// DIB = device independent bitmap
-	hBitmap = (HBITMAP)LoadImage(GetModuleHandle(NULL), imageResourceId, IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
+	imageData = SOIL_load_image(imageFilePath, &width, &height, NULL, SOIL_LOAD_RGB);
 	
-	if(hBitmap)
+    if(imageData == NULL)
+    {
+        fprintf(gpFile, "Failed to load Image File. \n");
+        return (False);
+    }
+
+	if(imageData)
 	{
 		bResult = True;
-		
-		// Get bitmap struct from loaded bitmap image
-		GetObject(hBitmap, sizeof(BITMAP), &bmp);
 		
 		// Generate opengl texture object
 		glGenTextures(1, texture);
@@ -396,15 +399,13 @@ Bool LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
 		
 		// Combination of two functions
 		// GLenum target, GLint components, GLint width, GLint height, GLenum format, GLenum type, const void *data
-		gluBuild2DMipmaps(GL_TEXTURE_2D, 3, bmp.bmWidth, bmp.bmHeight, GL_BGR_EXT, GL_UNSIGNED_BYTE, bmp.bmBits);
+		gluBuild2DMipmaps(GL_TEXTURE_2D, 3, width, height, GL_RGB, GL_UNSIGNED_BYTE, imageData);
 		
+        // free image
+        SOIL_free_image_data(imageData);
+
 		// Unbind
 		glBindTexture(GL_TEXTURE_2D, 0);
-		
-		// Delete Object
-		DeleteObject(hBitmap);
-		
-		hBitmap = NULL;
 		
 	}
 

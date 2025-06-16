@@ -77,14 +77,14 @@ int main(void)
 
     // Attributes array for GLX to choose a suitable OpenGL visual (framebuffer configuration).
     int framebufferAttributes[] = {
-        GLX_DOUBLEBUFFER,  // Request double buffering for smooth animations (drawing to back buffer, then swapping).
-        GLX_RGBA,          // Request RGBA color mode (Red, Green, Blue, Alpha components).
-        GLX_RED_SIZE, 8,   // Request 8 bits for the Red color component.
-        GLX_GREEN_SIZE, 8, // Request 8 bits for the Green color component.
-        GLX_BLUE_SIZE, 8,  // Request 8 bits for the Blue color component.
-        GLX_ALPHA_SIZE, 8, // Request 8 bits for the Alpha (transparency) component.
+        GLX_DOUBLEBUFFER,   // Request double buffering for smooth animations (drawing to back buffer, then swapping).
+        GLX_RGBA,           // Request RGBA color mode (Red, Green, Blue, Alpha components).
+        GLX_RED_SIZE, 8,    // Request 8 bits for the Red color component.
+        GLX_GREEN_SIZE, 8,  // Request 8 bits for the Green color component.
+        GLX_BLUE_SIZE, 8,   // Request 8 bits for the Blue color component.
+        GLX_ALPHA_SIZE, 8,  // Request 8 bits for the Alpha (transparency) component.
         GLX_DEPTH_SIZE, 24, // For 3d depth buffer
-        None               // This marks the end of the attribute list.
+        None                // This marks the end of the attribute list.
     };
 
     Bool bDone = False; // Loop control flag; set to True to exit the main event loop.
@@ -198,6 +198,10 @@ int main(void)
     currentWinWidth = gwa.width;
     currentWinHeight = gwa.height;
 
+    int width = currentWinWidth;
+    int height = currentWinHeight;
+    int vpX, vpY;
+
     // 11. Initialize OpenGL and X11 2D Drawing Components
     int iResult = initialize(); // Call our custom initialization function.
     if (iResult == -1)          // Check if initialization failed.
@@ -244,6 +248,7 @@ int main(void)
 
                 // Get the ASCII representation of the pressed key.
                 XLookupString(&event.xkey, keys, sizeof(keys), NULL, NULL);
+
                 switch (keys[0])
                 {
                 case 'F':
@@ -259,6 +264,137 @@ int main(void)
                         bFullscreen = False;
                     }
                     break;
+
+                case '1': // Lower Left
+
+                    width = width / 2;
+                    height = height / 2;
+
+                    vpX = 0;
+                    vpY = 0;
+
+                    resize(width, height);
+                    glViewport(vpX, vpY, width, height);
+
+                    break;
+
+                case '2': // Lower Right
+
+                    //width = width / 2;
+                    //height = height / 2;
+
+                    vpX = width / 2;
+                    vpY = 0;
+
+                    resize(width, height);
+                    glViewport(vpX, vpY, width, height);
+
+                    break;
+
+                case '3': // Top Right
+
+                    width = width / 2;
+                    height = height / 2;
+
+                    vpX = width / 2;
+                    vpY = height / 2;
+
+                    resize(width, height);
+                    glViewport(vpX, vpY, width, height);
+
+                    break;
+
+                case '4': // Top Left
+
+                    width = width / 2;
+                    height = height / 2;
+
+                    vpX = 0;
+                    vpY = height / 2;
+
+                    resize(width, height);
+                    glViewport(vpX, vpY, width, height);
+
+                    break;
+
+                case '5': // Bottom Half
+
+                    width = width;
+                    height = height / 2;
+
+                    vpX = 0;
+                    vpY = 0;
+
+                    resize(width / 3, height);
+                    glViewport(vpX, vpY, width, height);
+
+                    break;
+
+                case '6': // Top Half
+
+                    width = width;
+                    height = height / 2;
+
+                    vpX = 0;
+                    vpY = height / 2;
+
+                    resize(width / 3, height);
+                    glViewport(vpX, vpY, width, height);
+
+                    break;
+
+                case '7': // Left Half
+
+                    width = width / 2;
+                    height = height;
+
+                    vpX = 0;
+                    vpY = 0;
+
+                    resize(width, height);
+                    glViewport(vpX, vpY, width, height);
+
+                    break;
+
+                case '8': // Right Half
+
+                    width = width / 2;
+                    height = height;
+
+                    vpX = width / 2;
+                    vpY = 0;
+
+                    resize(width, height);
+                    glViewport(vpX, vpY, width, height);
+
+                    break;
+
+                case '9': // Center (full width, half height, centered vertically)
+
+                    width = width;
+                    height = height / 2;
+
+                    vpX = 0;
+                    vpY = height / 4; // center vertically
+
+                    resize(width, height);
+                    glViewport(vpX, vpY, width, height);
+
+                    break;
+
+                case '0': // Full screen
+
+                    width = width;
+                    height = height;
+
+                    vpX = 0;
+                    vpY = 0;
+
+                    resize(width, height);
+                    glViewport(vpX, vpY, width, height);
+
+                    break;
+
                 default:
                     break;
                 }
@@ -320,15 +456,15 @@ int initialize(void)
     glXMakeCurrent(gpDisplay, window, glxContext);
 
     // Depth Related Code
-	glShadeModel(GL_SMOOTH);		// Smooth rendering
-	glClearDepth(1.0f);			// 
-	glEnable(GL_DEPTH_TEST);	//
-	glDepthFunc(GL_LEQUAL);		// 
-	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);	// Nicest appreance for coorection
-	
+    glShadeModel(GL_SMOOTH);                           // Smooth rendering
+    glClearDepth(1.0f);                                //
+    glEnable(GL_DEPTH_TEST);                           //
+    glDepthFunc(GL_LEQUAL);                            //
+    glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST); // Nicest appreance for coorection
+
     // 3. Set OpenGL Clear Color
     // Sets the color that glClear(GL_COLOR_BUFFER_BIT) will use (RGBA values).
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClearColor(0.0f, 0.0f, 1.0f, 1.0f);
 
     return 0; // Initialization successful.
 }
@@ -338,34 +474,29 @@ int initialize(void)
 // ======================================================================================================
 void resize(int width, int height)
 {
-    // Update global window dimensions for use in drawing text.
-    currentWinWidth = width;
-    currentWinHeight = height;
-
     // OpenGL Viewport Setup
     // Ensure height is not zero to prevent division by zero in OpenGL calculations.
     if (height <= 0)
     {
         height = 1;
     }
-    
+
     // Set the viewport
-	// viewport transformation
+    // viewport transformation
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
-	
-	// Set Matrix Projection Mode
-	glMatrixMode(GL_PROJECTION);
-	
-	// Set to Identity Matrix
-	glLoadIdentity();
-	
-	// Do prespective Projection
-	// Projection transformation
-	gluPerspective(45.0f, 	// FOV-Y = field of view
-					(GLfloat)width/ (GLfloat)height, 	// aspect ration
-					0.1f,	// near
-					100.0f);	// far
-	
+
+    // Set Matrix Projection Mode
+    glMatrixMode(GL_PROJECTION);
+
+    // Set to Identity Matrix
+    glLoadIdentity();
+
+    // Do prespective Projection
+    // Projection transformation
+    gluPerspective(45.0f,                            // FOV-Y = field of view
+                   (GLfloat)width / (GLfloat)height, // aspect ration
+                   0.1f,                             // near
+                   100.0f);                          // far
 }
 
 // ======================================================================================================
@@ -375,18 +506,18 @@ void display(void)
 {
     // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	
-	// Set Matrix to Model View Mode
-	// view and model transformation
-	// model view duality
-	glMatrixMode(GL_MODELVIEW);
-	
-	// Set it to identity matrix
-	glLoadIdentity();
-	
+
     // Translate Triangle backwards by z
-	glTranslatef(0.0f, 0.0f, -4.0f);
-		
+    glTranslatef(0.0f, 0.0f, -5.0f);
+
+    // Set Matrix to Model View Mode
+    // view and model transformation
+    // model view duality
+    glMatrixMode(GL_MODELVIEW);
+
+    // Set it to identity matrix
+    glLoadIdentity();
+
     // Triangle Drawing Code
     glBegin(GL_TRIANGLES);
 
@@ -407,7 +538,6 @@ void display(void)
 // ======================================================================================================
 void update(void)
 {
-	
 }
 
 // ======================================================================================================
@@ -415,7 +545,7 @@ void update(void)
 // ======================================================================================================
 void toggleFullscreen(void)
 {
-    
+
     // Get the Atom for the "_NET_WM_STATE" property, which controls window state changes.
     Atom windowManagerNormalStateAtom = XInternAtom(gpDisplay, "_NET_WM_STATE", False);
     // Get the Atom for the "_NET_WM_STATE_FULLSCREEN" state.
