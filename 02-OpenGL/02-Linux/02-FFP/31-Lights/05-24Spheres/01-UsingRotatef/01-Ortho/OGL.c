@@ -386,7 +386,7 @@ int initialize(void)
 
     // 3. Set OpenGL Clear Color
     // Sets the color that glClear(GL_COLOR_BUFFER_BIT) will use (RGBA values).
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClearColor(0.5f, 0.5f, 0.5f, 1.0f);
 
     // Initialize Quadric
 	quadric = gluNewQuadric();

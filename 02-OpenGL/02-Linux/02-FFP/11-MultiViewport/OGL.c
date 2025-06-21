@@ -42,8 +42,8 @@ Bool bActiveWindow = False;     // Flag indicating if the window currently has k
 GLXContext glxContext = NULL; // The OpenGL rendering context. This holds the state for OpenGL commands.
 
 // Window dimensions, updated during resize events for proper drawing calculations.
-int currentWinWidth = WIN_WIDTH;
-int currentWinHeight = WIN_HEIGHT;
+int windowWidth = WIN_WIDTH;
+int windowHeight = WIN_HEIGHT;
 
 // Rotation angles
 float anglePyramid = 0.0f;
@@ -195,11 +195,11 @@ int main(void)
     // Get initial window dimensions to ensure currentWinWidth/Height are correct from start.
     XWindowAttributes gwa;
     XGetWindowAttributes(gpDisplay, window, &gwa);
-    currentWinWidth = gwa.width;
-    currentWinHeight = gwa.height;
+    windowWidth = gwa.width;
+    windowHeight = gwa.height;
 
-    int width = currentWinWidth;
-    int height = currentWinHeight;
+    int width;
+    int height;
     int vpX, vpY;
 
     // 11. Initialize OpenGL and X11 2D Drawing Components
@@ -266,9 +266,13 @@ int main(void)
                     break;
 
                 case '1': // Lower Left
+                    
+                    XGetWindowAttributes(gpDisplay, window, &gwa);
+                    windowWidth = gwa.width;
+                    windowHeight = gwa.height;
 
-                    width = width / 2;
-                    height = height / 2;
+                    width = windowWidth / 2;
+                    height = windowHeight / 2;
 
                     vpX = 0;
                     vpY = 0;
@@ -279,11 +283,15 @@ int main(void)
                     break;
 
                 case '2': // Lower Right
+                    
+                    XGetWindowAttributes(gpDisplay, window, &gwa);
+                    windowWidth = gwa.width;
+                    windowHeight = gwa.height;
 
-                    //width = width / 2;
-                    //height = height / 2;
+                    width = windowWidth / 2;
+                    height = windowHeight / 2;
 
-                    vpX = width / 2;
+                    vpX = windowWidth / 2;
                     vpY = 0;
 
                     resize(width, height);
@@ -293,11 +301,15 @@ int main(void)
 
                 case '3': // Top Right
 
-                    width = width / 2;
-                    height = height / 2;
+                    XGetWindowAttributes(gpDisplay, window, &gwa);
+                    windowWidth = gwa.width;
+                    windowHeight = gwa.height;
 
-                    vpX = width / 2;
-                    vpY = height / 2;
+                    width = windowWidth / 2;
+                    height = windowHeight / 2;
+
+                    vpX = windowWidth / 2;
+                    vpY = windowHeight / 2;
 
                     resize(width, height);
                     glViewport(vpX, vpY, width, height);
@@ -306,11 +318,15 @@ int main(void)
 
                 case '4': // Top Left
 
-                    width = width / 2;
-                    height = height / 2;
+                    XGetWindowAttributes(gpDisplay, window, &gwa);
+                    windowWidth = gwa.width;
+                    windowHeight = gwa.height;
+
+                    width = windowWidth / 2;
+                    height = windowHeight / 2;
 
                     vpX = 0;
-                    vpY = height / 2;
+                    vpY = windowHeight / 2;
 
                     resize(width, height);
                     glViewport(vpX, vpY, width, height);
@@ -319,8 +335,12 @@ int main(void)
 
                 case '5': // Bottom Half
 
-                    width = width;
-                    height = height / 2;
+                    XGetWindowAttributes(gpDisplay, window, &gwa);
+                    windowWidth = gwa.width;
+                    windowHeight = gwa.height;
+
+                    width = windowWidth;
+                    height = windowHeight / 2;
 
                     vpX = 0;
                     vpY = 0;
@@ -332,11 +352,15 @@ int main(void)
 
                 case '6': // Top Half
 
-                    width = width;
-                    height = height / 2;
+                    XGetWindowAttributes(gpDisplay, window, &gwa);
+                    windowWidth = gwa.width;
+                    windowHeight = gwa.height;
+
+                    width = windowWidth;
+                    height = windowHeight / 2;
 
                     vpX = 0;
-                    vpY = height / 2;
+                    vpY = windowHeight / 2;
 
                     resize(width / 3, height);
                     glViewport(vpX, vpY, width, height);
@@ -345,8 +369,12 @@ int main(void)
 
                 case '7': // Left Half
 
-                    width = width / 2;
-                    height = height;
+                    XGetWindowAttributes(gpDisplay, window, &gwa);
+                    windowWidth = gwa.width;
+                    windowHeight = gwa.height;
+
+                    width = windowWidth / 2;
+                    height = windowHeight;
 
                     vpX = 0;
                     vpY = 0;
@@ -358,10 +386,14 @@ int main(void)
 
                 case '8': // Right Half
 
-                    width = width / 2;
-                    height = height;
+                    XGetWindowAttributes(gpDisplay, window, &gwa);
+                    windowWidth = gwa.width;
+                    windowHeight = gwa.height;
 
-                    vpX = width / 2;
+                    width = windowWidth / 2;
+                    height = windowHeight;
+
+                    vpX = windowWidth / 2;
                     vpY = 0;
 
                     resize(width, height);
@@ -371,11 +403,15 @@ int main(void)
 
                 case '9': // Center (full width, half height, centered vertically)
 
-                    width = width;
-                    height = height / 2;
+                    XGetWindowAttributes(gpDisplay, window, &gwa);
+                    windowWidth = gwa.width;
+                    windowHeight = gwa.height;
+
+                    width = windowWidth;
+                    height = windowHeight / 2;
 
                     vpX = 0;
-                    vpY = height / 4; // center vertically
+                    vpY = windowHeight / 4; // center vertically
 
                     resize(width, height);
                     glViewport(vpX, vpY, width, height);
@@ -384,8 +420,12 @@ int main(void)
 
                 case '0': // Full screen
 
-                    width = width;
-                    height = height;
+                    XGetWindowAttributes(gpDisplay, window, &gwa);
+                    windowWidth = gwa.width;
+                    windowHeight = gwa.height;
+
+                    width = windowWidth;
+                    height = windowHeight;
 
                     vpX = 0;
                     vpY = 0;
