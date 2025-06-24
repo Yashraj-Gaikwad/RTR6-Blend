@@ -6,6 +6,9 @@
 #include <stdio.h>  // For standard input/output functions (e.g., fopen, fprintf, printf)
 #include <stdlib.h> // For general utility functions (e.g., exit, malloc, free)
 #include <memory.h> // For memory manipulation functions (e.g., memset)
+#include <string.h>
+#include <alsa/asoundlib.h>
+#include <unistd.h> // For usleep
 
 // XLib (X Window System Library) Header Files
 #include <X11/Xlib.h>   // Core Xlib functions for display connection, window management, events.
@@ -55,6 +58,33 @@ int initialize(void);        // Sets up the X11 window and OpenGL rendering cont
 void resize(int, int);       // Handles window resizing events and updates OpenGL viewport.
 void display(void);          // Contains the OpenGL and X11 2D drawing commands for a single frame.
 void update(void);           // Placeholder for animation or game logic that updates scene state.
+int handle_x_error(Display *display, XErrorEvent *error);
+int play_wav_alsa(const char *filename);
+
+// --- WAV Header Structures (more detailed) ---
+// RIFF Chunk
+typedef struct {
+    char chunkID[4];     // "RIFF"
+    uint32_t chunkSize;  // Size of the rest of the file
+    char format[4];      // "WAVE"
+} RiffHeader;
+
+// Generic Chunk Header for iterating
+typedef struct {
+    char chunkID[4];
+    uint32_t chunkSize;
+} ChunkHeader;
+
+// "fmt " Subchunk
+typedef struct {
+    uint16_t audioFormat;
+    uint16_t numChannels;
+    uint32_t sampleRate;
+    uint32_t byteRate;
+    uint16_t blockAlign;
+    uint16_t bitsPerSample;
+    // Potentially more bytes for non-PCM formats, but we only care about PCM
+} FmtSubchunk;
 
 // ======================================================================================================
 // main() Function - The Entry Point of the Application
@@ -100,6 +130,8 @@ int main(void)
     {
         fprintf(gpFile, "Program Started Successfully \n"); // Write initial message to log.
     }
+
+    XSetErrorHandler(handle_x_error);
 
     // 2. Connect to X Server
     gpDisplay = XOpenDisplay(NULL); // Connects to the default X server (specified by DISPLAY environment variable).
@@ -203,6 +235,8 @@ int main(void)
         exit(EXIT_FAILURE);
     }
 
+    play_wav_alsa("Song.wav");
+
     // --- Game Loop (Main Event Loop) ---
     // This loop continuously processes X events and renders frames.
     while (bDone == False)
@@ -285,6 +319,214 @@ int main(void)
     // --- Application Shutdown ---
     uninitialize(); // Call the uninitialize function to clean up all resources.
     return (0);     // Exit the program with a success code.
+}
+
+// --- ALSA Playback Function ---
+int play_wav_alsa(const char *filename) {
+    snd_pcm_t *pcm_handle = NULL;
+    snd_pcm_hw_params_t *hw_params = NULL;
+    FILE *fp = NULL;
+    RiffHeader riff_header;
+    FmtSubchunk fmt_subchunk;
+    uint32_t data_chunk_size = 0; // Renamed to avoid collision with struct member
+    long data_chunk_pos = 0;
+    int err;
+    int dir;
+    unsigned int actual_rate;
+    snd_pcm_uframes_t frames;
+    char *buffer = NULL;
+    long total_bytes_read = 0;
+
+    printf("Attempting to play: %s\n", filename);
+
+    // 1. Open WAV file
+    fp = fopen(filename, "rb");
+    if (!fp) {
+        fprintf(stderr, "Error: Cannot open WAV file '%s'\n", filename);
+        return -1;
+    }
+
+    // 2. Read RIFF header
+    if (fread(&riff_header, 1, sizeof(RiffHeader), fp) != sizeof(RiffHeader)) {
+        fprintf(stderr, "Error: Failed to read RIFF header from '%s'\n", filename);
+        fclose(fp);
+        return -1;
+    }
+
+    if (strncmp(riff_header.chunkID, "RIFF", 4) != 0 ||
+        strncmp(riff_header.format, "WAVE", 4) != 0) {
+        fprintf(stderr, "Error: '%s' is not a valid RIFF/WAVE file.\n", filename);
+        fclose(fp);
+        return -1;
+    }
+
+    // 3. Iterate through chunks to find "fmt " and "data"
+    ChunkHeader chunk_header;
+    int fmt_found = 0;
+    int data_found = 0;
+
+    while (fread(&chunk_header, 1, sizeof(ChunkHeader), fp) == sizeof(ChunkHeader)) {
+        if (strncmp(chunk_header.chunkID, "fmt ", 4) == 0) {
+            if (chunk_header.chunkSize < sizeof(FmtSubchunk)) { // Basic check for minimal fmt chunk size
+                 fprintf(stderr, "Error: 'fmt ' chunk is too small.\n");
+                 err = -1; goto cleanup;
+            }
+            if (fread(&fmt_subchunk, 1, sizeof(FmtSubchunk), fp) != sizeof(FmtSubchunk)) {
+                fprintf(stderr, "Error: Failed to read 'fmt ' subchunk.\n");
+                err = -1; goto cleanup;
+            }
+            if (fmt_subchunk.audioFormat != 1) { // Only support PCM
+                fprintf(stderr, "Error: Non-PCM WAV format detected (audioFormat: %u). Only PCM (1) is supported.\n", fmt_subchunk.audioFormat);
+                err = -1; goto cleanup;
+            }
+            fmt_found = 1;
+            // Skip any extra bytes in the fmt chunk if chunkSize > sizeof(FmtSubchunk)
+            if (chunk_header.chunkSize > sizeof(FmtSubchunk)) {
+                fseek(fp, chunk_header.chunkSize - sizeof(FmtSubchunk), SEEK_CUR);
+            }
+        } else if (strncmp(chunk_header.chunkID, "data", 4) == 0) {
+            data_chunk_size = chunk_header.chunkSize;
+            data_chunk_pos = ftell(fp); // Store position of data start
+            data_found = 1;
+            // We found data, but need to find fmt first, so just record pos and size
+            // Then skip to next chunk if fmt not found yet
+            fseek(fp, chunk_header.chunkSize, SEEK_CUR);
+        } else {
+            // Unknown chunk, skip it
+            fseek(fp, chunk_header.chunkSize, SEEK_CUR);
+        }
+
+        // Handle odd-byte chunk sizes: RIFF files are usually padded to 2-byte boundaries
+        if (chunk_header.chunkSize % 2 != 0) {
+            fseek(fp, 1, SEEK_CUR);
+        }
+    }
+
+    if (!fmt_found || !data_found) {
+        fprintf(stderr, "Error: Could not find both 'fmt ' and 'data' chunks in '%s'.\n", filename);
+        err = -1; goto cleanup;
+    }
+
+    // Seek back to the beginning of the data chunk for playback
+    fseek(fp, data_chunk_pos, SEEK_SET);
+
+    printf("WAV File Info (parsed):\n");
+    printf("  Channels: %u\n", fmt_subchunk.numChannels);
+    printf("  Sample Rate: %u Hz\n", fmt_subchunk.sampleRate);
+    printf("  Bits Per Sample: %u\n", fmt_subchunk.bitsPerSample);
+    printf("  Data Size: %u bytes\n", data_chunk_size);
+
+    // 4. Open ALSA PCM device
+    const char *pcm_device = "default";
+    err = snd_pcm_open(&pcm_handle, pcm_device, SND_PCM_STREAM_PLAYBACK, 0);
+    if (err < 0) {
+        fprintf(stderr, "Error: Cannot open PCM device %s (%s)\n", pcm_device, snd_strerror(err));
+        goto cleanup;
+    }
+
+    // 5. Allocate and initialize hardware parameters
+    snd_pcm_hw_params_alloca(&hw_params);
+    snd_pcm_hw_params_any(pcm_handle, hw_params);
+
+    // 6. Set hardware parameters
+    snd_pcm_hw_params_set_access(pcm_handle, hw_params, SND_PCM_ACCESS_RW_INTERLEAVED);
+
+    snd_pcm_format_t pcm_format;
+    if (fmt_subchunk.bitsPerSample == 16) {
+        pcm_format = SND_PCM_FORMAT_S16_LE; // 16-bit signed, Little Endian
+    } else if (fmt_subchunk.bitsPerSample == 8) {
+        pcm_format = SND_PCM_FORMAT_U8; // 8-bit unsigned
+    } else {
+        fprintf(stderr, "Error: Unsupported bits per sample: %u\n", fmt_subchunk.bitsPerSample);
+        err = -1; goto cleanup;
+    }
+    snd_pcm_hw_params_set_format(pcm_handle, hw_params, pcm_format);
+
+    snd_pcm_hw_params_set_channels(pcm_handle, hw_params, fmt_subchunk.numChannels);
+
+    actual_rate = fmt_subchunk.sampleRate;
+    snd_pcm_hw_params_set_rate_near(pcm_handle, hw_params, &actual_rate, &dir);
+    if (actual_rate != fmt_subchunk.sampleRate) {
+        fprintf(stderr, "Warning: Rate %uHz not supported, using %uHz instead.\n",
+                fmt_subchunk.sampleRate, actual_rate);
+    }
+
+    frames = 1024;
+    snd_pcm_hw_params_set_period_size_near(pcm_handle, hw_params, &frames, &dir);
+    snd_pcm_hw_params_set_buffer_size_near(pcm_handle, hw_params, &frames);
+
+    // 7. Apply hardware parameters
+    err = snd_pcm_hw_params(pcm_handle, hw_params);
+    if (err < 0) {
+        fprintf(stderr, "Error: Cannot set hardware parameters (%s)\n", snd_strerror(err));
+        goto cleanup;
+    }
+
+    // Get actual period size for buffer allocation
+    snd_pcm_hw_params_get_period_size(hw_params, &frames, &dir);
+    int bytes_per_frame = fmt_subchunk.numChannels * (fmt_subchunk.bitsPerSample / 8);
+    int buffer_size_bytes = frames * bytes_per_frame;
+    buffer = (char *)malloc(buffer_size_bytes);
+    if (!buffer) {
+        fprintf(stderr, "Error: Failed to allocate audio buffer.\n");
+        err = -1; goto cleanup;
+    }
+
+    // 8. Prepare the PCM device
+    err = snd_pcm_prepare(pcm_handle);
+    if (err < 0) {
+        fprintf(stderr, "Error: Cannot prepare audio interface for use (%s)\n", snd_strerror(err));
+        goto cleanup;
+    }
+
+    // 9. Playback loop
+    long bytes_remaining = data_chunk_size; // Use the parsed data chunk size
+    while (bytes_remaining > 0) {
+        long bytes_to_read_this_iter = (bytes_remaining < buffer_size_bytes) ? bytes_remaining : buffer_size_bytes;
+        int bytes_read = fread(buffer, 1, bytes_to_read_this_iter, fp);
+
+        if (bytes_read == 0) {
+            if (feof(fp)) {
+                // End of data chunk
+                break;
+            } else {
+                fprintf(stderr, "Error reading from WAV file.\n");
+                err = -1; goto cleanup;
+            }
+        }
+
+        long frames_to_write = bytes_read / bytes_per_frame;
+        long frames_written = snd_pcm_writei(pcm_handle, buffer, frames_to_write);
+
+        if (frames_written < 0) {
+            frames_written = snd_pcm_recover(pcm_handle, frames_written, 0);
+            if (frames_written < 0) {
+                fprintf(stderr, "Error: PCM write error after recovery: %s\n", snd_strerror(frames_written));
+                break;
+            }
+            fprintf(stderr, "Warning: Recovered from PCM write error.\n");
+        }
+        bytes_remaining -= (frames_written * bytes_per_frame);
+    }
+
+    // 10. Drain the PCM device
+    snd_pcm_drain(pcm_handle);
+    printf("Audio playback finished.\n");
+
+cleanup:
+    if (buffer) free(buffer);
+    if (pcm_handle) snd_pcm_close(pcm_handle);
+    if (fp) fclose(fp);
+    return err;
+}
+
+// --- Xlib Error Handler (from previous examples) ---
+int handle_x_error(Display *display, XErrorEvent *error) {
+    char error_text[256];
+    XGetErrorText(display, error->error_code, error_text, sizeof(error_text));
+    fprintf(stderr, "X Error: %s (Request Code: %d, Minor Code: %d, Resource ID: %lu)\n",
+            error_text, error->request_code, error->minor_code, error->resourceid);
+    return 0;
 }
 
 // ======================================================================================================
