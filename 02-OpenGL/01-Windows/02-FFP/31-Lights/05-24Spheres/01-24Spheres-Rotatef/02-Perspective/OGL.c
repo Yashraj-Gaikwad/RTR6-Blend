@@ -59,6 +59,8 @@ GLfloat angleForZRotation = 0.0f;
 
 GLint keyPressed = -1;
 
+GLfloat width, height;
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
     // local funtions
@@ -216,8 +218,8 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
     case WM_SIZE:
         resize(LOWORD(lParam), HIWORD(lParam)); // width, height
 		
-		viewport_width = LOWORD(lParam);
-		viewport_height = HIWORD(lParam);
+		width = LOWORD(lParam);
+		height = HIWORD(lParam);
 		
         break;
 

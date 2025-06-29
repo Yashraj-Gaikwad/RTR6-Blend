@@ -7,10 +7,13 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+
 // OpenGL Header Files
 #include <gl/GL.h>
+
 // Custom Header Files
 #include "OGL.h"
+#include "vmath.h"
 
 // OpenGL related libraries
 #pragma comment(lib, "opengl32.lib")
