@@ -403,7 +403,7 @@ int initialize(void)
 
 
 	// Call this once after OpenGL context is ready
-	loadTexture("tree.png");
+	loadTexture("microsoft.png");
 
 
 	// warmup resize
