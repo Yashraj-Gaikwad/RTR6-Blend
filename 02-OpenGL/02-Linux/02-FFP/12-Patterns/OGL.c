@@ -384,7 +384,7 @@ void display(void)
 	// Set it to identity matrix
 	glLoadIdentity();
 	
-    glTranslatef(0.0f, 0.0f, -1.5f); // Move camera back by 2 units
+    glTranslatef(0.0f, 0.0f, -3.5f); // Move camera back by 2 units
 
 	// Square
 	glLineWidth(2.0f);
