@@ -13,6 +13,10 @@
 
 // Custom Header Files
 #include "OGL.h"
+#include "vmath.h"
+
+// Namespaces
+using namespace vmath;
 
 // OpenGL related libraries
 #pragma comment(lib, "glew32.lib")
@@ -41,17 +45,29 @@ HGLRC ghrc = NULL;
 // shader related variables
 GLuint shaderProgramObject = 0;
 
+enum
+{
+	AMC_ATTRIBUTE_POSITION = 0
+};
+
+GLuint vao = 0;
+GLuint vbo_position = 0;
+
+GLuint mvpMatrixUniform = 0;	// mvp = model view position
+
+mat4 orthographicProjectionMatrix;
+
+// global funtions
+int initialize(void);
+void display(void);
+void uninitialize(void);
+void toggleFullscreen(void);
+void update(void);
+void resize(int, int);
+void printGLInfo(void);
+	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
-    // local funtions
-    int initialize(void);
-    void display(void);
-    void uninitialize(void);
-    void toggleFullscreen(void);
-    void update(void);
-	void resize(int, int);
-	void printGLInfo(void);
-	
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -363,10 +379,20 @@ int initialize(void)
 	// Vertex Shader
 	
 	// 1. Write shader source code
+	// positions,vertex, normal, texcoord
 	const GLchar *vertexShaderSourceCode = 
 	"#version 460 core\n " \
-	"void main(void)\n" \
-	"{\n" \
+	
+	"in vec4 aPosition; \n"\
+	
+	"uniform mat4 uMVPMatrix; \n"\
+	
+	"void main(void)\n"\
+	
+	"{\n"\
+	
+	"gl_Position = uMVPMatrix * aPosition; \n"\
+	
 	"}\n"; 
 	
 	// 2. create shader object
@@ -411,10 +437,17 @@ int initialize(void)
 	szInfoLog = NULL;
 	
 	// 1. write shader source code
+	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
+	" out vec4 Fragcolor; \n"\
+	
 	"void main(void) \n" \
+
 	"{ \n" \
+
+	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+
 	"} \n" ;
 
 	// 2. create shader object
@@ -460,6 +493,11 @@ int initialize(void)
 	glAttachShader(shaderProgramObject, vertexShaderObject);
 	glAttachShader(shaderProgramObject, fragmentShaderObject);
 	
+	// Bind shader attribute at a certain index in shader to same index in host program
+	// memory mapped
+	// cpu 0 = gpu 0
+	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
 	
@@ -493,6 +531,15 @@ int initialize(void)
 		
 		uninitialize();
 	}
+	
+	// Get the required uniformed location from shader
+	// 0th index of uniform position in gpu
+	// attributes = data does not change on runtime
+	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
+	
+	// provide vertex position, color, normal, texcoord, ...etc
+	
+	const GLfloat triangle_position = ;
 	
 	// Depth Related Code
 	glClearDepth(1.0f);			// 

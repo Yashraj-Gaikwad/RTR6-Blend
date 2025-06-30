@@ -386,7 +386,7 @@ void display(void)
     glLoadIdentity();
 
     // Translate Triangle backwards by z
-    glTranslatef(0.0f, 0.0f, -5.0f);
+    glTranslatef(0.0f, 0.0f, -7.0f);
 
     // Rotate
     glRotatef(angleCube, 1.0f, 1.0f, 1.0f);
