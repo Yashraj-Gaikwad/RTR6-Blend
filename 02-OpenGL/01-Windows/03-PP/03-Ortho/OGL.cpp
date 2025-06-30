@@ -538,8 +538,32 @@ int initialize(void)
 	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
 	
 	// provide vertex position, color, normal, texcoord, ...etc
+	// no glbegin, glend, glvertex3f, 
+	const GLfloat triangle_position[] = {0.0f, 50.0f, 0.0f,
+										50.0f, -50.0f, 0.0f,
+										-50.0f, -50.0f, 0.0f};
 	
-	const GLfloat triangle_position = ;
+	//const GLfloat triangle_color[];
+	//const GLfloat triangle_normals[];
+	//const GLfloat triangle_texcoords[];
+	
+	// vertex array object for arrays of vertex attributes
+	// vao can be created anywhere in gpu memory
+	glGenVertexArrays(1, &vao);
+	
+	glBindVertexArrays(vao);
+	
+	// position
+	// create a buffer in gpu memory for my array
+	glGenBuffers(1, &vbo_position);
+	
+	// array specific buffer
+	// data will go in buffer
+	glBindBuffers(GL_ARRAY_BUFFER, triangle_position, GL_STATIC_DRAW, vbo_position); 
+	
+	// how to use the buffer data
+	glVertexAttribPointer();
+	
 	
 	// Depth Related Code
 	glClearDepth(1.0f);			// 
