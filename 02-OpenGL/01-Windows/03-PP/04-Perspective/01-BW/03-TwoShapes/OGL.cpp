@@ -50,8 +50,13 @@ enum
 	AMC_ATTRIBUTE_POSITION = 0
 };
 
-GLuint vao = 0;
-GLuint vbo_position = 0;
+// For the Triangle
+GLuint vao_triangle = 0;
+GLuint vbo_triangle_position = 0;
+
+// For the Rectangle
+GLuint vao_rectangle = 0;
+GLuint vbo_rectangle_position = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
@@ -65,7 +70,7 @@ void toggleFullscreen(void);
 void update(void);
 void resize(int, int);
 void printGLInfo(void);
-	
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
     // local variables
@@ -539,7 +544,7 @@ int initialize(void)
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	const GLfloat triangle_position[] = {0.0f, 1.0f, 0.0f,
+	const GLfloat triangle_positions[] = {0.0f, 1.0f, 0.0f,
 										1.0f, -1.0f, 0.0f,
 										-1.0f, -1.0f, 0.0f};
 	
@@ -551,25 +556,25 @@ int initialize(void)
 	// 1 step
 	// vertex array object for arrays of vertex attributes
 	// vao can be created anywhere in gpu memory
-	glGenVertexArrays(1, &vao);
+	glGenVertexArrays(1, &vao_triangle);
 	
 	// 2 step
-	glBindVertexArray(vao);
+	glBindVertexArray(vao_triangle);
 	
 	// 3 step
 	// position
 	// create a buffer in gpu memory for my array
-	glGenBuffers(1, &vbo_position);
+	glGenBuffers(1, &vbo_triangle_position);
 	
 	// array specific buffer
 	// data will go in buffer
 	// Bind the buffer
-	glBindBuffer(GL_ARRAY_BUFFER, vbo_position);
+	glBindBuffer(GL_ARRAY_BUFFER, vbo_triangle_position);
 
 	// Upload data to the bound buffer
 	glBufferData(GL_ARRAY_BUFFER,                   // Target
-				 sizeof(triangle_position),         // Size of data array in bytes
-				 triangle_position,                 // Pointer to the data array
+				 sizeof(triangle_positions),         // Size of data array in bytes
+				 triangle_positions,                 // Pointer to the data array
 				 GL_STATIC_DRAW);                   // Usage hint
 
 	// 4 step
@@ -586,6 +591,43 @@ int initialize(void)
 	
 	// vao related step
 	glBindVertexArray(0);
+	
+	const GLfloat rectangle_positions[] = {-1.0f, 1.0f, 0.0f,
+										1.0f, 1.0f, 0.0f,
+										1.0f, -1.0f, 0.0f,
+										-1.0f, -1.0f, 0.0f};
+	// gl begins
+	// 1 step
+	glGenVertexArrays(1, &vao_rectangle);
+	
+	// 2 step
+	glBindVertexArray(vao_rectangle);
+	
+	// 3 step
+	glGenBuffers(1, &vbo_rectangle_position);
+	
+	// Bind the buffer
+	glBindBuffer(GL_ARRAY_BUFFER, vbo_rectangle_position);
+
+	// Upload data to the bound buffer
+	glBufferData(GL_ARRAY_BUFFER,                   // Target
+				 sizeof(rectangle_positions),         // Size of data array in bytes
+				 rectangle_positions,                 // Pointer to the data array
+				 GL_STATIC_DRAW);                   // Usage hint
+
+	// 4 step
+	glVertexAttribPointer(AMC_ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+	
+	// 5 step
+	glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
+	
+	// 6 step
+	// unbind
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	
+	// vao related step
+	glBindVertexArray(0);
+	
 	
 	// gl ends
 	
@@ -667,15 +709,22 @@ void display(void)
 	glUseProgram(shaderProgramObject);
 	
 	// code
+	// matrices
+	mat4 modelViewMatrix;
+	mat4 modelViewProjectionMatrix;
+	mat4 translateMatrix;
+	//mat4 rotateMatrix;
+	//mat4 scaleMatrix;
+	
 	// transformations
 	
-	// glloadidentity in display
+	// Draw Triangle
 	// 1. Create the Model-View Matrix
-	mat4 modelViewMatrix = mat4::identity();
+	modelViewMatrix = mat4::identity();
 	
 	// 2. Create the Translation Matrix
     // The vmath::translate function creates a translation matrix
-    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f); // Translate on the Z-axis
+    translateMatrix = vmath::translate(-1.5f, 0.0f, -5.0f); // Translate on the Z-axis
 	
 	// 3. Apply the translation to the model-view matrix
     // This updates the modelViewMatrix to include the translation
@@ -683,8 +732,7 @@ void display(void)
 	
 	// NOTE: For multiple transformations, the multiplication order matters:
     // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
-	
-	mat4 modelViewProjectionMatrix = mat4::identity();
+	modelViewProjectionMatrix = mat4::identity();
 	
 	// order is imp in matrix multiplication
 	// 4. Combine the Projection and Model-View matrices
@@ -694,10 +742,41 @@ void display(void)
 	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
 	
 	// Bind the VAO before drawing
-	glBindVertexArray(vao);
+	glBindVertexArray(vao_triangle);
 	
 	// Draw the vertex arrays
 	glDrawArrays(GL_TRIANGLES, 0, 3);
+	
+	// Draw Rectangle
+	// glloadidentity in display
+	// 1. Create the Model-View Matrix
+	modelViewMatrix = mat4::identity();
+	
+	// 2. Create the Translation Matrix
+    // The vmath::translate function creates a translation matrix
+    translateMatrix = vmath::translate(1.0f, 0.0f, -5.0f); // Translate on the Z-axis
+	
+	// 3. Apply the translation to the model-view matrix
+    // This updates the modelViewMatrix to include the translation
+    modelViewMatrix = modelViewMatrix * translateMatrix;
+	
+	// NOTE: For multiple transformations, the multiplication order matters:
+    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
+	
+	modelViewProjectionMatrix = mat4::identity();
+	
+	// order is imp in matrix multiplication
+	// 4. Combine the Projection and Model-View matrices
+    modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
+	
+	// send this matrix to the vertex shader in uniform
+	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
+	
+	// Bind the VAO before drawing
+	glBindVertexArray(vao_rectangle);
+	
+	// Draw the vertex arrays
+	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
 	
 	// Unload
 	// Un-use shaderProgramObject
@@ -724,18 +803,32 @@ void uninitialize(void)
         gbFullScreen = FALSE;
     }
 	
-	// free vbo_position
-	if(vbo_position)
+	// free vbo_triangle_position
+	if(vbo_triangle_position)
 	{
-		glDeleteBuffers(1, &vbo_position);
-		vbo_position = 0;
+		glDeleteBuffers(1, &vbo_triangle_position);
+		vbo_triangle_position = 0;
 	}
 	
-	// free vao
-	if(vao)
+	// free vao_triangle
+	if(vao_triangle)
 	{
-		glDeleteVertexArrays(1, &vao);
-		vao = 0;
+		glDeleteVertexArrays(1, &vao_triangle);
+		vao_triangle = 0;
+	}
+	
+	// free vbo_rectangle_position
+	if(vbo_rectangle_position)
+	{
+		glDeleteBuffers(1, &vbo_rectangle_position);
+		vbo_rectangle_position = 0;
+	}
+	
+	// free vao_triangle
+	if(vao_rectangle)
+	{
+		glDeleteVertexArrays(1, &vao_rectangle);
+		vao_rectangle = 0;
 	}
 	
 	// Detach and Delete shaderProgramObject and shaderobjects
