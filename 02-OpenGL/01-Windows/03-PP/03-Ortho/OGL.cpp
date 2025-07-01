@@ -547,23 +547,47 @@ int initialize(void)
 	//const GLfloat triangle_normals[];
 	//const GLfloat triangle_texcoords[];
 	
+	// gl begins
+	// 1 step
 	// vertex array object for arrays of vertex attributes
 	// vao can be created anywhere in gpu memory
 	glGenVertexArrays(1, &vao);
 	
-	glBindVertexArrays(vao);
+	// 2 step
+	glBindVertexArray(vao);
 	
+	// 3 step
 	// position
 	// create a buffer in gpu memory for my array
 	glGenBuffers(1, &vbo_position);
 	
 	// array specific buffer
 	// data will go in buffer
-	glBindBuffers(GL_ARRAY_BUFFER, triangle_position, GL_STATIC_DRAW, vbo_position); 
-	
+	// Bind the buffer
+	glBindBuffer(GL_ARRAY_BUFFER, vbo_position);
+
+	// Upload data to the bound buffer
+	glBufferData(GL_ARRAY_BUFFER,                   // Target
+				 sizeof(triangle_position),         // Size of data array in bytes
+				 triangle_position,                 // Pointer to the data array
+				 GL_STATIC_DRAW);                   // Usage hint
+
+	// 4 step
 	// how to use the buffer data
-	glVertexAttribPointer();
+	glVertexAttribPointer(AMC_ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, 0, NULL);
 	
+	// 5 step
+	// Enable binding point
+	glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
+	
+	// 6 step
+	// unbind
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	
+	// vao related step
+	glBindVertexArray(0);
+	
+	// gl ends
 	
 	// Depth Related Code
 	glClearDepth(1.0f);			// 
@@ -573,6 +597,9 @@ int initialize(void)
     // OpenGL code starts
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 1.0f, 1.0f);
+	
+	// glLoadIdentity in resize
+	orthographicProjectionMatrix = mat4::identity();
 	
 	// warmup resize
 	resize(WIN_WIDTH, WIN_HEIGHT);
@@ -584,7 +611,6 @@ void printGLInfo(void)
 {
 	// variable declarations
 	GLint numExtensions, i;
-	
 	
 	// code
     fprintf(gpFile, "OpenGL Information \n");
@@ -618,7 +644,31 @@ void resize(int width, int height)
     {
         height = 1;
     }
-
+	
+	// Do orthographic Projection
+	// when users resizes window to maintain aspect ratio
+	if(width <= height)
+	{
+		orthographicProjectionMatrix = vmath::ortho(-100.0f, 	// left
+				100.0f, 	// right
+				(-100.0f * ((GLfloat)height/(GLfloat)width)),	// bottom
+				(100.0f * ((GLfloat)height/(GLfloat)width)),	// top
+				-100.0f,	// far
+				100.0f);				// near		
+		
+	}
+	
+	// width >= height
+	else
+	{
+		orthographicProjectionMatrix = vmath::ortho((-100.0f * ((GLfloat)width/(GLfloat)height)), 	// left
+				(100.0f * ((GLfloat)width/(GLfloat)height)), 	// right
+				-100.0f,	// bottom
+				100.0f,	// top
+				-100.0f,	// far
+				100.0f);	// near
+	}
+	
     // Set the viewport
 	// viewport transformation
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
@@ -635,7 +685,24 @@ void display(void)
 	glUseProgram(shaderProgramObject);
 	
 	// code
+	// transformations
 	
+	// glloadidentity in display
+	mat4 modelViewMatrix = mat4::identity();
+	
+	mat4 modelViewProjectionMatrix = mat4::identity();
+	
+	// order is imp in matrix multiplication
+	modelViewProjectionMatrix = orthographicProjectionMatrix * modelViewMatrix;
+	
+	// send this matrix to the vertex shader in uniform
+	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
+	
+	// Bind the VAO before drawing
+	glBindVertexArray(vao);
+	
+	// Draw the vertex arrays
+	glDrawArrays(GL_TRIANGLES, 0, 3);
 	
 	// Unload
 	// Un-use shaderProgramObject
@@ -653,7 +720,8 @@ void update(void)
 void uninitialize(void)
 {   
     // code
-
+	
+	
     // if fullscreen then restore to normal
     if (gbFullScreen == TRUE)
     {
@@ -661,8 +729,21 @@ void uninitialize(void)
         gbFullScreen = FALSE;
     }
 	
-	// Detach and Delete shaderProgramObject and shaderobjects
+	// free vbo_position
+	if(vbo_position)
+	{
+		glDeleteBuffers(1, &vbo_position);
+		vbo_position = 0;
+	}
 	
+	// free vao
+	if(vao)
+	{
+		glDeleteVertexArrays(1, &vao);
+		vao = 0;
+	}
+	
+	// Detach and Delete shaderProgramObject and shaderobjects
 	// Generic for all shaders any no. and type
 	if(shaderProgramObject)
 	{
