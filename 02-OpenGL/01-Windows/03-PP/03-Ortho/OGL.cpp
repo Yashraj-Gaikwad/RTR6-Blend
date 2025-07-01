@@ -653,8 +653,8 @@ void resize(int width, int height)
 				100.0f, 	// right
 				(-100.0f * ((GLfloat)height/(GLfloat)width)),	// bottom
 				(100.0f * ((GLfloat)height/(GLfloat)width)),	// top
-				-100.0f,	// far
-				100.0f);				// near		
+				-100.0f,	// near
+				100.0f);				// far		
 		
 	}
 	
@@ -665,8 +665,8 @@ void resize(int width, int height)
 				(100.0f * ((GLfloat)width/(GLfloat)height)), 	// right
 				-100.0f,	// bottom
 				100.0f,	// top
-				-100.0f,	// far
-				100.0f);	// near
+				-100.0f,	// near
+				100.0f);	// far
 	}
 	
     // Set the viewport

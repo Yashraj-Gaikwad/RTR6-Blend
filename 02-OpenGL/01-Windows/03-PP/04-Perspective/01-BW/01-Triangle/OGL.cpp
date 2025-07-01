@@ -55,7 +55,7 @@ GLuint vbo_position = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
-mat4 orthographicProjectionMatrix;
+mat4 perspectiveProjectionMatrix;
 
 // global funtions
 int initialize(void);
@@ -539,9 +539,9 @@ int initialize(void)
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	const GLfloat triangle_position[] = {0.0f, 50.0f, 0.0f,
-										50.0f, -50.0f, 0.0f,
-										-50.0f, -50.0f, 0.0f};
+	const GLfloat triangle_position[] = {0.0f, 1.0f, 0.0f,
+										1.0f, -1.0f, 0.0f,
+										-1.0f, -1.0f, 0.0f};
 	
 	//const GLfloat triangle_color[];
 	//const GLfloat triangle_normals[];
@@ -596,10 +596,10 @@ int initialize(void)
 	
     // OpenGL code starts
     // Tell opengl to Choose the color to clear the screen
-    glClearColor(0.0f, 0.0f, 1.0f, 1.0f);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	
 	// glLoadIdentity in resize
-	orthographicProjectionMatrix = mat4::identity();
+	perspectiveProjectionMatrix = mat4::identity();
 	
 	// warmup resize
 	resize(WIN_WIDTH, WIN_HEIGHT);
@@ -645,30 +645,12 @@ void resize(int width, int height)
         height = 1;
     }
 	
-	// Do orthographic Projection
-	// when users resizes window to maintain aspect ratio
-	if(width <= height)
-	{
-		orthographicProjectionMatrix = vmath::ortho(-100.0f, 	// left
-				100.0f, 	// right
-				(-100.0f * ((GLfloat)height/(GLfloat)width)),	// bottom
-				(100.0f * ((GLfloat)height/(GLfloat)width)),	// top
-				-100.0f,	// far
-				100.0f);				// near		
-		
-	}
-	
-	// width >= height
-	else
-	{
-		orthographicProjectionMatrix = vmath::ortho((-100.0f * ((GLfloat)width/(GLfloat)height)), 	// left
-				(100.0f * ((GLfloat)width/(GLfloat)height)), 	// right
-				-100.0f,	// bottom
-				100.0f,	// top
-				-100.0f,	// far
-				100.0f);	// near
-	}
-	
+	// Do prespective Projection
+	// Projection transformation					
+	perspectiveProjectionMatrix = vmath::perspective(45.0f, 	// FOV-Y = field of view
+													(GLfloat)width/ (GLfloat)height, 	// aspect ration
+													0.1f,	// near
+													100.0f);	// far
     // Set the viewport
 	// viewport transformation
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
@@ -688,12 +670,25 @@ void display(void)
 	// transformations
 	
 	// glloadidentity in display
+	// 1. Create the Model-View Matrix
 	mat4 modelViewMatrix = mat4::identity();
+	
+	// 2. Create the Translation Matrix
+    // The vmath::translate function creates a translation matrix
+    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f); // Translate on the Z-axis
+	
+	// 3. Apply the translation to the model-view matrix
+    // This updates the modelViewMatrix to include the translation
+    modelViewMatrix = modelViewMatrix * translateMatrix;
+	
+	// NOTE: For multiple transformations, the multiplication order matters:
+    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
 	
 	mat4 modelViewProjectionMatrix = mat4::identity();
 	
 	// order is imp in matrix multiplication
-	modelViewProjectionMatrix = orthographicProjectionMatrix * modelViewMatrix;
+	// 4. Combine the Projection and Model-View matrices
+    modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
 	
 	// send this matrix to the vertex shader in uniform
 	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
