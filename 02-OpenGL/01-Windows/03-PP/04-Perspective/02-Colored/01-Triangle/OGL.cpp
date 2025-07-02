@@ -397,14 +397,14 @@ int initialize(void)
 	
 	"uniform mat4 uMVPMatrix; \n"\
 	
-	"out vec4 vs_out_color; \n"\
+	"out vec4 fs_in_color; \n"\
 	
 	"void main(void)\n"\
 	"{\n"\
 	
 		"gl_Position = uMVPMatrix * aPosition; \n"\
 		
-		"vs_out_color = aColor; \n"\
+		"fs_in_color = aColor; \n"\
 		
 	"}\n"; 
 	
