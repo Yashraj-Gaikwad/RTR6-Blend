@@ -8,6 +8,7 @@
 #include <memory.h> // For memory manipulation functions (e.g., memset)
 #include <string.h>
 #include <unistd.h> // For usleep
+#include <signal.h> // For signal handling
 
 // XLib (X Window System Library) Header Files
 #include <X11/Xlib.h>   // Core Xlib functions for display connection, window management, events.
@@ -64,6 +65,9 @@ ALenum format;
 ALsizei num_frames;
 const char *filepath = "Song.wav"; // Path to your WAV file
 
+// Global flag to control program execution
+volatile sig_atomic_t g_running = 1;
+
 // ======================================================================================================
 // Function Declarations (Prototypes) - Tell the compiler about functions defined later in the file.
 // ======================================================================================================
@@ -76,6 +80,7 @@ void display(void);          // Contains the OpenGL and X11 2D drawing commands 
 void update(void);           // Placeholder for animation or game logic that updates scene state.
 void check_al_error(const char *filename, int line);
 int play_audio_file(const char *filepath);
+void sig_handler(int signo);
 
 // ======================================================================================================
 // main() Function - The Entry Point of the Application
@@ -278,17 +283,25 @@ int main(void)
 
                 case 'S':
                 case 's':
-                    // Call the function to play the audio file
-                    if (play_audio_file(filepath) == EXIT_SUCCESS)
+
+                    // Register the signal handler for SIGINT (Ctrl+C)
+                    if (signal(SIGINT, sig_handler) == SIG_ERR)
                     {
-                        printf("Audio playback completed.\n");
+                        fprintf(stderr, "Cannot catch SIGINT\n");
+                        return EXIT_FAILURE;
+                    }
+                    // Call the function to play the audio file
+                    int result = play_audio_file(filepath);
+
+                    if (result == EXIT_SUCCESS)
+                    {
+                        printf("Program finished normally.\n");
                     }
                     else
                     {
-                        fprintf(stderr, "Audio playback failed.\n");
-                        return EXIT_FAILURE;
+                        fprintf(stderr, "Program terminated due to interruption or error.\n");
                     }
-                    break;
+
                     break;
                 default:
                     break;
@@ -322,6 +335,16 @@ int main(void)
     return (0);     // Exit the program with a success code.
 }
 
+// Signal handler function for SIGINT (Ctrl+C)
+void sig_handler(int signo)
+{
+    if (signo == SIGINT)
+    {
+        printf("\nSIGINT received, attempting graceful exit...\n");
+        g_running = 0; // Set the flag to stop the main loop
+    }
+}
+
 /**
  * @brief Plays a WAV audio file using OpenAL.
  *
@@ -334,26 +357,28 @@ int main(void)
  */
 int play_audio_file(const char *filepath)
 {
-    ALCdevice *device;
-    ALCcontext *context;
-    ALuint buffer, source;
-    SNDFILE *sndFile;
+    ALCdevice *device = NULL;
+    ALCcontext *context = NULL;
+    ALuint buffer = 0, source = 0; // Initialize to 0 for safe cleanup
+    SNDFILE *sndFile = NULL;
     SF_INFO sfInfo;
     short *audio_data = NULL; // Initialize to NULL for safe freeing
     ALenum format;
     ALsizei num_frames;
 
+    // Reset running flag at the start of playing a new file, in case
+    // it was set to 0 by a previous interruption
+    g_running = 1;
+
     // 1. Initialize OpenAL
-    // Open the default audio device
-    device = alcOpenDevice(NULL);
+    device = alcOpenDevice(NULL); // Open the default audio device
     if (!device)
     {
         fprintf(stderr, "Failed to open OpenAL device\n");
         return EXIT_FAILURE;
     }
 
-    // Create an OpenAL context
-    context = alcCreateContext(device, NULL);
+    context = alcCreateContext(device, NULL); // Create an OpenAL context
     if (!context)
     {
         fprintf(stderr, "Failed to create OpenAL context\n");
@@ -361,15 +386,13 @@ int play_audio_file(const char *filepath)
         return EXIT_FAILURE;
     }
 
-    // Make the newly created context current for all OpenAL operations
-    alcMakeContextCurrent(context);
-    AL_CHECK_ERROR(); // Check for any errors during context creation or making it current
+    alcMakeContextCurrent(context); // Make the context current
+    AL_CHECK_ERROR();               // Check for any errors
 
     printf("OpenAL initialized successfully.\n");
 
     // 2. Load audio data using libsndfile
-    // Open the audio file for reading
-    sndFile = sf_open(filepath, SFM_READ, &sfInfo);
+    sndFile = sf_open(filepath, SFM_READ, &sfInfo); // Open the audio file for reading
     if (!sndFile)
     {
         fprintf(stderr, "Could not open audio file %s: %s\n", filepath, sf_strerror(NULL));
@@ -380,47 +403,40 @@ int play_audio_file(const char *filepath)
         return EXIT_FAILURE;
     }
 
-    // Check if the audio file contains any frames
     if (sfInfo.frames == 0)
-    {
+    { // Check if the audio file contains any frames
         fprintf(stderr, "Audio file %s has no frames.\n", filepath);
-        sf_close(sndFile); // Close the sound file
-        // Clean up OpenAL
+        sf_close(sndFile);
         alcMakeContextCurrent(NULL);
         alcDestroyContext(context);
         alcCloseDevice(device);
         return EXIT_FAILURE;
     }
 
-    // Calculate total number of short samples needed (frames * channels)
-    num_frames = sfInfo.frames * sfInfo.channels;
-    // Allocate memory to hold the audio data
-    audio_data = (short *)malloc(num_frames * sizeof(short));
+    num_frames = sfInfo.frames * sfInfo.channels;             // Calculate total number of short samples
+    audio_data = (short *)malloc(num_frames * sizeof(short)); // Allocate memory
     if (!audio_data)
     {
         fprintf(stderr, "Failed to allocate memory for audio data.\n");
         sf_close(sndFile);
-        // Clean up OpenAL
         alcMakeContextCurrent(NULL);
         alcDestroyContext(context);
         alcCloseDevice(device);
         return EXIT_FAILURE;
     }
 
-    // Read audio data into the allocated buffer
-    long read_count = sf_read_short(sndFile, audio_data, num_frames);
+    long read_count = sf_read_short(sndFile, audio_data, num_frames); // Read audio data
     if (read_count != num_frames)
     {
-        fprintf(stderr, "Failed to read all audio frames: read %ld, expected %lld\n", read_count, (long long)num_frames);
-        free(audio_data); // Free allocated audio data
+        fprintf(stderr, "Failed to read all audio frames: read %ld, expected %ld\n", read_count, (long)num_frames);
+        free(audio_data);
         sf_close(sndFile);
-        // Clean up OpenAL
         alcMakeContextCurrent(NULL);
         alcDestroyContext(context);
         alcCloseDevice(device);
         return EXIT_FAILURE;
     }
-    sf_close(sndFile); // Close the sound file after reading
+    sf_close(sndFile);
 
     // Determine the appropriate OpenAL format based on channels
     if (sfInfo.channels == 1)
@@ -434,8 +450,7 @@ int play_audio_file(const char *filepath)
     else
     {
         fprintf(stderr, "Unsupported number of channels: %d\n", sfInfo.channels);
-        free(audio_data); // Free allocated audio data
-        // Clean up OpenAL
+        free(audio_data);
         alcMakeContextCurrent(NULL);
         alcDestroyContext(context);
         alcCloseDevice(device);
@@ -445,35 +460,29 @@ int play_audio_file(const char *filepath)
            filepath, sfInfo.channels, sfInfo.samplerate, sfInfo.frames);
 
     // 3. Create OpenAL Buffer
-    // Generate a single buffer ID
-    alGenBuffers(1, &buffer);
+    alGenBuffers(1, &buffer); // Generate a single buffer ID
     AL_CHECK_ERROR();
-    // Fill the buffer with the audio data
-    alBufferData(buffer, format, audio_data, num_frames * sizeof(short), sfInfo.samplerate);
+    alBufferData(buffer, format, audio_data, num_frames * sizeof(short), sfInfo.samplerate); // Fill buffer
     AL_CHECK_ERROR();
-    free(audio_data); // Data is copied to OpenAL buffer, so our local copy can be freed
+    free(audio_data); // Data is copied to OpenAL buffer, so free local copy
 
     printf("OpenAL buffer created.\n");
 
     // 4. Create OpenAL Source
-    // Generate a single source ID
-    alGenSources(1, &source);
+    alGenSources(1, &source); // Generate a single source ID
     AL_CHECK_ERROR();
-    // Attach the buffer to the source
-    alSourcei(source, AL_BUFFER, buffer);
+    alSourcei(source, AL_BUFFER, buffer); // Attach buffer to source
     AL_CHECK_ERROR();
 
-    // Optional: Set source properties (position, gain, looping)
-    alSourcef(source, AL_GAIN, 1.0f);                  // Set volume (gain) to full
-    alSource3f(source, AL_POSITION, 0.0f, 0.0f, 0.0f); // Position the source at (0,0,0)
-    alSourcei(source, AL_LOOPING, AL_FALSE);           // Do not loop the sound
+    // Optional: Set source properties
+    alSourcef(source, AL_GAIN, 1.0f);
+    alSource3f(source, AL_POSITION, 0.0f, 0.0f, 0.0f);
+    alSourcei(source, AL_LOOPING, AL_FALSE);
     AL_CHECK_ERROR();
 
-    // Optional: Set listener properties (position, orientation)
-    // Listener is generally at the origin looking down the negative Z-axis
+    // Optional: Set listener properties
     alListener3f(AL_POSITION, 0.0f, 0.0f, 0.0f);
     alListener3f(AL_VELOCITY, 0.0f, 0.0f, 0.0f);
-    // Listener orientation (at vector, up vector)
     ALfloat orientation[] = {0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f};
     alListenerfv(AL_ORIENTATION, orientation);
     AL_CHECK_ERROR();
@@ -485,32 +494,51 @@ int play_audio_file(const char *filepath)
     alSourcePlay(source);
     AL_CHECK_ERROR();
 
-    // Wait for the sound to finish playing
+    // Wait for the sound to finish playing OR for interruption
     ALint state;
     do
     {
-        // Get the current state of the source
         alGetSourcei(source, AL_SOURCE_STATE, &state);
-        // Sleep briefly to prevent busy-waiting and high CPU usage
         usleep(10000); // Sleep for 10 milliseconds
-    } while (state == AL_PLAYING); // Continue looping while the sound is playing
+    } while (state == AL_PLAYING && g_running); // Continue if playing AND not interrupted
 
-    printf("Sound finished.\n");
+    if (!g_running)
+    {
+        printf("Playback interrupted.\n");
+        alSourceStop(source); // Stop the sound if interrupted
+        AL_CHECK_ERROR();
+    }
+    else
+    {
+        printf("Sound finished.\n");
+    }
 
     // 6. Cleanup
-    // Delete the source and buffer to free OpenAL resources
-    alDeleteSources(1, &source);
-    alDeleteBuffers(1, &buffer);
-    AL_CHECK_ERROR();
+    // Only delete resources if they were successfully generated (non-zero)
+    if (source)
+    {
+        alDeleteSources(1, &source);
+        AL_CHECK_ERROR();
+    }
+    if (buffer)
+    {
+        alDeleteBuffers(1, &buffer);
+        AL_CHECK_ERROR();
+    }
 
-    // Detach the context, destroy it, and close the device
-    alcMakeContextCurrent(NULL);
-    alcDestroyContext(context);
-    alcCloseDevice(device);
+    if (context)
+    {
+        alcMakeContextCurrent(NULL); // Detach context
+        alcDestroyContext(context);
+    }
+    if (device)
+    {
+        alcCloseDevice(device);
+    }
 
     printf("OpenAL cleaned up successfully.\n");
 
-    return EXIT_SUCCESS;
+    return g_running ? EXIT_SUCCESS : EXIT_FAILURE; // Return success if completed, failure if interrupted
 }
 
 // Function to check for OpenAL errors
