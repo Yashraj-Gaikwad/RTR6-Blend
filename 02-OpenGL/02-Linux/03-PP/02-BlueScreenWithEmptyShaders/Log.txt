@@ -1,0 +1,10 @@
+Program Started Successfully 
+OpenGL Information 
+****************** 
+OpenGL Vendor : Intel 
+OpenGL Renderer : Mesa Intel(R) Xe Graphics (TGL GT2) 
+OpenGL Version : 4.6 (Compatibility Profile) Mesa 24.2.8-1ubuntu1~24.04.1 
+GLSL Version : 4.60 
+Number of Extensions = 311 
+****************** 
+Program Exited Successfully 
