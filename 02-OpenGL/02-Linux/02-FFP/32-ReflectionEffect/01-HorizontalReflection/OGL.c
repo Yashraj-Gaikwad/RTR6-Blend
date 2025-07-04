@@ -27,8 +27,8 @@
 #define WIN_WIDTH 800  // Initial width of the application window.
 #define WIN_HEIGHT 600 // Initial height of the application window.
 
-#define MAX_LIMIT_CUBE_TRANSLATE_X 5.0f
-#define MIN_LIMIT_CUBE_TRANSLATE_X -5.0f
+#define MAX_LIMIT_CUBE_TRANSLATE_X 4.5f
+#define MIN_LIMIT_CUBE_TRANSLATE_X -4.5f
 
 #define MAX_LIMIT_CUBE_TRANSLATE_Y 3.0f
 #define MIN_LIMIT_CUBE_TRANSLATE_Y 1.5f
