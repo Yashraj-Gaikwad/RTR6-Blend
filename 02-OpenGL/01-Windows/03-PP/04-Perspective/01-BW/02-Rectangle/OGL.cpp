@@ -698,7 +698,7 @@ void display(void)
 	glBindVertexArray(vao);
 	
 	// Draw the vertex arrays
-	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
+	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);	// 4 vertices
 	
 	// Unload
 	// Un-use shaderProgramObject
