@@ -47,7 +47,8 @@ GLuint shaderProgramObject = 0;
 
 enum
 {
-	AMC_ATTRIBUTE_POSITION = 0
+	AMC_ATTRIBUTE_POSITION = 0,
+	AMC_ATTRIBUTE_COLOR = 1,
 };
 
 // For the Triangle
@@ -57,6 +58,12 @@ GLuint vbo_pyramid_position = 0;
 // For the Rectangle
 GLuint vao_cube = 0;
 GLuint vbo_cube_position = 0;
+
+GLuint vbo_cube_color = 0;
+GLuint vbo_pyramid_color = 0;
+
+// Element Buffer Object (EBO) / Index Buffer 
+GLuint ebo; 
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
@@ -396,14 +403,19 @@ int initialize(void)
 	"#version 460 core\n " \
 	
 	"in vec4 aPosition; \n"\
+	"in vec4 aColor; \n"\
 	
 	"uniform mat4 uMVPMatrix; \n"\
+	
+	"out vec4 fs_in_color; \n"\
 	
 	"void main(void)\n"\
 	
 	"{\n"\
 	
-	"gl_Position = uMVPMatrix * aPosition; \n"\
+		"gl_Position = uMVPMatrix * aPosition; \n"\
+		
+		"fs_in_color = aColor; \n"\
 	
 	"}\n"; 
 	
@@ -452,13 +464,16 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
-	" out vec4 Fragcolor; \n"\
+	
+	"in vec4 fs_in_color; \n"\
+	
+	"out vec4 Fragcolor; \n"\
 	
 	"void main(void) \n" \
 
 	"{ \n" \
 
-	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+		"Fragcolor = fs_in_color; \n" \
 
 	"} \n" ;
 
@@ -509,6 +524,7 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_COLOR, "aColor"); // New: Bind color attribute
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -575,7 +591,42 @@ int initialize(void)
 
 };
 
-	//const GLfloat triangle_color[];
+	const GLfloat pyramid_colors[] = {
+    
+	// Front Face 
+    // Apex 
+    1.0f, 0.0f, 0.0f, 1.0f, // Red
+    // Left Bottom 
+    0.0f, 1.0f, 0.0f, 1.0f, // Green
+    // Right Bottom 
+    0.0f, 0.0f, 1.0f, 1.0f, // Blue
+
+    // Right Face 
+    // Apex 
+    1.0f, 0.0f, 0.0f, 1.0f, // Red
+    // Left Bottom 
+    0.0f, 0.0f, 1.0f, 1.0f, // Blue
+    // Right Bottom 
+    0.0f, 1.0f, 0.0f, 1.0f, // Green
+
+    // Back Face 
+    // Apex 
+    1.0f, 0.0f, 0.0f, 1.0f, // Red
+    // Left Face 
+    0.0f, 1.0f, 0.0f, 1.0f, // Green
+    // Right Face 
+    0.0f, 0.0f, 1.0f, 1.0f, // Blue
+
+    // Left Face 
+    // Apex 
+    1.0f, 0.0f, 0.0f, 1.0f, // Red
+    // Left Bottom 
+    0.0f, 0.0f, 1.0f, 1.0f, // Blue
+    // Right Bottom 
+    0.0f, 1.0f, 0.0f, 1.0f  // Green
+	
+	};
+	
 	//const GLfloat triangle_normals[];
 	//const GLfloat triangle_texcoords[];
 	
@@ -611,6 +662,15 @@ int initialize(void)
 	// 5 step
 	// Enable binding point
 	glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
+	
+	glGenBuffers(1, &vbo_pyramid_color); // Declare vbo_pyramid_color globally/as member
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_pyramid_color); // Bind the color VBO
+    glBufferData(GL_ARRAY_BUFFER,
+                 sizeof(pyramid_colors),
+                 pyramid_colors,
+                 GL_STATIC_DRAW);
+    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 4, GL_FLOAT, GL_FALSE, 0, NULL); // 4 components (RGBA)
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
 	
 	// 6 step
 	// unbind
@@ -658,7 +718,76 @@ int initialize(void)
 										1.0f, -1.0f, 1.0f,
 
 };
+	
+	const GLfloat cube_colors[] = {
+        
+		// Front Face red
+		1.0f, 0.0f, 0.0f, 1.0f,
+		1.0f, 0.0f, 0.0f, 1.0f,
+		1.0f, 0.0f, 0.0f, 1.0f,
+		1.0f, 0.0f, 0.0f, 1.0f,
+		
+		// Right Face blue
+		0.0f, 1.0f, 0.0f, 1.0f,
+		0.0f, 1.0f, 0.0f, 1.0f,
+		0.0f, 1.0f, 0.0f, 1.0f,
+		0.0f, 1.0f, 0.0f, 1.0f,
+		
+		// Back Face green
+		0.0f, 0.0f, 1.0f, 1.0f, 
+		0.0f, 0.0f, 1.0f, 1.0f, 
+		0.0f, 0.0f, 1.0f, 1.0f, 
+		0.0f, 0.0f, 1.0f, 1.0f, 
+		
+		// Left Face cyan
+		0.0f, 1.0f, 1.0f, 1.0f,
+		0.0f, 1.0f, 1.0f, 1.0f,
+		0.0f, 1.0f, 1.0f, 1.0f,
+		0.0f, 1.0f, 1.0f, 1.0f,
+		
+		// Top Face magenta
+		1.0f, 0.0f, 1.0f, 1.0f,
+		1.0f, 0.0f, 1.0f, 1.0f,
+		1.0f, 0.0f, 1.0f, 1.0f,
+		1.0f, 0.0f, 1.0f, 1.0f,
+		
+		// Bottom Face yellow
+		1.0f, 1.0f, 0.0f, 1.0f,
+		1.0f, 1.0f, 0.0f, 1.0f,
+		1.0f, 1.0f, 0.0f, 1.0f,
+		1.0f, 1.0f, 0.0f, 1.0f,
+		
+		
+    };
+	
+	// New: Index data for the cube
+	const GLuint cube_elements[] = {
+		// Front Face
+		0, 1, 2, // Triangle 1 (0,1,2,3) -> (0,1,2)
+		0, 2, 3, // Triangle 2 -> (0,2,3)
 
+		// Right Face
+		4, 5, 6, // Triangle 1 (4,5,6,7) -> (4,5,6)
+		4, 6, 7, // Triangle 2 -> (4,6,7)
+
+		// Back Face
+		8, 9, 10, // Triangle 1 (8,9,10,11) -> (8,9,10)
+		8, 10, 11, // Triangle 2 -> (8,10,11)
+
+		// Left Face
+		12, 13, 14, // Triangle 1 (12,13,14,15) -> (12,13,14)
+		12, 14, 15, // Triangle 2 -> (12,14,15)
+
+		// Top Face
+		16, 17, 18, // Triangle 1 (16,17,18,19) -> (16,17,18)
+		16, 18, 19, // Triangle 2 -> (16,18,19)
+
+		// Bottom Face
+		20, 21, 22, // Triangle 1 (20,21,22,23) -> (20,21,22)
+		20, 22, 23  // Triangle 2 -> (20,22,23)
+	};
+
+	
 	// gl begins
 	// 1 step
 	glGenVertexArrays(1, &vao_cube);
@@ -683,6 +812,20 @@ int initialize(void)
 	
 	// 5 step
 	glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
+	
+	glGenBuffers(1, &vbo_cube_color); // Declare vbo_cube_color globally/as member
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_cube_color); // Bind the color VBO
+    glBufferData(GL_ARRAY_BUFFER,
+                 sizeof(cube_colors),
+                 cube_colors,
+                 GL_STATIC_DRAW);
+    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 4, GL_FLOAT, GL_FALSE, 0, NULL); // 4 components (RGBA)
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
+
+	glGenBuffers(1, &ebo);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(cube_elements), cube_elements, GL_STATIC_DRAW);
+
 	
 	// 6 step
 	// unbind
@@ -844,9 +987,10 @@ void display(void)
 	// Bind the VAO before drawing
 	glBindVertexArray(vao_cube);
 	
-	// Draw the vertex arrays
-	glDrawArrays(GL_TRIANGLE_FAN, 0, 24);
-	
+	// Now draw using indices
+	// 6 faces * 2 triangles/face * 3 vertices/triangle = 36 indices.
+    glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, (void*)0); // 36 indices in total
+
 	// Unload
 	// Un-use shaderProgramObject
 	glUseProgram(0);
@@ -891,12 +1035,24 @@ void uninitialize(void)
         gbFullScreen = FALSE;
     }
 	
+	// Free EBO
+    if (ebo) // Check if EBO was created
+    {
+        glDeleteBuffers(1, &ebo);
+        ebo = 0; // Set to 0 to prevent dangling pointers
+    }
+	
 	// free vbo_pyramid_position
 	if(vbo_pyramid_position)
 	{
 		glDeleteBuffers(1, &vbo_pyramid_position);
 		vbo_pyramid_position = 0;
 	}
+	
+	if (vbo_pyramid_color) { // New: Delete color VBO
+        glDeleteBuffers(1, &vbo_pyramid_color);
+        vbo_pyramid_color = 0;
+    }
 	
 	// free vao_pyramid
 	if(vao_pyramid)
@@ -911,6 +1067,11 @@ void uninitialize(void)
 		glDeleteBuffers(1, &vbo_cube_position);
 		vbo_cube_position = 0;
 	}
+	
+	if (vbo_cube_color) { // New: Delete color VBO
+        glDeleteBuffers(1, &vbo_cube_color);
+        vbo_cube_color = 0;
+    }
 	
 	// free vao_pyramid
 	if(vao_cube)

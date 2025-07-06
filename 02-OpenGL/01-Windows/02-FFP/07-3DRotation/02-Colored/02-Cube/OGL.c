@@ -419,14 +419,16 @@ void display(void)
 	// Front Face
 	// all z positive
 	glColor3f(1.0f, 0.0f, 0.0f);	// red
-    glVertex3f(1.0f, 1.0f, 1.0f);	// Right Top
+    
+	glVertex3f(1.0f, 1.0f, 1.0f);	// Right Top
 	glVertex3f(-1.0f, 1.0f, 1.0f);	// Left Top
     glVertex3f(-1.0f, -1.0f, 1.0f);	// Left Bottom
     glVertex3f(1.0f, -1.0f, 1.0f);	// Right Bottom
 
 	// Right Face
 	glColor3f(0.0f, 1.0f, 0.0f);	// blue
-    glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back
+    
+	glVertex3f(1.0f, 1.0f, -1.0f);	// Right Top Back
 	glVertex3f(1.0f, 1.0f, 1.0f);	// Left Top Front
     glVertex3f(1.0f, -1.0f, 1.0f);	// Left Bottom Front
     glVertex3f(1.0f, -1.0f, -1.0f);	// Right Bottom	Back

@@ -53,14 +53,19 @@ enum
 
 GLuint vao = 0;
 GLuint vbo_position = 0;
-GLuint vbo_rectangle_color = 0;
+GLuint vbo_cube_color = 0;
 
+// Element Buffer Object (EBO) / Index Buffer 
+GLuint ebo; 
+	
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 mat4 perspectiveProjectionMatrix;
 
 // Rotation angles
-float angleRectangle = 0.0f;
+GLfloat gCubeAngleX = 0.0f;
+GLfloat gCubeAngleY = 0.0f;
+GLfloat gCubeAngleZ = 0.0f;
 
 // global funtions
 int initialize(void);
@@ -400,9 +405,9 @@ int initialize(void)
 	"{\n"\
 	
 		"gl_Position = uMVPMatrix * aPosition; \n"\
-
-		"fs_in_color = aColor; \n"\
 		
+		"fs_in_color = aColor; \n"\
+	
 	"}\n"; 
 	
 	// 2. create shader object
@@ -453,7 +458,7 @@ int initialize(void)
 	
 	"in vec4 fs_in_color; \n"\
 	
-	" out vec4 Fragcolor; \n"\
+	"out vec4 Fragcolor; \n"\
 	
 	"void main(void) \n" \
 
@@ -511,7 +516,7 @@ int initialize(void)
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_COLOR, "aColor"); // New: Bind color attribute
-
+	
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
 	
@@ -553,20 +558,114 @@ int initialize(void)
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	const GLfloat rectangle_position[] = {-1.0f, 1.0f, 0.0f,
-										1.0f, 1.0f, 0.0f,
-										1.0f, -1.0f, 0.0f,
-										-1.0f, -1.0f, 0.0f};
-	const GLfloat rectangle_colors[] = {
-        0.0f, 0.0f, 1.0f, 1.0f,
-		0.0f, 0.0f, 1.0f, 1.0f,
-		0.0f, 0.0f, 1.0f, 1.0f,
-		0.0f, 0.0f, 1.0f, 1.0f
+	const GLfloat cube_position[] = {
+										
+										// Front Face										
+										1.0f, 1.0f, 1.0f,
+										-1.0f, 1.0f, 1.0f,
+										-1.0f, -1.0f, 1.0f,
+										1.0f, -1.0f, 1.0f,
+										
+										// Right Face										
+										1.0f, 1.0f, -1.0f,
+										1.0f, 1.0f, 1.0f,
+										1.0f, -1.0f, 1.0f,
+										1.0f, -1.0f, -1.0f,
+										
+										// Back Face										
+										-1.0f, 1.0f, -1.0f,
+										1.0f, 1.0f, -1.0f,
+										1.0f, -1.0f, -1.0f,
+										-1.0f, -1.0f, -1.0f,
+										
+										// Left Face										
+										-1.0f, 1.0f, 1.0f,
+										-1.0f, 1.0f, -1.0f,
+										-1.0f, -1.0f, -1.0f,
+										-1.0f, -1.0f, 1.0f,
+										
+										// Top Face										
+										1.0f, 1.0f, -1.0f,
+										-1.0f, 1.0f, -1.0f,
+										-1.0f, 1.0f, 1.0f,
+										1.0f, 1.0f, 1.0f,
+										
+										// Bottom Face										
+										1.0f, -1.0f, -1.0f,
+										-1.0f, -1.0f, -1.0f,
+										-1.0f, -1.0f, 1.0f,
+										1.0f, -1.0f, 1.0f,
+
+};
+	
+	const GLfloat cube_colors[] = {
+        
+		// Front Face red
+		1.0f, 0.0f, 0.0f, 1.0f,
+		1.0f, 0.0f, 0.0f, 1.0f,
+		1.0f, 0.0f, 0.0f, 1.0f,
+		1.0f, 0.0f, 0.0f, 1.0f,
+		
+		// Right Face blue
+		0.0f, 1.0f, 0.0f, 1.0f,
+		0.0f, 1.0f, 0.0f, 1.0f,
+		0.0f, 1.0f, 0.0f, 1.0f,
+		0.0f, 1.0f, 0.0f, 1.0f,
+		
+		// Back Face green
+		0.0f, 0.0f, 1.0f, 1.0f, 
+		0.0f, 0.0f, 1.0f, 1.0f, 
+		0.0f, 0.0f, 1.0f, 1.0f, 
+		0.0f, 0.0f, 1.0f, 1.0f, 
+		
+		// Left Face cyan
+		0.0f, 1.0f, 1.0f, 1.0f,
+		0.0f, 1.0f, 1.0f, 1.0f,
+		0.0f, 1.0f, 1.0f, 1.0f,
+		0.0f, 1.0f, 1.0f, 1.0f,
+		
+		// Top Face magenta
+		1.0f, 0.0f, 1.0f, 1.0f,
+		1.0f, 0.0f, 1.0f, 1.0f,
+		1.0f, 0.0f, 1.0f, 1.0f,
+		1.0f, 0.0f, 1.0f, 1.0f,
+		
+		// Bottom Face yellow
+		1.0f, 1.0f, 0.0f, 1.0f,
+		1.0f, 1.0f, 0.0f, 1.0f,
+		1.0f, 1.0f, 0.0f, 1.0f,
+		1.0f, 1.0f, 0.0f, 1.0f,
+		
+		
     };
 	
-	//const GLfloat triangle_normals[];
-	//const GLfloat triangle_texcoords[];
-	
+	// New: Index data for the cube
+	const GLuint cube_elements[] = {
+		// Front Face
+		0, 1, 2, // Triangle 1 (0,1,2,3) -> (0,1,2)
+		0, 2, 3, // Triangle 2 -> (0,2,3)
+
+		// Right Face
+		4, 5, 6, // Triangle 1 (4,5,6,7) -> (4,5,6)
+		4, 6, 7, // Triangle 2 -> (4,6,7)
+
+		// Back Face
+		8, 9, 10, // Triangle 1 (8,9,10,11) -> (8,9,10)
+		8, 10, 11, // Triangle 2 -> (8,10,11)
+
+		// Left Face
+		12, 13, 14, // Triangle 1 (12,13,14,15) -> (12,13,14)
+		12, 14, 15, // Triangle 2 -> (12,14,15)
+
+		// Top Face
+		16, 17, 18, // Triangle 1 (16,17,18,19) -> (16,17,18)
+		16, 18, 19, // Triangle 2 -> (16,18,19)
+
+		// Bottom Face
+		20, 21, 22, // Triangle 1 (20,21,22,23) -> (20,21,22)
+		20, 22, 23  // Triangle 2 -> (20,22,23)
+	};
+
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes
@@ -588,8 +687,8 @@ int initialize(void)
 
 	// Upload data to the bound buffer
 	glBufferData(GL_ARRAY_BUFFER,                   // Target
-				 sizeof(rectangle_position),         // Size of data array in bytes
-				 rectangle_position,                 // Pointer to the data array
+				 sizeof(cube_position),         // Size of data array in bytes
+				 cube_position,                 // Pointer to the data array
 				 GL_STATIC_DRAW);                   // Usage hint
 
 	// 4 step
@@ -600,14 +699,18 @@ int initialize(void)
 	// Enable binding point
 	glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
 	
-	glGenBuffers(1, &vbo_rectangle_color); // Declare vbo_rectangle_color globally/as member
-    glBindBuffer(GL_ARRAY_BUFFER, vbo_rectangle_color); // Bind the color VBO
+	glGenBuffers(1, &vbo_cube_color); // Declare vbo_cube_color globally/as member
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_cube_color); // Bind the color VBO
     glBufferData(GL_ARRAY_BUFFER,
-                 sizeof(rectangle_colors),
-                 rectangle_colors,
+                 sizeof(cube_colors),
+                 cube_colors,
                  GL_STATIC_DRAW);
     glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 4, GL_FLOAT, GL_FALSE, 0, NULL); // 4 components (RGBA)
     glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
+
+	glGenBuffers(1, &ebo);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(cube_elements), cube_elements, GL_STATIC_DRAW);
 
 	// 6 step
 	// unbind
@@ -688,63 +791,70 @@ void resize(int width, int height)
 
 void display(void)
 {
-    // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	
-	// Load
-	// Use shaderProgramObject
-	glUseProgram(shaderProgramObject);
-	
-	// code
-	// transformations
-	
-	// glloadidentity in display
-	// 1. Create the Model-View Matrix
-	mat4 modelViewMatrix = mat4::identity();
-	
-	// 2. Create the Translation Matrix
-	mat4 rotateMatrix = vmath::rotate(angleRectangle, 1.0f, 0.0f, 0.0f); // Rotate
-	
-    // The vmath::translate function creates a translation matrix
-    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f); // Translate on the Z-axis
-	
-	// 3. Apply the translation to the model-view matrix
-    // This updates the modelViewMatrix to include the translation
-    modelViewMatrix = modelViewMatrix * translateMatrix * rotateMatrix;	// rotate about itself
-	
-	// NOTE: For multiple transformations, the multiplication order matters:
-    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
-	
-	mat4 modelViewProjectionMatrix = mat4::identity();
-	
-	// order is imp in matrix multiplication
-	// 4. Combine the Projection and Model-View matrices
-    modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
-	
-	// send this matrix to the vertex shader in uniform
-	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
-	
-	// Bind the VAO before drawing
-	glBindVertexArray(vao);
-	
-	// Draw the vertex arrays
-	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
-	
-	// Unload
-	// Un-use shaderProgramObject
-	glUseProgram(0);
-	
-    // swap the buffers
+    glUseProgram(shaderProgramObject);
+
+    // 1. Create the Model-View Matrix (start as identity)
+    mat4 modelViewMatrix = mat4::identity();
+
+    // 2. Create the Translation Matrix
+    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -7.0f);
+
+    // 3. Apply Translation FIRST (to move the object to its position)
+    // This ensures subsequent rotations are around the object's own center
+    modelViewMatrix = modelViewMatrix * translateMatrix;
+
+    // 4. Create and Apply Individual Rotation Matrices
+    // The order of multiplication here determines the effect.
+    // A common order is Z -> X -> Y (Yaw-Pitch-Roll, in local space)
+    // If M = M * R_new, R_new is applied to the current local space.
+    mat4 rotateX = vmath::rotate(gCubeAngleX, 1.0f, 0.0f, 0.0f);
+    mat4 rotateY = vmath::rotate(gCubeAngleY, 0.0f, 1.0f, 0.0f);
+    mat4 rotateZ = vmath::rotate(gCubeAngleZ, 0.0f, 0.0f, 1.0f);
+
+    // Apply rotations:
+    // This order means Z-axis rotation happens first, then X-axis, then Y-axis.
+    // The previous rotation affects the axis of the next rotation.
+    modelViewMatrix = modelViewMatrix * rotateZ;
+    modelViewMatrix = modelViewMatrix * rotateX;
+    modelViewMatrix = modelViewMatrix * rotateY;
+
+    // If you want to apply rotations relative to World Axes always:
+    // modelViewMatrix = modelViewMatrix * rotateX * rotateY * rotateZ; // This is less common for object rotation
+    // The order T * R_y * R_x * R_z is a common Euler angle convention.
+    // Let's stick with the T * Rz * Rx * Ry (local rotations) for now.
+
+    mat4 modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
+
+    glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
+
+    glBindVertexArray(vao);
+    
+	// Now draw using indices
+	// 6 faces * 2 triangles/face * 3 vertices/triangle = 36 indices.
+    glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, (void*)0); // 36 indices in total
+
+
+    glUseProgram(0);
     SwapBuffers(ghdc);
 }
 
 void update(void)
 {
-	angleRectangle = angleRectangle - 0.1f;
-	if(angleRectangle <= -360.0f)
-	{
-		angleRectangle += 360.0f;
-	}
+    gCubeAngleX += 0.1f; // Speed for X rotation
+    if (gCubeAngleX >= 360.0f) {
+        gCubeAngleX -= 360.0f;
+    }
+
+    gCubeAngleY += 0.1f; // Speed for Y rotation (different speed for visual variety)
+    if (gCubeAngleY >= 360.0f) {
+        gCubeAngleY -= 360.0f;
+    }
+
+    gCubeAngleZ += 0.1f; // Speed for Z rotation
+    if (gCubeAngleZ >= 360.0f) {
+        gCubeAngleZ -= 360.0f;
+    }
 }
 
 void uninitialize(void)
@@ -759,6 +869,13 @@ void uninitialize(void)
         gbFullScreen = FALSE;
     }
 	
+	// Free EBO
+    if (ebo) // Check if EBO was created
+    {
+        glDeleteBuffers(1, &ebo);
+        ebo = 0; // Set to 0 to prevent dangling pointers
+    }
+	
 	// free vbo_position
 	if(vbo_position)
 	{
@@ -766,9 +883,9 @@ void uninitialize(void)
 		vbo_position = 0;
 	}
 	
-	if (vbo_rectangle_color) { // New: Delete color VBO
-        glDeleteBuffers(1, &vbo_rectangle_color);
-        vbo_rectangle_color = 0;
+	if (vbo_cube_color) { // New: Delete color VBO
+        glDeleteBuffers(1, &vbo_cube_color);
+        vbo_cube_color = 0;
     }
 	
 	// free vao
