@@ -40,7 +40,6 @@ Notes
 8) tree - fractual tree
 
 
-
  Suggested Scenes for Demo
 
  1. Night Sky Introduction
@@ -48,63 +47,43 @@ Notes
 - Elements:  
   - Background gradient or solid dark blue.  
   - Randomly placed small white/yellow points as stars.
-- Purpose: Sets the peaceful, dreamy mood.
-
----
 
  2. Chandoba (Moon) Appears
 - Description: The moon (Chandoba) rises from the horizon.
 - Elements:  
   - A glowing white/yellow sphere (the moon) slowly moving up.
   - Gentle lighting to make the moon stand out.
-- Purpose: Visualizes the opening call to Chandoba.
-
----
 
  3. Chandoba Hides Behind a Tree
 - Description: The moon moves and hides behind a leafy tree.
 - Elements:  
   - A simple tree (cylinder for trunk, sphere for leaves) on one side.
   - The moon animates to move behind the tree and dims or partially disappears.
-- Purpose: Matches the lyric “Nimbuṇichya jhaada maage lapalas ka?” (Did you hide behind the lemon tree?)
 
----
 
  4. Mamacha Wada (Uncle’s House)
 - Description: A cute house with a tiled roof and small yard.
 - Elements:  
   - Simple house model (cube for body, pyramid for roof).
   - The moon peeks over or near the house.
-- Purpose: Visualizes the invitation to Chandoba to visit uncle’s house.
-
----
 
  5. Chandoba’s Feast
 - Description: A table with food (roti, ghee, etc.) and the moon looking at it.
 - Elements:  
   - Simple table (rectangle) with round disks for plates and food.
   - The moon hovers above, looking eager.
-- Purpose: Matches the lyric about eating roti and ghee.
-
----
 
  6. Chandoba Disappears (Gadap Jhala)
 - Description: The moon suddenly vanishes from the sky.
 - Elements:  
   - The moon fades out or quickly moves off-screen.
   - The stars remain, perhaps with a subtle change in lighting.
-- Purpose: Visualizes the lyric “Disata disata gadap jhala” (Suddenly vanished from sight).
-
----
 
  7. Chandoba Returns
 - Description: The moon reappears, completing the cycle.
 - Elements:  
   - The moon re-enters the scene, possibly from the opposite side.
   - Maybe a happy, glowing effect as it returns.
-- Purpose: Represents the moon coming back as in the song’s hopeful ending.
-
----
 
 Song Details
 Singer - Asha Bhosle	
