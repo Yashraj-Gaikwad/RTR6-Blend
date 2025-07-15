@@ -111,9 +111,9 @@ GLfloat animateA_Y_2 = -25.0f;
 // right
 GLfloat animateT = 30.0f;
 
-GLfloat animatePlane1 = -26.0f; // white
+GLfloat animatePlane1 = -25.5f; // white
 GLfloat animatePlane2 = -16.0f; // orange
-GLfloat animatePlane3 = -16.0f; // green
+GLfloat animatePlane3 = -16.1f; // green
 
 GLfloat blendB = 0.0f; // Start at 0 (invisible), animate to 1 (fully visible)
 GLfloat blendH = 0.0f;
@@ -125,14 +125,14 @@ GLfloat blendT = 0.0f;
 // PLane 2 Points Top Orange
 GLfloat plane2_P0[2] = {-8.0f, 5.0f};  // Start point (off-screen left)
 GLfloat plane2_P1[2] = {-6.0f, -2.0f}; // Control point 1 (pulls up)
-GLfloat plane2_P2[2] = {10.0f, -2.0f}; // Control point 2 (pulls up)
-GLfloat plane2_P3[2] = {10.0f, 12.0f}; // End point (off-screen right)
+GLfloat plane2_P2[2] = {12.0f, -2.0f}; // Control point 2 (pulls up)
+GLfloat plane2_P3[2] = {10.0f, 15.0f}; // End point (off-screen right)
 
 // PLane 3 Points Bottom Green
 GLfloat plane3_P0[2] = {-8.0f, -5.0f};	// Start point (off-screen left, bottom)
 GLfloat plane3_P1[2] = {-6.0f, 1.0f};	// Control point 1 (mid-left, pulls up)
-GLfloat plane3_P2[2] = {10.0f, 1.0f};	// Control point 2 (mid-right, pulls up)
-GLfloat plane3_P3[2] = {10.0f, -12.0f}; // End point (off-screen right, bottom)
+GLfloat plane3_P2[2] = {12.0f, 1.0f};	// Control point 2 (mid-right, pulls up)
+GLfloat plane3_P3[2] = {10.0f, -15.0f}; // End point (off-screen right, bottom)
 
 void drawBezierCurve(GLfloat P0[2], GLfloat P1[2], GLfloat P2[2], GLfloat P3[2], int segments);
 
