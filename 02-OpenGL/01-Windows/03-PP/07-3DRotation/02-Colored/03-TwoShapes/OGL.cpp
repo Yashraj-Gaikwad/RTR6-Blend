@@ -62,31 +62,23 @@ GLuint vbo_cube_position = 0;
 GLuint vbo_cube_color = 0;
 GLuint vbo_pyramid_color = 0;
 
-// Element Buffer Object (EBO) / Index Buffer 
-GLuint ebo; 
-
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 mat4 perspectiveProjectionMatrix;
 
 // Rotation angles
-GLfloat gCubeAngleX = 0.0f;
-GLfloat gCubeAngleY = 0.0f;
-GLfloat gCubeAngleZ = 0.0f;
+GLfloat CubeAngle = 0.0f;
 
 float anglePyramid = 0.0f;
 
-// global funtions
-int initialize(void);
-void display(void);
-void uninitialize(void);
-void toggleFullscreen(void);
-void update(void);
-void resize(int, int);
-void printGLInfo(void);
-
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+	// local functions
+	int initialize(void);
+	void display(void);
+	void uninitialize(void);
+	void update(void);
+	
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -207,7 +199,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    // local variables declarations
+    void resize(int, int);
+	void toggleFullscreen(void);
+	void uninitialize(void);
+
 
     // code
     switch (message)
@@ -323,6 +318,10 @@ void toggleFullscreen(void)
 int initialize(void)
 {
 	// function declarations
+	void printGLInfo(void);
+	void resize(int, int);
+	void uninitialize(void);
+	
 	GLenum glewResult;
 	GLint status = 0;
 	GLint infoLogLength = 0;
@@ -595,35 +594,35 @@ int initialize(void)
     
 	// Front Face 
     // Apex 
-    1.0f, 0.0f, 0.0f, 1.0f, // Red
+    1.0f, 0.0f, 0.0f, 
     // Left Bottom 
-    0.0f, 1.0f, 0.0f, 1.0f, // Green
+    0.0f, 1.0f, 0.0f, 
     // Right Bottom 
-    0.0f, 0.0f, 1.0f, 1.0f, // Blue
+    0.0f, 0.0f, 1.0f, 
 
     // Right Face 
     // Apex 
-    1.0f, 0.0f, 0.0f, 1.0f, // Red
+    1.0f, 0.0f, 0.0f, 
     // Left Bottom 
-    0.0f, 0.0f, 1.0f, 1.0f, // Blue
+    0.0f, 0.0f, 1.0f, 
     // Right Bottom 
-    0.0f, 1.0f, 0.0f, 1.0f, // Green
+    0.0f, 1.0f, 0.0f, 
 
     // Back Face 
     // Apex 
-    1.0f, 0.0f, 0.0f, 1.0f, // Red
+    1.0f, 0.0f, 0.0f, 
     // Left Face 
-    0.0f, 1.0f, 0.0f, 1.0f, // Green
+    0.0f, 1.0f, 0.0f, 
     // Right Face 
-    0.0f, 0.0f, 1.0f, 1.0f, // Blue
+    0.0f, 0.0f, 1.0f, 
 
     // Left Face 
     // Apex 
-    1.0f, 0.0f, 0.0f, 1.0f, // Red
+    1.0f, 0.0f, 0.0f, 
     // Left Bottom 
-    0.0f, 0.0f, 1.0f, 1.0f, // Blue
+    0.0f, 0.0f, 1.0f, 
     // Right Bottom 
-    0.0f, 1.0f, 0.0f, 1.0f  // Green
+    0.0f, 1.0f, 0.0f, 
 	
 	};
 	
@@ -669,7 +668,7 @@ int initialize(void)
                  sizeof(pyramid_colors),
                  pyramid_colors,
                  GL_STATIC_DRAW);
-    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 4, GL_FLOAT, GL_FALSE, 0, NULL); // 4 components (RGBA)
+    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL); // 3 components (RGB)
     glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
 	
 	// 6 step
@@ -719,74 +718,44 @@ int initialize(void)
 
 };
 	
-	const GLfloat cube_colors[] = {
-        
-		// Front Face red
-		1.0f, 0.0f, 0.0f, 1.0f,
-		1.0f, 0.0f, 0.0f, 1.0f,
-		1.0f, 0.0f, 0.0f, 1.0f,
-		1.0f, 0.0f, 0.0f, 1.0f,
-		
-		// Right Face blue
-		0.0f, 1.0f, 0.0f, 1.0f,
-		0.0f, 1.0f, 0.0f, 1.0f,
-		0.0f, 1.0f, 0.0f, 1.0f,
-		0.0f, 1.0f, 0.0f, 1.0f,
-		
-		// Back Face green
-		0.0f, 0.0f, 1.0f, 1.0f, 
-		0.0f, 0.0f, 1.0f, 1.0f, 
-		0.0f, 0.0f, 1.0f, 1.0f, 
-		0.0f, 0.0f, 1.0f, 1.0f, 
-		
-		// Left Face cyan
-		0.0f, 1.0f, 1.0f, 1.0f,
-		0.0f, 1.0f, 1.0f, 1.0f,
-		0.0f, 1.0f, 1.0f, 1.0f,
-		0.0f, 1.0f, 1.0f, 1.0f,
-		
-		// Top Face magenta
-		1.0f, 0.0f, 1.0f, 1.0f,
-		1.0f, 0.0f, 1.0f, 1.0f,
-		1.0f, 0.0f, 1.0f, 1.0f,
-		1.0f, 0.0f, 1.0f, 1.0f,
-		
-		// Bottom Face yellow
-		1.0f, 1.0f, 0.0f, 1.0f,
-		1.0f, 1.0f, 0.0f, 1.0f,
-		1.0f, 1.0f, 0.0f, 1.0f,
-		1.0f, 1.0f, 0.0f, 1.0f,
-		
-		
-    };
-	
-	// New: Index data for the cube
-	const GLuint cube_elements[] = {
-		// Front Face
-		0, 1, 2, // Triangle 1 (0,1,2,3) -> (0,1,2)
-		0, 2, 3, // Triangle 2 -> (0,2,3)
+	GLfloat cube_colors[] =
+{
+	// front
+	1.0f, 0.0f, 0.0f, // top-right of front
+	1.0f, 0.0f, 0.0f, // top-left of front
+	1.0f, 0.0f, 0.0f, // bottom-left of front
+	1.0f, 0.0f, 0.0f, // bottom-right of front
 
-		// Right Face
-		4, 5, 6, // Triangle 1 (4,5,6,7) -> (4,5,6)
-		4, 6, 7, // Triangle 2 -> (4,6,7)
+	// right
+	0.0f, 0.0f, 1.0f, // top-right of right
+	0.0f, 0.0f, 1.0f, // top-left of right
+	0.0f, 0.0f, 1.0f, // bottom-left of right
+	0.0f, 0.0f, 1.0f, // bottom-right of right
 
-		// Back Face
-		8, 9, 10, // Triangle 1 (8,9,10,11) -> (8,9,10)
-		8, 10, 11, // Triangle 2 -> (8,10,11)
+	// back
+	1.0f, 1.0f, 0.0f, // top-right of back
+	1.0f, 1.0f, 0.0f, // top-left of back
+	1.0f, 1.0f, 0.0f, // bottom-left of back
+	1.0f, 1.0f, 0.0f, // bottom-right of back
 
-		// Left Face
-		12, 13, 14, // Triangle 1 (12,13,14,15) -> (12,13,14)
-		12, 14, 15, // Triangle 2 -> (12,14,15)
+	// left
+	1.0f, 0.0f, 1.0f, // top-right of left
+	1.0f, 0.0f, 1.0f, // top-left of left
+	1.0f, 0.0f, 1.0f, // bottom-left of left
+	1.0f, 0.0f, 1.0f, // bottom-right of left
 
-		// Top Face
-		16, 17, 18, // Triangle 1 (16,17,18,19) -> (16,17,18)
-		16, 18, 19, // Triangle 2 -> (16,18,19)
+	// top
+	0.0f, 1.0f, 0.0f, // top-right of top
+	0.0f, 1.0f, 0.0f, // top-left of top
+	0.0f, 1.0f, 0.0f, // bottom-left of top
+	0.0f, 1.0f, 0.0f, // bottom-right of top
 
-		// Bottom Face
-		20, 21, 22, // Triangle 1 (20,21,22,23) -> (20,21,22)
-		20, 22, 23  // Triangle 2 -> (20,22,23)
-	};
-
+	// bottom
+	1.0f, 0.5f, 0.0f, // top-right of bottom
+	1.0f, 0.5f, 0.0f, // top-left of bottom
+	1.0f, 0.5f, 0.0f, // bottom-left of bottom
+	1.0f, 0.5f, 0.0f, // bottom-right of bottom
+};
 	
 	// gl begins
 	// 1 step
@@ -819,13 +788,8 @@ int initialize(void)
                  sizeof(cube_colors),
                  cube_colors,
                  GL_STATIC_DRAW);
-    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 4, GL_FLOAT, GL_FALSE, 0, NULL); // 4 components (RGBA)
+    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL); // 3 components (RGB)
     glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
-
-	glGenBuffers(1, &ebo);
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(cube_elements), cube_elements, GL_STATIC_DRAW);
-
 	
 	// 6 step
 	// unbind
@@ -920,7 +884,7 @@ void display(void)
 	mat4 modelViewProjectionMatrix;
 	mat4 translateMatrix;
 	mat4 rotateMatrix;
-	//mat4 scaleMatrix;
+	mat4 scaleMatrix;
 	
 	// transformations
 	
@@ -960,17 +924,25 @@ void display(void)
 	// 1. Create the Model-View Matrix
 	modelViewMatrix = mat4::identity();
 	
-	// 2. Create the Translation Matrix
-	mat4 rotateMatrixX = vmath::rotate(gCubeAngleX, 1.0f, 0.0f, 0.0f);
-    mat4 rotateMatrixY = vmath::rotate(gCubeAngleY, 0.0f, 1.0f, 0.0f);
-    mat4 rotateMatrixZ = vmath::rotate(gCubeAngleZ, 0.0f, 0.0f, 1.0f);
+	// 2. Create the rotation Matrix
+	// mat4 rotateMatrixX = vmath::rotate(CubeAngle, 1.0f, 1.0f, 1.0f);	// Sir said dont do this, it doesnt work for vmath
 	
+	mat4 rotateMatrixX = vmath::rotate(CubeAngle, 1.0f, 0.0f, 0.0f);
+    mat4 rotateMatrixY = vmath::rotate(CubeAngle, 0.0f, 1.0f, 0.0f);
+    mat4 rotateMatrixZ = vmath::rotate(CubeAngle, 0.0f, 0.0f, 1.0f);
+	
+	mat4 cube_rotationMatrix = rotateMatrixX * rotateMatrixY * rotateMatrixZ;
+
     // The vmath::translate function creates a translation matrix
     translateMatrix = vmath::translate(1.5f, 0.0f, -6.0f); // Translate on the Z-axis
 	
+	scaleMatrix = mat4::identity();
+
+	scaleMatrix = vmath::scale(0.75f, 0.75f, 0.75f);
+
 	// 3. Apply the translation to the model-view matrix
     // This updates the modelViewMatrix to include the translation
-    modelViewMatrix = modelViewMatrix * translateMatrix * rotateMatrixZ * rotateMatrixX * rotateMatrixY;	// rotate about itself
+    modelViewMatrix = modelViewMatrix * translateMatrix * scaleMatrix * cube_rotationMatrix;	// rotate about itself
 	
 	// NOTE: For multiple transformations, the multiplication order matters:
     // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
@@ -987,9 +959,12 @@ void display(void)
 	// Bind the VAO before drawing
 	glBindVertexArray(vao_cube);
 	
-	// Now draw using indices
-	// 6 faces * 2 triangles/face * 3 vertices/triangle = 36 indices.
-    glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, (void*)0); // 36 indices in total
+    glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 4, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 8, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 12, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 16, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 20, 4);
 
 	// Unload
 	// Un-use shaderProgramObject
@@ -1001,21 +976,11 @@ void display(void)
 
 void update(void)
 {
-	gCubeAngleX += 0.1f; // Speed for X rotation
-    if (gCubeAngleX >= 360.0f) {
-        gCubeAngleX -= 360.0f;
+	CubeAngle += 0.1f; // Speed for X rotation
+    if (CubeAngle >= 360.0f) {
+        CubeAngle -= 360.0f;
     }
 
-    gCubeAngleY += 0.1f; // Speed for Y rotation (different speed for visual variety)
-    if (gCubeAngleY >= 360.0f) {
-        gCubeAngleY -= 360.0f;
-    }
-
-    gCubeAngleZ += 0.1f; // Speed for Z rotation
-    if (gCubeAngleZ >= 360.0f) {
-        gCubeAngleZ -= 360.0f;
-    }
-	
 	anglePyramid = anglePyramid + 0.1f;
 	if(anglePyramid >= 360.0f)
 	{
@@ -1033,13 +998,6 @@ void uninitialize(void)
     {
         toggleFullscreen();
         gbFullScreen = FALSE;
-    }
-	
-	// Free EBO
-    if (ebo) // Check if EBO was created
-    {
-        glDeleteBuffers(1, &ebo);
-        ebo = 0; // Set to 0 to prevent dangling pointers
     }
 	
 	// free vbo_pyramid_position

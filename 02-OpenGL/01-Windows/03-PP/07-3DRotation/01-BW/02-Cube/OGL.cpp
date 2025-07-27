@@ -58,10 +58,8 @@ GLuint mvpMatrixUniform = 0;	// mvp = model view position
 mat4 perspectiveProjectionMatrix;
 
 // Rotation angles
-GLfloat gCubeAngleX = 0.0f;
-GLfloat gCubeAngleY = 0.0f;
-GLfloat gCubeAngleZ = 0.0f;
-	
+GLfloat CubeAngle = 0.0f;
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
 	// local functions
@@ -708,34 +706,38 @@ void display(void)
     mat4 modelViewMatrix = mat4::identity();
 
     // 2. Create the Translation Matrix
-    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -7.0f);
+    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -6.0f);
 
     // 3. Apply Translation FIRST (to move the object to its position)
     // This ensures subsequent rotations are around the object's own center
     modelViewMatrix = modelViewMatrix * translateMatrix;
 
     // 4. Create and Apply Individual Rotation Matrices
-    // The order of multiplication here determines the effect.
-    // A common order is Z -> X -> Y (Yaw-Pitch-Roll, in local space)
-    // If M = M * R_new, R_new is applied to the current local space.
-    mat4 rotateX = vmath::rotate(gCubeAngleX, 1.0f, 0.0f, 0.0f);
-    mat4 rotateY = vmath::rotate(gCubeAngleY, 0.0f, 1.0f, 0.0f);
-    mat4 rotateZ = vmath::rotate(gCubeAngleZ, 0.0f, 0.0f, 1.0f);
+    mat4 rotateMatrixX = vmath::rotate(CubeAngle, 1.0f, 0.0f, 0.0f);
+    mat4 rotateMatrixY = vmath::rotate(CubeAngle, 0.0f, 1.0f, 0.0f);
+    mat4 rotateMatrixZ = vmath::rotate(CubeAngle, 0.0f, 0.0f, 1.0f);
+	
+	mat4 cube_rotationMatrix = rotateMatrixX * rotateMatrixY * rotateMatrixZ;
 
-    // Apply rotations:
-    // This order means Z-axis rotation happens first, then X-axis, then Y-axis.
-    // The previous rotation affects the axis of the next rotation.
-    modelViewMatrix = modelViewMatrix * rotateZ;
-    modelViewMatrix = modelViewMatrix * rotateX;
-    modelViewMatrix = modelViewMatrix * rotateY;
+	mat4 scaleMatrix = mat4::identity();
 
+	scaleMatrix = vmath::scale(0.75f, 0.75f, 0.75f);
   
+  	modelViewMatrix = modelViewMatrix * translateMatrix * scaleMatrix * cube_rotationMatrix;	// rotate about itself
+
     mat4 modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
 
     glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
 
     glBindVertexArray(vao);
-    glDrawArrays(GL_TRIANGLE_FAN, 0, 24); // Still drawing the cube
+    
+    glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 4, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 8, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 12, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 16, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 20, 4);
+
 
     glUseProgram(0);
     SwapBuffers(ghdc);
@@ -743,19 +745,9 @@ void display(void)
 
 void update(void)
 {
-    gCubeAngleX += 0.1f; // Speed for X rotation
-    if (gCubeAngleX >= 360.0f) {
-        gCubeAngleX -= 360.0f;
-    }
-
-    gCubeAngleY += 0.1f; // Speed for Y rotation (different speed for visual variety)
-    if (gCubeAngleY >= 360.0f) {
-        gCubeAngleY -= 360.0f;
-    }
-
-    gCubeAngleZ += 0.1f; // Speed for Z rotation
-    if (gCubeAngleZ >= 360.0f) {
-        gCubeAngleZ -= 360.0f;
+    CubeAngle += 0.1f; // Speed for X rotation
+    if (CubeAngle >= 360.0f) {
+        CubeAngle -= 360.0f;
     }
 }
 

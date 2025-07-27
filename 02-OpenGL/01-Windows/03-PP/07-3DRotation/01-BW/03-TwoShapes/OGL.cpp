@@ -63,9 +63,7 @@ GLuint mvpMatrixUniform = 0;	// mvp = model view position
 mat4 perspectiveProjectionMatrix;
 
 // Rotation angles
-GLfloat gCubeAngleX = 0.0f;
-GLfloat gCubeAngleY = 0.0f;
-GLfloat gCubeAngleZ = 0.0f;
+GLfloat CubeAngle = 0.0f;
 
 float anglePyramid = 0.0f;
 
@@ -316,6 +314,10 @@ void toggleFullscreen(void)
 int initialize(void)
 {
 	// function declarations
+	void printGLInfo(void);
+	void resize(int, int);
+	void uninitialize(void);
+	
 	GLenum glewResult;
 	GLint status = 0;
 	GLint infoLogLength = 0;
@@ -575,10 +577,6 @@ int initialize(void)
 
 };
 
-	//const GLfloat triangle_color[];
-	//const GLfloat triangle_normals[];
-	//const GLfloat triangle_texcoords[];
-	
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes
@@ -818,16 +816,22 @@ void display(void)
 	modelViewMatrix = mat4::identity();
 	
 	// 2. Create the Translation Matrix
-	mat4 rotateMatrixX = vmath::rotate(gCubeAngleX, 1.0f, 0.0f, 0.0f);
-    mat4 rotateMatrixY = vmath::rotate(gCubeAngleY, 0.0f, 1.0f, 0.0f);
-    mat4 rotateMatrixZ = vmath::rotate(gCubeAngleZ, 0.0f, 0.0f, 1.0f);
+	mat4 rotateMatrixX = vmath::rotate(CubeAngle, 1.0f, 0.0f, 0.0f);
+    mat4 rotateMatrixY = vmath::rotate(CubeAngle, 0.0f, 1.0f, 0.0f);
+    mat4 rotateMatrixZ = vmath::rotate(CubeAngle, 0.0f, 0.0f, 1.0f);
 	
+	mat4 cube_rotationMatrix = rotateMatrixX * rotateMatrixY * rotateMatrixZ;
+
+	mat4 scaleMatrix = mat4::identity();
+
+	scaleMatrix = vmath::scale(0.75f, 0.75f, 0.75f);
+
     // The vmath::translate function creates a translation matrix
     translateMatrix = vmath::translate(1.5f, 0.0f, -6.0f); // Translate on the Z-axis
 	
 	// 3. Apply the translation to the model-view matrix
     // This updates the modelViewMatrix to include the translation
-    modelViewMatrix = modelViewMatrix * translateMatrix * rotateMatrixZ * rotateMatrixX * rotateMatrixY;	// rotate about itself
+    modelViewMatrix = modelViewMatrix * translateMatrix * scaleMatrix * cube_rotationMatrix;	// rotate about itself
 	
 	// NOTE: For multiple transformations, the multiplication order matters:
     // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
@@ -845,7 +849,13 @@ void display(void)
 	glBindVertexArray(vao_cube);
 	
 	// Draw the vertex arrays
-	glDrawArrays(GL_TRIANGLE_FAN, 0, 24);
+	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 4, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 8, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 12, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 16, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 20, 4);
+
 	
 	// Unload
 	// Un-use shaderProgramObject
@@ -857,21 +867,11 @@ void display(void)
 
 void update(void)
 {
-	gCubeAngleX += 0.1f; // Speed for X rotation
-    if (gCubeAngleX >= 360.0f) {
-        gCubeAngleX -= 360.0f;
+	CubeAngle += 0.1f; // Speed for X rotation
+    if (CubeAngle >= 360.0f) {
+        CubeAngle -= 360.0f;
     }
-
-    gCubeAngleY += 0.1f; // Speed for Y rotation (different speed for visual variety)
-    if (gCubeAngleY >= 360.0f) {
-        gCubeAngleY -= 360.0f;
-    }
-
-    gCubeAngleZ += 0.1f; // Speed for Z rotation
-    if (gCubeAngleZ >= 360.0f) {
-        gCubeAngleZ -= 360.0f;
-    }
-	
+    
 	anglePyramid = anglePyramid + 0.1f;
 	if(anglePyramid >= 360.0f)
 	{

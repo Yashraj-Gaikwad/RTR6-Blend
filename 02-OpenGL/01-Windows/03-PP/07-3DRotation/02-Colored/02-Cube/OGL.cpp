@@ -54,30 +54,22 @@ enum
 GLuint vao = 0;
 GLuint vbo_position = 0;
 GLuint vbo_cube_color = 0;
-
-// Element Buffer Object (EBO) / Index Buffer 
-GLuint ebo; 
 	
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 mat4 perspectiveProjectionMatrix;
 
 // Rotation angles
-GLfloat gCubeAngleX = 0.0f;
-GLfloat gCubeAngleY = 0.0f;
-GLfloat gCubeAngleZ = 0.0f;
+GLfloat CubeAngle = 0.0f;
 
-// global funtions
-int initialize(void);
-void display(void);
-void uninitialize(void);
-void toggleFullscreen(void);
-void update(void);
-void resize(int, int);
-void printGLInfo(void);
-	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+	// local functions
+	int initialize(void);
+	void display(void);
+	void uninitialize(void);
+	void update(void);
+	
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -198,7 +190,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    // local variables declarations
+    void resize(int, int);
+	void toggleFullscreen(void);
+	void uninitialize(void);
+
 
     // code
     switch (message)
@@ -314,6 +309,10 @@ void toggleFullscreen(void)
 int initialize(void)
 {
 	// function declarations
+	void printGLInfo(void);
+	void resize(int, int);
+	void uninitialize(void);
+	
 	GLenum glewResult;
 	GLint status = 0;
 	GLint infoLogLength = 0;
@@ -601,40 +600,40 @@ int initialize(void)
 	const GLfloat cube_colors[] = {
         
 		// Front Face red
-		1.0f, 0.0f, 0.0f, 1.0f,
-		1.0f, 0.0f, 0.0f, 1.0f,
-		1.0f, 0.0f, 0.0f, 1.0f,
-		1.0f, 0.0f, 0.0f, 1.0f,
+		1.0f, 0.0f, 0.0f,
+		1.0f, 0.0f, 0.0f,
+		1.0f, 0.0f, 0.0f,
+		1.0f, 0.0f, 0.0f,
 		
 		// Right Face blue
-		0.0f, 1.0f, 0.0f, 1.0f,
-		0.0f, 1.0f, 0.0f, 1.0f,
-		0.0f, 1.0f, 0.0f, 1.0f,
-		0.0f, 1.0f, 0.0f, 1.0f,
+		0.0f, 1.0f, 0.0f,
+		0.0f, 1.0f, 0.0f,
+		0.0f, 1.0f, 0.0f,
+		0.0f, 1.0f, 0.0f,
 		
 		// Back Face green
-		0.0f, 0.0f, 1.0f, 1.0f, 
-		0.0f, 0.0f, 1.0f, 1.0f, 
-		0.0f, 0.0f, 1.0f, 1.0f, 
-		0.0f, 0.0f, 1.0f, 1.0f, 
+		0.0f, 0.0f, 1.0f,
+		0.0f, 0.0f, 1.0f,
+		0.0f, 0.0f, 1.0f,
+		0.0f, 0.0f, 1.0f,
 		
 		// Left Face cyan
-		0.0f, 1.0f, 1.0f, 1.0f,
-		0.0f, 1.0f, 1.0f, 1.0f,
-		0.0f, 1.0f, 1.0f, 1.0f,
-		0.0f, 1.0f, 1.0f, 1.0f,
+		0.0f, 1.0f, 1.0f,
+		0.0f, 1.0f, 1.0f,
+		0.0f, 1.0f, 1.0f,
+		0.0f, 1.0f, 1.0f,
 		
 		// Top Face magenta
-		1.0f, 0.0f, 1.0f, 1.0f,
-		1.0f, 0.0f, 1.0f, 1.0f,
-		1.0f, 0.0f, 1.0f, 1.0f,
-		1.0f, 0.0f, 1.0f, 1.0f,
+		1.0f, 0.0f, 1.0f,
+		1.0f, 0.0f, 1.0f,
+		1.0f, 0.0f, 1.0f,
+		1.0f, 0.0f, 1.0f,
 		
 		// Bottom Face yellow
-		1.0f, 1.0f, 0.0f, 1.0f,
-		1.0f, 1.0f, 0.0f, 1.0f,
-		1.0f, 1.0f, 0.0f, 1.0f,
-		1.0f, 1.0f, 0.0f, 1.0f,
+		1.0f, 1.0f, 0.0f,
+		1.0f, 1.0f, 0.0f, 
+		1.0f, 1.0f, 0.0f, 
+		1.0f, 1.0f, 0.0f, 
 		
 		
     };
@@ -705,12 +704,8 @@ int initialize(void)
                  sizeof(cube_colors),
                  cube_colors,
                  GL_STATIC_DRAW);
-    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 4, GL_FLOAT, GL_FALSE, 0, NULL); // 4 components (RGBA)
+    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL); // 3 components (RGB)
     glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
-
-	glGenBuffers(1, &ebo);
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(cube_elements), cube_elements, GL_STATIC_DRAW);
 
 	// 6 step
 	// unbind
@@ -805,25 +800,21 @@ void display(void)
     modelViewMatrix = modelViewMatrix * translateMatrix;
 
     // 4. Create and Apply Individual Rotation Matrices
-    // The order of multiplication here determines the effect.
-    // A common order is Z -> X -> Y (Yaw-Pitch-Roll, in local space)
-    // If M = M * R_new, R_new is applied to the current local space.
-    mat4 rotateX = vmath::rotate(gCubeAngleX, 1.0f, 0.0f, 0.0f);
-    mat4 rotateY = vmath::rotate(gCubeAngleY, 0.0f, 1.0f, 0.0f);
-    mat4 rotateZ = vmath::rotate(gCubeAngleZ, 0.0f, 0.0f, 1.0f);
+    mat4 rotateMatrixX = vmath::rotate(CubeAngle, 1.0f, 0.0f, 0.0f);
+    mat4 rotateMatrixY = vmath::rotate(CubeAngle, 0.0f, 1.0f, 0.0f);
+    mat4 rotateMatrixZ = vmath::rotate(CubeAngle, 0.0f, 0.0f, 1.0f);
+	
+	mat4 cube_rotationMatrix = rotateMatrixX * rotateMatrixY * rotateMatrixZ;
+
+	mat4 scaleMatrix = mat4::identity();
+
+	scaleMatrix = vmath::scale(0.75f, 0.75f, 0.75f);
 
     // Apply rotations:
     // This order means Z-axis rotation happens first, then X-axis, then Y-axis.
     // The previous rotation affects the axis of the next rotation.
-    modelViewMatrix = modelViewMatrix * rotateZ;
-    modelViewMatrix = modelViewMatrix * rotateX;
-    modelViewMatrix = modelViewMatrix * rotateY;
-
-    // If you want to apply rotations relative to World Axes always:
-    // modelViewMatrix = modelViewMatrix * rotateX * rotateY * rotateZ; // This is less common for object rotation
-    // The order T * R_y * R_x * R_z is a common Euler angle convention.
-    // Let's stick with the T * Rz * Rx * Ry (local rotations) for now.
-
+    modelViewMatrix = modelViewMatrix * scaleMatrix * cube_rotationMatrix;	// rotate about itself
+ 
     mat4 modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
 
     glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
@@ -831,8 +822,12 @@ void display(void)
     glBindVertexArray(vao);
     
 	// Now draw using indices
-	// 6 faces * 2 triangles/face * 3 vertices/triangle = 36 indices.
-    glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, (void*)0); // 36 indices in total
+	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 4, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 8, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 12, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 16, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 20, 4);
 
 
     glUseProgram(0);
@@ -841,19 +836,9 @@ void display(void)
 
 void update(void)
 {
-    gCubeAngleX += 0.1f; // Speed for X rotation
-    if (gCubeAngleX >= 360.0f) {
-        gCubeAngleX -= 360.0f;
-    }
-
-    gCubeAngleY += 0.1f; // Speed for Y rotation (different speed for visual variety)
-    if (gCubeAngleY >= 360.0f) {
-        gCubeAngleY -= 360.0f;
-    }
-
-    gCubeAngleZ += 0.1f; // Speed for Z rotation
-    if (gCubeAngleZ >= 360.0f) {
-        gCubeAngleZ -= 360.0f;
+    CubeAngle += 0.1f; // Speed for X rotation
+    if (CubeAngle >= 360.0f) {
+        CubeAngle -= 360.0f;
     }
 }
 
@@ -867,13 +852,6 @@ void uninitialize(void)
     {
         toggleFullscreen();
         gbFullScreen = FALSE;
-    }
-	
-	// Free EBO
-    if (ebo) // Check if EBO was created
-    {
-        glDeleteBuffers(1, &ebo);
-        ebo = 0; // Set to 0 to prevent dangling pointers
     }
 	
 	// free vbo_position

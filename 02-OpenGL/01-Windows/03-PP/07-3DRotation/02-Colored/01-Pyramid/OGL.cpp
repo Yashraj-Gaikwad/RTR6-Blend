@@ -62,18 +62,15 @@ mat4 perspectiveProjectionMatrix;
 // Rotation angles
 float anglePyramid = 0.0f;
 
-
-// global funtions
-int initialize(void);
-void display(void);
-void uninitialize(void);
-void toggleFullscreen(void);
-void update(void);
-void resize(int, int);
-void printGLInfo(void);
 	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+	// local functions
+	int initialize(void);
+	void display(void);
+	void uninitialize(void);
+	void update(void);
+	
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -194,7 +191,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    // local variables declarations
+    void resize(int, int);
+	void toggleFullscreen(void);
+	void uninitialize(void);
+
 
     // code
     switch (message)
@@ -310,6 +310,10 @@ void toggleFullscreen(void)
 int initialize(void)
 {
 	// function declarations
+	void printGLInfo(void);
+	void resize(int, int);
+	void uninitialize(void);
+	
 	GLenum glewResult;
 	GLint status = 0;
 	GLint infoLogLength = 0;
@@ -582,42 +586,38 @@ int initialize(void)
     
 	// Front Face 
     // Apex 
-    1.0f, 0.0f, 0.0f, 1.0f, // Red
+    1.0f, 0.0f, 0.0f, 
     // Left Bottom 
-    0.0f, 1.0f, 0.0f, 1.0f, // Green
+    0.0f, 1.0f, 0.0f, 
     // Right Bottom 
-    0.0f, 0.0f, 1.0f, 1.0f, // Blue
+    0.0f, 0.0f, 1.0f, 
 
     // Right Face 
     // Apex 
-    1.0f, 0.0f, 0.0f, 1.0f, // Red
+    1.0f, 0.0f, 0.0f, 
     // Left Bottom 
-    0.0f, 0.0f, 1.0f, 1.0f, // Blue
+    0.0f, 0.0f, 1.0f, 
     // Right Bottom 
-    0.0f, 1.0f, 0.0f, 1.0f, // Green
+    0.0f, 1.0f, 0.0f, 
 
     // Back Face 
     // Apex 
-    1.0f, 0.0f, 0.0f, 1.0f, // Red
+    1.0f, 0.0f, 0.0f, 
     // Left Face 
-    0.0f, 1.0f, 0.0f, 1.0f, // Green
+    0.0f, 1.0f, 0.0f, 
     // Right Face 
-    0.0f, 0.0f, 1.0f, 1.0f, // Blue
+    0.0f, 0.0f, 1.0f, 
 
     // Left Face 
     // Apex 
-    1.0f, 0.0f, 0.0f, 1.0f, // Red
+    1.0f, 0.0f, 0.0f, 
     // Left Bottom 
-    0.0f, 0.0f, 1.0f, 1.0f, // Blue
+    0.0f, 0.0f, 1.0f, 
     // Right Bottom 
-    0.0f, 1.0f, 0.0f, 1.0f  // Green
+    0.0f, 1.0f, 0.0f, 
 	
 	};
 	
-	
-	//const GLfloat triangle_color[];
-	//const GLfloat triangle_normals[];
-	//const GLfloat triangle_texcoords[];
 	
 	// gl begins
 	// 1 step
@@ -658,7 +658,7 @@ int initialize(void)
                  sizeof(pyramid_colors),
                  pyramid_colors,
                  GL_STATIC_DRAW);
-    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 4, GL_FLOAT, GL_FALSE, 0, NULL); // 4 components (RGBA)
+    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL); // 3 components (RGB)
     glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
 
 	// 6 step
@@ -763,9 +763,6 @@ void display(void)
 	// 3. Apply the translation to the model-view matrix
     // This updates the modelViewMatrix to include the translation
     modelViewMatrix = modelViewMatrix * translateMatrix * rotateMatrix;	// rotate about itself
-	
-	// NOTE: For multiple transformations, the multiplication order matters:
-    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
 	
 	mat4 modelViewProjectionMatrix = mat4::identity();
 	
