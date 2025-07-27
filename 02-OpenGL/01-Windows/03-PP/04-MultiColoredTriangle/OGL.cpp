@@ -607,7 +607,7 @@ int initialize(void)
                  sizeof(triangle_colors),
                  triangle_colors,
                  GL_STATIC_DRAW);
-    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL); // 4 components (RGB)
+    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL); // 3 components (RGB)
     glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
 
 	// vao_triangle related step

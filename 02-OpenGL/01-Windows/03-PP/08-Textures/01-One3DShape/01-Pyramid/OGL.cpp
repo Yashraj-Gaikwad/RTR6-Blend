@@ -66,18 +66,15 @@ float anglePyramid = 0.0f;
 GLuint texture_stone;
 GLuint texture_kundali;
 
-
-// global funtions
-int initialize(void);
-void display(void);
-void uninitialize(void);
-void toggleFullscreen(void);
-void update(void);
-void resize(int, int);
-void printGLInfo(void);
 	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+    // local functions
+    int initialize(void);
+    void display(void);
+    void uninitialize(void);
+    void update(void);
+    
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -198,6 +195,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
+    void resize(int, int);
+    void toggleFullscreen(void);
+    void uninitialize(void);
+
     // local variables declarations
 
     // code
@@ -313,6 +314,11 @@ void toggleFullscreen(void)
 
 int initialize(void)
 {
+    // function declarations
+    void printGLInfo(void);
+    void resize(int, int);
+    void uninitialize(void);
+    
 	// function declarations
 	BOOL LoadGLTexture(GLuint*, TCHAR[]);
 
@@ -621,20 +627,8 @@ int initialize(void)
         0.0f, 0.0f, // Bottom-left
         1.0f, 0.0f, // Bottom-right
 
-        // Base Face (two triangles, mapped to full texture)
-        0.0f, 1.0f, // Top-left of base (corresponds to B)
-        1.0f, 1.0f, // Top-right of base (corresponds to C)
-        0.0f, 0.0f, // Bottom-left of base (corresponds to E)
-
-        1.0f, 1.0f, // Top-right of base (corresponds to C)
-        1.0f, 0.0f, // Bottom-right of base (corresponds to D)
-        0.0f, 0.0f  // Bottom-left of base (corresponds to E)
     };
 
-	//const GLfloat triangle_color[];
-	//const GLfloat triangle_normals[];
-	//const GLfloat triangle_texcoords[];
-	
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes

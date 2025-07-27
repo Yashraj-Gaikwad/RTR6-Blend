@@ -51,34 +51,39 @@ enum
 	AMC_ATTRIBUTE_TEXTURE,
 };
 
-GLuint vao = 0;
-GLuint vbo_position = 0;
-GLuint vbo_texture = 0;
+// For the Triangle
+GLuint vao_pyramid = 0;
+GLuint vbo_pyramid_position = 0;
+
+// For the Rectangle
+GLuint vao_cube = 0;
+GLuint vbo_cube_position = 0;
+
+GLuint vbo_cube_texture = 0;
+GLuint vbo_pyramid_texture = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 mat4 perspectiveProjectionMatrix;
 
+// Rotation angles
+GLfloat CubeAngle = 0.0f;
+
+float anglePyramid = 0.0f;
+
 // Texture related global variables
 GLuint texture_stone;
 GLuint texture_kundali;
 
-// Rotation angles
-GLfloat gCubeAngleX = 0.0f;
-GLfloat gCubeAngleY = 0.0f;
-GLfloat gCubeAngleZ = 0.0f;
-
-// global funtions
-int initialize(void);
-void display(void);
-void uninitialize(void);
-void toggleFullscreen(void);
-void update(void);
-void resize(int, int);
-void printGLInfo(void);
 	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+    // local functions
+    int initialize(void);
+    void display(void);
+    void uninitialize(void);
+    void update(void);
+    
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -199,7 +204,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    // local variables declarations
+    void resize(int, int);
+    void toggleFullscreen(void);
+    void uninitialize(void);
 
     // code
     switch (message)
@@ -315,6 +322,10 @@ void toggleFullscreen(void)
 int initialize(void)
 {
 	// function declarations
+    void printGLInfo(void);
+    void resize(int, int);
+    void uninitialize(void);
+    
 	BOOL LoadGLTexture(GLuint*, TCHAR[]);
 
 	GLenum glewResult;
@@ -389,11 +400,17 @@ int initialize(void)
 	
 	// Long Code
 	
-	if(LoadGLTexture(&texture_kundali, MAKEINTRESOURCE(IDBITMAP_KUNDALI)) == FALSE)
+	if(LoadGLTexture(&texture_stone, MAKEINTRESOURCE(IDBITMAP_STONE)) == FALSE)
 	{
-		fprintf(gpFile, "LoadGLTexture Failed for Kundali \n");
+		fprintf(gpFile, "LoadGLTexture Failed for Stone \n");
         return (-7);
 	}
+
+    if(LoadGLTexture(&texture_kundali, MAKEINTRESOURCE(IDBITMAP_KUNDALI)) == FALSE)
+    {
+        fprintf(gpFile, "LoadGLTexture Failed for Kundali \n");
+        return (-7);
+    }
 	
 	// Vertex Shader
 	
@@ -468,9 +485,9 @@ int initialize(void)
 	"in vec2 TexCoord; \n"\
 
 	"out vec4 FragColor; \n"\
-
-	"uniform sampler2D ourTexture; \n"\
 	
+	"uniform sampler2D ourTexture; \n"\
+
 	"void main(void) \n" \
 
 	"{ \n" \
@@ -566,8 +583,124 @@ int initialize(void)
 	// attributes = data does not change on runtime
 	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
 	
-	// --- CUBE VERTEX DATA WITH TEXTURE COORDINATES ---
-	const GLfloat cube_position[] = {
+	// provide vertex position, color, normal, texcoord, ...etc
+	// no glbegin, glend, glvertex3f, 
+	const GLfloat pyramid_position[] = {
+        // Front Face (top, bottom-left, bottom-right)
+        0.0f, 1.0f, 0.0f,    // A (top)
+        -1.0f, -1.0f, 1.0f,  // B (bottom-left)
+        1.0f, -1.0f, 1.0f,   // C (bottom-right)
+
+        // Right Face (top, bottom-right, back-right)
+        0.0f, 1.0f, 0.0f,    // A (top)
+        1.0f, -1.0f, 1.0f,   // C (bottom-right)
+        1.0f, -1.0f, -1.0f,  // D (back-right)
+
+        // Back Face (top, back-right, back-left)
+        0.0f, 1.0f, 0.0f,    // A (top)
+        1.0f, -1.0f, -1.0f,  // D (back-right)
+        -1.0f, -1.0f, -1.0f, // E (back-left)
+
+        // Left Face (top, back-left, bottom-left)
+        0.0f, 1.0f, 0.0f,    // A (top)
+        -1.0f, -1.0f, -1.0f, // E (back-left)
+        -1.0f, -1.0f, 1.0f,  // B (bottom-left)
+
+        // Base Face (two triangles)
+        // Triangle 1 (bottom-left, bottom-right, back-left)
+        -1.0f, -1.0f, 1.0f,  // B
+        1.0f, -1.0f, 1.0f,   // C
+        -1.0f, -1.0f, -1.0f, // E
+
+        // Triangle 2 (bottom-right, back-right, back-left)
+        1.0f, -1.0f, 1.0f,   // C
+        1.0f, -1.0f, -1.0f,  // D
+        -1.0f, -1.0f, -1.0f  // E
+    };
+
+    const GLfloat pyramid_texture_coordinates[] = {
+        // Front Face (mapped to full texture)
+        0.5f, 1.0f, // Top vertex (center-top of texture)
+        0.0f, 0.0f, // Bottom-left (bottom-left of texture)
+        1.0f, 0.0f, // Bottom-right (bottom-right of texture)
+
+        // Right Face
+        0.5f, 1.0f, // Top
+        0.0f, 0.0f, // Bottom-left
+        1.0f, 0.0f, // Bottom-right
+
+        // Back Face
+        0.5f, 1.0f, // Top
+        0.0f, 0.0f, // Bottom-left
+        1.0f, 0.0f, // Bottom-right
+
+        // Left Face
+        0.5f, 1.0f, // Top
+        0.0f, 0.0f, // Bottom-left
+        1.0f, 0.0f, // Bottom-right
+
+        // Base Face (two triangles, mapped to full texture)
+        0.0f, 1.0f, // Top-left of base (corresponds to B)
+        1.0f, 1.0f, // Top-right of base (corresponds to C)
+        0.0f, 0.0f, // Bottom-left of base (corresponds to E)
+
+        1.0f, 1.0f, // Top-right of base (corresponds to C)
+        1.0f, 0.0f, // Bottom-right of base (corresponds to D)
+        0.0f, 0.0f  // Bottom-left of base (corresponds to E)
+    };
+
+	// gl begins
+	// 1 step
+	// vertex array object for arrays of vertex attributes
+	// vao can be created anywhere in gpu memory
+	glGenVertexArrays(1, &vao_pyramid);
+	
+	// 2 step
+	glBindVertexArray(vao_pyramid);
+	
+	// 3 step
+	// position
+	// create a buffer in gpu memory for my array
+	glGenBuffers(1, &vbo_pyramid_position);
+	
+	// array specific buffer
+	// data will go in buffer
+	// Bind the buffer
+	glBindBuffer(GL_ARRAY_BUFFER, vbo_pyramid_position);
+
+	// Upload data to the bound buffer
+	glBufferData(GL_ARRAY_BUFFER,                   // Target
+				 sizeof(pyramid_position),         // Size of data array in bytes
+				 pyramid_position,                 // Pointer to the data array
+				 GL_STATIC_DRAW);                   // Usage hint
+
+	// 4 step
+	// how to use the buffer data
+	glVertexAttribPointer(AMC_ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+	
+	// 5 step
+	// Enable binding point
+	glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
+	
+	// 6 step
+	// unbind
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	
+	// Texture Coordinate VBO
+    glGenBuffers(1, &vbo_pyramid_texture);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_pyramid_texture);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(pyramid_texture_coordinates), pyramid_texture_coordinates, GL_STATIC_DRAW); // Use pyramid_texture_coordinates
+    glVertexAttribPointer(AMC_ATTRIBUTE_TEXTURE, 2, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXTURE);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+	// vao related step
+	glBindVertexArray(0);
+	
+
+
+    // --- CUBE VERTEX DATA WITH TEXTURE COORDINATES ---
+    const GLfloat cube_position[] = {
         // Front Face
         -1.0f, 1.0f, 1.0f,   // top-left
         -1.0f, -1.0f, 1.0f,  // bottom-left
@@ -667,54 +800,54 @@ int initialize(void)
         0.0f, 1.0f
     };
 
-	// gl begins
-	// 1 step
-	// vertex array object for arrays of vertex attributes
-	// vao can be created anywhere in gpu memory
-	glGenVertexArrays(1, &vao);
-	
-	// 2 step
-	glBindVertexArray(vao);
-	
-	// 3 step
-	// position
-	// create a buffer in gpu memory for my array
-	glGenBuffers(1, &vbo_position);
-	
-	// array specific buffer
-	// data will go in buffer
-	// Bind the buffer
-	glBindBuffer(GL_ARRAY_BUFFER, vbo_position);
+    // gl begins
+    // 1 step
+    // vertex array object for arrays of vertex attributes
+    // vao can be created anywhere in gpu memory
+    glGenVertexArrays(1, &vao_cube);
+    
+    // 2 step
+    glBindVertexArray(vao_cube);
+    
+    // 3 step
+    // position
+    // create a buffer in gpu memory for my array
+    glGenBuffers(1, &vbo_cube_position);
+    
+    // array specific buffer
+    // data will go in buffer
+    // Bind the buffer
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_cube_position);
 
-	// Upload data to the bound buffer
-	glBufferData(GL_ARRAY_BUFFER,                   // Target
-				 sizeof(cube_position),         // Size of data array in bytes
-				 cube_position,                 // Pointer to the data array
-				 GL_STATIC_DRAW);                   // Usage hint
+    // Upload data to the bound buffer
+    glBufferData(GL_ARRAY_BUFFER,                   // Target
+                 sizeof(cube_position),         // Size of data array in bytes
+                 cube_position,                 // Pointer to the data array
+                 GL_STATIC_DRAW);                   // Usage hint
 
-	// 4 step
-	// how to use the buffer data
-	glVertexAttribPointer(AMC_ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, 0, NULL);
-	
-	// 5 step
-	// Enable binding point
-	glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
-	
-	// 6 step
-	// unbind
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
-	
-	// Texture Coordinate VBO
-	glGenBuffers(1, &vbo_texture);
-	glBindBuffer(GL_ARRAY_BUFFER, vbo_texture);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(cube_texture_coordinates), cube_texture_coordinates, GL_STATIC_DRAW);
-	glVertexAttribPointer(AMC_ATTRIBUTE_TEXTURE, 2, GL_FLOAT, GL_FALSE, 0, NULL);
-	glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXTURE);
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
-	
-	// vao related step
-	glBindVertexArray(0);
-	
+    // 4 step
+    // how to use the buffer data
+    glVertexAttribPointer(AMC_ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+    
+    // 5 step
+    // Enable binding point
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
+    
+    // 6 step
+    // unbind
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    
+    // Texture Coordinate VBO
+    glGenBuffers(1, &vbo_cube_texture);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_cube_texture);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(cube_texture_coordinates), cube_texture_coordinates, GL_STATIC_DRAW);
+    glVertexAttribPointer(AMC_ATTRIBUTE_TEXTURE, 2, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXTURE);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    
+    // vao related step
+    glBindVertexArray(0);
+    
 	// gl ends
 	
 	// Depth Related Code
@@ -849,40 +982,82 @@ void resize(int width, int height)
 
 void display(void)
 {
+    // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glUseProgram(shaderProgramObject);
+	
+	// Load
+	// Use shaderProgramObject
+	glUseProgram(shaderProgramObject);
+	
+	// code
+	// transformations
+	
+	// glloadidentity in display
+	// 1. Create the Model-View Matrix
+	mat4 modelViewMatrix = mat4::identity();
+	
+	// 2. Create the Translation Matrix
+	mat4 rotateMatrix = vmath::rotate(anglePyramid, 0.0f, 1.0f, 0.0f); // Rotate
+	
+    // The vmath::translate function creates a translation matrix
+    mat4 translateMatrix = vmath::translate(-1.5f, 0.0f, -6.0f); // Translate on the Z-axis
+	
+	// 3. Apply the translation to the model-view matrix
+    // This updates the modelViewMatrix to include the translation
+    modelViewMatrix = modelViewMatrix * translateMatrix * rotateMatrix;	// rotate about itself
+	
+	// NOTE: For multiple transformations, the multiplication order matters:
+    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
+	
+	mat4 modelViewProjectionMatrix = mat4::identity();
+	
+	// order is imp in matrix multiplication
+	// 4. Combine the Projection and Model-View matrices
+    modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
+	
+	// send this matrix to the vertex shader in uniform
+	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
+	
+	// Activate texture unit 0
+    glActiveTexture(GL_TEXTURE0);
+    // Bind the texture (texture_stone) to texture unit 0
+    glBindTexture(GL_TEXTURE_2D, texture_stone);
+    // Tell the shader that the uniform 'ourTexture' refers to texture unit 0
+    GLuint ourTextureUniform = glGetUniformLocation(shaderProgramObject, "ourTexture");
+    glUniform1i(ourTextureUniform, 0);
 
+	// Bind the VAO before drawing
+	glBindVertexArray(vao_pyramid);
+	
+	// Draw the vertex arrays
+	glDrawArrays(GL_TRIANGLES, 0, 18);
+	
     // 1. Create the Model-View Matrix (start as identity)
-    mat4 modelViewMatrix = mat4::identity();
+    modelViewMatrix = mat4::identity();
 
     // 2. Create the Translation Matrix
-    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -7.0f);
+    translateMatrix = vmath::translate(1.5f, 0.0f, -6.0f);
 
     // 3. Apply Translation FIRST (to move the object to its position)
     // This ensures subsequent rotations are around the object's own center
     modelViewMatrix = modelViewMatrix * translateMatrix;
 
     // 4. Create and Apply Individual Rotation Matrices
-    // The order of multiplication here determines the effect.
-    // A common order is Z -> X -> Y (Yaw-Pitch-Roll, in local space)
-    // If M = M * R_new, R_new is applied to the current local space.
-    mat4 rotateX = vmath::rotate(gCubeAngleX, 1.0f, 0.0f, 0.0f);
-    mat4 rotateY = vmath::rotate(gCubeAngleY, 0.0f, 1.0f, 0.0f);
-    mat4 rotateZ = vmath::rotate(gCubeAngleZ, 0.0f, 0.0f, 1.0f);
+    mat4 rotateMatrixX = vmath::rotate(CubeAngle, 1.0f, 0.0f, 0.0f);
+    mat4 rotateMatrixY = vmath::rotate(CubeAngle, 0.0f, 1.0f, 0.0f);
+    mat4 rotateMatrixZ = vmath::rotate(CubeAngle, 0.0f, 0.0f, 1.0f);
+    
+    mat4 cube_rotationMatrix = rotateMatrixX * rotateMatrixY * rotateMatrixZ;
 
-    // Apply rotations:
-    // This order means Z-axis rotation happens first, then X-axis, then Y-axis.
-    // The previous rotation affects the axis of the next rotation.
-    modelViewMatrix = modelViewMatrix * rotateZ;
-    modelViewMatrix = modelViewMatrix * rotateX;
-    modelViewMatrix = modelViewMatrix * rotateY;
+    mat4 scaleMatrix = mat4::identity();
 
-    // If you want to apply rotations relative to World Axes always:
-    // modelViewMatrix = modelViewMatrix * rotateX * rotateY * rotateZ; // This is less common for object rotation
-    // The order T * R_y * R_x * R_z is a common Euler angle convention.
-    // Let's stick with the T * Rz * Rx * Ry (local rotations) for now.
+    scaleMatrix = vmath::scale(0.75f, 0.75f, 0.75f);
 
-    mat4 modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
+    // 3. Apply the translation to the model-view matrix
+    // This updates the modelViewMatrix to include the translation
+    modelViewMatrix = modelViewMatrix * scaleMatrix * cube_rotationMatrix;    // rotate about itself
+    
+    modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
 
     glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
 
@@ -891,32 +1066,33 @@ void display(void)
     // Bind the texture (texture_kundali) to texture unit 0
     glBindTexture(GL_TEXTURE_2D, texture_kundali);
     // Tell the shader that the uniform 'ourTexture' refers to texture unit 0
-    GLuint ourTextureUniform = glGetUniformLocation(shaderProgramObject, "ourTexture");
+    ourTextureUniform = glGetUniformLocation(shaderProgramObject, "ourTexture");
     glUniform1i(ourTextureUniform, 0);
 
-    glBindVertexArray(vao);
+    glBindVertexArray(vao_cube);
 
     glDrawArrays(GL_TRIANGLES, 0, 36); // 36 vertices for the entire cube (6 faces * 2 triangles/face * 3 vertices/triangle)
 
-    glUseProgram(0);
+
+	// Unload
+	// Un-use shaderProgramObject
+	glUseProgram(0);
+	
+    // swap the buffers
     SwapBuffers(ghdc);
 }
 
 void update(void)
 {
-    gCubeAngleX += 0.1f; // Speed for X rotation
-    if (gCubeAngleX >= 360.0f) {
-        gCubeAngleX -= 360.0f;
-    }
+	anglePyramid = anglePyramid + 0.1f;
+	if(anglePyramid >= 360.0f)
+	{
+		anglePyramid -= 360.0f;
+	}
 
-    gCubeAngleY += 0.1f; // Speed for Y rotation (different speed for visual variety)
-    if (gCubeAngleY >= 360.0f) {
-        gCubeAngleY -= 360.0f;
-    }
-
-    gCubeAngleZ += 0.1f; // Speed for Z rotation
-    if (gCubeAngleZ >= 360.0f) {
-        gCubeAngleZ -= 360.0f;
+    CubeAngle += 0.05f; // Speed for X rotation
+    if (CubeAngle >= 360.0f) {
+        CubeAngle -= 360.0f;
     }
 }
 
@@ -931,26 +1107,58 @@ void uninitialize(void)
         toggleFullscreen();
         gbFullScreen = FALSE;
     }
-
-    if(vbo_texture)
+	
+	if(texture_kundali)
 	{
-	    glDeleteBuffers(1, &vbo_texture);
-	    vbo_texture = 0;
+		glDeleteTextures(1, &texture_kundali);
+		texture_kundali = 0;
 	}
 	
-	// free vbo_position
-	if(vbo_position)
+	if(texture_stone)
 	{
-		glDeleteBuffers(1, &vbo_position);
-		vbo_position = 0;
+		glDeleteTextures(1, &texture_stone);
+		texture_stone = 0;
+	}
+	
+    if(vbo_pyramid_texture)
+    {
+        glDeleteBuffers(1, &vbo_pyramid_texture);
+        vbo_pyramid_texture = 0;
+    }
+
+    if(vbo_cube_texture)
+    {
+        glDeleteBuffers(1, &vbo_cube_texture);
+        vbo_cube_texture = 0;
+    }
+
+	// free vbo_position
+	if(vbo_pyramid_position)
+	{
+		glDeleteBuffers(1, &vbo_pyramid_position);
+		vbo_pyramid_position = 0;
 	}
 	
 	// free vao
-	if(vao)
+	if(vao_pyramid)
 	{
-		glDeleteVertexArrays(1, &vao);
-		vao = 0;
+		glDeleteVertexArrays(1, &vao_pyramid);
+		vao_pyramid = 0;
 	}
+
+    // free vbo_position
+    if(vbo_cube_position)
+    {
+        glDeleteBuffers(1, &vbo_cube_position);
+        vbo_cube_position = 0;
+    }
+    
+    // free vao
+    if(vao_cube)
+    {
+        glDeleteVertexArrays(1, &vao_cube);
+        vao_cube = 0;
+    }
 	
 	// Detach and Delete shaderProgramObject and shaderobjects
 	// Generic for all shaders any no. and type
