@@ -65,17 +65,14 @@ GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 mat4 perspectiveProjectionMatrix;
 
-// global funtions
-int initialize(void);
-void display(void);
-void uninitialize(void);
-void toggleFullscreen(void);
-void update(void);
-void resize(int, int);
-void printGLInfo(void);
-
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+	// local functions
+	int initialize(void);
+	void display(void);
+	void uninitialize(void);
+	void update(void);
+	
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -196,7 +193,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    // local variables declarations
+    void resize(int, int);
+	void toggleFullscreen(void);
+	void uninitialize(void);
+
 
     // code
     switch (message)
@@ -312,6 +312,10 @@ void toggleFullscreen(void)
 int initialize(void)
 {
 	// function declarations
+	void printGLInfo(void);
+	void resize(int, int);
+	void uninitialize(void);
+	
 	GLenum glewResult;
 	GLint status = 0;
 	GLint infoLogLength = 0;
@@ -560,9 +564,9 @@ int initialize(void)
 										1.0f, -1.0f, 0.0f,
 										-1.0f, -1.0f, 0.0f};
 	const GLfloat triangle_colors[] = {
-        1.0f, 0.0f, 0.0f, 1.0f, // Red for the Apex
-        0.0f, 1.0f, 0.0f, 1.0f, // Green for Bottom-left
-        0.0f, 0.0f, 1.0f, 1.0f  // Blue for Bottom-right
+        1.0f, 0.0f, 0.0f, 
+        0.0f, 1.0f, 0.0f, 
+        0.0f, 0.0f, 1.0f, 
     };
 	
 	//const GLfloat triangle_normals[];
@@ -607,7 +611,7 @@ int initialize(void)
                  sizeof(triangle_colors),
                  triangle_colors,
                  GL_STATIC_DRAW);
-    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 4, GL_FLOAT, GL_FALSE, 0, NULL); // 4 components (RGBA)
+    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL); // 3 components (RGB)
     glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
 
 	// 6 step
@@ -623,10 +627,10 @@ int initialize(void)
 										-1.0f, -1.0f, 0.0f};
 										
 	const GLfloat rectangle_colors[] = {
-        0.0f, 0.0f, 1.0f, 1.0f,
-		0.0f, 0.0f, 1.0f, 1.0f,
-		0.0f, 0.0f, 1.0f, 1.0f,
-		0.0f, 0.0f, 1.0f, 1.0f
+        0.0f, 0.0f, 1.0f, 
+		0.0f, 0.0f, 1.0f, 
+		0.0f, 0.0f, 1.0f, 
+		0.0f, 0.0f, 1.0f,
     };
 	
 	// gl begins
@@ -660,7 +664,7 @@ int initialize(void)
                  sizeof(rectangle_colors),
                  rectangle_colors,
                  GL_STATIC_DRAW);
-    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 4, GL_FLOAT, GL_FALSE, 0, NULL); // 4 components (RGBA)
+    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL); // 3 components (RGB)
     glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
 
 	// 6 step
@@ -796,14 +800,11 @@ void display(void)
 	
 	// 2. Create the Translation Matrix
     // The vmath::translate function creates a translation matrix
-    translateMatrix = vmath::translate(1.0f, 0.0f, -5.0f); // Translate on the Z-axis
+    translateMatrix = vmath::translate(1.5f, 0.0f, -5.0f); // Translate on the Z-axis
 	
 	// 3. Apply the translation to the model-view matrix
     // This updates the modelViewMatrix to include the translation
     modelViewMatrix = modelViewMatrix * translateMatrix;
-	
-	// NOTE: For multiple transformations, the multiplication order matters:
-    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
 	
 	modelViewProjectionMatrix = mat4::identity();
 	

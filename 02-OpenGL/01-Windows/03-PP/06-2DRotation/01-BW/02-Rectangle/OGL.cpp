@@ -59,18 +59,15 @@ mat4 perspectiveProjectionMatrix;
 
 // Rotation angles
 float angleRectangle = 0.0f;
-
-// global funtions
-int initialize(void);
-void display(void);
-void uninitialize(void);
-void toggleFullscreen(void);
-void update(void);
-void resize(int, int);
-void printGLInfo(void);
 	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+	// local functions
+	int initialize(void);
+	void display(void);
+	void uninitialize(void);
+	void update(void);
+	
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -191,7 +188,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    // local variables declarations
+    void resize(int, int);
+	void toggleFullscreen(void);
+	void uninitialize(void);
+
 
     // code
     switch (message)
@@ -307,6 +307,10 @@ void toggleFullscreen(void)
 int initialize(void)
 {
 	// function declarations
+	void printGLInfo(void);
+	void resize(int, int);
+	void uninitialize(void);
+	
 	GLenum glewResult;
 	GLint status = 0;
 	GLint infoLogLength = 0;
@@ -547,10 +551,6 @@ int initialize(void)
 										1.0f, -1.0f, 0.0f,
 										-1.0f, -1.0f, 0.0f};
 	
-	//const GLfloat triangle_color[];
-	//const GLfloat triangle_normals[];
-	//const GLfloat triangle_texcoords[];
-	
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes
@@ -686,9 +686,6 @@ void display(void)
 	// 3. Apply the translation to the model-view matrix
     // This updates the modelViewMatrix to include the translation
     modelViewMatrix = modelViewMatrix * translateMatrix * rotateMatrix;	// rotate about itself
-	
-	// NOTE: For multiple transformations, the multiplication order matters:
-    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
 	
 	mat4 modelViewProjectionMatrix = mat4::identity();
 	

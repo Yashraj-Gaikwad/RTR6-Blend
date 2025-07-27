@@ -61,18 +61,15 @@ mat4 perspectiveProjectionMatrix;
 GLfloat gCubeAngleX = 0.0f;
 GLfloat gCubeAngleY = 0.0f;
 GLfloat gCubeAngleZ = 0.0f;
-
-// global funtions
-int initialize(void);
-void display(void);
-void uninitialize(void);
-void toggleFullscreen(void);
-void update(void);
-void resize(int, int);
-void printGLInfo(void);
 	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+	// local functions
+	int initialize(void);
+	void display(void);
+	void uninitialize(void);
+	void update(void);
+	
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -193,7 +190,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    // local variables declarations
+    void resize(int, int);
+	void toggleFullscreen(void);
+	void uninitialize(void);
+
 
     // code
     switch (message)
@@ -309,6 +309,10 @@ void toggleFullscreen(void)
 int initialize(void)
 {
 	// function declarations
+	void printGLInfo(void);
+	void resize(int, int);
+	void uninitialize(void);
+	
 	GLenum glewResult;
 	GLint status = 0;
 	GLint infoLogLength = 0;
@@ -584,9 +588,6 @@ int initialize(void)
 
 };
 	
-	//const GLfloat triangle_color[];
-	//const GLfloat triangle_normals[];
-	//const GLfloat triangle_texcoords[];
 	
 	// gl begins
 	// 1 step
@@ -728,11 +729,7 @@ void display(void)
     modelViewMatrix = modelViewMatrix * rotateX;
     modelViewMatrix = modelViewMatrix * rotateY;
 
-    // If you want to apply rotations relative to World Axes always:
-    // modelViewMatrix = modelViewMatrix * rotateX * rotateY * rotateZ; // This is less common for object rotation
-    // The order T * R_y * R_x * R_z is a common Euler angle convention.
-    // Let's stick with the T * Rz * Rx * Ry (local rotations) for now.
-
+  
     mat4 modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
 
     glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);

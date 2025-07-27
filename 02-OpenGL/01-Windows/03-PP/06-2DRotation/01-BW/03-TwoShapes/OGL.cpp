@@ -67,17 +67,14 @@ float angleTriangle = 0.0f;
 float angleRectangle = 0.0f;
 
 
-// global funtions
-int initialize(void);
-void display(void);
-void uninitialize(void);
-void toggleFullscreen(void);
-void update(void);
-void resize(int, int);
-void printGLInfo(void);
-
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+	// local functions
+	int initialize(void);
+	void display(void);
+	void uninitialize(void);
+	void update(void);
+	
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -198,7 +195,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    // local variables declarations
+    void resize(int, int);
+	void toggleFullscreen(void);
+	void uninitialize(void);
+
 
     // code
     switch (message)
@@ -314,6 +314,10 @@ void toggleFullscreen(void)
 int initialize(void)
 {
 	// function declarations
+	void printGLInfo(void);
+	void resize(int, int);
+	void uninitialize(void);
+	
 	GLenum glewResult;
 	GLint status = 0;
 	GLint infoLogLength = 0;
@@ -450,7 +454,7 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
-	" out vec4 Fragcolor; \n"\
+	"out vec4 Fragcolor; \n"\
 	
 	"void main(void) \n" \
 
@@ -552,10 +556,6 @@ int initialize(void)
 	const GLfloat triangle_positions[] = {0.0f, 1.0f, 0.0f,
 										1.0f, -1.0f, 0.0f,
 										-1.0f, -1.0f, 0.0f};
-	
-	//const GLfloat triangle_color[];
-	//const GLfloat triangle_normals[];
-	//const GLfloat triangle_texcoords[];
 	
 	// gl begins
 	// 1 step
@@ -737,8 +737,6 @@ void display(void)
     // This updates the modelViewMatrix to include the translation
     modelViewMatrix = modelViewMatrix * translateMatrix * rotateMatrix;	// rotate about itself
 	
-	// NOTE: For multiple transformations, the multiplication order matters:
-    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
 	modelViewProjectionMatrix = mat4::identity();
 	
 	// order is imp in matrix multiplication
@@ -763,7 +761,7 @@ void display(void)
 	rotateMatrix = vmath::rotate(angleRectangle, 1.0f, 0.0f, 0.0f); // Rotate
 	
     // The vmath::translate function creates a translation matrix
-    translateMatrix = vmath::translate(1.0f, 0.0f, -5.0f); // Translate on the Z-axis
+    translateMatrix = vmath::translate(1.5f, 0.0f, -5.0f); // Translate on the Z-axis
 	
 	// 3. Apply the translation to the model-view matrix
     // This updates the modelViewMatrix to include the translation

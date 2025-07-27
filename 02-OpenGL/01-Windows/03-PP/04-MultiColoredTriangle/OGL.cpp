@@ -63,14 +63,12 @@ GLuint vbo_triangle_color = 0;
 	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+	// local functions
 	int initialize(void);
 	void display(void);
 	void uninitialize(void);
-	void toggleFullscreen(void);
 	void update(void);
-	void resize(int, int);
-	void printGLInfo(void);
-
+	
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -191,6 +189,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
+    void resize(int, int);
+	void toggleFullscreen(void);
+	void uninitialize(void);
+
     // local variables declarations
 
     // code
@@ -307,6 +309,10 @@ void toggleFullscreen(void)
 int initialize(void)
 {
 	// function declarations
+	void printGLInfo(void);
+	void resize(int, int);
+	void uninitialize(void);
+	
 	GLenum glewResult;
 	GLint status = 0;
 	GLint infoLogLength = 0;
@@ -505,9 +511,7 @@ int initialize(void)
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_COLOR, "aColor"); // New: Bind color attribute
-	// glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_NORMAL, "aNormal"); // New: Bind normal attribute
-	// glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_TEXCOORD, "aTexCoord"); // New: Bind texcoord attribute
-	
+
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
 	
@@ -554,14 +558,12 @@ int initialize(void)
 										1.0f, -1.0f, 0.0f};
 	
 	const GLfloat triangle_colors[] = {
-        1.0f, 0.0f, 0.0f // Red for the Apex
-        0.0f, 1.0f, 0.0f // Green for Bottom-left
+        1.0f, 0.0f, 0.0f, // Red for the Apex
+        0.0f, 1.0f, 0.0f, // Green for Bottom-left
         0.0f, 0.0f, 1.0f  // Blue for Bottom-right
     };
 	
-	//const GLfloat triangle_normals[];
-	//const GLfloat triangle_texcoords[];
-	
+
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes
