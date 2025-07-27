@@ -517,8 +517,6 @@ void display(void)
 
 void draw24Spheres()
 {
-	RECT rect;
-	int width, height;
 	
 	// variable declarations
 	GLfloat materialAmbient[4];
@@ -556,10 +554,6 @@ void draw24Spheres()
 	materialShininess = 0.6f * 128;
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
-	GetClientRect(hwnd, &rect);
-	width = rect.right - rect.left;
-	height = rect.bottom - rect.top;
-	
 	glViewport(0, height - (height/6), width/5, height/6);
 	//glViewport(-1200, -630, 2600, 1300);
 	

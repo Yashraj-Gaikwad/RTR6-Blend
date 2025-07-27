@@ -58,16 +58,17 @@ GLuint mvpMatrixUniform = 0;	// mvp = model view position
 mat4 perspectiveProjectionMatrix;
 
 // global funtions
-int initialize(void);
-void display(void);
-void uninitialize(void);
-void toggleFullscreen(void);
-void update(void);
-void resize(int, int);
-void printGLInfo(void);
 	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+	int initialize(void);
+	void display(void);
+	void uninitialize(void);
+	void toggleFullscreen(void);
+	void update(void);
+	void resize(int, int);
+	void printGLInfo(void);
+
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -539,14 +540,9 @@ int initialize(void)
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	const GLfloat rectangle_position[] = {-1.0f, 1.0f, 0.0f,
-										1.0f, 1.0f, 0.0f,
+	const GLfloat triangle_position[] = {0.0f, 1.0f, 0.0f,
 										1.0f, -1.0f, 0.0f,
 										-1.0f, -1.0f, 0.0f};
-	
-	//const GLfloat triangle_color[];
-	//const GLfloat triangle_normals[];
-	//const GLfloat triangle_texcoords[];
 	
 	// gl begins
 	// 1 step
@@ -569,8 +565,8 @@ int initialize(void)
 
 	// Upload data to the bound buffer
 	glBufferData(GL_ARRAY_BUFFER,                   // Target
-				 sizeof(rectangle_position),         // Size of data array in bytes
-				 rectangle_position,                 // Pointer to the data array
+				 sizeof(triangle_position),         // Size of data array in bytes
+				 triangle_position,                 // Pointer to the data array
 				 GL_STATIC_DRAW);                   // Usage hint
 
 	// 4 step
@@ -678,12 +674,12 @@ void display(void)
     // The vmath::translate function creates a translation matrix
     mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f); // Translate on the Z-axis
 	
+	// NOTE: For multiple transformations, the multiplication order matters:
+    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
+	
 	// 3. Apply the translation to the model-view matrix
     // This updates the modelViewMatrix to include the translation
     modelViewMatrix = modelViewMatrix * translateMatrix;
-	
-	// NOTE: For multiple transformations, the multiplication order matters:
-    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
 	
 	mat4 modelViewProjectionMatrix = mat4::identity();
 	
@@ -698,7 +694,7 @@ void display(void)
 	glBindVertexArray(vao);
 	
 	// Draw the vertex arrays
-	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);	// 4 vertices
+	glDrawArrays(GL_TRIANGLES, 0, 3);
 	
 	// Unload
 	// Un-use shaderProgramObject

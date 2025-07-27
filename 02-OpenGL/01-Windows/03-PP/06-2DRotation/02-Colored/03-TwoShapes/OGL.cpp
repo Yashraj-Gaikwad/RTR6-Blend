@@ -564,9 +564,9 @@ int initialize(void)
 										1.0f, -1.0f, 0.0f,
 										-1.0f, -1.0f, 0.0f};
 	const GLfloat triangle_colors[] = {
-        1.0f, 0.0f, 0.0f, 1.0f, // Red for the Apex
-        0.0f, 1.0f, 0.0f, 1.0f, // Green for Bottom-left
-        0.0f, 0.0f, 1.0f, 1.0f  // Blue for Bottom-right
+        1.0f, 0.0f, 0.0f, // Red for the Apex
+        0.0f, 1.0f, 0.0f, // Green for Bottom-left
+        0.0f, 0.0f, 1.0f  // Blue for Bottom-right
     };
 	
 	//const GLfloat triangle_normals[];
@@ -627,10 +627,10 @@ int initialize(void)
 										-1.0f, -1.0f, 0.0f};
 										
 	const GLfloat rectangle_colors[] = {
-        0.0f, 0.0f, 1.0f, 1.0f,
-		0.0f, 0.0f, 1.0f, 1.0f,
-		0.0f, 0.0f, 1.0f, 1.0f,
-		0.0f, 0.0f, 1.0f, 1.0f
+        0.0f, 0.0f, 1.0f,
+		0.0f, 0.0f, 1.0f,
+		0.0f, 0.0f, 1.0f,
+		0.0f, 0.0f, 1.0f
     };
 	
 	// gl begins
@@ -809,9 +809,6 @@ void display(void)
 	// 3. Apply the translation to the model-view matrix
     // This updates the modelViewMatrix to include the translation
     modelViewMatrix = modelViewMatrix * translateMatrix * rotateMatrix;	// rotate about itself
-	
-	// NOTE: For multiple transformations, the multiplication order matters:
-    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
 	
 	modelViewProjectionMatrix = mat4::identity();
 	

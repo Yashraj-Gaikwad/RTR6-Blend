@@ -50,15 +50,12 @@ enum
 {
 	AMC_ATTRIBUTE_POSITION = 0,
 	AMC_ATTRIBUTE_COLOR = 1,
-	//AMC_ATTRIBUTE_NORMAL = 2,
-	//AMC_ATTRIBUTE_TEXCOORD = 3,
+	
 };
 
 GLuint vao_triangle = 0;
 GLuint vbo_triangle_position = 0;
 GLuint vbo_triangle_color = 0;
-// GLuint vbo_triangle_normal = 0;
-// GLuint vbo_triangle_texcoord = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
@@ -396,9 +393,7 @@ int initialize(void)
 	
 	"in vec4 aPosition; \n"\
 	"in vec4 aColor; \n"\
-	"// in vec4 aNormal; \n"\
-	"// in vec4 aTexCoord; \n"\
-	
+
 	"uniform mat4 uMVPMatrix; \n"\
 	
 	"out vec4 fs_in_color; \n"\
@@ -517,8 +512,6 @@ int initialize(void)
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_COLOR, "aColor"); // New: Bind color attribute
-	// glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_NORMAL, "aNormal"); // New: Bind normal attribute
-	// glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_TEXCOORD, "aTexCoord"); // New: Bind texcoord attribute
 	
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -566,9 +559,9 @@ int initialize(void)
 										1.0f, -1.0f, 0.0f};
 	
 	const GLfloat triangle_colors[] = {
-        1.0f, 0.0f, 0.0f, 1.0f, // Red for the Apex
-        0.0f, 1.0f, 0.0f, 1.0f, // Green for Bottom-left
-        0.0f, 0.0f, 1.0f, 1.0f  // Blue for Bottom-right
+        1.0f, 0.0f, 0.0f, // Red for the Apex
+        0.0f, 1.0f, 0.0f, // Green for Bottom-left
+        0.0f, 0.0f, 1.0f  // Blue for Bottom-right
     };
 	
 	//const GLfloat triangle_normals[];
@@ -712,9 +705,6 @@ void display(void)
 	// 3. Apply the translation to the model-view matrix
     // This updates the modelViewMatrix to include the translation
     modelViewMatrix = modelViewMatrix * translateMatrix * rotateMatrix;	// rotate about itself
-	
-	// NOTE: For multiple transformations, the multiplication order matters:
-    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
 	
 	mat4 modelViewProjectionMatrix = mat4::identity();
 	

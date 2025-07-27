@@ -48,31 +48,29 @@ enum
 {
 	AMC_ATTRIBUTE_POSITION = 0,
 	AMC_ATTRIBUTE_COLOR,
-	//AMC_ATTRIBUTE_NORMAL,
-	//AMC_ATTRIBUTE_TEXCOORD,
+	
 };
 
 GLuint vao_triangle = 0;
 GLuint vbo_triangle_position = 0;
 GLuint vbo_triangle_color = 0;
-// GLuint vbo_triangle_normal = 0;
-// GLuint vbo_triangle_texcoord = 0;
 
 //GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 //mat4 perspectiveProjectionMatrix;
 
 // global funtions
-int initialize(void);
-void display(void);
-void uninitialize(void);
-void toggleFullscreen(void);
-void update(void);
-void resize(int, int);
-void printGLInfo(void);
 	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+	int initialize(void);
+	void display(void);
+	void uninitialize(void);
+	void toggleFullscreen(void);
+	void update(void);
+	void resize(int, int);
+	void printGLInfo(void);
+
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -390,9 +388,7 @@ int initialize(void)
 	
 	"in vec4 aPosition; \n"\
 	"in vec4 aColor; \n"\
-	"// in vec4 aNormal; \n"\
-	"// in vec4 aTexCoord; \n"\
-	
+
 	"out vec4 out_color; \n"\
 	
 	"void main(void)\n"\
@@ -558,9 +554,9 @@ int initialize(void)
 										1.0f, -1.0f, 0.0f};
 	
 	const GLfloat triangle_colors[] = {
-        1.0f, 0.0f, 0.0f, 1.0f, // Red for the Apex
-        0.0f, 1.0f, 0.0f, 1.0f, // Green for Bottom-left
-        0.0f, 0.0f, 1.0f, 1.0f  // Blue for Bottom-right
+        1.0f, 0.0f, 0.0f // Red for the Apex
+        0.0f, 1.0f, 0.0f // Green for Bottom-left
+        0.0f, 0.0f, 1.0f  // Blue for Bottom-right
     };
 	
 	//const GLfloat triangle_normals[];
@@ -609,7 +605,7 @@ int initialize(void)
                  sizeof(triangle_colors),
                  triangle_colors,
                  GL_STATIC_DRAW);
-    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 4, GL_FLOAT, GL_FALSE, 0, NULL); // 4 components (RGBA)
+    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL); // 4 components (RGB)
     glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
 
 	// vao_triangle related step
@@ -687,30 +683,6 @@ void display(void)
 	
 	// code
 	// transformations
-	
-	// glloadidentity in display
-	// 1. Create the Model-View Matrix
-	//mat4 modelViewMatrix = mat4::identity();
-	
-	// 2. Create the Translation Matrix
-    // The vmath::translate function creates a translation matrix
-    //mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f); // Translate on the Z-axis
-	
-	// 3. Apply the translation to the model-view matrix
-    // This updates the modelViewMatrix to include the translation
-    //modelViewMatrix = modelViewMatrix * translateMatrix;
-	
-	// NOTE: For multiple transformations, the multiplication order matters:
-    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
-	
-	//mat4 modelViewProjectionMatrix = mat4::identity();
-	
-	// order is imp in matrix multiplication
-	// 4. Combine the Projection and Model-View matrices
-    //modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
-	
-	// send this matrix to the vertex shader in uniform
-	//glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
 	
 	// Bind the VAO before drawing
 	glBindVertexArray(vao_triangle);

@@ -58,16 +58,17 @@ GLuint mvpMatrixUniform = 0;	// mvp = model view position
 mat4 perspectiveProjectionMatrix;
 
 // global funtions
-int initialize(void);
-void display(void);
-void uninitialize(void);
-void toggleFullscreen(void);
-void update(void);
-void resize(int, int);
-void printGLInfo(void);
 	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+	int initialize(void);
+	void display(void);
+	void uninitialize(void);
+	void toggleFullscreen(void);
+	void update(void);
+	void resize(int, int);
+	void printGLInfo(void);
+
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;
@@ -539,7 +540,8 @@ int initialize(void)
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	const GLfloat triangle_position[] = {0.0f, 1.0f, 0.0f,
+	const GLfloat rectangle_position[] = {-1.0f, 1.0f, 0.0f,
+										1.0f, 1.0f, 0.0f,
 										1.0f, -1.0f, 0.0f,
 										-1.0f, -1.0f, 0.0f};
 	
@@ -568,8 +570,8 @@ int initialize(void)
 
 	// Upload data to the bound buffer
 	glBufferData(GL_ARRAY_BUFFER,                   // Target
-				 sizeof(triangle_position),         // Size of data array in bytes
-				 triangle_position,                 // Pointer to the data array
+				 sizeof(rectangle_position),         // Size of data array in bytes
+				 rectangle_position,                 // Pointer to the data array
 				 GL_STATIC_DRAW);                   // Usage hint
 
 	// 4 step
@@ -697,7 +699,7 @@ void display(void)
 	glBindVertexArray(vao);
 	
 	// Draw the vertex arrays
-	glDrawArrays(GL_TRIANGLES, 0, 3);
+	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);	// 4 vertices
 	
 	// Unload
 	// Un-use shaderProgramObject

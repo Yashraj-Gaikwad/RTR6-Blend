@@ -57,17 +57,17 @@ GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 mat4 orthographicProjectionMatrix;
 
-// global funtions
-int initialize(void);
-void display(void);
-void uninitialize(void);
-void toggleFullscreen(void);
-void update(void);
-void resize(int, int);
-void printGLInfo(void);
-	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
+	// local functions
+	int initialize(void);
+	void display(void);
+	void uninitialize(void);
+	void update(void);
+	void toggleFullscreen(void);
+	void resize(int, int);
+	void printGLInfo(void);
+
     // local variables
     static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
     MSG message;

@@ -558,10 +558,10 @@ int initialize(void)
 										1.0f, -1.0f, 0.0f,
 										-1.0f, -1.0f, 0.0f};
 	const GLfloat rectangle_colors[] = {
-        0.0f, 0.0f, 1.0f, 1.0f,
-		0.0f, 0.0f, 1.0f, 1.0f,
-		0.0f, 0.0f, 1.0f, 1.0f,
-		0.0f, 0.0f, 1.0f, 1.0f
+        0.0f, 0.0f, 1.0f,
+		0.0f, 0.0f, 1.0f,
+		0.0f, 0.0f, 1.0f,
+		0.0f, 0.0f, 1.0f
     };
 	
 	//const GLfloat triangle_normals[];
