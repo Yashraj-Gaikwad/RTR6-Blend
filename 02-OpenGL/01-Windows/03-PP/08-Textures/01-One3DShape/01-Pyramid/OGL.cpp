@@ -48,7 +48,8 @@ GLuint shaderProgramObject = 0;
 enum
 {
 	AMC_ATTRIBUTE_POSITION = 0,
-	AMC_ATTRIBUTE_TEXTURE,
+    AMC_ATTRIBUTE_COLOR,
+	AMC_ATTRIBUTE_TEXCOORD,
 };
 
 GLuint vao = 0;
@@ -56,6 +57,8 @@ GLuint vbo_position = 0;
 GLuint vbo_texture = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
+
+GLuint textureSamplerUniform = 0;
 
 mat4 perspectiveProjectionMatrix;
 
@@ -394,12 +397,6 @@ int initialize(void)
 	
 	// Long Code
 	
-	if(LoadGLTexture(&texture_stone, MAKEINTRESOURCE(IDBITMAP_STONE)) == FALSE)
-	{
-		fprintf(gpFile, "LoadGLTexture Failed for Stone \n");
-        return (-7);
-	}
-	
 	// Vertex Shader
 	
 	// 1. Write shader source code
@@ -474,13 +471,13 @@ int initialize(void)
 
 	"out vec4 FragColor; \n"\
 	
-	"uniform sampler2D ourTexture; \n"\
+	"uniform sampler2D uTextureSampler; \n"\
 
 	"void main(void) \n" \
 
 	"{ \n" \
 
-		"FragColor = texture(ourTexture, TexCoord); // Sample the texture \n" \
+		"FragColor = texture(uTextureSampler, TexCoord); // Sample the texture \n" \
 
 	"} \n" ;
 
@@ -531,6 +528,7 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_TEXCOORD, "aTexCoord");
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -571,6 +569,8 @@ int initialize(void)
 	// attributes = data does not change on runtime
 	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
 	
+    textureSamplerUniform = glGetUniformLocation(shaderProgramObject, "uTextureSampler");
+
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
 	const GLfloat pyramid_position[] = {
@@ -670,8 +670,8 @@ int initialize(void)
     glGenBuffers(1, &vbo_texture);
     glBindBuffer(GL_ARRAY_BUFFER, vbo_texture);
     glBufferData(GL_ARRAY_BUFFER, sizeof(pyramid_texture_coordinates), pyramid_texture_coordinates, GL_STATIC_DRAW); // Use pyramid_texture_coordinates
-    glVertexAttribPointer(AMC_ATTRIBUTE_TEXTURE, 2, GL_FLOAT, GL_FALSE, 0, NULL);
-    glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXTURE);
+    glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
 	// vao related step
@@ -687,6 +687,12 @@ int initialize(void)
     // OpenGL code starts
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+
+    if(LoadGLTexture(&texture_stone, MAKEINTRESOURCE(IDBITMAP_STONE)) == FALSE)
+    {
+        fprintf(gpFile, "LoadGLTexture Failed for Stone \n");
+        return (-7);
+    }
 	
 	// glLoadIdentity in resize
 	perspectiveProjectionMatrix = mat4::identity();
@@ -849,11 +855,11 @@ void display(void)
 	
 	// Activate texture unit 0
     glActiveTexture(GL_TEXTURE0);
+    
     // Bind the texture (texture_stone) to texture unit 0
     glBindTexture(GL_TEXTURE_2D, texture_stone);
-    // Tell the shader that the uniform 'ourTexture' refers to texture unit 0
-    GLuint ourTextureUniform = glGetUniformLocation(shaderProgramObject, "ourTexture");
-    glUniform1i(ourTextureUniform, 0);
+    
+    glUniform1i(textureSamplerUniform, 0);
 
 	// Bind the VAO before drawing
 	glBindVertexArray(vao);

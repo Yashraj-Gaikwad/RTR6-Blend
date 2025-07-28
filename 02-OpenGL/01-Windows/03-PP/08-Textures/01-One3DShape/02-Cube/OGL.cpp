@@ -48,7 +48,8 @@ GLuint shaderProgramObject = 0;
 enum
 {
 	AMC_ATTRIBUTE_POSITION = 0,
-	AMC_ATTRIBUTE_TEXTURE,
+    AMC_ATTRIBUTE_COLOR,
+	AMC_ATTRIBUTE_TEXCOORD,
 };
 
 GLuint vao = 0;
@@ -56,6 +57,8 @@ GLuint vbo_position = 0;
 GLuint vbo_texture = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
+
+GLuint textureSamplerUniform = 0;
 
 mat4 perspectiveProjectionMatrix;
 
@@ -390,11 +393,6 @@ int initialize(void)
 	
 	// Long Code
 	
-	if(LoadGLTexture(&texture_kundali, MAKEINTRESOURCE(IDBITMAP_KUNDALI)) == FALSE)
-	{
-		fprintf(gpFile, "LoadGLTexture Failed for Kundali \n");
-        return (-7);
-	}
 	
 	// Vertex Shader
 	
@@ -470,13 +468,13 @@ int initialize(void)
 
 	"out vec4 FragColor; \n"\
 
-	"uniform sampler2D ourTexture; \n"\
+	"uniform sampler2D uTextureSampler; \n"\
 	
 	"void main(void) \n" \
 
 	"{ \n" \
 
-		"FragColor = texture(ourTexture, TexCoord); // Sample the texture \n" \
+		"FragColor = texture(uTextureSampler, TexCoord); // Sample the texture \n" \
 
 	"} \n" ;
 
@@ -527,6 +525,7 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_TEXCOORD, "aTexCoord");
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -566,6 +565,8 @@ int initialize(void)
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
 	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
+
+    textureSamplerUniform = glGetUniformLocation(shaderProgramObject, "uTextureSampler");
 	
 	// --- CUBE VERTEX DATA WITH TEXTURE COORDINATES ---
 	const GLfloat cube_position[] = {
@@ -709,8 +710,8 @@ int initialize(void)
 	glGenBuffers(1, &vbo_texture);
 	glBindBuffer(GL_ARRAY_BUFFER, vbo_texture);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(cube_texture_coordinates), cube_texture_coordinates, GL_STATIC_DRAW);
-	glVertexAttribPointer(AMC_ATTRIBUTE_TEXTURE, 2, GL_FLOAT, GL_FALSE, 0, NULL);
-	glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXTURE);
+	glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 0, NULL);
+	glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	
 	// vao related step
@@ -727,6 +728,12 @@ int initialize(void)
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	
+    if(LoadGLTexture(&texture_kundali, MAKEINTRESOURCE(IDBITMAP_KUNDALI)) == FALSE)
+    {
+        fprintf(gpFile, "LoadGLTexture Failed for Kundali \n");
+        return (-7);
+    }
+
 	// glLoadIdentity in resize
 	perspectiveProjectionMatrix = mat4::identity();
 	
@@ -782,7 +789,7 @@ BOOL LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
 		// format: GL_BGR_EXT (format of the pixel data you are providing)
 		// type: GL_UNSIGNED_BYTE (data type of each color component)
 		// data: pointer to the image data
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, bmp.bmWidth, bmp.bmHeight, 0, GL_BGR_EXT, GL_UNSIGNED_BYTE, bmp.bmBits);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, bmp.bmWidth, bmp.bmHeight, 0, GL_BGR_EXT, GL_UNSIGNED_BYTE, (void*)bmp.bmBits);
 
 		// Generate mipmaps AFTER sending the base image
 		glGenerateMipmap(GL_TEXTURE_2D);
@@ -884,11 +891,11 @@ void display(void)
 
     // Activate texture unit 0
     glActiveTexture(GL_TEXTURE0);
+    
     // Bind the texture (texture_kundali) to texture unit 0
     glBindTexture(GL_TEXTURE_2D, texture_kundali);
-    // Tell the shader that the uniform 'ourTexture' refers to texture unit 0
-    GLuint ourTextureUniform = glGetUniformLocation(shaderProgramObject, "ourTexture");
-    glUniform1i(ourTextureUniform, 0);
+    
+    glUniform1i(textureSamplerUniform, 0);
 
     glBindVertexArray(vao);
 

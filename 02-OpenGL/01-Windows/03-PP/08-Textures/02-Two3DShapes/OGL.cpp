@@ -48,7 +48,8 @@ GLuint shaderProgramObject = 0;
 enum
 {
 	AMC_ATTRIBUTE_POSITION = 0,
-	AMC_ATTRIBUTE_TEXTURE,
+    AMC_ATTRIBUTE_COLOR,
+	AMC_ATTRIBUTE_TEXCOORD,
 };
 
 // For the Triangle
@@ -59,8 +60,10 @@ GLuint vbo_pyramid_position = 0;
 GLuint vao_cube = 0;
 GLuint vbo_cube_position = 0;
 
+// texture variables
 GLuint vbo_cube_texture = 0;
 GLuint vbo_pyramid_texture = 0;
+GLuint textureSamplerUniform = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
@@ -400,18 +403,6 @@ int initialize(void)
 	
 	// Long Code
 	
-	if(LoadGLTexture(&texture_stone, MAKEINTRESOURCE(IDBITMAP_STONE)) == FALSE)
-	{
-		fprintf(gpFile, "LoadGLTexture Failed for Stone \n");
-        return (-7);
-	}
-
-    if(LoadGLTexture(&texture_kundali, MAKEINTRESOURCE(IDBITMAP_KUNDALI)) == FALSE)
-    {
-        fprintf(gpFile, "LoadGLTexture Failed for Kundali \n");
-        return (-7);
-    }
-	
 	// Vertex Shader
 	
 	// 1. Write shader source code
@@ -424,13 +415,13 @@ int initialize(void)
 	
 	"uniform mat4 uMVPMatrix; \n"\
 
-	"out vec2 TexCoord; \n"\
+	"out vec2 out_TexCoord; \n"\
 	
 	"void main(void)\n"\
 	
 	"{\n"\
 		
-		"TexCoord = aTexCoord; \n"\
+		"out_TexCoord = aTexCoord; \n"\
 
 		"gl_Position = uMVPMatrix * aPosition; \n"\
 	
@@ -482,17 +473,17 @@ int initialize(void)
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
 	
-	"in vec2 TexCoord; \n"\
+	"in vec2 out_TexCoord; \n"\
+
+    "uniform sampler2D uTextureSampler; \n"\
 
 	"out vec4 FragColor; \n"\
-	
-	"uniform sampler2D ourTexture; \n"\
 
 	"void main(void) \n" \
 
 	"{ \n" \
 
-		"FragColor = texture(ourTexture, TexCoord); // Sample the texture \n" \
+		"FragColor = texture(uTextureSampler, out_TexCoord); // Sample the texture \n" \
 
 	"} \n" ;
 
@@ -543,6 +534,9 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_TEXCOORD, "aTexCoord");
+
+    // 12am
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -582,6 +576,8 @@ int initialize(void)
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
 	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
+
+    textureSamplerUniform = glGetUniformLocation(shaderProgramObject, "uTextureSampler");
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
@@ -690,8 +686,8 @@ int initialize(void)
     glGenBuffers(1, &vbo_pyramid_texture);
     glBindBuffer(GL_ARRAY_BUFFER, vbo_pyramid_texture);
     glBufferData(GL_ARRAY_BUFFER, sizeof(pyramid_texture_coordinates), pyramid_texture_coordinates, GL_STATIC_DRAW); // Use pyramid_texture_coordinates
-    glVertexAttribPointer(AMC_ATTRIBUTE_TEXTURE, 2, GL_FLOAT, GL_FALSE, 0, NULL);
-    glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXTURE);
+    glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
 	// vao related step
@@ -841,8 +837,8 @@ int initialize(void)
     glGenBuffers(1, &vbo_cube_texture);
     glBindBuffer(GL_ARRAY_BUFFER, vbo_cube_texture);
     glBufferData(GL_ARRAY_BUFFER, sizeof(cube_texture_coordinates), cube_texture_coordinates, GL_STATIC_DRAW);
-    glVertexAttribPointer(AMC_ATTRIBUTE_TEXTURE, 2, GL_FLOAT, GL_FALSE, 0, NULL);
-    glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXTURE);
+    glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     
     // vao related step
@@ -859,6 +855,18 @@ int initialize(void)
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	
+    if(LoadGLTexture(&texture_stone, MAKEINTRESOURCE(IDBITMAP_STONE)) == FALSE)
+    {
+        fprintf(gpFile, "LoadGLTexture Failed for Stone \n");
+        return (-7);
+    }
+
+    if(LoadGLTexture(&texture_kundali, MAKEINTRESOURCE(IDBITMAP_KUNDALI)) == FALSE)
+    {
+        fprintf(gpFile, "LoadGLTexture Failed for Kundali \n");
+        return (-7);
+    }
+    
 	// glLoadIdentity in resize
 	perspectiveProjectionMatrix = mat4::identity();
 	
@@ -914,7 +922,7 @@ BOOL LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
 		// format: GL_BGR_EXT (format of the pixel data you are providing)
 		// type: GL_UNSIGNED_BYTE (data type of each color component)
 		// data: pointer to the image data
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, bmp.bmWidth, bmp.bmHeight, 0, GL_BGR_EXT, GL_UNSIGNED_BYTE, bmp.bmBits);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, bmp.bmWidth, bmp.bmHeight, 0, GL_BGR_EXT, GL_UNSIGNED_BYTE, (void*)bmp.bmBits);
 
 		// Generate mipmaps AFTER sending the base image
 		glGenerateMipmap(GL_TEXTURE_2D);
@@ -1020,11 +1028,11 @@ void display(void)
 	
 	// Activate texture unit 0
     glActiveTexture(GL_TEXTURE0);
+    
     // Bind the texture (texture_stone) to texture unit 0
     glBindTexture(GL_TEXTURE_2D, texture_stone);
-    // Tell the shader that the uniform 'ourTexture' refers to texture unit 0
-    GLuint ourTextureUniform = glGetUniformLocation(shaderProgramObject, "ourTexture");
-    glUniform1i(ourTextureUniform, 0);
+    
+    glUniform1i(textureSamplerUniform, 0);
 
 	// Bind the VAO before drawing
 	glBindVertexArray(vao_pyramid);
@@ -1032,6 +1040,9 @@ void display(void)
 	// Draw the vertex arrays
 	glDrawArrays(GL_TRIANGLES, 0, 18);
 	
+    // Unbind texture
+    glBindTexture(GL_TEXTURE_2D);
+
     // 1. Create the Model-View Matrix (start as identity)
     modelViewMatrix = mat4::identity();
 
@@ -1063,16 +1074,18 @@ void display(void)
 
     // Activate texture unit 0
     glActiveTexture(GL_TEXTURE0);
+    
     // Bind the texture (texture_kundali) to texture unit 0
     glBindTexture(GL_TEXTURE_2D, texture_kundali);
-    // Tell the shader that the uniform 'ourTexture' refers to texture unit 0
-    ourTextureUniform = glGetUniformLocation(shaderProgramObject, "ourTexture");
-    glUniform1i(ourTextureUniform, 0);
+
+    glUniform1i(textureSamplerUniform, 0);
 
     glBindVertexArray(vao_cube);
 
     glDrawArrays(GL_TRIANGLES, 0, 36); // 36 vertices for the entire cube (6 faces * 2 triangles/face * 3 vertices/triangle)
 
+    // Unbind texture
+    glBindTexture(GL_TEXTURE_2D);
 
 	// Unload
 	// Un-use shaderProgramObject
