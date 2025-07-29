@@ -1041,7 +1041,7 @@ void display(void)
 	glDrawArrays(GL_TRIANGLES, 0, 18);
 	
     // Unbind texture
-    glBindTexture(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, texture_stone);
 
     // 1. Create the Model-View Matrix (start as identity)
     modelViewMatrix = mat4::identity();
@@ -1085,7 +1085,7 @@ void display(void)
     glDrawArrays(GL_TRIANGLES, 0, 36); // 36 vertices for the entire cube (6 faces * 2 triangles/face * 3 vertices/triangle)
 
     // Unbind texture
-    glBindTexture(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, texture_kundali);
 
 	// Unload
 	// Un-use shaderProgramObject
