@@ -638,11 +638,7 @@ void display(void)
 
 void update(void)
 {
-	angleTriangle = angleTriangle + 0.2f;
-	if(angleTriangle >= 360.0f)
-	{
-		angleTriangle -= 360.0f;
-	}
+
 }
 
 void uninitialize(void)

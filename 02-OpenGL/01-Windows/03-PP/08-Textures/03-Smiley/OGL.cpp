@@ -47,7 +47,9 @@ GLuint shaderProgramObject = 0;
 
 enum
 {
-	AMC_ATTRIBUTE_POSITION = 0
+	AMC_ATTRIBUTE_POSITION = 0,
+    AMC_ATTRIBUTE_COLOR,
+	AMC_ATTRIBUTE_TEXCOORD,
 };
 
 GLuint vao = 0;
@@ -56,6 +58,11 @@ GLuint vbo_position = 0;
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 mat4 perspectiveProjectionMatrix;
+
+// texture variables
+GLuint vbo_smiley_texture = 0;
+GLuint textureSamplerUniform = 0;
+GLuint texture_smiley;
 
 // global funtions
 	
@@ -309,6 +316,7 @@ int initialize(void)
 	void printGLInfo(void);
 	void resize(int, int);
 	void uninitialize(void);
+    BOOL LoadGLTexture(GLuint*, TCHAR[]);
 	
 	GLenum glewResult;
 	GLint status = 0;
@@ -390,12 +398,17 @@ int initialize(void)
 	"#version 460 core\n " \
 	
 	"in vec4 aPosition; \n"\
+    "in vec2 aTexCoord; \n"\
 	
 	"uniform mat4 uMVPMatrix; \n"\
+
+    "out vec2 out_TexCoord; \n"\
 	
 	"void main(void)\n"\
 	
 	"{\n"\
+	
+	"out_TexCoord = aTexCoord; \n"\
 	
 	"gl_Position = uMVPMatrix * aPosition; \n"\
 	
@@ -446,13 +459,18 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
-	" out vec4 Fragcolor; \n"\
 	
-	"void main(void) \n" \
+    "out vec4 Fragcolor; \n"\
+	
+    "in vec2 out_TexCoord; \n"\
+	
+    "uniform sampler2D uTextureSampler; \n"\
+	
+    "void main(void) \n" \
 
 	"{ \n" \
 
-	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+	"Fragcolor = texture(uTextureSampler, out_TexCoord); \n" \
 
 	"} \n" ;
 
@@ -503,6 +521,7 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_TEXCOORD, "aTexCoord");
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -542,6 +561,8 @@ int initialize(void)
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
 	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
+
+    textureSamplerUniform = glGetUniformLocation(shaderProgramObject, "uTextureSampler");
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
@@ -550,6 +571,13 @@ int initialize(void)
 										1.0f, -1.0f, 0.0f,
 										-1.0f, -1.0f, 0.0f};
 	
+	const GLfloat rectangle_texture_coordinates[] = {                                            
+        1.0f, 1.0f,
+        0.0f, 1.0f,
+        0.0f, 0.0f,
+        1.0f, 0.0f, 
+    };
+                                    
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes
@@ -587,6 +615,14 @@ int initialize(void)
 	// unbind
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	
+    // Texture Coordinate VBO
+    glGenBuffers(1, &vbo_smiley_texture);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_smiley_texture);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(rectangle_texture_coordinates), rectangle_texture_coordinates, GL_STATIC_DRAW); // Use pyramid_texture_coordinates
+    glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
 	// vao related step
 	glBindVertexArray(0);
 	
@@ -600,7 +636,14 @@ int initialize(void)
     // OpenGL code starts
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-	
+    
+    // Load Textures
+	if(LoadGLTexture(&texture_smiley, MAKEINTRESOURCE(IDBITMAP_SMILEY)) == FALSE)
+	{
+		fprintf(gpFile, "LoadGLTexture Failed for Smiley \n");
+        return (-6);
+	}
+
 	// glLoadIdentity in resize
 	perspectiveProjectionMatrix = mat4::identity();
 	
@@ -609,6 +652,69 @@ int initialize(void)
 	
     return (0); 
 }
+
+BOOL LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
+{
+	// variable declarations
+	HBITMAP hBitmap = NULL;
+	BITMAP bmp;
+	BOOL bResult = FALSE;
+
+	// code
+	// Load the bitmap as image
+	hBitmap = (HBITMAP)LoadImage(GetModuleHandle(NULL), imageResourceId, IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
+
+	if(hBitmap)
+	{
+		bResult = TRUE;
+
+		// Get bitmap struct from loaded bitmap image
+		GetObject(hBitmap, sizeof(BITMAP), &bmp);
+
+		// Generate opengl texture object
+		glGenTextures(1, texture);
+
+		// Bind to the new structure
+		glBindTexture(GL_TEXTURE_2D, *texture);
+
+		// Unpack the image into memory for faster loading
+		// This ensures proper byte alignment for your image data
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+
+		// Mipmapping parameters
+		// MAG_FILTER: how to sample when object is magnified (close up)
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+		// MIN_FILTER: how to sample when object is minified (far away)
+		// GL_LINEAR_MIPMAP_LINEAR for smoother transitions between mipmap levels
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+
+		// Specify the texture image data to OpenGL
+		// Parameters:
+		// target: GL_TEXTURE_2D
+		// level: 0 (base mipmap level)
+		// internalformat: GL_RGB (OpenGL will store it as 3 components)
+		// width, height: dimensions of the image
+		// border: Must be 0
+		// format: GL_BGR_EXT (format of the pixel data you are providing)
+		// type: GL_UNSIGNED_BYTE (data type of each color component)
+		// data: pointer to the image data
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, bmp.bmWidth, bmp.bmHeight, 0, GL_BGR_EXT, GL_UNSIGNED_BYTE, (void*)bmp.bmBits);
+
+		// Generate mipmaps AFTER sending the base image
+		glGenerateMipmap(GL_TEXTURE_2D);
+
+		// Unbind texture
+		glBindTexture(GL_TEXTURE_2D, 0);
+
+		// Delete the GDI bitmap object
+		DeleteObject(hBitmap);
+		hBitmap = NULL;
+	}
+
+	return bResult;
+}
+
 
 void printGLInfo(void)
 {
@@ -696,11 +802,22 @@ void display(void)
 	// send this matrix to the vertex shader in uniform
 	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
 	
+    // Activate texture unit 0
+    glActiveTexture(GL_TEXTURE0);
+    
+    // Bind the texture (texture_stone) to texture unit 0
+    glBindTexture(GL_TEXTURE_2D, texture_smiley);
+    
+    glUniform1i(textureSamplerUniform, 0);
+
 	// Bind the VAO before drawing
 	glBindVertexArray(vao);
 	
 	// Draw the vertex arrays
 	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);	// 4 vertices
+
+    // Unbind texture
+    glBindTexture(GL_TEXTURE_2D, texture_smiley);
 	
 	// Unload
 	// Un-use shaderProgramObject
@@ -727,6 +844,18 @@ void uninitialize(void)
         gbFullScreen = FALSE;
     }
 	
+    if(texture_smiley)
+	{
+		glDeleteTextures(1, &texture_smiley);
+		texture_smiley = 0;
+	}
+
+    if(vbo_smiley_texture)
+    {
+        glDeleteBuffers(1, &vbo_smiley_texture);
+        vbo_smiley_texture = 0;
+    }
+
 	// free vbo_position
 	if(vbo_position)
 	{
