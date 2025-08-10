@@ -599,7 +599,7 @@ int initialize(void)
 	
     // OpenGL code starts
     // Tell opengl to Choose the color to clear the screen
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClearColor(0.75f, 0.75f, 0.75f, 1.0f);	// gray
 	
 	// glLoadIdentity in resize
 	perspectiveProjectionMatrix = mat4::identity();

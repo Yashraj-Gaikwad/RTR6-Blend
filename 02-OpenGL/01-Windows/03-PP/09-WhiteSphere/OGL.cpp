@@ -14,6 +14,7 @@
 // Custom Header Files
 #include "OGL.h"
 #include "vmath.h"
+#include "Sphere.h"
 
 // Namespaces
 using namespace vmath;
@@ -21,6 +22,7 @@ using namespace vmath;
 // OpenGL related libraries
 #pragma comment(lib, "glew32.lib")
 #pragma comment(lib, "opengl32.lib")
+#pragma comment(lib,"Sphere.lib")
 
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
@@ -48,21 +50,27 @@ GLuint shaderProgramObject = 0;
 enum
 {
 	AMC_ATTRIBUTE_POSITION = 0,
-    AMC_ATTRIBUTE_COLOR,
-	AMC_ATTRIBUTE_TEXCOORD,
+	AMC_ATTRIBUTE_NORMAL = 1,
 };
 
-GLuint vao = 0;
-GLuint vbo_position = 0;
+GLuint gVao_sphere = 0;
+GLuint gVbo_sphere_position = 0;
+GLuint gVbo_sphere_normal = 0;
+GLuint gVbo_sphere_element = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 mat4 perspectiveProjectionMatrix;
 
-// texture variables
-GLuint vbo_smiley_texture = 0;
-GLuint textureSamplerUniform = 0;
-GLuint texture_smiley;
+// sphere related variables
+float sphere_vertices[1146];
+float sphere_normals[1146];
+float sphere_textures[764];
+unsigned short sphere_elements[2280];
+
+GLfloat gNumVertices;
+GLfloat gNumElements;
+
 
 // global funtions
 	
@@ -194,10 +202,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    void resize(int, int);
+    // local variables declarations
+	void resize(int, int);
 	void toggleFullscreen(void);
 	void uninitialize(void);
-
 
     // code
     switch (message)
@@ -316,7 +324,7 @@ int initialize(void)
 	void printGLInfo(void);
 	void resize(int, int);
 	void uninitialize(void);
-    BOOL LoadGLTexture(GLuint*, TCHAR[]);
+	
 	
 	GLenum glewResult;
 	GLint status = 0;
@@ -398,17 +406,12 @@ int initialize(void)
 	"#version 460 core\n " \
 	
 	"in vec4 aPosition; \n"\
-    "in vec2 aTexCoord; \n"\
 	
 	"uniform mat4 uMVPMatrix; \n"\
-
-    "out vec2 out_TexCoord; \n"\
 	
 	"void main(void)\n"\
 	
 	"{\n"\
-	
-	"out_TexCoord = aTexCoord; \n"\
 	
 	"gl_Position = uMVPMatrix * aPosition; \n"\
 	
@@ -459,18 +462,13 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
+	" out vec4 Fragcolor; \n"\
 	
-    "out vec4 Fragcolor; \n"\
-	
-    "in vec2 out_TexCoord; \n"\
-	
-    "uniform sampler2D uTextureSampler; \n"\
-	
-    "void main(void) \n" \
+	"void main(void) \n" \
 
 	"{ \n" \
 
-	"Fragcolor = texture(uTextureSampler, out_TexCoord); \n" \
+	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
 
 	"} \n" ;
 
@@ -521,7 +519,6 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
-    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_TEXCOORD, "aTexCoord");
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -561,46 +558,36 @@ int initialize(void)
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
 	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
-
-    textureSamplerUniform = glGetUniformLocation(shaderProgramObject, "uTextureSampler");
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	const GLfloat rectangle_position[] = {-1.0f, 1.0f, 0.0f,
-										1.0f, 1.0f, 0.0f,
-										1.0f, -1.0f, 0.0f,
-										-1.0f, -1.0f, 0.0f};
-	
-	const GLfloat rectangle_texture_coordinates[] = {                                            
-        1.0f, 1.0f,
-        0.0f, 1.0f,
-        0.0f, 0.0f,
-        1.0f, 0.0f, 
-    };
-                                    
+    getSphereVertexData(sphere_vertices, sphere_normals, sphere_textures, sphere_elements);
+    gNumVertices = getNumberOfSphereVertices();
+    gNumElements = getNumberOfSphereElements();
+
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes
-	// vao can be created anywhere in gpu memory
-	glGenVertexArrays(1, &vao);
+	// gVao_sphere can be created anywhere in gpu memory
+	glGenVertexArrays(1, &gVao_sphere);
 	
 	// 2 step
-	glBindVertexArray(vao);
+	glBindVertexArray(gVao_sphere);
 	
 	// 3 step
 	// position
 	// create a buffer in gpu memory for my array
-	glGenBuffers(1, &vbo_position);
+	glGenBuffers(1, &gVbo_sphere_position);
 	
 	// array specific buffer
 	// data will go in buffer
 	// Bind the buffer
-	glBindBuffer(GL_ARRAY_BUFFER, vbo_position);
+	glBindBuffer(GL_ARRAY_BUFFER, gVbo_sphere_position);
 
 	// Upload data to the bound buffer
 	glBufferData(GL_ARRAY_BUFFER,                   // Target
-				 sizeof(rectangle_position),         // Size of data array in bytes
-				 rectangle_position,                 // Pointer to the data array
+				 sizeof(sphere_vertices),         // Size of data array in bytes
+				 sphere_vertices,                 // Pointer to the data array
 				 GL_STATIC_DRAW);                   // Usage hint
 
 	// 4 step
@@ -615,15 +602,24 @@ int initialize(void)
 	// unbind
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	
-    // Texture Coordinate VBO
-    glGenBuffers(1, &vbo_smiley_texture);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo_smiley_texture);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(rectangle_texture_coordinates), rectangle_texture_coordinates, GL_STATIC_DRAW); // Use pyramid_texture_coordinates
-    glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 0, NULL);
-    glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
+    // normal vbo
+    glGenBuffers(1, &gVbo_sphere_normal);
+    glBindBuffer(GL_ARRAY_BUFFER, gVbo_sphere_normal);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(sphere_normals), sphere_normals, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(AMC_ATTRIBUTE_NORMAL, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_NORMAL);
+
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-	// vao related step
+    // element vbo
+    glGenBuffers(1, &gVbo_sphere_element);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(sphere_elements), sphere_elements, GL_STATIC_DRAW);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+
+	// Unbind gVao_sphere related step
 	glBindVertexArray(0);
 	
 	// gl ends
@@ -636,14 +632,7 @@ int initialize(void)
     // OpenGL code starts
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-    
-    // Load Textures
-	if(LoadGLTexture(&texture_smiley, MAKEINTRESOURCE(IDBITMAP_SMILEY)) == FALSE)
-	{
-		fprintf(gpFile, "LoadGLTexture Failed for Smiley \n");
-        return (-6);
-	}
-
+	
 	// glLoadIdentity in resize
 	perspectiveProjectionMatrix = mat4::identity();
 	
@@ -652,69 +641,6 @@ int initialize(void)
 	
     return (0); 
 }
-
-BOOL LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
-{
-	// variable declarations
-	HBITMAP hBitmap = NULL;
-	BITMAP bmp;
-	BOOL bResult = FALSE;
-
-	// code
-	// Load the bitmap as image
-	hBitmap = (HBITMAP)LoadImage(GetModuleHandle(NULL), imageResourceId, IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
-
-	if(hBitmap)
-	{
-		bResult = TRUE;
-
-		// Get bitmap struct from loaded bitmap image
-		GetObject(hBitmap, sizeof(BITMAP), &bmp);
-
-		// Generate opengl texture object
-		glGenTextures(1, texture);
-
-		// Bind to the new structure
-		glBindTexture(GL_TEXTURE_2D, *texture);
-
-		// Unpack the image into memory for faster loading
-		// This ensures proper byte alignment for your image data
-		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-
-		// Mipmapping parameters
-		// MAG_FILTER: how to sample when object is magnified (close up)
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-		// MIN_FILTER: how to sample when object is minified (far away)
-		// GL_LINEAR_MIPMAP_LINEAR for smoother transitions between mipmap levels
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-
-		// Specify the texture image data to OpenGL
-		// Parameters:
-		// target: GL_TEXTURE_2D
-		// level: 0 (base mipmap level)
-		// internalformat: GL_RGB (OpenGL will store it as 3 components)
-		// width, height: dimensions of the image
-		// border: Must be 0
-		// format: GL_BGR_EXT (format of the pixel data you are providing)
-		// type: GL_UNSIGNED_BYTE (data type of each color component)
-		// data: pointer to the image data
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, bmp.bmWidth, bmp.bmHeight, 0, GL_BGR_EXT, GL_UNSIGNED_BYTE, (void*)bmp.bmBits);
-
-		// Generate mipmaps AFTER sending the base image
-		glGenerateMipmap(GL_TEXTURE_2D);
-
-		// Unbind texture
-		glBindTexture(GL_TEXTURE_2D, 0);
-
-		// Delete the GDI bitmap object
-		DeleteObject(hBitmap);
-		hBitmap = NULL;
-	}
-
-	return bResult;
-}
-
 
 void printGLInfo(void)
 {
@@ -784,14 +710,14 @@ void display(void)
 	
 	// 2. Create the Translation Matrix
     // The vmath::translate function creates a translation matrix
-    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f); // Translate on the Z-axis
+    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -1.5f); // Translate on the Z-axis
+	
+	// NOTE: For multiple transformations, the multiplication order matters:
+    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
 	
 	// 3. Apply the translation to the model-view matrix
     // This updates the modelViewMatrix to include the translation
     modelViewMatrix = modelViewMatrix * translateMatrix;
-	
-	// NOTE: For multiple transformations, the multiplication order matters:
-    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
 	
 	mat4 modelViewProjectionMatrix = mat4::identity();
 	
@@ -802,23 +728,13 @@ void display(void)
 	// send this matrix to the vertex shader in uniform
 	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
 	
-    // Activate texture unit 0
-    glActiveTexture(GL_TEXTURE0);
-    
-    // Bind the texture (texture_stone) to texture unit 0
-    glBindTexture(GL_TEXTURE_2D, texture_smiley);
-    
-    glUniform1i(textureSamplerUniform, 0);
-
-	// Bind the VAO before drawing
-	glBindVertexArray(vao);
+	// Bind the gVao_sphere before drawing
+	glBindVertexArray(gVao_sphere);
 	
-	// Draw the vertex arrays
-	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);	// 4 vertices
+	// *** draw, either by glDrawTriangles() or glDrawArrays() or glDrawElements()
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
+    glDrawElements(GL_TRIANGLES, gNumElements, GL_UNSIGNED_SHORT, 0);
 
-    // Unbind texture
-    glBindTexture(GL_TEXTURE_2D, texture_smiley);
-	
 	// Unload
 	// Un-use shaderProgramObject
 	glUseProgram(0);
@@ -844,30 +760,30 @@ void uninitialize(void)
         gbFullScreen = FALSE;
     }
 	
-    if(texture_smiley)
+	// free gVbo_sphere_position
+	if(gVbo_sphere_position)
 	{
-		glDeleteTextures(1, &texture_smiley);
-		texture_smiley = 0;
-	}
-
-    if(vbo_smiley_texture)
-    {
-        glDeleteBuffers(1, &vbo_smiley_texture);
-        vbo_smiley_texture = 0;
-    }
-
-	// free vbo_position
-	if(vbo_position)
-	{
-		glDeleteBuffers(1, &vbo_position);
-		vbo_position = 0;
+		glDeleteBuffers(1, &gVbo_sphere_position);
+		gVbo_sphere_position = 0;
 	}
 	
-	// free vao
-	if(vao)
+    if(gVbo_sphere_normal)
+    {
+        glDeleteBuffers(1, &gVbo_sphere_normal);
+        gVbo_sphere_normal = 0;
+    }
+    
+    if(gVbo_sphere_element)
+    {
+        glDeleteBuffers(1, &gVbo_sphere_element);
+        gVbo_sphere_element = 0;
+    }
+	
+	// free gVao_sphere
+	if(gVao_sphere)
 	{
-		glDeleteVertexArrays(1, &vao);
-		vao = 0;
+		glDeleteVertexArrays(1, &gVao_sphere);
+		gVao_sphere = 0;
 	}
 	
 	// Detach and Delete shaderProgramObject and shaderobjects
