@@ -47,18 +47,35 @@ GLuint shaderProgramObject = 0;
 
 enum
 {
-	AMC_ATTRIBUTE_POSITION = 0
+	AMC_ATTRIBUTE_POSITION = 0,
+    AMC_ATTRIBUTE_NORMAL,
 };
 
 GLuint vao = 0;
 GLuint vbo_position = 0;
+GLuint vbo_normal = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
+
+GLuint modelViewMatrixUniform = 0;
+GLuint projectionMatrixUniform = 0;
+
+GLuint ldUniform = 0;
+GLuint kdUniform = 0;
+GLuint lightPositionUniform = 0;
+GLuint lightKeyPressedUniform = 0;
 
 mat4 perspectiveProjectionMatrix;
 
 // Rotation angles
 GLfloat CubeAngle = 0.0f;
+
+GLfloat lightDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f}; // white light
+GLfloat lightPosition[] = {0.0f, 0.0f, 2.0f, 1.0f};	// x, y, z, w
+GLfloat materialDiffused[] = {0.5f, 0.5f, 0.5f, 1.0f};  // white material
+
+BOOL bAnimation = FALSE;
+BOOL bLight = FALSE;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -169,7 +186,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
                 else
                 {
                     display();
-                    update();
+                    if(bAnimation == TRUE)
+                    {
+                        update();
+                    }
                 }
             }
         }
@@ -191,7 +211,6 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
     void resize(int, int);
 	void toggleFullscreen(void);
 	void uninitialize(void);
-
 
     // code
     switch (message)
@@ -246,6 +265,32 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
             {
                 toggleFullscreen();
                 gbFullScreen = FALSE;
+            }
+            break;
+        
+        case 'L':
+        case 'l':
+                
+            if (bLight == FALSE)
+            {
+                bLight = TRUE;
+            }
+            else
+            {              
+                bLight = FALSE;
+            }
+            
+        break;
+        
+        case 'A':
+        case 'a':
+            if (bAnimation == FALSE)
+            {
+                bAnimation = TRUE;
+            }
+            else
+            {
+                bAnimation = FALSE;
             }
             break;
 
@@ -306,6 +351,7 @@ void toggleFullscreen(void)
 
 int initialize(void)
 {
+
 	// function declarations
 	void printGLInfo(void);
 	void resize(int, int);
@@ -391,15 +437,38 @@ int initialize(void)
 	"#version 460 core\n " \
 	
 	"in vec4 aPosition; \n"\
+    "in vec3 aNormal; \n"\
 	
-	"uniform mat4 uMVPMatrix; \n"\
+	"uniform mat4 uMVMatrix; \n"\
+	"uniform mat4 uPMatrix; \n"\
+	
+    "uniform vec3 uLD; \n"\
+	"uniform vec3 uKD; \n"\
+	"uniform vec4 uLightPosition; \n"\
+	"uniform int uLightKeyPressed; \n"\
+	
+	"out vec3 out_diffusedLight; \n"\
 	
 	"void main(void)\n"\
 	
 	"{\n"\
 	
-	"gl_Position = uMVPMatrix * aPosition; \n"\
-	
+        "gl_Position = uPMatrix * uMVMatrix * aPosition; \n"\
+        
+        "if (uLightKeyPressed == 1)\n"\
+        "{"\
+            "vec4 eyeCoordinates = uMVMatrix * aPosition; \n"\
+            "mat3 normalMatrix = mat3(transpose(inverse(uMVMatrix))); \n"\
+            "vec3 transformedNormal = normalize(normalMatrix * aNormal); \n"\
+            "vec3 lightSource = normalize(vec3(uLightPosition - eyeCoordinates)); \n"\
+            "out_diffusedLight = uLD * uKD * max(dot(lightSource, transformedNormal), 0.0); \n"\
+        "}"\
+        
+        "else\n"\
+        "{"\
+            "out_diffusedLight = vec3(1.0, 1.0, 1.0); \n"\
+        "}"\
+        
 	"}\n"; 
 	
 	// 2. create shader object
@@ -447,13 +516,14 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
-	" out vec4 Fragcolor; \n"\
+	"out vec4 Fragcolor; \n"\
+    "in vec3 out_diffusedLight; \n"\
 	
 	"void main(void) \n" \
 
 	"{ \n" \
 
-	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+	"Fragcolor = vec4(out_diffusedLight, 1.0f); \n" \
 
 	"} \n" ;
 
@@ -504,6 +574,7 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_NORMAL, "aNormal");
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -542,51 +613,95 @@ int initialize(void)
 	// Get the required uniformed location from shader
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
-	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
-	
+	modelViewMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVMatrix");
+    projectionMatrixUniform = glGetUniformLocation(shaderProgramObject, "uPMatrix");
+    lightPositionUniform = glGetUniformLocation(shaderProgramObject, "uLightPosition");
+    lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject, "uLightKeyPressed");
+    ldUniform = glGetUniformLocation(shaderProgramObject, "uLD");
+    kdUniform = glGetUniformLocation(shaderProgramObject, "uKD");
+    
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	const GLfloat cube_position[] = {
-										
-										// Front Face										
-										1.0f, 1.0f, 1.0f,
-										-1.0f, 1.0f, 1.0f,
-										-1.0f, -1.0f, 1.0f,
-										1.0f, -1.0f, 1.0f,
-										
-										// Right Face										
-										1.0f, 1.0f, -1.0f,
-										1.0f, 1.0f, 1.0f,
-										1.0f, -1.0f, 1.0f,
-										1.0f, -1.0f, -1.0f,
-										
-										// Back Face										
-										-1.0f, 1.0f, -1.0f,
-										1.0f, 1.0f, -1.0f,
-										1.0f, -1.0f, -1.0f,
-										-1.0f, -1.0f, -1.0f,
-										
-										// Left Face										
-										-1.0f, 1.0f, 1.0f,
-										-1.0f, 1.0f, -1.0f,
-										-1.0f, -1.0f, -1.0f,
-										-1.0f, -1.0f, 1.0f,
-										
-										// Top Face										
-										1.0f, 1.0f, -1.0f,
-										-1.0f, 1.0f, -1.0f,
-										-1.0f, 1.0f, 1.0f,
-										1.0f, 1.0f, 1.0f,
-										
-										// Bottom Face										
-										1.0f, -1.0f, -1.0f,
-										-1.0f, -1.0f, -1.0f,
-										-1.0f, -1.0f, 1.0f,
-										1.0f, -1.0f, 1.0f,
+	// position
+    GLfloat cube_position[] =
+    {
+        // front
+        1.0f,  1.0f,  1.0f, // top-right of front
+        -1.0f,  1.0f,  1.0f, // top-left of front
+        -1.0f, -1.0f,  1.0f, // bottom-left of front
+        1.0f, -1.0f,  1.0f, // bottom-right of front
 
-};
-	
-	
+        // right
+        1.0f,  1.0f, -1.0f, // top-right of right
+        1.0f,  1.0f,  1.0f, // top-left of right
+        1.0f, -1.0f,  1.0f, // bottom-left of right
+        1.0f, -1.0f, -1.0f, // bottom-right of right
+
+        // back
+        1.0f,  1.0f, -1.0f, // top-right of back
+        -1.0f,  1.0f, -1.0f, // top-left of back
+        -1.0f, -1.0f, -1.0f, // bottom-left of back
+        1.0f, -1.0f, -1.0f, // bottom-right of back
+
+        // left
+        -1.0f,  1.0f,  1.0f, // top-right of left
+        -1.0f,  1.0f, -1.0f, // top-left of left
+        -1.0f, -1.0f, -1.0f, // bottom-left of left
+        -1.0f, -1.0f,  1.0f, // bottom-right of left
+
+        // top
+        1.0f,  1.0f, -1.0f, // top-right of top
+        -1.0f,  1.0f, -1.0f, // top-left of top
+        -1.0f,  1.0f,  1.0f, // bottom-left of top
+        1.0f,  1.0f,  1.0f, // bottom-right of top
+
+        // bottom
+        1.0f, -1.0f,  1.0f, // top-right of bottom
+        -1.0f, -1.0f,  1.0f, // top-left of bottom
+        -1.0f, -1.0f, -1.0f, // bottom-left of bottom
+        1.0f, -1.0f, -1.0f, // bottom-right of bottom
+    };
+
+
+    GLfloat cube_normals[] =
+    {
+        // front surface
+        0.0f,  0.0f,  1.0f, // top-right of front
+        0.0f,  0.0f,  1.0f, // top-left of front
+        0.0f,  0.0f,  1.0f, // bottom-left of front
+        0.0f,  0.0f,  1.0f, // bottom-right of front
+
+        // right surface
+        1.0f,  0.0f,  0.0f, // top-right of right
+        1.0f,  0.0f,  0.0f, // top-left of right
+        1.0f,  0.0f,  0.0f, // bottom-left of right
+        1.0f,  0.0f,  0.0f, // bottom-right of right
+
+        // back surface
+        0.0f,  0.0f, -1.0f, // top-right of back
+        0.0f,  0.0f, -1.0f, // top-left of back
+        0.0f,  0.0f, -1.0f, // bottom-left of back
+        0.0f,  0.0f, -1.0f, // bottom-right of back
+
+        // left surface
+        -1.0f,  0.0f,  0.0f, // top-right of left
+        -1.0f,  0.0f,  0.0f, // top-left of left
+        -1.0f,  0.0f,  0.0f, // bottom-left of left
+        -1.0f,  0.0f,  0.0f, // bottom-right of left
+
+        // top surface
+        0.0f,  1.0f,  0.0f, // top-right of top
+        0.0f,  1.0f,  0.0f, // top-left of top
+        0.0f,  1.0f,  0.0f, // bottom-left of top
+        0.0f,  1.0f,  0.0f, // bottom-right of top
+
+        // bottom surface
+        0.0f, -1.0f,  0.0f, // top-right of bottom
+        0.0f, -1.0f,  0.0f, // top-left of bottom
+        0.0f, -1.0f,  0.0f, // bottom-left of bottom
+        0.0f, -1.0f,  0.0f, // bottom-right of bottom
+    };
+
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes
@@ -624,6 +739,20 @@ int initialize(void)
 	// unbind
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	
+    // normal
+    glGenBuffers(1, &vbo_normal);
+	glBindBuffer(GL_ARRAY_BUFFER, vbo_normal);
+	glBufferData(GL_ARRAY_BUFFER,                   // Target
+				 sizeof(cube_normals),         // Size of data array in bytes
+				 cube_normals,                 // Pointer to the data array
+				 GL_STATIC_DRAW);                   // Usage hint
+
+    glVertexAttribPointer(AMC_ATTRIBUTE_NORMAL, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_NORMAL);
+	
+	// unbind
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	
 	// vao related step
 	glBindVertexArray(0);
 	
@@ -643,9 +772,10 @@ int initialize(void)
 	
 	// warmup resize
 	resize(WIN_WIDTH, WIN_HEIGHT);
-	
+    
     return (0); 
 }
+
 
 void printGLInfo(void)
 {
@@ -706,11 +836,7 @@ void display(void)
     mat4 modelViewMatrix = mat4::identity();
 
     // 2. Create the Translation Matrix
-    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -2.0f);
-
-    // 3. Apply Translation FIRST (to move the object to its position)
-    // This ensures subsequent rotations are around the object's own center
-    modelViewMatrix = modelViewMatrix * translateMatrix;
+    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f);
 
     // 4. Create and Apply Individual Rotation Matrices
     mat4 rotateMatrixX = vmath::rotate(CubeAngle, 1.0f, 0.0f, 0.0f);
@@ -725,9 +851,22 @@ void display(void)
   
   	modelViewMatrix = modelViewMatrix * translateMatrix * scaleMatrix * cube_rotationMatrix;	// rotate about itself
 
-    mat4 modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
+    glUniformMatrix4fv(modelViewMatrixUniform, 1, GL_FALSE, modelViewMatrix);
+    glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
 
-    glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
+    if(bLight == TRUE)
+    {
+        // if 1 in shader then light
+        glUniform4fv(lightPositionUniform, 1, lightPosition);
+        glUniform3fv(ldUniform, 1, lightDiffused);
+        glUniform3fv(kdUniform, 1, materialDiffused);
+        glUniform1i(lightKeyPressedUniform, 1);
+    }
+    else
+    {
+        // no light in shader
+        glUniform1i(lightKeyPressedUniform, 0);
+    }
 
     glBindVertexArray(vao);
     
@@ -737,7 +876,6 @@ void display(void)
     glDrawArrays(GL_TRIANGLE_FAN, 12, 4);
     glDrawArrays(GL_TRIANGLE_FAN, 16, 4);
     glDrawArrays(GL_TRIANGLE_FAN, 20, 4);
-
 
     glUseProgram(0);
     SwapBuffers(ghdc);
@@ -768,6 +906,12 @@ void uninitialize(void)
 	{
 		glDeleteBuffers(1, &vbo_position);
 		vbo_position = 0;
+	}
+	
+    if(vbo_normal)
+	{
+		glDeleteBuffers(1, &vbo_normal);
+		vbo_normal = 0;
 	}
 	
 	// free vao

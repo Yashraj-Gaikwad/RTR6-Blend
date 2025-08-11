@@ -50,7 +50,7 @@ GLuint shaderProgramObject = 0;
 enum
 {
 	AMC_ATTRIBUTE_POSITION = 0,
-	AMC_ATTRIBUTE_NORMAL = 1,
+	AMC_ATTRIBUTE_NORMAL,
 };
 
 GLuint gVao_sphere = 0;
@@ -519,6 +519,7 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_NORMAL, "aNormal");
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -606,11 +607,8 @@ int initialize(void)
     glGenBuffers(1, &gVbo_sphere_normal);
     glBindBuffer(GL_ARRAY_BUFFER, gVbo_sphere_normal);
     glBufferData(GL_ARRAY_BUFFER, sizeof(sphere_normals), sphere_normals, GL_STATIC_DRAW);
-
     glVertexAttribPointer(AMC_ATTRIBUTE_NORMAL, 3, GL_FLOAT, GL_FALSE, 0, NULL);
-
     glEnableVertexAttribArray(AMC_ATTRIBUTE_NORMAL);
-
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     // element vbo
