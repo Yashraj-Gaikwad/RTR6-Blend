@@ -58,7 +58,13 @@ GLuint gVbo_sphere_position = 0;
 GLuint gVbo_sphere_normal = 0;
 GLuint gVbo_sphere_element = 0;
 
-GLuint mvpMatrixUniform = 0;	// mvp = model view position
+GLuint modelViewMatrixUniform = 0;
+GLuint projectionMatrixUniform = 0;
+
+GLuint ldUniform = 0;
+GLuint kdUniform = 0;
+GLuint lightPositionUniform = 0;
+GLuint lightKeyPressedUniform = 0;
 
 mat4 perspectiveProjectionMatrix;
 
@@ -71,6 +77,20 @@ unsigned short sphere_elements[2280];
 GLfloat gNumVertices;
 GLfloat gNumElements;
 
+BOOL bLight = FALSE;
+
+// Albedo PBR Superbible 7th edition
+// Lights
+GLfloat lightAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};	// no light
+GLfloat lightDiffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white light
+GLfloat lightSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white light
+GLfloat lightPosition[] = {100.0f, 100.0f, 100.0f, 1.0f};	// x,y,z,w
+
+// Materials
+GLfloat materialAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};
+GLfloat materialDiffuse[] = {0.5f, 0.2f, 0.7f, 1.0f};	// color of object
+GLfloat materialSpecular[] = {0.7f, 0.7f, 0.7f, 1.0f};	// grey
+GLfloat materialShininess[] = {128.0f};
 
 // global funtions
 	
@@ -262,7 +282,21 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
                 gbFullScreen = FALSE;
             }
             break;
-
+        
+        case 'L':
+        case 'l':
+                
+            if (bLight == FALSE)
+            {
+                bLight = TRUE;
+            }
+            else
+            {              
+                bLight = FALSE;
+            }
+            
+        break;
+        
         default:
             break;
         }
@@ -406,15 +440,38 @@ int initialize(void)
 	"#version 460 core\n " \
 	
 	"in vec4 aPosition; \n"\
+    "in vec3 aNormal; \n"\
 	
-	"uniform mat4 uMVPMatrix; \n"\
+	"uniform mat4 uMVMatrix; \n"\
+	"uniform mat4 uPMatrix; \n"\
+	
+    "uniform vec3 uLD; \n"\
+	"uniform vec3 uKD; \n"\
+	"uniform vec4 uLightPosition; \n"\
+	"uniform int uLightKeyPressed; \n"\
+	
+	"out vec3 out_diffusedLight; \n"\
 	
 	"void main(void)\n"\
 	
 	"{\n"\
 	
-	"gl_Position = uMVPMatrix * aPosition; \n"\
-	
+        "gl_Position = uPMatrix * uMVMatrix * aPosition; \n"\
+        
+        "if (uLightKeyPressed == 1)\n"\
+        "{"\
+            "vec4 eyeCoordinates = uMVMatrix * aPosition; \n"\
+            "mat3 normalMatrix = mat3(transpose(inverse(uMVMatrix))); \n"\
+            "vec3 transformedNormal = normalize(normalMatrix * aNormal); \n"\
+            "vec3 lightSource = normalize(vec3(uLightPosition - eyeCoordinates)); \n"\
+            "out_diffusedLight = uLD * uKD * max(dot(lightSource, transformedNormal), 0.0); \n"\
+        "}"\
+        
+        "else\n"\
+        "{"\
+            "out_diffusedLight = vec3(1.0, 1.0, 1.0); \n"\
+        "}"\
+        
 	"}\n"; 
 	
 	// 2. create shader object
@@ -462,13 +519,14 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
-	" out vec4 Fragcolor; \n"\
+	"out vec4 Fragcolor; \n"\
+    "in vec3 out_diffusedLight; \n"\
 	
 	"void main(void) \n" \
 
 	"{ \n" \
 
-	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+	"Fragcolor = vec4(out_diffusedLight, 1.0f); \n" \
 
 	"} \n" ;
 
@@ -519,6 +577,7 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_NORMAL, "aNormal");
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -557,8 +616,13 @@ int initialize(void)
 	// Get the required uniformed location from shader
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
-	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
-	
+	modelViewMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
+	projectionMatrixUniform = glGetUniformLocation(shaderProgramObject, "uPMatrix");
+    lightPositionUniform = glGetUniformLocation(shaderProgramObject, "uLightPosition");
+    lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject, "uLightKeyPressed");
+    ldUniform = glGetUniformLocation(shaderProgramObject, "uLD");
+    kdUniform = glGetUniformLocation(shaderProgramObject, "uKD");
+    
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
     getSphereVertexData(sphere_vertices, sphere_normals, sphere_textures, sphere_elements);
@@ -710,7 +774,7 @@ void display(void)
 	
 	// 2. Create the Translation Matrix
     // The vmath::translate function creates a translation matrix
-    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -1.5f); // Translate on the Z-axis
+    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -2.5f); // Translate on the Z-axis
 	
 	// NOTE: For multiple transformations, the multiplication order matters:
     // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
@@ -719,15 +783,23 @@ void display(void)
     // This updates the modelViewMatrix to include the translation
     modelViewMatrix = modelViewMatrix * translateMatrix;
 	
-	mat4 modelViewProjectionMatrix = mat4::identity();
-	
-	// order is imp in matrix multiplication
-	// 4. Combine the Projection and Model-View matrices
-    modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
-	
-	// send this matrix to the vertex shader in uniform
-	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
-	
+	glUniformMatrix4fv(modelViewMatrixUniform, 1, GL_FALSE, modelViewMatrix);
+    glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
+
+    if(bLight == TRUE)
+    {
+        // if 1 in shader then light
+        glUniform4fv(lightPositionUniform, 1, lightPosition);
+        glUniform3fv(ldUniform, 1, lightDiffuse);
+        glUniform3fv(kdUniform, 1, materialDiffuse);
+        glUniform1i(lightKeyPressedUniform, 1);
+    }
+    else
+    {
+        // no light in shader
+        glUniform1i(lightKeyPressedUniform, 0);
+    }
+
 	// Bind the gVao_sphere before drawing
 	glBindVertexArray(gVao_sphere);
 	

@@ -55,8 +55,6 @@ GLuint vao = 0;
 GLuint vbo_position = 0;
 GLuint vbo_normal = 0;
 
-GLuint mvpMatrixUniform = 0;	// mvp = model view position
-
 GLuint modelViewMatrixUniform = 0;
 GLuint projectionMatrixUniform = 0;
 
@@ -72,7 +70,7 @@ GLfloat CubeAngle = 0.0f;
 
 GLfloat lightDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f}; // white light
 GLfloat lightPosition[] = {0.0f, 0.0f, 2.0f, 1.0f};	// x, y, z, w
-GLfloat materialDiffused[] = {0.5f, 0.5f, 0.5f, 1.0f};  // white material
+GLfloat materialDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f};  // white material
 
 BOOL bAnimation = FALSE;
 BOOL bLight = FALSE;

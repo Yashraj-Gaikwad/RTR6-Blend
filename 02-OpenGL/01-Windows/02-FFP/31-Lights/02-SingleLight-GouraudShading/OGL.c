@@ -1,15 +1,4 @@
 /*
-Solar System
-Earth Sun
-revolution
-key press and animation
-
-Y - earth around sun y - in opposide direction
-
-D - earth rotates d - in opposide direction
-
-Y + D =  both
-
 SPHERE
 */
 
