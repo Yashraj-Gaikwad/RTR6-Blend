@@ -205,7 +205,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
                 else
                 {
                     display();
-                    update();
+                    if(bAnimation)
+                    {
+                        update();
+                    }
                 }
             }
         }
