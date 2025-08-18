@@ -14,7 +14,6 @@
 #include <X11/Xatom.h>  // For X atoms, used in window manager communication (e.g., WM_DELETE_WINDOW).
 
 // OpenGL Related Header Files
-#include <GL/glew.h> // Always include GLEW before other OpenGL headers
 #include <GL/gl.h>  // Core OpenGL API functions (e.g., glClearColor, glViewport, glClear).
 #include <GL/glx.h> // OpenGL X Extension - critical for integrating OpenGL rendering with X Window System.
 
@@ -39,6 +38,15 @@ FILE *gpFile = NULL;            // File pointer to the log file.
 Bool bActiveWindow = False;     // Flag indicating if the window currently has keyboard/mouse focus.
 
 // OpenGL related global variables
+// New PP
+typedef GLXContext (*glXCreateContextAttribsARBProc)(Display*, GLXFBConfig, GLXContext, Bool, const int*);
+glXCreateContextAttribsARBProc glXCreateContextAttribsARB = NULL;   // pointer
+GLXFBConfig glxFBConfig;    // struct var
+GLXFBConfig *pGLxFBConfig = NULL;   // pointer array
+GLXFBConfig bestGLxFBConfig = NULL;
+XVisualInfo *pXvisualInfo = NULL;
+int iNumFBConfigs = 0; 
+
 GLXContext glxContext = NULL; // The OpenGL rendering context. This holds the state for OpenGL commands.
 
 // Window dimensions, updated during resize events for proper drawing calculations.
@@ -76,15 +84,22 @@ int main(void)
 
     // Attributes array for GLX to choose a suitable OpenGL visual (framebuffer configuration).
     int framebufferAttributes[] = {
-        GLX_DOUBLEBUFFER,  // Request double buffering for smooth animations (drawing to back buffer, then swapping).
-        GLX_RGBA,          // Request RGBA color mode (Red, Green, Blue, Alpha components).
-        GLX_RED_SIZE, 8,   // Request 8 bits for the Red color component.
-        GLX_GREEN_SIZE, 8, // Request 8 bits for the Green color component.
-        GLX_BLUE_SIZE, 8,  // Request 8 bits for the Blue color component.
-        GLX_ALPHA_SIZE, 8, // Request 8 bits for the Alpha (transparency) component.
-        None               // This marks the end of the attribute list.
-    };
+        GLX_DOUBLEBUFFER, True,              // Enable double buffering
+        GLX_RGBA, True,                      // Request RGBA mode
+        GLX_RED_SIZE, 8,
+        GLX_GREEN_SIZE, 8,
+        GLX_BLUE_SIZE, 8,
+        GLX_ALPHA_SIZE, 8,
+        GLX_DEPTH_SIZE, 24,
 
+        GLX_STENCIL_SIZE, 8,
+        GLX_X_RENDERABLE, True,
+        GLX_DRAWABLE_TYPE, GLX_WINDOW_BIT,
+        GLX_RENDER_TYPE, GLX_RGBA_BIT,
+        GLX_X_VISUAL_TYPE, GLX_TRUE_COLOR,
+        None
+    };
+    
     Bool bDone = False; // Loop control flag; set to True to exit the main event loop.
 
     // --- Application Initialization ---
@@ -116,15 +131,59 @@ int main(void)
     defaultScreen = XDefaultScreen(gpDisplay);              // Get the identifier for the default screen.
     defaultDepth = XDefaultDepth(gpDisplay, defaultScreen); // Get the default color depth for that screen.
 
-    // 4. Choose an OpenGL-compatible Visual
-    // This function finds an XVisualInfo that matches the requested framebuffer attributes.
-    visualInfo = glXChooseVisual(gpDisplay, defaultScreen, framebufferAttributes);
-    if (visualInfo == None) // glXChooseVisual returns NULL (or None, which is 0) if no suitable visual is found.
+    // Step 2 PP
+    pGLxFBConfig = glXChooseFBConfig(gpDisplay, defaultScreen, framebufferAttributes, &iNumFBConfigs);
+    if (pGLxFBConfig == NULL)
     {
-        fprintf(gpFile, "glXChooseVisual Failed. \n");
+        fprintf(gpFile, "glXChooseFBConfig() failed.\n");
         uninitialize();
         exit(EXIT_FAILURE);
     }
+    fprintf(gpFile, "Number of FBConfigs = %d\n", iNumFBConfigs);
+
+    int indexOfBestFBConfig = -1;
+    int indexOfWorstFBConfig = -1;
+    int bestNumberOfSamples = -1;
+    int worstNumberOfSamples = 99;
+
+    for (int i = 0; i < iNumFBConfigs; i++)
+    {
+        pXvisualInfo = glXGetVisualFromFBConfig(gpDisplay, pGLxFBConfig[i]);
+
+        if(pXvisualInfo)
+        {
+            int sampleBuffer, samples;
+
+            glXGetFBConfigAttrib(gpDisplay, pGLxFBConfig[i], GLX_SAMPLE_BUFFERS, &sampleBuffer);
+            glXGetFBConfigAttrib(gpDisplay, pGLxFBConfig[i], GLX_SAMPLES, &samples);
+
+            if(indexOfBestFBConfig < 0 || sampleBuffer && samples > bestNumberOfSamples)
+            {
+                indexOfBestFBConfig = i;
+                bestNumberOfSamples = samples;            
+            }
+
+            if (indexOfWorstFBConfig > 0 || sampleBuffer && samples < worstNumberOfSamples)
+            {
+                indexOfWorstFBConfig = i;
+                worstNumberOfSamples = samples;            
+            }
+            
+            XFree(pXvisualInfo);
+        }
+
+    }
+
+    bestGLxFBConfig = pGLxFBConfig[indexOfBestFBConfig];
+
+    // Set the global GLxFBConfig
+    glxFBConfig = bestGLxFBConfig;
+    
+    XFree(pGLxFBConfig);
+
+    // Step 4 Choose Visual Config
+    visualInfo = glXGetVisualFromFBConfig(gpDisplay, glxFBConfig);
+    // No need for error checking as we have bestGLxFBConfig
 
     // 5. Set Window Attributes (Properties)
     memset((void *)&windowAttributes, 0, sizeof(XSetWindowAttributes)); // Clear the windowAttributes structure to all zeros.
@@ -296,39 +355,56 @@ int initialize(void)
 {
     // --- OpenGL Initialization ---
     GLenum glewResult;
+    GLint status = 0;
+	GLint infoLogLength = 0;
+	GLchar *szInfoLog = NULL;
 
-    // 1. Create OpenGL Rendering Context
-    // glXCreateContext creates an OpenGL context.
-    // gpDisplay: The display connection.
-    // visualInfo: The chosen visual.
-    // NULL: No shared context.
-    // True: Request direct rendering if possible (better performance).
-    glxContext = glXCreateContext(gpDisplay, visualInfo, NULL, True);
-
-    if (glxContext == NULL) // Check if context creation failed.
+    // PP
+    // Get Function Pointer
+    glXCreateContextAttribsARB = (glXCreateContextAttribsARBProc)glXGetProcAddress((const GLubyte *)"glXCreateContextAttribsARB");
+    
+    // declate attribs array
+    GLint attribs[] =
     {
-        fprintf(gpFile, "glXCreateContext Failed. \n");
-        // Consider calling uninitialize() here for partial cleanup,
-        // although main() will call it on exit.
-        exit(EXIT_FAILURE); // Exit if critical OpenGL context cannot be created.
+        GLX_CONTEXT_MAJOR_VERSION_ARB, 4,   // major
+        GLX_CONTEXT_MINOR_VERSION_ARB, 6,   // minor
+        GLX_CONTEXT_PROFILE_MASK_ARB, GLX_CONTEXT_CORE_PROFILE_BIT_ARB, // core profile
+        None
+    };
+
+    // NULL - shared context, multi monitors
+    // True - hardware rendering
+    glxContext = glXCreateContextAttribsARB(gpDisplay, glxFBConfig, NULL, True, attribs);
+    
+    if (!glxContext)
+    {
+        GLint attribs[] =
+        {
+            GLX_CONTEXT_MAJOR_VERSION_ARB, 1,   // major
+            GLX_CONTEXT_MINOR_VERSION_ARB, 0,   // minor
+            None
+        };
+        
+        glxContext = glXCreateContextAttribsARB(gpDisplay, glxFBConfig, NULL, True, attribs);
+
+        fprintf(gpFile, "Can not get OpenGL Context 4.6 but received lower Context.\n");
+        uninitialize();
+        exit(EXIT_FAILURE);
+    }
+    else
+    {
+        fprintf(gpFile, "Received OpenGL Context 4.6 \n");
     }
 
-    // 2. Make the OpenGL Context Current
-    // glXMakeCurrent binds the OpenGL context to the specified window.
-    // All subsequent OpenGL commands will operate on this context and draw to this window.
     glXMakeCurrent(gpDisplay, window, glxContext);
 
-    // Initialize GLEW
-	glewResult = glewInit();
-	
-	if(glewResult != GLEW_OK)
-	{
-		fprintf(gpFile, "glewInit() Failed. \n");
-		return (-6);
-	}
-	
     printGLInfo();
 
+	// Depth Related Code
+	glClearDepth(1.0f);			// 
+	glEnable(GL_DEPTH_TEST);	//
+	glDepthFunc(GL_LEQUAL);		// 
+	
     // 3. Set OpenGL Clear Color
     // Sets the color that glClear(GL_COLOR_BUFFER_BIT) will use (RGBA values).
     // Here, it's set to solid blue.
@@ -341,7 +417,6 @@ void printGLInfo(void)
 {
 	// variable declarations
 	GLint numExtensions, i;
-	
 	
 	// code
     fprintf(gpFile, "OpenGL Information \n");
@@ -362,7 +437,7 @@ void printGLInfo(void)
 	// print opengl extensions
 	for(i = 0; i < numExtensions; i++)
 	{
-		fprintf(gpFile, "%s \n", glGetStringi(GL_EXTENSIONS, i));
+		//fprintf(gpFile, "%s \n", glGetStringi(GL_EXTENSIONS, i));
 	}
 	
     fprintf(gpFile, "****************** \n");
@@ -396,8 +471,11 @@ void display(void)
     // --- OpenGL Drawing ---
 
     // 1. Clear the Color Buffer
-    glClear(GL_COLOR_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+	// code
+	
+	
 
     // --- Buffer Swap ---
     glXSwapBuffers(gpDisplay, window);
@@ -453,11 +531,13 @@ void uninitialize(void)
 {
     // --- OpenGL Context Cleanup ---
     GLXContext currentContext = glXGetCurrentContext(); // Get the currently bound GLX context.
+    
     // Check if there's a current context and if it's ours.
     if (currentContext && currentContext == glxContext)
     {
         glXMakeCurrent(gpDisplay, 0, 0); // Release the OpenGL context from the window.
     }
+
     if (glxContext) // Check if the OpenGL context was successfully created.
     {
         glXDestroyContext(gpDisplay, glxContext); // Destroy the OpenGL context.
