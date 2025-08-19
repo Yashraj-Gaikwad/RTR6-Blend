@@ -45,8 +45,8 @@ HGLRC ghrc = NULL;
 
 // shader related variables
 GLuint shaderProgramObject = 0;
-GLuint perVertex_shaderProgramObject = 0;
-GLuint perFragment_shaderProgramObject = 0;
+GLuint shaderProgramObject_PV = 0;
+GLuint shaderProgramObject_PF = 0;
 
 enum
 {
@@ -91,21 +91,21 @@ unsigned short sphere_elements[2280];
 GLfloat gNumVertices;
 GLfloat gNumElements;
 
-BOOL bLight = FALSE;
 BOOL bPerVertexLight = FALSE;
 BOOL bPerFragmentLight = FALSE;
+BOOL bDiffuseLight = TRUE;
 
-// Albedo PBR Superbible 7th edition
+// Light and Materials
 // Lights
-GLfloat lightAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};	// no light
-GLfloat lightDiffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white light
-GLfloat lightSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white light
-GLfloat lightPosition[] = {100.0f, 100.0f, 100.0f, 1.0f};	// x,y,z,w
+GLfloat lightAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};  // no light
+GLfloat lightDiffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};  // white light
+GLfloat lightSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f}; // white light
+GLfloat lightPosition[] = {100.0f, 100.0f, 100.0f, 1.0f};   // x,y,z,w
 
 // Materials
 GLfloat materialAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};
-GLfloat materialDiffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white color of object
-GLfloat materialSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white
+GLfloat materialDiffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};   // white color of object
+GLfloat materialSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f};  // white
 GLfloat materialShininess = 50.0f;
 
 // global funtions
@@ -138,7 +138,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 
     // Window class properties
     wndclass.cbSize = sizeof(WNDCLASSEXW);               //  Use WNDCLASSEXW
-    wndclass.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC; // own device context for opengl
+    wndclass.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC | CS_DBLCLKS; // own device context for opengl
     wndclass.lpfnWndProc = WndProc;
     wndclass.cbClsExtra = 0;
     wndclass.cbWndExtra = 0;
@@ -269,6 +269,20 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         resize(LOWORD(lParam), HIWORD(lParam)); // width, height
 
         break;
+
+    // Handle double click here
+    case WM_LBUTTONDBLCLK:
+        
+        if (bDiffuseLight == FALSE)
+        {
+            bDiffuseLight = TRUE;
+        }
+        else
+        {              
+            bDiffuseLight = FALSE;
+        }
+
+    break;
 
     case WM_KEYDOWN:
         switch (wParam)
@@ -500,7 +514,22 @@ int initialize(void)
 	"uniform int uLightKeyPressed; \n"\
 	
 	"out vec3 out_phong_ads_light; \n"\
+    "out vec3 out_diffusedLight; \n"\
+    "out vec3 out_transformedNormal; \n"\
+    "out vec3 out_lightDirection; \n"\
+    "out vec3 out_viewerVector; \n"\
 	
+    "vec4 eyeCoordinates; \n"\
+    "mat3 normalMatrix; \n"\
+    "vec3 lightSource; \n"\
+    "vec3 transformedNormal; \n"\
+
+    "vec3 ambientLight; \n"\
+    "vec3 diffuseLight; \n"\
+    "vec3 reflectionVector; \n"\
+    "vec3 viewerVector; \n"\
+    "vec3 specularLight; \n"\
+
 	"void main(void)\n"\
 	
 	"{\n"\
@@ -509,25 +538,50 @@ int initialize(void)
         
         "if (uLightKeyPressed == 1)\n"\
         "{"\
-            "vec4 eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"\
-            "mat3 normalMatrix = mat3(uVMatrix * uMMatrix); \n"\
-            "vec3 transformedNormal = normalize(normalMatrix * aNormal); \n"\
+            "eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"\
+            "normalMatrix = mat3(transpose(inverse(uVMatrix * uMMatrix))); \n"\
+            "transformedNormal = normalize(normalMatrix * aNormal); \n"\
+            "lightSource = normalize(vec3(uLightPosition - eyeCoordinates)); \n"\
+            "out_diffusedLight = uLD * uKD * max(dot(lightSource, transformedNormal), 0.0); \n"\
+        "}"\
+
+        "else\n"\
+        "{"\
+            "out_diffusedLight = vec3(1.0, 1.0, 1.0); \n"\
+        "}"\
+        
+        "if (uLightKeyPressed == 2)\n"\
+        "{"\
+            "eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"\
+            "normalMatrix = mat3(uVMatrix * uMMatrix); \n"\
+            "transformedNormal = normalize(normalMatrix * aNormal); \n"\
             "vec3 lightDirection = normalize(vec3(uLightPosition - eyeCoordinates)); \n"\
             
-            "vec3 ambientLight = uLA * uKA; \n"\
-            "vec3 diffuseLight = uLD * uKD * max(dot(lightDirection, transformedNormal), 0.0); \n"\
-            "vec3 reflectionVector = reflect(-lightDirection, transformedNormal); \n"\
-            "vec3 viewerVector = normalize(-eyeCoordinates.xyz); \n"\
-            "vec3 specularLight = uLS * uKS * pow(max(dot(reflectionVector, viewerVector), 0.0), uMaterialShininess); \n"\
+            "ambientLight = uLA * uKA; \n"\
+            "diffuseLight = uLD * uKD * max(dot(lightDirection, transformedNormal), 0.0); \n"\
+            "reflectionVector = reflect(-lightDirection, transformedNormal); \n"\
+            "viewerVector = normalize(-eyeCoordinates.xyz); \n"\
+            "specularLight = uLS * uKS * pow(max(dot(reflectionVector, viewerVector), 0.0), uMaterialShininess); \n"\
 
             "out_phong_ads_light = ambientLight + diffuseLight + specularLight; \n"\
         "}"\
-        
+
         "else\n"\
         "{"\
             "out_phong_ads_light = vec3(1.0, 1.0, 1.0); \n"\
         "}"\
         
+        "if (uLightKeyPressed == 3)\n"\
+        "{"\
+            
+            "eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"\
+            "normalMatrix = mat3(uVMatrix * uMMatrix); \n"\
+            "out_transformedNormal = (normalMatrix * aNormal); \n"\
+            "out_lightDirection = (vec3(uLightPosition - eyeCoordinates)); \n"\
+            "out_viewerVector = (-eyeCoordinates.xyz); \n"\
+            
+        "}"\
+
 	"}\n"; 
 	
 	// 2. create shader object
@@ -577,13 +631,63 @@ int initialize(void)
 	"#version 460 core \n" \
 	
     "out vec4 Fragcolor; \n"\
+    
+    "in vec3 out_diffusedLight; \n"\
     "in vec3 out_phong_ads_light; \n"\
+
+    "in vec3 out_transformedNormal; \n"\
+    "in vec3 out_lightDirection; \n"\
+    "in vec3 out_viewerVector; \n"\
+
+    "uniform vec3 uLA; \n"\
+    "uniform vec3 uLD; \n"\
+    "uniform vec3 uLS; \n"\
+    
+    "uniform vec3 uKA; \n"\
+    "uniform vec3 uKD; \n"\
+    "uniform vec3 uKS; \n"\
+
+    "uniform float uMaterialShininess; \n"\
+    "uniform int uLightKeyPressed; \n"\
+
+    "vec3 phong_ads_light; \n"\
 	
 	"void main(void) \n" \
 
 	"{ \n" \
 
-	    "Fragcolor = vec4(out_phong_ads_light, 1.0f); \n" \
+        "if (uLightKeyPressed == 1)\n"\
+        "{"\
+            "Fragcolor = vec4(out_diffusedLight, 1.0f); \n" \
+        "}"\
+
+        "if (uLightKeyPressed == 2)\n"\
+        "{"\
+            "Fragcolor = vec4(out_phong_ads_light, 1.0f); \n" \
+        "}"\
+    
+        "if (uLightKeyPressed == 3)\n"\
+        "{"\
+    
+            "vec3 normalized_transformedNormal = normalize(out_transformedNormal); \n"\
+            "vec3 normalized_lightDirection = normalize(out_lightDirection); \n"\
+            "vec3 normalized_viewerVector = normalize(out_viewerVector); \n"\
+
+            "vec3 ambientLight = uLA * uKA; \n"\
+            
+            "vec3 diffuseLight = uLD * uKD * max(dot(normalized_lightDirection, normalized_transformedNormal), 0.0); \n"\
+            
+            "vec3 reflectionVector = reflect(-normalized_lightDirection, normalized_transformedNormal); \n"\
+            
+            "vec3 viewerVector = normalize(-normalized_transformedNormal); \n"\
+            
+            "vec3 specularLight = uLS * uKS * pow(max(dot(reflectionVector, normalized_viewerVector), 0.0), uMaterialShininess); \n"\
+            
+            "phong_ads_light = ambientLight + diffuseLight + specularLight; \n"\
+
+            "Fragcolor = vec4(phong_ads_light, 1.0f); \n" \
+        
+        "}"\
 
 	"} \n" ;
 
@@ -624,20 +728,20 @@ int initialize(void)
 	// Link
 	
 	// 1. create shaderProgramObject
-	shaderProgramObject = glCreateProgram();
+	shaderProgramObject_PV = glCreateProgram();
 	
 	// 2. Attach shader objects to shaderProgramObject
-	glAttachShader(shaderProgramObject, vertexShaderObject);
-	glAttachShader(shaderProgramObject, fragmentShaderObject);
+	glAttachShader(shaderProgramObject_PV, vertexShaderObject);
+	glAttachShader(shaderProgramObject_PV, fragmentShaderObject);
 	
 	// Bind shader attribute at a certain index in shader to same index in host program
 	// memory mapped
 	// cpu 0 = gpu 0
-	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
-    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_NORMAL, "aNormal");
+	glBindAttribLocation(shaderProgramObject_PV, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject_PV, AMC_ATTRIBUTE_NORMAL, "aNormal");
 
 	// 3. Link shader objects to shaderProgramObject
-	glLinkProgram(shaderProgramObject);
+	glLinkProgram(shaderProgramObject_PV);
 	
 	// 4. check for link error log
 	
@@ -646,11 +750,11 @@ int initialize(void)
 	infoLogLength = 0;
 	szInfoLog = NULL;
 	
-	glGetProgramiv(shaderProgramObject, GL_LINK_STATUS, &status);
+	glGetProgramiv(shaderProgramObject_PV, GL_LINK_STATUS, &status);
 	
 	if(status == GL_FALSE)
 	{
-		glGetProgramiv(shaderProgramObject, GL_INFO_LOG_LENGTH, &infoLogLength);
+		glGetProgramiv(shaderProgramObject_PV, GL_INFO_LOG_LENGTH, &infoLogLength);
 		
 		if(infoLogLength > 0)
 		{
@@ -658,7 +762,7 @@ int initialize(void)
 			
 			if(szInfoLog != NULL)
 			{
-				glGetProgramInfoLog(shaderProgramObject, infoLogLength, NULL, szInfoLog);
+				glGetProgramInfoLog(shaderProgramObject_PV, infoLogLength, NULL, szInfoLog);
 				
 				fprintf(gpFile, "Shader Program Link Log = %s \n", szInfoLog);
 				
@@ -673,22 +777,22 @@ int initialize(void)
 	// Get the required uniformed location from shader
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
-	modelMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMMatrix");
-	viewMatrixUniform = glGetUniformLocation(shaderProgramObject, "uVMatrix");
-    projectionMatrixUniform = glGetUniformLocation(shaderProgramObject, "uPMatrix");
+	modelMatrixUniform = glGetUniformLocation(shaderProgramObject_PV, "uMMatrix");
+	viewMatrixUniform = glGetUniformLocation(shaderProgramObject_PV, "uVMatrix");
+    projectionMatrixUniform = glGetUniformLocation(shaderProgramObject_PV, "uPMatrix");
     
-    lightPositionUniform = glGetUniformLocation(shaderProgramObject, "uLightPosition");
-    lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject, "uLightKeyPressed");
+    lightPositionUniform = glGetUniformLocation(shaderProgramObject_PV, "uLightPosition");
+    lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject_PV, "uLightKeyPressed");
     
-    laUniform = glGetUniformLocation(shaderProgramObject, "uLA");
-    ldUniform = glGetUniformLocation(shaderProgramObject, "uLD");
-    lsUniform = glGetUniformLocation(shaderProgramObject, "uLS");
+    laUniform = glGetUniformLocation(shaderProgramObject_PV, "uLA");
+    ldUniform = glGetUniformLocation(shaderProgramObject_PV, "uLD");
+    lsUniform = glGetUniformLocation(shaderProgramObject_PV, "uLS");
     
-    kdUniform = glGetUniformLocation(shaderProgramObject, "uKD");
-    kaUniform = glGetUniformLocation(shaderProgramObject, "uKA");
-    ksUniform = glGetUniformLocation(shaderProgramObject, "uKS");
+    kdUniform = glGetUniformLocation(shaderProgramObject_PV, "uKD");
+    kaUniform = glGetUniformLocation(shaderProgramObject_PV, "uKA");
+    ksUniform = glGetUniformLocation(shaderProgramObject_PV, "uKS");
 
-    materialShininessUniform = glGetUniformLocation(shaderProgramObject, "uMaterialShininess");
+    materialShininessUniform = glGetUniformLocation(shaderProgramObject_PV, "uMaterialShininess");
 	
     
     // provide vertex position, color, normal, texcoord, ...etc
@@ -831,7 +935,7 @@ void display(void)
 	
 	// Load
 	// Use shaderProgramObject
-	glUseProgram(shaderProgramObject);
+	glUseProgram(shaderProgramObject_PV);
 	
 	// code
 	// transformations
@@ -856,9 +960,17 @@ void display(void)
     glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
     glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
 
-    if(bLight == TRUE)
+    if(bDiffuseLight == TRUE)
     {
         // if 1 in shader then light
+        glUniform4fv(lightPositionUniform, 1, lightPosition);
+        glUniform3fv(ldUniform, 1, lightDiffuse);
+        glUniform3fv(kdUniform, 1, materialDiffuse);
+        glUniform1i(lightKeyPressedUniform, 1);
+    }
+    else if(bPerVertexLight == TRUE)
+    {
+        // if 2 in shader then light
         glUniform4fv(lightPositionUniform, 1, lightPosition);
         glUniform3fv(laUniform, 1, lightAmbient);
         glUniform3fv(ldUniform, 1, lightDiffuse);
@@ -869,7 +981,22 @@ void display(void)
         glUniform3fv(ksUniform, 1, materialSpecular);
         glUniform1f(materialShininessUniform, materialShininess);
         
-        glUniform1i(lightKeyPressedUniform, 1);
+        glUniform1i(lightKeyPressedUniform, 2);
+    }
+    else if(bPerFragmentLight == TRUE)
+    {
+        // if 2 in shader then light
+        glUniform4fv(lightPositionUniform, 1, lightPosition);
+        glUniform3fv(laUniform, 1, lightAmbient);
+        glUniform3fv(ldUniform, 1, lightDiffuse);
+        glUniform3fv(lsUniform, 1, lightSpecular);
+        
+        glUniform3fv(kdUniform, 1, materialDiffuse);
+        glUniform3fv(kaUniform, 1, materialAmbient);
+        glUniform3fv(ksUniform, 1, materialSpecular);
+        glUniform1f(materialShininessUniform, materialShininess);
+        
+        glUniform1i(lightKeyPressedUniform, 3);
     }
     else
     {
@@ -894,7 +1021,6 @@ void display(void)
 
 void update(void)
 {
-	
 }
 
 void uninitialize(void)
@@ -937,14 +1063,14 @@ void uninitialize(void)
 	
 	// Detach and Delete shaderProgramObject and shaderobjects
 	// Generic for all shaders any no. and type
-	if(shaderProgramObject)
+	if(shaderProgramObject_PV)
 	{
-		glUseProgram(shaderProgramObject);
+		glUseProgram(shaderProgramObject_PV);
 		
 		GLint numShaders = 0;
 		
 		// Get number of shaders
-		glGetProgramiv(shaderProgramObject, GL_ATTACHED_SHADERS, &numShaders);
+		glGetProgramiv(shaderProgramObject_PV, GL_ATTACHED_SHADERS, &numShaders);
 		
 		if(numShaders > 0)
 		{
@@ -954,12 +1080,12 @@ void uninitialize(void)
 			if(pShaders != NULL)
 			{
 				// get shader objects
-				glGetAttachedShaders(shaderProgramObject, numShaders, NULL, pShaders);
+				glGetAttachedShaders(shaderProgramObject_PV, numShaders, NULL, pShaders);
 				
 				// loop for shaders, detach, delete
 				for(GLint i = 0; i < numShaders; i++)
 				{
-					glDetachShader(shaderProgramObject, pShaders[i]);
+					glDetachShader(shaderProgramObject_PV, pShaders[i]);
 					glDeleteShader(pShaders[i]);
 					pShaders[i] = 0;
 				}
@@ -972,8 +1098,8 @@ void uninitialize(void)
 		
 		// delete
 		glUseProgram(0);
-		glDeleteProgram(shaderProgramObject);
-		shaderProgramObject = 0;
+		glDeleteProgram(shaderProgramObject_PV);
+		shaderProgramObject_PV = 0;
 	}
 
     // Make HDC as current context by releasing rendering context and current context

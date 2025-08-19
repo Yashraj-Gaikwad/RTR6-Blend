@@ -90,7 +90,7 @@ GLfloat gNumElements;
 BOOL bLight = FALSE;
 
 GLfloat lightDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f}; // white light
-GLfloat lightPosition[] = {0.0f, 0.0f, 2.0f, 1.0f};	// x, y, z, w
+GLfloat lightPosition[] = {100.0f, 100.0f, 100.0f, 1.0f};   // x,y,z,w
 GLfloat materialDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f};  // white material
 
 // global funtions
@@ -526,7 +526,7 @@ int initialize(void)
 
 	"{ \n" \
 
-	"Fragcolor = vec4(out_diffusedLight, 1.0f); \n" \
+	    "Fragcolor = vec4(out_diffusedLight, 1.0f); \n" \
 
 	"} \n" ;
 
