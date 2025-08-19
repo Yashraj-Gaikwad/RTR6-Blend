@@ -581,38 +581,28 @@ int initialize(void)
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	const GLfloat pyramid_position[] = {
-        // Front Face (top, bottom-left, bottom-right)
-        0.0f, 1.0f, 0.0f,    // A (top)
-        -1.0f, -1.0f, 1.0f,  // B (bottom-left)
-        1.0f, -1.0f, 1.0f,   // C (bottom-right)
+	GLfloat pyramid_position[] = 
+{
+	 // front
+	 0.0f,  1.0f,  0.0f, // front-top
+	-1.0f, -1.0f,  1.0f, // front-left
+	 1.0f, -1.0f,  1.0f, // front-right
+	 
+	 // right
+	 0.0f,  1.0f,  0.0f, // right-top
+	 1.0f, -1.0f,  1.0f, // right-left
+	 1.0f, -1.0f, -1.0f, // right-right
 
-        // Right Face (top, bottom-right, back-right)
-        0.0f, 1.0f, 0.0f,    // A (top)
-        1.0f, -1.0f, 1.0f,   // C (bottom-right)
-        1.0f, -1.0f, -1.0f,  // D (back-right)
+	 // back
+	 0.0f,  1.0f,  0.0f, // back-top
+	 1.0f, -1.0f, -1.0f, // back-left
+	-1.0f, -1.0f, -1.0f, // back-right
 
-        // Back Face (top, back-right, back-left)
-        0.0f, 1.0f, 0.0f,    // A (top)
-        1.0f, -1.0f, -1.0f,  // D (back-right)
-        -1.0f, -1.0f, -1.0f, // E (back-left)
-
-        // Left Face (top, back-left, bottom-left)
-        0.0f, 1.0f, 0.0f,    // A (top)
-        -1.0f, -1.0f, -1.0f, // E (back-left)
-        -1.0f, -1.0f, 1.0f,  // B (bottom-left)
-
-        // Base Face (two triangles)
-        // Triangle 1 (bottom-left, bottom-right, back-left)
-        -1.0f, -1.0f, 1.0f,  // B
-        1.0f, -1.0f, 1.0f,   // C
-        -1.0f, -1.0f, -1.0f, // E
-
-        // Triangle 2 (bottom-right, back-right, back-left)
-        1.0f, -1.0f, 1.0f,   // C
-        1.0f, -1.0f, -1.0f,  // D
-        -1.0f, -1.0f, -1.0f  // E
-    };
+	 // left
+	 0.0f,  1.0f,  0.0f, // left-top
+	-1.0f, -1.0f, -1.0f, // left-left
+	-1.0f, -1.0f,  1.0f, // left-right
+};
 
     const GLfloat pyramid_texture_coordinates[] = {
         // Front Face (mapped to full texture)

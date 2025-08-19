@@ -66,19 +66,17 @@ GLuint shaderProgramObject = 0;
 enum
 {
 	AMC_ATTRIBUTE_POSITION = 0,
-    AMC_ATTRIBUTE_COLOR = 1,
 };
 
 GLuint vao = 0;
 GLuint vbo_position = 0;
-GLuint vbo_rectangle_color = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 mat4 perspectiveProjectionMatrix;
 
 // Rotation angles
-float angleRectangle = 0.0f;
+float angleTriangle = 0.0f;
 
 // ======================================================================================================
 // Function Declarations (Prototypes) - Tell the compiler about functions defined later in the file.
@@ -444,20 +442,15 @@ int initialize(void)
 	"#version 460 core\n " \
 	
 	"in vec4 aPosition; \n"\
-	"in vec4 aColor; \n"\
 	
 	"uniform mat4 uMVPMatrix; \n"\
-	
-	"out vec4 fs_in_color; \n"\
 	
 	"void main(void)\n"\
 	
 	"{\n"\
 	
-		"gl_Position = uMVPMatrix * aPosition; \n"\
-
-		"fs_in_color = aColor; \n"\
-		
+	"gl_Position = uMVPMatrix * aPosition; \n"\
+	
 	"}\n"; 
 	
 	// 2. create shader object
@@ -505,16 +498,13 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
-	
-	"in vec4 fs_in_color; \n"\
-	
 	" out vec4 Fragcolor; \n"\
 	
 	"void main(void) \n" \
 
 	"{ \n" \
 
-		"Fragcolor = fs_in_color; \n" \
+	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
 
 	"} \n" ;
 
@@ -565,7 +555,6 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
-    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_COLOR, "aColor"); // New: Bind color attribute
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -608,19 +597,29 @@ int initialize(void)
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	const GLfloat rectangle_position[] = {-1.0f, 1.0f, 0.0f,
-        1.0f, 1.0f, 0.0f,
-        1.0f, -1.0f, 0.0f,
-        -1.0f, -1.0f, 0.0f};
+	const GLfloat pyramid_position[] = {
+										
+        // Front Face
+        0.0f, 1.0f, 0.0f,	
+        -1.0f, -1.0f, 1.0f,
+        1.0f, -1.0f, 1.0f,
+        
+        // Right Face
+        0.0f, 1.0f, 0.0f,
+        1.0f, -1.0f, 1.0f,
+        1.0f, -1.0f, -1.0f,
+        
+        // Back Face
+        0.0f, 1.0f, 0.0f,
+        1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+        
+        // Left Face
+        0.0f, 1.0f, 0.0f,
+        -1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, 1.0f
 
-    const GLfloat rectangle_colors[] = {
-        0.0f, 0.0f, 1.0f, 
-		0.0f, 0.0f, 1.0f, 
-		0.0f, 0.0f, 1.0f, 
-		0.0f, 0.0f, 1.0f, 
-    };
-	
-
+};
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes
@@ -642,8 +641,8 @@ int initialize(void)
 
 	// Upload data to the bound buffer
 	glBufferData(GL_ARRAY_BUFFER,                   // Target
-				 sizeof(rectangle_position),         // Size of data array in bytes
-				 rectangle_position,                 // Pointer to the data array
+				 sizeof(pyramid_position),         // Size of data array in bytes
+				 pyramid_position,                 // Pointer to the data array
 				 GL_STATIC_DRAW);                   // Usage hint
 
 	// 4 step
@@ -653,16 +652,6 @@ int initialize(void)
 	// 5 step
 	// Enable binding point
 	glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
-
-    glGenBuffers(1, &vbo_rectangle_color); // Declare vbo_rectangle_color globally/as member
-    glBindBuffer(GL_ARRAY_BUFFER, vbo_rectangle_color); // Bind the color VBO
-    glBufferData(GL_ARRAY_BUFFER,
-                 sizeof(rectangle_colors),
-                 rectangle_colors,
-                 GL_STATIC_DRAW);
-    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL); // 3 components (RGB)
-    glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
-
 	
 	// 6 step
 	// unbind
@@ -716,7 +705,6 @@ void printGLInfo(void)
     fprintf(gpFile, "****************** \n");
 }
 
-
 // ======================================================================================================
 // resize() Function - Handles Window Resizing
 // ======================================================================================================
@@ -767,14 +755,17 @@ void display(void)
 	mat4 modelViewMatrix = mat4::identity();
 	
 	// 2. Create the Translation Matrix
-	mat4 rotateMatrix = vmath::rotate(angleRectangle, 1.0f, 0.0f, 0.0f); // Rotate
+    mat4 rotateMatrix = vmath::rotate(angleTriangle, 0.0f, 1.0f, 0.0f); // Rotate
 	
-    // The vmath::translate function creates a translation matrix
+	// The vmath::translate function creates a translation matrix
     mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f); // Translate on the Z-axis
 	
 	// 3. Apply the translation to the model-view matrix
     // This updates the modelViewMatrix to include the translation
-    modelViewMatrix = modelViewMatrix * translateMatrix * rotateMatrix;	// rotate about itself
+	// the order is usually Scale -> Rotate -> Translate (SRT). in reverse order
+	modelViewMatrix = modelViewMatrix * translateMatrix * rotateMatrix;	// rotate about itself
+	
+	//modelViewMatrix = modelViewMatrix * rotateMatrix * translateMatrix;	// rotate about camera
 	
 	mat4 modelViewProjectionMatrix = mat4::identity();
 	
@@ -789,7 +780,7 @@ void display(void)
 	glBindVertexArray(vao);
 	
 	// Draw the vertex arrays
-	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);	// 4 vertices
+	glDrawArrays(GL_TRIANGLES, 0, 12);
 	
 	// Unload
 	// Un-use shaderProgramObject
@@ -804,13 +795,12 @@ void display(void)
 // ======================================================================================================
 void update(void)
 {
-	angleRectangle = angleRectangle - 0.5f;
-	if(angleRectangle <= -360.0f)
+    angleTriangle = angleTriangle + 0.5f;
+	if(angleTriangle >= 360.0f)
 	{
-		angleRectangle += 360.0f;
+		angleTriangle -= 360.0f;
 	}
 }
-
 
 // ======================================================================================================
 // toggleFullscreen() Function - Toggles Fullscreen Mode
@@ -855,11 +845,6 @@ void uninitialize(void)
     // --- OpenGL Context Cleanup ---
     GLXContext currentContext = glXGetCurrentContext(); // Get the currently bound GLX context.
 
-    if (vbo_rectangle_color) { // New: Delete color VBO
-        glDeleteBuffers(1, &vbo_rectangle_color);
-        vbo_rectangle_color = 0;
-    }
-	
     // free vbo_position
 	if(vbo_position)
 	{

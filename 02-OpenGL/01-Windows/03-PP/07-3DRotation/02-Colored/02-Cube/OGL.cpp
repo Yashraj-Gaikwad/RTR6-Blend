@@ -638,33 +638,6 @@ int initialize(void)
 		
     };
 	
-	// New: Index data for the cube
-	const GLuint cube_elements[] = {
-		// Front Face
-		0, 1, 2, // Triangle 1 (0,1,2,3) -> (0,1,2)
-		0, 2, 3, // Triangle 2 -> (0,2,3)
-
-		// Right Face
-		4, 5, 6, // Triangle 1 (4,5,6,7) -> (4,5,6)
-		4, 6, 7, // Triangle 2 -> (4,6,7)
-
-		// Back Face
-		8, 9, 10, // Triangle 1 (8,9,10,11) -> (8,9,10)
-		8, 10, 11, // Triangle 2 -> (8,10,11)
-
-		// Left Face
-		12, 13, 14, // Triangle 1 (12,13,14,15) -> (12,13,14)
-		12, 14, 15, // Triangle 2 -> (12,14,15)
-
-		// Top Face
-		16, 17, 18, // Triangle 1 (16,17,18,19) -> (16,17,18)
-		16, 18, 19, // Triangle 2 -> (16,18,19)
-
-		// Bottom Face
-		20, 21, 22, // Triangle 1 (20,21,22,23) -> (20,21,22)
-		20, 22, 23  // Triangle 2 -> (20,22,23)
-	};
-
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes

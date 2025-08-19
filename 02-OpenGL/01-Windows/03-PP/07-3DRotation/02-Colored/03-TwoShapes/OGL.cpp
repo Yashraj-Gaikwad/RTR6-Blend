@@ -68,8 +68,7 @@ mat4 perspectiveProjectionMatrix;
 
 // Rotation angles
 GLfloat CubeAngle = 0.0f;
-
-float anglePyramid = 0.0f;
+GLfloat anglePyramid = 0.0f;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {

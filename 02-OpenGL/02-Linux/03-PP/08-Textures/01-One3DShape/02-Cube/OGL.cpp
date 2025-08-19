@@ -66,11 +66,9 @@ GLuint shaderProgramObject = 0;
 enum
 {
 	AMC_ATTRIBUTE_POSITION = 0,
-    AMC_ATTRIBUTE_COLOR = 1,
 };
 
 GLuint vao = 0;
-GLuint vbo_triangle_color = 0;
 GLuint vbo_position = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
@@ -78,7 +76,7 @@ GLuint mvpMatrixUniform = 0;	// mvp = model view position
 mat4 perspectiveProjectionMatrix;
 
 // Rotation angles
-float angleTriangle = 0.0f;
+float CubeAngle = 0.0f;
 
 // ======================================================================================================
 // Function Declarations (Prototypes) - Tell the compiler about functions defined later in the file.
@@ -444,18 +442,15 @@ int initialize(void)
 	"#version 460 core\n " \
 	
 	"in vec4 aPosition; \n"\
-	"in vec4 aColor; \n"\
+	
 	"uniform mat4 uMVPMatrix; \n"\
 	
-	"out vec4 fs_in_color; \n"\
-	
 	"void main(void)\n"\
+	
 	"{\n"\
 	
-		"gl_Position = uMVPMatrix * aPosition; \n"\
-		
-		"fs_in_color = aColor; \n"\
-		
+	"gl_Position = uMVPMatrix * aPosition; \n"\
+	
 	"}\n"; 
 	
 	// 2. create shader object
@@ -503,17 +498,15 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
-	
-	"in vec4 fs_in_color; \n"\
-	
-	"out vec4 Fragcolor; \n"\
+	" out vec4 Fragcolor; \n"\
 	
 	"void main(void) \n" \
-	"{ \n" \
-	
-		"Fragcolor = fs_in_color; \n" \
 
-	"} \n";
+	"{ \n" \
+
+	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+
+	"} \n" ;
 
 	// 2. create shader object
 	GLuint fragmentShaderObject = glCreateShader(GL_FRAGMENT_SHADER);
@@ -562,7 +555,6 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
-    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_COLOR, "aColor"); // New: Bind color attribute
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -605,16 +597,45 @@ int initialize(void)
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	const GLfloat triangle_position[] = {0.0f, 1.0f, 0.0f,
-        -1.0f, -1.0f, 0.0f,
-        1.0f, -1.0f, 0.0f};
+	const GLfloat cube_position[] = {
+										
+        // Front Face										
+        1.0f, 1.0f, 1.0f,
+        -1.0f, 1.0f, 1.0f,
+        -1.0f, -1.0f, 1.0f,
+        1.0f, -1.0f, 1.0f,
+        
+        // Right Face										
+        1.0f, 1.0f, -1.0f,
+        1.0f, 1.0f, 1.0f,
+        1.0f, -1.0f, 1.0f,
+        1.0f, -1.0f, -1.0f,
+        
+        // Back Face										
+        -1.0f, 1.0f, -1.0f,
+        1.0f, 1.0f, -1.0f,
+        1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+        
+        // Left Face										
+        -1.0f, 1.0f, 1.0f,
+        -1.0f, 1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, 1.0f,
+        
+        // Top Face										
+        1.0f, 1.0f, -1.0f,
+        -1.0f, 1.0f, -1.0f,
+        -1.0f, 1.0f, 1.0f,
+        1.0f, 1.0f, 1.0f,
+        
+        // Bottom Face										
+        1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, 1.0f,
+        1.0f, -1.0f, 1.0f,
+};
 
-    const GLfloat triangle_colors[] = {
-        1.0f, 0.0f, 0.0f,  // Red for the Apex
-        0.0f, 1.0f, 0.0f,  // Green for Bottom-left
-        0.0f, 0.0f, 1.0f  // Blue for Bottom-right
-    };
-	
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes
@@ -636,8 +657,8 @@ int initialize(void)
 
 	// Upload data to the bound buffer
 	glBufferData(GL_ARRAY_BUFFER,                   // Target
-				 sizeof(triangle_position),         // Size of data array in bytes
-				 triangle_position,                 // Pointer to the data array
+				 sizeof(cube_position),         // Size of data array in bytes
+				 cube_position,                 // Pointer to the data array
 				 GL_STATIC_DRAW);                   // Usage hint
 
 	// 4 step
@@ -647,15 +668,6 @@ int initialize(void)
 	// 5 step
 	// Enable binding point
 	glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
-
-    glGenBuffers(1, &vbo_triangle_color); // Declare vbo_triangle_color globally/as member
-    glBindBuffer(GL_ARRAY_BUFFER, vbo_triangle_color); // Bind the color VBO
-    glBufferData(GL_ARRAY_BUFFER,
-                 sizeof(triangle_colors),
-                 triangle_colors,
-                 GL_STATIC_DRAW);
-    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL); // 3 components (RGB)
-    glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
 	
 	// 6 step
 	// unbind
@@ -757,23 +769,31 @@ void display(void)
 	
 	// glloadidentity in display
 	// 1. Create the Model-View Matrix
-	mat4 modelViewMatrix = mat4::identity();
+    mat4 modelViewMatrix = mat4::identity();
+
+    // 2. Create the Translation Matrix
+    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f);
+
+    // 3. Apply Translation FIRST (to move the object to its position)
+    // This ensures subsequent rotations are around the object's own center
+    modelViewMatrix = modelViewMatrix * translateMatrix;
+
+    // 4. Create and Apply Individual Rotation Matrices
+    mat4 rotateMatrixX = vmath::rotate(CubeAngle, 1.0f, 0.0f, 0.0f);
+    mat4 rotateMatrixY = vmath::rotate(CubeAngle, 0.0f, 1.0f, 0.0f);
+    mat4 rotateMatrixZ = vmath::rotate(CubeAngle, 0.0f, 0.0f, 1.0f);
 	
-	// 2. Create the Translation Matrix
-	mat4 rotateMatrix = vmath::rotate(angleTriangle, 0.0f, 1.0f, 0.0f); // Rotate
-	
-    // The vmath::translate function creates a translation matrix
-    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f); // Translate on the Z-axis
-	
-	// 3. Apply the translation to the model-view matrix
-    // This updates the modelViewMatrix to include the translation
-    modelViewMatrix = modelViewMatrix * translateMatrix * rotateMatrix;	// rotate about itself
-	
-	mat4 modelViewProjectionMatrix = mat4::identity();
-	
+	mat4 cube_rotationMatrix = rotateMatrixX * rotateMatrixY * rotateMatrixZ;
+
+	mat4 scaleMatrix = mat4::identity();
+
+	scaleMatrix = vmath::scale(0.75f, 0.75f, 0.75f);
+  
+  	modelViewMatrix = modelViewMatrix * translateMatrix * scaleMatrix * cube_rotationMatrix;	// rotate about itself
+
 	// order is imp in matrix multiplication
 	// 4. Combine the Projection and Model-View matrices
-    modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
+    mat4 modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
 	
 	// send this matrix to the vertex shader in uniform
 	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
@@ -782,7 +802,13 @@ void display(void)
 	glBindVertexArray(vao);
 	
 	// Draw the vertex arrays
-	glDrawArrays(GL_TRIANGLES, 0, 3);
+	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 4, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 8, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 12, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 16, 4);
+    glDrawArrays(GL_TRIANGLE_FAN, 20, 4);
+
 	
 	// Unload
 	// Un-use shaderProgramObject
@@ -797,11 +823,10 @@ void display(void)
 // ======================================================================================================
 void update(void)
 {
-	angleTriangle = angleTriangle + 0.5f;
-	if(angleTriangle >= 360.0f)
-	{
-		angleTriangle -= 360.0f;
-	}
+    CubeAngle += 0.5f; // Speed for X rotation
+    if (CubeAngle >= 360.0f) {
+        CubeAngle -= 360.0f;
+    }
 }
 
 // ======================================================================================================
@@ -847,11 +872,6 @@ void uninitialize(void)
     // --- OpenGL Context Cleanup ---
     GLXContext currentContext = glXGetCurrentContext(); // Get the currently bound GLX context.
 
-    if (vbo_triangle_color) { // New: Delete color VBO
-        glDeleteBuffers(1, &vbo_triangle_color);
-        vbo_triangle_color = 0;
-    }
-	
     // free vbo_position
 	if(vbo_position)
 	{
