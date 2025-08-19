@@ -577,6 +577,11 @@ int initialize(void)
         
         "}"\
 
+        "else\n"\
+        "{"\
+            "Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+        "}"\
+
 	"} \n" ;
 
 	// 2. create shader object
