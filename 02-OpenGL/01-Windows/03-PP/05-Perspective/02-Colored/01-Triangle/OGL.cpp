@@ -50,15 +50,12 @@ enum
 {
 	AMC_ATTRIBUTE_POSITION = 0,
 	AMC_ATTRIBUTE_COLOR = 1,
-	//AMC_ATTRIBUTE_NORMAL = 2,
-	//AMC_ATTRIBUTE_TEXCOORD = 3,
+	
 };
 
 GLuint vao_triangle = 0;
 GLuint vbo_triangle_position = 0;
 GLuint vbo_triangle_color = 0;
-// GLuint vbo_triangle_normal = 0;
-// GLuint vbo_triangle_texcoord = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 

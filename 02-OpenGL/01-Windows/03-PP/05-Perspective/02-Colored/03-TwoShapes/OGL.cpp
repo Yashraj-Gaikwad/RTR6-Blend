@@ -847,6 +847,13 @@ void uninitialize(void)
     }
 	
 	// free vbo_triangle_position
+	if(vbo_triangle_color)
+	{
+		glDeleteBuffers(1, &vbo_triangle_color);
+		vbo_triangle_color = 0;
+	}
+	
+	// free vbo_triangle_position
 	if(vbo_triangle_position)
 	{
 		glDeleteBuffers(1, &vbo_triangle_position);
@@ -867,6 +874,12 @@ void uninitialize(void)
 		vbo_rectangle_position = 0;
 	}
 	
+	if(vbo_rectangle_color)
+	{
+		glDeleteBuffers(1, &vbo_rectangle_color);
+		vbo_rectangle_color = 0;
+	}
+
 	// free vao_triangle
 	if(vao_rectangle)
 	{
