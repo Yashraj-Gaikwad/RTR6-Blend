@@ -61,10 +61,11 @@ GLuint viewMatrixUniform = 0;
 GLuint projectionMatrixUniform = 0;
 
 // Lights
-GLuint laUniform = 0;   // light ambient
-GLuint ldUniform = 0;   // light diffused
-GLuint lsUniform = 0;   // light specular
-GLuint lightPositionUniform = 0;
+// ubo = uniform buffer object
+GLuint laUniform[2];   // light ambient
+GLuint ldUniform[2];   // light diffused
+GLuint lsUniform[2];   // light specular
+GLuint lightPositionUniform[2];
 
 // Materials
 GLuint kaUniform = 0;   // material ambient
@@ -79,18 +80,36 @@ mat4 perspectiveProjectionMatrix;
 // Rotation angles
 float anglePyramid = 0.0f;
 
-// Albedo PBR Superbible 7th edition
-// Lights
-GLfloat lightAmbient[] = {0.1f, 0.1f, 0.1f, 1.0f};	// no light
-GLfloat lightDiffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white light
-GLfloat lightSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white light
-GLfloat lightPosition[] = {100.0f, 100.0f, 100.0f, 1.0f};	// x,y,z,w
+struct Light
+{
+  vec4 ambient;
+  vec4 diffuse;
+  vec4 specular;
+  vec4 position;
+};
+
+Light light[2];
+
+// Lights 0 
+//GLfloat lightAmbient0[] = {0.0f, 0.0f, 0.0f, 1.0f};	// no light
+//GLfloat lightDiffuse0[] = {1.0f, 0.0f, 0.0f, 1.0f};	// red light
+//GLfloat lightSpecular0[] = {1.0f, 0.0f, 0.0f, 1.0f};	// red light
+//GLfloat lightPosition0[] = {-2.0f, 0.0f, 0.0f, 1.0f};	// x,y,z,w	
+
+// w = 0 = directional light
+// w = 1 = positional light
+
+// Lights 1
+//GLfloat lightAmbient1[] = {0.0f, 0.0f, 0.0f, 1.0f};	// no light
+//GLfloat lightDiffuse1[] = {0.0f, 0.0f, 1.0f, 1.0f};	// blue light
+//GLfloat lightSpecular1[] = {0.0f, 0.0f, 1.0f, 1.0f};	// blue light
+//GLfloat lightPosition1[] = {2.0f, 0.0f, 0.0f, 1.0f};	// x,y,z,w
 
 // Materials
-GLfloat materialAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};
-GLfloat materialDiffuse[] = {0.5f, 0.2f, 0.7f, 1.0f};	// white color of object
-GLfloat materialSpecular[] = {0.7f, 0.7f, 0.7f, 1.0f};	// white
-GLfloat materialShininess = 128.0f;
+GLfloat materialAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};	// black
+GLfloat materialDiffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};	// color of object white
+GLfloat materialSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white
+GLfloat materialShininess = 50.0f;
 
 BOOL bAnimation = FALSE;
 BOOL bLight = FALSE;
@@ -463,11 +482,11 @@ int initialize(void)
 	"uniform mat4 uVMatrix; \n"\
 	"uniform mat4 uPMatrix; \n"\
     
-    "uniform vec4 uLightPosition; \n"\
+    "uniform vec4 uLightPosition[2]; \n"\
 	"uniform int uLightKeyPressed; \n"\
 
     "out vec3 out_transformedNormal; \n"\
-    "out vec3 out_lightDirection; \n"\
+    "out vec3 out_lightDirection[2]; \n"\
     "out vec3 out_viewerVector; \n"\
 
 	"void main(void)\n"\
@@ -484,7 +503,8 @@ int initialize(void)
             
             "out_transformedNormal = (normalMatrix * aNormal); \n"\
             
-            "out_lightDirection = (vec3(uLightPosition - eyeCoordinates)); \n"\
+            "out_lightDirection[0] = (vec3(uLightPosition[0] - eyeCoordinates)); \n"\
+            "out_lightDirection[1] = (vec3(uLightPosition[1] - eyeCoordinates)); \n"\
             
             "out_viewerVector = (-eyeCoordinates.xyz); \n"\
             
@@ -540,19 +560,25 @@ int initialize(void)
 	
     "out vec4 Fragcolor; \n"\
     "in vec3 out_transformedNormal; \n"\
-    "in vec3 out_lightDirection; \n"\
+    "in vec3 out_lightDirection[2]; \n"\
     "in vec3 out_viewerVector; \n"\
 
-    "uniform vec3 uLA; \n"\
-    "uniform vec3 uLD; \n"\
-    "uniform vec3 uLS; \n"\
-    
+    "uniform vec3 uLA[2]; \n"\
+    "uniform vec3 uLD[2]; \n"\
+    "uniform vec3 uLS[2]; \n"\
+
     "uniform vec3 uKA; \n"\
     "uniform vec3 uKD; \n"\
     "uniform vec3 uKS; \n"\
 
     "uniform float uMaterialShininess; \n"\
     "uniform int uLightKeyPressed; \n"\
+
+    "vec3 ambientLight[2]; \n"\
+    "vec3 diffuseLight[2]; \n"\
+    "vec3 reflectionVector[2]; \n"\
+    "vec3 specularLight[2]; \n"\
+    "vec3 normalized_lightDirection[2]; \n"\
 
 	"void main(void) \n" \
 
@@ -564,24 +590,33 @@ int initialize(void)
         "{"\
     
             "vec3 normalized_transformedNormal = normalize(out_transformedNormal); \n"\
-            "vec3 normalized_lightDirection = normalize(out_lightDirection); \n"\
             "vec3 normalized_viewerVector = normalize(out_viewerVector); \n"\
+            
+            "phong_ads_light = vec3(0.0, 0.0, 0.0); \n"\
 
-            "vec3 ambientLight = uLA * uKA; \n"\
-            
-            "vec3 diffuseLight = uLD * uKD * max(dot(normalized_lightDirection, normalized_transformedNormal), 0.0); \n"\
-            
-            "vec3 reflectionVector = reflect(-normalized_lightDirection, normalized_transformedNormal); \n"\
-            
-            "vec3 viewerVector = normalize(-normalized_transformedNormal); \n"\
-            
-            "vec3 specularLight = uLS * uKS * pow(max(dot(reflectionVector, normalized_viewerVector), 0.0), uMaterialShininess); \n"\
-            
-            "phong_ads_light = ambientLight + diffuseLight + specularLight; \n"\
+            "for(int i = 0; i < 2; i++) \n"\
+            "{"\
+
+                "normalized_lightDirection[i] = normalize(out_lightDirection[i]); \n"\
+
+                "ambientLight[i] = uLA[i] * uKA; \n"\
+                "diffuseLight[i] = uLD[i] * uKD * max(dot(normalized_lightDirection[i], normalized_transformedNormal), 0.0); \n"\
+                "reflectionVector[i] = reflect(-normalized_lightDirection[i], normalized_transformedNormal); \n"\
+                "specularLight[i] = uLS[i] * uKS * pow(max(dot(reflectionVector[i], normalized_viewerVector), 0.0), uMaterialShininess); \n"\
+                
+                "phong_ads_light = phong_ads_light + ambientLight[i] + diffuseLight[i] + specularLight[i]; \n"\
+                
+            "}"\
 
             "Fragcolor = vec4(phong_ads_light, 1.0f); \n" \
         
         "}"\
+
+        "else\n"\
+        "{"\
+            "Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+        "}"\
+
 
 	"} \n" ;
 
@@ -675,18 +710,34 @@ int initialize(void)
 	viewMatrixUniform = glGetUniformLocation(shaderProgramObject, "uVMatrix");
     projectionMatrixUniform = glGetUniformLocation(shaderProgramObject, "uPMatrix");
     
-    lightPositionUniform = glGetUniformLocation(shaderProgramObject, "uLightPosition");
     lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject, "uLightKeyPressed");
     
-    laUniform = glGetUniformLocation(shaderProgramObject, "uLA");
-    ldUniform = glGetUniformLocation(shaderProgramObject, "uLD");
-    lsUniform = glGetUniformLocation(shaderProgramObject, "uLS");
+    laUniform[0] = glGetUniformLocation(shaderProgramObject, "uLA[0]");
+    ldUniform[0] = glGetUniformLocation(shaderProgramObject, "uLD[0]");
+    lsUniform[0] = glGetUniformLocation(shaderProgramObject, "uLS[0]");
+    lightPositionUniform[0] = glGetUniformLocation(shaderProgramObject, "uLightPosition[0]");
+
+    laUniform[1] = glGetUniformLocation(shaderProgramObject, "uLA[1]");
+    ldUniform[1] = glGetUniformLocation(shaderProgramObject, "uLD[1]");
+    lsUniform[1] = glGetUniformLocation(shaderProgramObject, "uLS[1]");
+    lightPositionUniform[1] = glGetUniformLocation(shaderProgramObject, "uLightPosition[1]");
     
     kdUniform = glGetUniformLocation(shaderProgramObject, "uKD");
     kaUniform = glGetUniformLocation(shaderProgramObject, "uKA");
     ksUniform = glGetUniformLocation(shaderProgramObject, "uKS");
 
     materialShininessUniform = glGetUniformLocation(shaderProgramObject, "uMaterialShininess");
+	
+    // Initialize light
+	light[0].ambient = vec4(0.0f, 0.0f, 0.0f, 1.0f);
+	light[0].diffuse = vec4(1.0f, 0.0f, 0.0f, 1.0f);
+	light[0].specular = vec4(1.0f, 0.0f, 0.0f, 1.0f);
+	light[0].position = vec4(-2.0f, 0.0f, 0.0f, 1.0f);
+	
+	light[1].ambient = vec4(0.0f, 0.0f, 0.0f, 1.0f);
+	light[1].diffuse = vec4(0.0f, 0.0f, 1.0f, 1.0f);
+	light[1].specular = vec4(0.0f, 0.0f, 1.0f, 1.0f);
+	light[1].position = vec4(2.0f, 0.0f, 0.0f, 1.0f);
 	
 	
 	// provide vertex position, color, normal, texcoord, ...etc
@@ -895,10 +946,16 @@ void display(void)
     if(bLight == TRUE)
     {
         // if 1 in shader then light
-        glUniform4fv(lightPositionUniform, 1, lightPosition);
-        glUniform3fv(laUniform, 1, lightAmbient);
-        glUniform3fv(ldUniform, 1, lightDiffuse);
-        glUniform3fv(lsUniform, 1, lightSpecular);
+        // loop in future
+        glUniform4fv(lightPositionUniform[0], 1, light[0].position);
+        glUniform3fv(laUniform[0], 1, light[0].ambient);
+        glUniform3fv(ldUniform[0], 1, light[0].diffuse);
+        glUniform3fv(lsUniform[0], 1, light[0].specular);
+        
+        glUniform4fv(lightPositionUniform[1], 1, light[1].position);
+        glUniform3fv(laUniform[1], 1, light[1].ambient);
+        glUniform3fv(ldUniform[1], 1, light[1].diffuse);
+        glUniform3fv(lsUniform[1], 1, light[1].specular);
         
         glUniform3fv(kdUniform, 1, materialDiffuse);
         glUniform3fv(kaUniform, 1, materialAmbient);
@@ -912,6 +969,7 @@ void display(void)
         // no light in shader
         glUniform1i(lightKeyPressedUniform, 0);
     }
+
 
 	// Bind the VAO before drawing
 	glBindVertexArray(vao);
