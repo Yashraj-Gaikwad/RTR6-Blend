@@ -64,20 +64,38 @@ GLuint modelMatrixUniform = 0;
 GLuint viewMatrixUniform = 0;
 GLuint projectionMatrixUniform = 0;
 
+// PV
 // Lights
-GLuint laUniform = 0;   // light ambient
-GLuint ldUniform = 0;   // light diffused
-GLuint lsUniform = 0;   // light specular
-GLuint lightPositionUniform = 0;
+GLuint PV_laUniform = 0;   // light ambient
+GLuint PV_ldUniform = 0;   // light diffused
+GLuint PV_lsUniform = 0;   // light specular
+GLuint PV_lightPositionUniform = 0;
 
 // Materials
-GLuint kaUniform = 0;   // material ambient
-GLuint kdUniform = 0;   // material diffused
-GLuint ksUniform = 0;   // material specular
-GLuint materialShininessUniform = 0;
+GLuint PV_kaUniform = 0;   // material ambient
+GLuint PV_kdUniform = 0;   // material diffused
+GLuint PV_ksUniform = 0;   // material specular
+GLuint PV_materialShininessUniform = 0;
 
 // Other
-GLuint lightKeyPressedUniform = 0;
+GLuint PV_lightKeyPressedUniform = 0;
+
+// PF
+// Lights
+GLuint PF_laUniform = 0;   // light ambient
+GLuint PF_ldUniform = 0;   // light diffused
+GLuint PF_lsUniform = 0;   // light specular
+GLuint PF_lightPositionUniform = 0;
+
+// Materials
+GLuint PF_kaUniform = 0;   // material ambient
+GLuint PF_kdUniform = 0;   // material diffused
+GLuint PF_ksUniform = 0;   // material specular
+GLuint PF_materialShininessUniform = 0;
+
+// Other
+GLuint PF_lightKeyPressedUniform = 0;
+
 
 mat4 perspectiveProjectionMatrix;
 
@@ -90,7 +108,7 @@ unsigned short sphere_elements[2280];
 GLfloat gNumVertices;
 GLfloat gNumElements;
 
-BOOL bPerVertexLight = TRUE;
+BOOL bPerVertexLight = FALSE;
 BOOL bPerFragmentLight = FALSE;
 
 // Light and Materials
@@ -318,9 +336,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
                 bPerFragmentLight = TRUE;
             }
             else if(bPerFragmentLight == TRUE)
-            {              
+            {   
+                bPerFragmentLight = FALSE;           
                 bPerVertexLight = TRUE;
-                bPerFragmentLight = FALSE;
             }
         break;
 
@@ -529,20 +547,20 @@ int initialize(void)
 	"}\n"; 
 	
 	// 2. create shader object
-	GLuint vertexShaderObject = glCreateShader(GL_VERTEX_SHADER);
+	GLuint PV_vertexShaderObject = glCreateShader(GL_VERTEX_SHADER);
 	
 	// 3. give the shader source code to shader object
-	glShaderSource(vertexShaderObject, 1, (const GLchar **)&PV_vertexShaderSourceCode, NULL);
+	glShaderSource(PV_vertexShaderObject, 1, (const GLchar **)&PV_vertexShaderSourceCode, NULL);
 	
 	// 4. compile the shader
-	glCompileShader(vertexShaderObject);
+	glCompileShader(PV_vertexShaderObject);
 	
 	// 5. do shader compilation error checking
-	glGetShaderiv(vertexShaderObject, GL_COMPILE_STATUS, &status);
+	glGetShaderiv(PV_vertexShaderObject, GL_COMPILE_STATUS, &status);
 	
 	if(status == GL_FALSE)
 	{
-		glGetShaderiv(vertexShaderObject, GL_INFO_LOG_LENGTH, &infoLogLength);
+		glGetShaderiv(PV_vertexShaderObject, GL_INFO_LOG_LENGTH, &infoLogLength);
 		
 		if(infoLogLength > 0)
 		{
@@ -550,7 +568,87 @@ int initialize(void)
 			
 			if(szInfoLog != NULL)
 			{
-				glGetShaderInfoLog(vertexShaderObject, infoLogLength, NULL, szInfoLog);
+				glGetShaderInfoLog(PV_vertexShaderObject, infoLogLength, NULL, szInfoLog);
+				
+				fprintf(gpFile, "Vertex Shader Compilation Log = %s \n", szInfoLog);
+				
+				free(szInfoLog);
+				szInfoLog = NULL;
+			}
+		}
+		
+		uninitialize();
+	}
+
+    // re initialize
+	status = 0;
+	infoLogLength = 0;
+	szInfoLog = NULL;
+	
+	
+    // Per Fragment Vertex Shader
+    const GLchar *PF_vertexShaderSourceCode = 
+	"#version 460 core\n " \
+	
+	"in vec4 aPosition; \n"\
+    "in vec3 aNormal; \n"\
+	
+	"uniform mat4 uMMatrix; \n"\
+	"uniform mat4 uVMatrix; \n"\
+	"uniform mat4 uPMatrix; \n"\
+    
+    "uniform vec4 uLightPosition; \n"\
+	"uniform int uLightKeyPressed; \n"\
+
+    "out vec3 out_transformedNormal; \n"\
+    "out vec3 out_lightDirection; \n"\
+    "out vec3 out_viewerVector; \n"\
+
+	"void main(void)\n"\
+	
+	"{\n"\
+	
+        "gl_Position = uPMatrix * uVMatrix * uMMatrix * aPosition; \n"\
+        
+        "if (uLightKeyPressed == 2)\n"\
+        "{"\
+            "vec4 eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"\
+            
+            "mat3 normalMatrix = mat3(uVMatrix * uMMatrix); \n"\
+            
+            "out_transformedNormal = (normalMatrix * aNormal); \n"\
+            
+            "out_lightDirection = (vec3(uLightPosition - eyeCoordinates)); \n"\
+            
+            "out_viewerVector = (-eyeCoordinates.xyz); \n"\
+            
+        "}"\
+        
+	"}\n"; 
+	
+	// 2. create shader object
+	GLuint PF_vertexShaderObject = glCreateShader(GL_VERTEX_SHADER);
+	
+	// 3. give the shader source code to shader object
+	glShaderSource(PF_vertexShaderObject, 1, (const GLchar **)&PF_vertexShaderSourceCode, NULL);
+	
+	// 4. compile the shader
+	glCompileShader(PF_vertexShaderObject);
+	
+	// 5. do shader compilation error checking
+	glGetShaderiv(PF_vertexShaderObject, GL_COMPILE_STATUS, &status);
+	
+	if(status == GL_FALSE)
+	{
+		glGetShaderiv(PF_vertexShaderObject, GL_INFO_LOG_LENGTH, &infoLogLength);
+		
+		if(infoLogLength > 0)
+		{
+			szInfoLog = (GLchar*)malloc(infoLogLength * sizeof(GLchar));
+			
+			if(szInfoLog != NULL)
+			{
+				glGetShaderInfoLog(PF_vertexShaderObject, infoLogLength, NULL, szInfoLog);
 				
 				fprintf(gpFile, "Vertex Shader Compilation Log = %s \n", szInfoLog);
 				
@@ -562,7 +660,8 @@ int initialize(void)
 		uninitialize();
 	}
 	
-	// Fragment Shader
+
+	// Per Vertex Fragment Shader
 	
 	// re initialize
 	status = 0;
@@ -586,20 +685,20 @@ int initialize(void)
 	"} \n" ;
 
 	// 2. create shader object
-	GLuint fragmentShaderObject = glCreateShader(GL_FRAGMENT_SHADER);
+	GLuint PV_fragmentShaderObject = glCreateShader(GL_FRAGMENT_SHADER);
 	
 	// 3. give shader source code to shader object
-	glShaderSource(fragmentShaderObject, 1, (const GLchar**)&PV_fragmentShaderSourceCode, NULL);
+	glShaderSource(PV_fragmentShaderObject, 1, (const GLchar**)&PV_fragmentShaderSourceCode, NULL);
 	
 	// 4. compile the shader
-	glCompileShader(fragmentShaderObject);
+	glCompileShader(PV_fragmentShaderObject);
 	
 	// 5. do shader compilation error checking
-	glGetShaderiv(fragmentShaderObject, GL_COMPILE_STATUS, &status);
+	glGetShaderiv(PV_fragmentShaderObject, GL_COMPILE_STATUS, &status);
 	
 	if(status == GL_FALSE)
 	{
-		glGetShaderiv(fragmentShaderObject, GL_INFO_LOG_LENGTH, &infoLogLength);
+		glGetShaderiv(PV_fragmentShaderObject, GL_INFO_LOG_LENGTH, &infoLogLength);
 		
 		if(infoLogLength > 0)
 		{
@@ -607,7 +706,7 @@ int initialize(void)
 			
 			if(szInfoLog != NULL)
 			{
-				glGetShaderInfoLog(fragmentShaderObject, infoLogLength, NULL, szInfoLog);
+				glGetShaderInfoLog(PV_fragmentShaderObject, infoLogLength, NULL, szInfoLog);
 				
 				fprintf(gpFile, "Fragment Shader Compilation Log = %s \n", szInfoLog);
 				
@@ -619,14 +718,109 @@ int initialize(void)
 		uninitialize();
 	}
 	
-	// Link
+    // re initialize
+	status = 0;
+	infoLogLength = 0;
+	szInfoLog = NULL;
+	
+    // Per Fragment, Fragment Shader
+    const GLchar* PF_fragmentShaderSourceCode = 
+	"#version 460 core \n" \
+	
+    "out vec4 Fragcolor; \n"\
+    "in vec3 out_transformedNormal; \n"\
+    "in vec3 out_lightDirection; \n"\
+    "in vec3 out_viewerVector; \n"\
+
+    "uniform vec3 uLA; \n"\
+    "uniform vec3 uLD; \n"\
+    "uniform vec3 uLS; \n"\
+    
+    "uniform vec3 uKA; \n"\
+    "uniform vec3 uKD; \n"\
+    "uniform vec3 uKS; \n"\
+
+    "uniform float uMaterialShininess; \n"\
+    "uniform int uLightKeyPressed; \n"\
+
+	"void main(void) \n" \
+
+	"{ \n" \
+
+        "vec3 phong_ads_light; \n"\
+        
+        "if (uLightKeyPressed == 2)\n"\
+        "{"\
+    
+            "vec3 normalized_transformedNormal = normalize(out_transformedNormal); \n"\
+            "vec3 normalized_lightDirection = normalize(out_lightDirection); \n"\
+            "vec3 normalized_viewerVector = normalize(out_viewerVector); \n"\
+
+            "vec3 ambientLight = uLA * uKA; \n"\
+            
+            "vec3 diffuseLight = uLD * uKD * max(dot(normalized_lightDirection, normalized_transformedNormal), 0.0); \n"\
+            
+            "vec3 reflectionVector = reflect(-normalized_lightDirection, normalized_transformedNormal); \n"\
+            
+            "vec3 viewerVector = normalize(-normalized_transformedNormal); \n"\
+            
+            "vec3 specularLight = uLS * uKS * pow(max(dot(reflectionVector, normalized_viewerVector), 0.0), uMaterialShininess); \n"\
+            
+            "phong_ads_light = ambientLight + diffuseLight + specularLight; \n"\
+
+            "Fragcolor = vec4(phong_ads_light, 1.0f); \n" \
+        
+        "}"\
+
+        "else\n"\
+        "{"\
+            "Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+        "}"\
+
+	"} \n" ;
+
+	// 2. create shader object
+	GLuint PF_fragmentShaderObject = glCreateShader(GL_FRAGMENT_SHADER);
+	
+	// 3. give shader source code to shader object
+	glShaderSource(PF_fragmentShaderObject, 1, (const GLchar**)&PF_fragmentShaderSourceCode, NULL);
+	
+	// 4. compile the shader
+	glCompileShader(PF_fragmentShaderObject);
+	
+	// 5. do shader compilation error checking
+	glGetShaderiv(PF_fragmentShaderObject, GL_COMPILE_STATUS, &status);
+	
+	if(status == GL_FALSE)
+	{
+		glGetShaderiv(PF_fragmentShaderObject, GL_INFO_LOG_LENGTH, &infoLogLength);
+		
+		if(infoLogLength > 0)
+		{
+			szInfoLog = (GLchar*)malloc(infoLogLength * sizeof(GLchar));
+			
+			if(szInfoLog != NULL)
+			{
+				glGetShaderInfoLog(PF_fragmentShaderObject, infoLogLength, NULL, szInfoLog);
+				
+				fprintf(gpFile, "Fragment Shader Compilation Log = %s \n", szInfoLog);
+				
+				free(szInfoLog);
+				szInfoLog = NULL;
+			}
+		}
+		
+		uninitialize();
+	}
+	
+	// Link Per Vertex Shader
 	
 	// 1. create shaderProgramObject
 	shaderProgramObject_PV = glCreateProgram();
 	
 	// 2. Attach shader objects to shaderProgramObject
-	glAttachShader(shaderProgramObject_PV, vertexShaderObject);
-	glAttachShader(shaderProgramObject_PV, fragmentShaderObject);
+	glAttachShader(shaderProgramObject_PV, PV_vertexShaderObject);
+	glAttachShader(shaderProgramObject_PV, PV_fragmentShaderObject);
 	
 	// Bind shader attribute at a certain index in shader to same index in host program
 	// memory mapped
@@ -675,20 +869,89 @@ int initialize(void)
 	viewMatrixUniform = glGetUniformLocation(shaderProgramObject_PV, "uVMatrix");
     projectionMatrixUniform = glGetUniformLocation(shaderProgramObject_PV, "uPMatrix");
     
-    lightPositionUniform = glGetUniformLocation(shaderProgramObject_PV, "uLightPosition");
-    lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject_PV, "uLightKeyPressed");
+    PV_lightPositionUniform = glGetUniformLocation(shaderProgramObject_PV, "uLightPosition");
+    PV_lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject_PV, "uLightKeyPressed");
     
-    laUniform = glGetUniformLocation(shaderProgramObject_PV, "uLA");
-    ldUniform = glGetUniformLocation(shaderProgramObject_PV, "uLD");
-    lsUniform = glGetUniformLocation(shaderProgramObject_PV, "uLS");
+    PV_laUniform = glGetUniformLocation(shaderProgramObject_PV, "uLA");
+    PV_ldUniform = glGetUniformLocation(shaderProgramObject_PV, "uLD");
+    PV_lsUniform = glGetUniformLocation(shaderProgramObject_PV, "uLS");
     
-    kdUniform = glGetUniformLocation(shaderProgramObject_PV, "uKD");
-    kaUniform = glGetUniformLocation(shaderProgramObject_PV, "uKA");
-    ksUniform = glGetUniformLocation(shaderProgramObject_PV, "uKS");
+    PV_kdUniform = glGetUniformLocation(shaderProgramObject_PV, "uKD");
+    PV_kaUniform = glGetUniformLocation(shaderProgramObject_PV, "uKA");
+    PV_ksUniform = glGetUniformLocation(shaderProgramObject_PV, "uKS");
 
-    materialShininessUniform = glGetUniformLocation(shaderProgramObject_PV, "uMaterialShininess");
+    PV_materialShininessUniform = glGetUniformLocation(shaderProgramObject_PV, "uMaterialShininess");
 	
     
+    // Link Per Fragment Shaders
+	
+	// 1. create shaderProgramObject
+	shaderProgramObject_PF = glCreateProgram();
+	
+	// 2. Attach shader objects to shaderProgramObject
+	glAttachShader(shaderProgramObject_PF, PF_vertexShaderObject);
+	glAttachShader(shaderProgramObject_PF, PF_fragmentShaderObject);
+	
+	// Bind shader attribute at a certain index in shader to same index in host program
+	// memory mapped
+	// cpu 0 = gpu 0
+	glBindAttribLocation(shaderProgramObject_PF, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject_PF, AMC_ATTRIBUTE_NORMAL, "aNormal");
+
+	// 3. Link shader objects to shaderProgramObject
+	glLinkProgram(shaderProgramObject_PF);
+	
+	// 4. check for link error log
+	
+	// re initialize
+	status = 0;
+	infoLogLength = 0;
+	szInfoLog = NULL;
+	
+	glGetProgramiv(shaderProgramObject_PF, GL_LINK_STATUS, &status);
+	
+	if(status == GL_FALSE)
+	{
+		glGetProgramiv(shaderProgramObject_PF, GL_INFO_LOG_LENGTH, &infoLogLength);
+		
+		if(infoLogLength > 0)
+		{
+			szInfoLog = (GLchar*)malloc(infoLogLength * sizeof(GLchar));
+			
+			if(szInfoLog != NULL)
+			{
+				glGetProgramInfoLog(shaderProgramObject_PF, infoLogLength, NULL, szInfoLog);
+				
+				fprintf(gpFile, "Shader Program Link Log = %s \n", szInfoLog);
+				
+				free(szInfoLog);
+				szInfoLog = NULL;
+			}
+		}
+		
+		uninitialize();
+	}
+	
+	// Get the required uniformed location from shader
+	// 0th index of uniform position in gpu
+	// attributes = data does not change on runtime
+	modelMatrixUniform = glGetUniformLocation(shaderProgramObject_PF, "uMMatrix");
+	viewMatrixUniform = glGetUniformLocation(shaderProgramObject_PF, "uVMatrix");
+    projectionMatrixUniform = glGetUniformLocation(shaderProgramObject_PF, "uPMatrix");
+    
+    PF_lightPositionUniform = glGetUniformLocation(shaderProgramObject_PF, "uLightPosition");
+    PF_lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject_PF, "uLightKeyPressed");
+    
+    PF_laUniform = glGetUniformLocation(shaderProgramObject_PF, "uLA");
+    PF_ldUniform = glGetUniformLocation(shaderProgramObject_PF, "uLD");
+    PF_lsUniform = glGetUniformLocation(shaderProgramObject_PF, "uLS");
+    
+    PF_kdUniform = glGetUniformLocation(shaderProgramObject_PF, "uKD");
+    PF_kaUniform = glGetUniformLocation(shaderProgramObject_PF, "uKA");
+    PF_ksUniform = glGetUniformLocation(shaderProgramObject_PF, "uKS");
+
+    PF_materialShininessUniform = glGetUniformLocation(shaderProgramObject_PF, "uMaterialShininess");
+	
     // provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
     getSphereVertexData(sphere_vertices, sphere_normals, sphere_textures, sphere_elements);
@@ -857,37 +1120,37 @@ void display(void)
     if(bPerVertexLight == TRUE)
     {
         // if 2 in shader then light
-        glUniform4fv(lightPositionUniform, 1, lightPosition);
-        glUniform3fv(laUniform, 1, lightAmbient);
-        glUniform3fv(ldUniform, 1, lightDiffuse);
-        glUniform3fv(lsUniform, 1, lightSpecular);
+        glUniform4fv(PV_lightPositionUniform, 1, lightPosition);
+        glUniform3fv(PV_laUniform, 1, lightAmbient);
+        glUniform3fv(PV_ldUniform, 1, lightDiffuse);
+        glUniform3fv(PV_lsUniform, 1, lightSpecular);
         
-        glUniform3fv(kdUniform, 1, materialDiffuse);
-        glUniform3fv(kaUniform, 1, materialAmbient);
-        glUniform3fv(ksUniform, 1, materialSpecular);
-        glUniform1f(materialShininessUniform, materialShininess);
+        glUniform3fv(PV_kdUniform, 1, materialDiffuse);
+        glUniform3fv(PV_kaUniform, 1, materialAmbient);
+        glUniform3fv(PV_ksUniform, 1, materialSpecular);
+        glUniform1f(PV_materialShininessUniform, materialShininess);
         
-        glUniform1i(lightKeyPressedUniform, 1);
+        glUniform1i(PV_lightKeyPressedUniform, 1);
     }
     else if(bPerFragmentLight == TRUE)
     {
         // if 2 in shader then light
-        glUniform4fv(lightPositionUniform, 1, lightPosition);
-        glUniform3fv(laUniform, 1, lightAmbient);
-        glUniform3fv(ldUniform, 1, lightDiffuse);
-        glUniform3fv(lsUniform, 1, lightSpecular);
+        glUniform4fv(PF_lightPositionUniform, 1, lightPosition);
+        glUniform3fv(PF_laUniform, 1, lightAmbient);
+        glUniform3fv(PF_ldUniform, 1, lightDiffuse);
+        glUniform3fv(PF_lsUniform, 1, lightSpecular);
         
-        glUniform3fv(kdUniform, 1, materialDiffuse);
-        glUniform3fv(kaUniform, 1, materialAmbient);
-        glUniform3fv(ksUniform, 1, materialSpecular);
-        glUniform1f(materialShininessUniform, materialShininess);
+        glUniform3fv(PF_kdUniform, 1, materialDiffuse);
+        glUniform3fv(PF_kaUniform, 1, materialAmbient);
+        glUniform3fv(PF_ksUniform, 1, materialSpecular);
+        glUniform1f(PF_materialShininessUniform, materialShininess);
         
-        glUniform1i(lightKeyPressedUniform, 2);
+        glUniform1i(PF_lightKeyPressedUniform, 2);
     }
     else
     {
         // no light in shader
-        glUniform1i(lightKeyPressedUniform, 0);
+        glUniform1i(PV_lightKeyPressedUniform, 0);
     }
 
 	// Bind the gVao_sphere before drawing
@@ -986,6 +1249,45 @@ void uninitialize(void)
 		glUseProgram(0);
 		glDeleteProgram(shaderProgramObject_PV);
 		shaderProgramObject_PV = 0;
+	}
+
+    if(shaderProgramObject_PF)
+	{
+		glUseProgram(shaderProgramObject_PF);
+		
+		GLint numShaders = 0;
+		
+		// Get number of shaders
+		glGetProgramiv(shaderProgramObject_PF, GL_ATTACHED_SHADERS, &numShaders);
+		
+		if(numShaders > 0)
+		{
+			// create an array to hold shader objects
+			GLuint *pShaders = (GLuint*)malloc(numShaders * sizeof(GLuint));
+			
+			if(pShaders != NULL)
+			{
+				// get shader objects
+				glGetAttachedShaders(shaderProgramObject_PF, numShaders, NULL, pShaders);
+				
+				// loop for shaders, detach, delete
+				for(GLint i = 0; i < numShaders; i++)
+				{
+					glDetachShader(shaderProgramObject_PF, pShaders[i]);
+					glDeleteShader(pShaders[i]);
+					pShaders[i] = 0;
+				}
+			}
+			
+			// free
+			free(pShaders);
+			pShaders = 0;
+		}
+		
+		// delete
+		glUseProgram(0);
+		glDeleteProgram(shaderProgramObject_PF);
+		shaderProgramObject_PF = 0;
 	}
 
     // Make HDC as current context by releasing rendering context and current context
