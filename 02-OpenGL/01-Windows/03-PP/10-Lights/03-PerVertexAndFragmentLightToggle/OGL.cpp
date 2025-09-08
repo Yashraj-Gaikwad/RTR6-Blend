@@ -44,7 +44,6 @@ HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
 // shader related variables
-GLuint shaderProgramObject = 0;
 GLuint shaderProgramObject_PV = 0;
 GLuint shaderProgramObject_PF = 0;
 
@@ -91,9 +90,8 @@ unsigned short sphere_elements[2280];
 GLfloat gNumVertices;
 GLfloat gNumElements;
 
-BOOL bPerVertexLight = FALSE;
+BOOL bPerVertexLight = TRUE;
 BOOL bPerFragmentLight = FALSE;
-BOOL bDiffuseLight = TRUE;
 
 // Light and Materials
 // Lights
@@ -269,20 +267,6 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         resize(LOWORD(lParam), HIWORD(lParam)); // width, height
 
         break;
-
-    // Handle double click here
-    case WM_LBUTTONDBLCLK:
-        
-        if (bDiffuseLight == FALSE)
-        {
-            bDiffuseLight = TRUE;
-        }
-        else
-        {              
-            bDiffuseLight = FALSE;
-        }
-
-    break;
 
     case WM_KEYDOWN:
         switch (wParam)
@@ -487,11 +471,11 @@ int initialize(void)
 	
 	// Long Code
 	
-	// Vertex Shader
+	// PV Vertex Shader
 	
 	// 1. Write shader source code
 	// positions,vertex, normal, texcoord
-	const GLchar *vertexShaderSourceCode = 
+	const GLchar *PV_vertexShaderSourceCode = 
 	"#version 460 core\n " \
 	
 	"in vec4 aPosition; \n"\
@@ -514,22 +498,7 @@ int initialize(void)
 	"uniform int uLightKeyPressed; \n"\
 	
 	"out vec3 out_phong_ads_light; \n"\
-    "out vec3 out_diffusedLight; \n"\
-    "out vec3 out_transformedNormal; \n"\
-    "out vec3 out_lightDirection; \n"\
-    "out vec3 out_viewerVector; \n"\
 	
-    "vec4 eyeCoordinates; \n"\
-    "mat3 normalMatrix; \n"\
-    "vec3 lightSource; \n"\
-    "vec3 transformedNormal; \n"\
-
-    "vec3 ambientLight; \n"\
-    "vec3 diffuseLight; \n"\
-    "vec3 reflectionVector; \n"\
-    "vec3 viewerVector; \n"\
-    "vec3 specularLight; \n"\
-
 	"void main(void)\n"\
 	
 	"{\n"\
@@ -538,57 +507,32 @@ int initialize(void)
         
         "if (uLightKeyPressed == 1)\n"\
         "{"\
-            "eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"\
-            "normalMatrix = mat3(transpose(inverse(uVMatrix * uMMatrix))); \n"\
-            "transformedNormal = normalize(normalMatrix * aNormal); \n"\
-            "lightSource = normalize(vec3(uLightPosition - eyeCoordinates)); \n"\
-            "out_diffusedLight = uLD * uKD * max(dot(lightSource, transformedNormal), 0.0); \n"\
-        "}"\
-
-        "else\n"\
-        "{"\
-            "out_diffusedLight = vec3(1.0, 1.0, 1.0); \n"\
-        "}"\
-        
-        "if (uLightKeyPressed == 2)\n"\
-        "{"\
-            "eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"\
-            "normalMatrix = mat3(uVMatrix * uMMatrix); \n"\
-            "transformedNormal = normalize(normalMatrix * aNormal); \n"\
+            "vec4 eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"\
+            "mat3 normalMatrix = mat3(uVMatrix * uMMatrix); \n"\
+            "vec3 transformedNormal = normalize(normalMatrix * aNormal); \n"\
             "vec3 lightDirection = normalize(vec3(uLightPosition - eyeCoordinates)); \n"\
             
-            "ambientLight = uLA * uKA; \n"\
-            "diffuseLight = uLD * uKD * max(dot(lightDirection, transformedNormal), 0.0); \n"\
-            "reflectionVector = reflect(-lightDirection, transformedNormal); \n"\
-            "viewerVector = normalize(-eyeCoordinates.xyz); \n"\
-            "specularLight = uLS * uKS * pow(max(dot(reflectionVector, viewerVector), 0.0), uMaterialShininess); \n"\
+            "vec3 ambientLight = uLA * uKA; \n"\
+            "vec3 diffuseLight = uLD * uKD * max(dot(lightDirection, transformedNormal), 0.0); \n"\
+            "vec3 reflectionVector = reflect(-lightDirection, transformedNormal); \n"\
+            "vec3 viewerVector = normalize(-eyeCoordinates.xyz); \n"\
+            "vec3 specularLight = uLS * uKS * pow(max(dot(reflectionVector, viewerVector), 0.0), uMaterialShininess); \n"\
 
             "out_phong_ads_light = ambientLight + diffuseLight + specularLight; \n"\
         "}"\
-
+        
         "else\n"\
         "{"\
             "out_phong_ads_light = vec3(1.0, 1.0, 1.0); \n"\
         "}"\
         
-        "if (uLightKeyPressed == 3)\n"\
-        "{"\
-            
-            "eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"\
-            "normalMatrix = mat3(uVMatrix * uMMatrix); \n"\
-            "out_transformedNormal = (normalMatrix * aNormal); \n"\
-            "out_lightDirection = (vec3(uLightPosition - eyeCoordinates)); \n"\
-            "out_viewerVector = (-eyeCoordinates.xyz); \n"\
-            
-        "}"\
-
 	"}\n"; 
 	
 	// 2. create shader object
 	GLuint vertexShaderObject = glCreateShader(GL_VERTEX_SHADER);
 	
 	// 3. give the shader source code to shader object
-	glShaderSource(vertexShaderObject, 1, (const GLchar **)&vertexShaderSourceCode, NULL);
+	glShaderSource(vertexShaderObject, 1, (const GLchar **)&PV_vertexShaderSourceCode, NULL);
 	
 	// 4. compile the shader
 	glCompileShader(vertexShaderObject);
@@ -627,67 +571,17 @@ int initialize(void)
 	
 	// 1. write shader source code
 	// lighting, textures, colors
-	const GLchar* fragmentShaderSourceCode = 
+	const GLchar* PV_fragmentShaderSourceCode = 
 	"#version 460 core \n" \
 	
     "out vec4 Fragcolor; \n"\
-    
-    "in vec3 out_diffusedLight; \n"\
     "in vec3 out_phong_ads_light; \n"\
-
-    "in vec3 out_transformedNormal; \n"\
-    "in vec3 out_lightDirection; \n"\
-    "in vec3 out_viewerVector; \n"\
-
-    "uniform vec3 uLA; \n"\
-    "uniform vec3 uLD; \n"\
-    "uniform vec3 uLS; \n"\
-    
-    "uniform vec3 uKA; \n"\
-    "uniform vec3 uKD; \n"\
-    "uniform vec3 uKS; \n"\
-
-    "uniform float uMaterialShininess; \n"\
-    "uniform int uLightKeyPressed; \n"\
-
-    "vec3 phong_ads_light; \n"\
 	
 	"void main(void) \n" \
 
 	"{ \n" \
 
-        "if (uLightKeyPressed == 1)\n"\
-        "{"\
-            "Fragcolor = vec4(out_diffusedLight, 1.0f); \n" \
-        "}"\
-
-        "if (uLightKeyPressed == 2)\n"\
-        "{"\
-            "Fragcolor = vec4(out_phong_ads_light, 1.0f); \n" \
-        "}"\
-    
-        "if (uLightKeyPressed == 3)\n"\
-        "{"\
-    
-            "vec3 normalized_transformedNormal = normalize(out_transformedNormal); \n"\
-            "vec3 normalized_lightDirection = normalize(out_lightDirection); \n"\
-            "vec3 normalized_viewerVector = normalize(out_viewerVector); \n"\
-
-            "vec3 ambientLight = uLA * uKA; \n"\
-            
-            "vec3 diffuseLight = uLD * uKD * max(dot(normalized_lightDirection, normalized_transformedNormal), 0.0); \n"\
-            
-            "vec3 reflectionVector = reflect(-normalized_lightDirection, normalized_transformedNormal); \n"\
-            
-            "vec3 viewerVector = normalize(-normalized_transformedNormal); \n"\
-            
-            "vec3 specularLight = uLS * uKS * pow(max(dot(reflectionVector, normalized_viewerVector), 0.0), uMaterialShininess); \n"\
-            
-            "phong_ads_light = ambientLight + diffuseLight + specularLight; \n"\
-
-            "Fragcolor = vec4(phong_ads_light, 1.0f); \n" \
-        
-        "}"\
+	    "Fragcolor = vec4(out_phong_ads_light, 1.0f); \n" \
 
 	"} \n" ;
 
@@ -695,7 +589,7 @@ int initialize(void)
 	GLuint fragmentShaderObject = glCreateShader(GL_FRAGMENT_SHADER);
 	
 	// 3. give shader source code to shader object
-	glShaderSource(fragmentShaderObject, 1, (const GLchar**)&fragmentShaderSourceCode, NULL);
+	glShaderSource(fragmentShaderObject, 1, (const GLchar**)&PV_fragmentShaderSourceCode, NULL);
 	
 	// 4. compile the shader
 	glCompileShader(fragmentShaderObject);
@@ -960,15 +854,7 @@ void display(void)
     glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
     glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
 
-    if(bDiffuseLight == TRUE)
-    {
-        // if 1 in shader then light
-        glUniform4fv(lightPositionUniform, 1, lightPosition);
-        glUniform3fv(ldUniform, 1, lightDiffuse);
-        glUniform3fv(kdUniform, 1, materialDiffuse);
-        glUniform1i(lightKeyPressedUniform, 1);
-    }
-    else if(bPerVertexLight == TRUE)
+    if(bPerVertexLight == TRUE)
     {
         // if 2 in shader then light
         glUniform4fv(lightPositionUniform, 1, lightPosition);
@@ -981,7 +867,7 @@ void display(void)
         glUniform3fv(ksUniform, 1, materialSpecular);
         glUniform1f(materialShininessUniform, materialShininess);
         
-        glUniform1i(lightKeyPressedUniform, 2);
+        glUniform1i(lightKeyPressedUniform, 1);
     }
     else if(bPerFragmentLight == TRUE)
     {
@@ -996,7 +882,7 @@ void display(void)
         glUniform3fv(ksUniform, 1, materialSpecular);
         glUniform1f(materialShininessUniform, materialShininess);
         
-        glUniform1i(lightKeyPressedUniform, 3);
+        glUniform1i(lightKeyPressedUniform, 2);
     }
     else
     {
