@@ -905,6 +905,12 @@ void uninitialize(void)
 		vbo_position = 0;
 	}
 	
+	if(vbo_texture)
+	{
+		glDeleteBuffers(1, &vbo_texture);
+		vbo_texture = 0;
+	}
+
 	// free vao
 	if(vao)
 	{

@@ -21,6 +21,9 @@
 // Custom Header Files
 #include "vmath.h"
 
+// SOIL
+#include <SOIL/SOIL.h>
+
 // Namespaces
 using namespace vmath;
 
@@ -66,17 +69,25 @@ GLuint shaderProgramObject = 0;
 enum
 {
 	AMC_ATTRIBUTE_POSITION = 0,
+    AMC_ATTRIBUTE_COLOR,
+	AMC_ATTRIBUTE_TEXCOORD,
 };
 
 GLuint vao = 0;
 GLuint vbo_position = 0;
+GLuint vbo_texture = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 mat4 perspectiveProjectionMatrix;
 
+GLuint textureSamplerUniform = 0;
+
 // Rotation angles
 float angleTriangle = 0.0f;
+
+// Texture related global variables
+GLuint texture_stone;
 
 // ======================================================================================================
 // Function Declarations (Prototypes) - Tell the compiler about functions defined later in the file.
@@ -378,6 +389,8 @@ int main(void)
 // ======================================================================================================
 int initialize(void)
 {
+    Bool LoadGLTexture(GLuint *tex, const char*);
+
     // --- OpenGL Initialization ---
     GLenum glewResult;
     GLint status = 0;
@@ -442,14 +455,19 @@ int initialize(void)
 	"#version 460 core\n " \
 	
 	"in vec4 aPosition; \n"\
+	"in vec2 aTexCoord; \n"\
 	
 	"uniform mat4 uMVPMatrix; \n"\
+
+	"out vec2 TexCoord; \n"\
 	
 	"void main(void)\n"\
 	
 	"{\n"\
-	
-	"gl_Position = uMVPMatrix * aPosition; \n"\
+		
+		"TexCoord = aTexCoord; \n"\
+
+		"gl_Position = uMVPMatrix * aPosition; \n"\
 	
 	"}\n"; 
 	
@@ -498,13 +516,18 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
-	" out vec4 Fragcolor; \n"\
 	
+	"in vec2 TexCoord; \n"\
+
+	"out vec4 FragColor; \n"\
+	
+	"uniform sampler2D uTextureSampler; \n"\
+
 	"void main(void) \n" \
 
 	"{ \n" \
 
-	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+		"FragColor = texture(uTextureSampler, TexCoord); // Sample the texture \n" \
 
 	"} \n" ;
 
@@ -555,6 +578,7 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_TEXCOORD, "aTexCoord");
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -593,8 +617,10 @@ int initialize(void)
 	// Get the required uniformed location from shader
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
-	//mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
+	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
 	
+    textureSamplerUniform = glGetUniformLocation(shaderProgramObject, "uTextureSampler");
+
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
 	const GLfloat pyramid_position[] = {
@@ -620,6 +646,30 @@ int initialize(void)
         -1.0f, -1.0f, 1.0f
 
 };
+
+const GLfloat pyramid_texture_coordinates[] = {
+    // Front Face (mapped to full texture)
+    0.5f, 1.0f, // Top vertex (center-top of texture)
+    0.0f, 0.0f, // Bottom-left (bottom-left of texture)
+    1.0f, 0.0f, // Bottom-right (bottom-right of texture)
+
+    // Right Face
+    0.5f, 1.0f, // Top
+    0.0f, 0.0f, // Bottom-left
+    1.0f, 0.0f, // Bottom-right
+
+    // Back Face
+    0.5f, 1.0f, // Top
+    0.0f, 0.0f, // Bottom-left
+    1.0f, 0.0f, // Bottom-right
+
+    // Left Face
+    0.5f, 1.0f, // Top
+    0.0f, 0.0f, // Bottom-left
+    1.0f, 0.0f, // Bottom-right
+
+};
+
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes
@@ -656,6 +706,14 @@ int initialize(void)
 	// 6 step
 	// unbind
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+    // Texture Coordinate VBO
+    glGenBuffers(1, &vbo_texture);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_texture);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(pyramid_texture_coordinates), pyramid_texture_coordinates, GL_STATIC_DRAW); // Use pyramid_texture_coordinates
+    glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 	
 	// vao related step
 	glBindVertexArray(0);
@@ -672,7 +730,77 @@ int initialize(void)
     // Here, it's set to solid blue.
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
+    // Load Textures
+	if(LoadGLTexture(&texture_stone, "Stone.bmp") == False)
+	{
+		fprintf(gpFile, "LoadGLTexture Failed for Stone \n");
+        return (-6);
+	}
+	
     return 0; // Initialization successful.
+}
+
+Bool LoadGLTexture(GLuint *texture, const char *imageFilePath)
+{
+	// variable declarations
+	Bool bResult = False;
+	int width, height;
+    unsigned char *imageData = NULL;
+
+	// code
+	// Load the bitmap as image
+	imageData = SOIL_load_image(imageFilePath, &width, &height, NULL, SOIL_LOAD_RGB);
+	
+    if(imageData == NULL)
+    {
+        fprintf(gpFile, "Failed to load Image File. \n");
+        return (False);
+    }
+
+	if(imageData)
+	{
+		bResult = True;
+		
+		// Generate opengl texture object
+		glGenTextures(1, texture);
+		
+		// Bind to the new structure
+		glBindTexture(GL_TEXTURE_2D, *texture);
+		
+		// Unpack the image into memory for faster loading
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+		
+		// Mipmapping
+		// MAG - magnified object when object is near
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		
+		// MIN - minification when object is far
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+		
+		// Specify the texture image data to OpenGL
+		// Parameters:
+		// target: GL_TEXTURE_2D
+		// level: 0 (base mipmap level)
+		// internalformat: GL_RGB (OpenGL will store it as 3 components)
+		// width, height: dimensions of the image
+		// border: Must be 0
+		// format: GL_BGR_EXT (format of the pixel data you are providing)
+		// type: GL_UNSIGNED_BYTE (data type of each color component)
+		// data: pointer to the image data
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, imageData);
+
+		// Generate mipmaps AFTER sending the base image
+		glGenerateMipmap(GL_TEXTURE_2D);
+
+        // free image
+        SOIL_free_image_data(imageData);
+
+		// Unbind
+		glBindTexture(GL_TEXTURE_2D, 0);
+		
+	}
+
+	return bResult;
 }
 
 void printGLInfo(void)
@@ -775,6 +903,15 @@ void display(void)
 	
 	// send this matrix to the vertex shader in uniform
 	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
+
+    // Activate texture unit 0
+    glActiveTexture(GL_TEXTURE0);
+    
+    // Bind the texture (texture_stone) to texture unit 0
+    glBindTexture(GL_TEXTURE_2D, texture_stone);
+    
+    // Send the texture sampler to the fragment shader
+    glUniform1i(textureSamplerUniform, 0);
 	
 	// Bind the VAO before drawing
 	glBindVertexArray(vao);
@@ -845,11 +982,23 @@ void uninitialize(void)
     // --- OpenGL Context Cleanup ---
     GLXContext currentContext = glXGetCurrentContext(); // Get the currently bound GLX context.
 
+    if(texture_stone)
+	{
+		glDeleteTextures(1, &texture_stone);
+		texture_stone = 0;
+	}
+	
     // free vbo_position
 	if(vbo_position)
 	{
 		glDeleteBuffers(1, &vbo_position);
 		vbo_position = 0;
+	}
+
+    if(vbo_texture)
+	{
+		glDeleteBuffers(1, &vbo_texture);
+		vbo_texture = 0;
 	}
 	
 	// free vao
