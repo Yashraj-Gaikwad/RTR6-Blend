@@ -1,6 +1,6 @@
 #!/bin/bash
 clear
 g++ -c OGL.cpp
-g++ -o OGL OGL.o -lX11 -lGLEW -lGL -lm
+g++ -o OGL OGL.o -lX11 -lGLEW -lGL -lm -lSOIL
 ./OGL
 

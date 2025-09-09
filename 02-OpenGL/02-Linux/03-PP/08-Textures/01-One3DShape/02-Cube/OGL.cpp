@@ -21,6 +21,9 @@
 // Custom Header Files
 #include "vmath.h"
 
+// SOIL
+#include <SOIL/SOIL.h>
+
 // Namespaces
 using namespace vmath;
 
@@ -66,17 +69,24 @@ GLuint shaderProgramObject = 0;
 enum
 {
 	AMC_ATTRIBUTE_POSITION = 0,
+    AMC_ATTRIBUTE_TEXCOORD,
 };
 
 GLuint vao = 0;
 GLuint vbo_position = 0;
+GLuint vbo_texture = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 mat4 perspectiveProjectionMatrix;
 
+GLuint textureSamplerUniform = 0;
+
 // Rotation angles
 float CubeAngle = 0.0f;
+
+// Texture related global variables
+GLuint texture_kundali;
 
 // ======================================================================================================
 // Function Declarations (Prototypes) - Tell the compiler about functions defined later in the file.
@@ -378,6 +388,8 @@ int main(void)
 // ======================================================================================================
 int initialize(void)
 {
+    Bool LoadGLTexture(GLuint *texture, const char *imageFilePath);
+
     // --- OpenGL Initialization ---
     GLenum glewResult;
     GLint status = 0;
@@ -442,14 +454,19 @@ int initialize(void)
 	"#version 460 core\n " \
 	
 	"in vec4 aPosition; \n"\
+	"in vec2 aTexCoord; \n"\
 	
 	"uniform mat4 uMVPMatrix; \n"\
+
+	"out vec2 TexCoord; \n"\
 	
 	"void main(void)\n"\
 	
 	"{\n"\
-	
-	"gl_Position = uMVPMatrix * aPosition; \n"\
+		
+		"TexCoord = aTexCoord; \n"\
+
+		"gl_Position = uMVPMatrix * aPosition; \n"\
 	
 	"}\n"; 
 	
@@ -498,13 +515,18 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
-	" out vec4 Fragcolor; \n"\
+	
+	"in vec2 TexCoord; \n"\
+
+	"out vec4 FragColor; \n"\
+
+	"uniform sampler2D uTextureSampler; \n"\
 	
 	"void main(void) \n" \
 
 	"{ \n" \
 
-	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+		"FragColor = texture(uTextureSampler, TexCoord); // Sample the texture \n" \
 
 	"} \n" ;
 
@@ -555,6 +577,7 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_TEXCOORD, "aTexCoord");
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -593,48 +616,112 @@ int initialize(void)
 	// Get the required uniformed location from shader
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
-	//mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
+	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
+
+    textureSamplerUniform = glGetUniformLocation(shaderProgramObject, "uTextureSampler");
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
+	// --- CUBE VERTEX DATA WITH TEXTURE COORDINATES ---
 	const GLfloat cube_position[] = {
-										
-        // Front Face										
-        1.0f, 1.0f, 1.0f,
-        -1.0f, 1.0f, 1.0f,
-        -1.0f, -1.0f, 1.0f,
-        1.0f, -1.0f, 1.0f,
-        
-        // Right Face										
-        1.0f, 1.0f, -1.0f,
-        1.0f, 1.0f, 1.0f,
-        1.0f, -1.0f, 1.0f,
-        1.0f, -1.0f, -1.0f,
-        
-        // Back Face										
-        -1.0f, 1.0f, -1.0f,
-        1.0f, 1.0f, -1.0f,
-        1.0f, -1.0f, -1.0f,
-        -1.0f, -1.0f, -1.0f,
-        
-        // Left Face										
-        -1.0f, 1.0f, 1.0f,
-        -1.0f, 1.0f, -1.0f,
-        -1.0f, -1.0f, -1.0f,
-        -1.0f, -1.0f, 1.0f,
-        
-        // Top Face										
-        1.0f, 1.0f, -1.0f,
-        -1.0f, 1.0f, -1.0f,
-        -1.0f, 1.0f, 1.0f,
-        1.0f, 1.0f, 1.0f,
-        
-        // Bottom Face										
-        1.0f, -1.0f, -1.0f,
-        -1.0f, -1.0f, -1.0f,
-        -1.0f, -1.0f, 1.0f,
-        1.0f, -1.0f, 1.0f,
-};
+        // Front Face
+        -1.0f, 1.0f, 1.0f,   // top-left
+        -1.0f, -1.0f, 1.0f,  // bottom-left
+        1.0f, -1.0f, 1.0f,   // bottom-right
+        1.0f, -1.0f, 1.0f,   // bottom-right
+        1.0f, 1.0f, 1.0f,    // top-right
+        -1.0f, 1.0f, 1.0f,   // top-left
+
+        // Right Face
+        1.0f, 1.0f, 1.0f,    // top-left
+        1.0f, -1.0f, 1.0f,   // bottom-left
+        1.0f, -1.0f, -1.0f,  // bottom-right
+        1.0f, -1.0f, -1.0f,  // bottom-right
+        1.0f, 1.0f, -1.0f,   // top-right
+        1.0f, 1.0f, 1.0f,    // top-left
+
+        // Back Face
+        1.0f, 1.0f, -1.0f,   // top-left
+        1.0f, -1.0f, -1.0f,  // bottom-left
+        -1.0f, -1.0f, -1.0f, // bottom-right
+        -1.0f, -1.0f, -1.0f, // bottom-right
+        -1.0f, 1.0f, -1.0f,  // top-right
+        1.0f, 1.0f, -1.0f,   // top-left
+
+        // Left Face
+        -1.0f, 1.0f, -1.0f,  // top-left
+        -1.0f, -1.0f, -1.0f, // bottom-left
+        -1.0f, -1.0f, 1.0f,  // bottom-right
+        -1.0f, -1.0f, 1.0f,  // bottom-right
+        -1.0f, 1.0f, 1.0f,   // top-right
+        -1.0f, 1.0f, -1.0f,  // top-left
+
+        // Top Face
+        -1.0f, 1.0f, -1.0f,  // top-left
+        -1.0f, 1.0f, 1.0f,   // bottom-left
+        1.0f, 1.0f, 1.0f,    // bottom-right
+        1.0f, 1.0f, 1.0f,    // bottom-right
+        1.0f, 1.0f, -1.0f,   // top-right
+        -1.0f, 1.0f, -1.0f,  // top-left
+
+        // Bottom Face
+        -1.0f, -1.0f, 1.0f,  // top-left
+        -1.0f, -1.0f, -1.0f, // bottom-left
+        1.0f, -1.0f, -1.0f,  // bottom-right
+        1.0f, -1.0f, -1.0f,  // bottom-right
+        1.0f, -1.0f, 1.0f,   // top-right
+        -1.0f, -1.0f, 1.0f   // top-left
+    };
+
+    const GLfloat cube_texture_coordinates[] = {
+        // Front Face
+        0.0f, 1.0f,
+        0.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 1.0f,
+        0.0f, 1.0f,
+
+        // Right Face
+        0.0f, 1.0f,
+        0.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 1.0f,
+        0.0f, 1.0f,
+
+        // Back Face
+        0.0f, 1.0f,
+        0.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 1.0f,
+        0.0f, 1.0f,
+
+        // Left Face
+        0.0f, 1.0f,
+        0.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 1.0f,
+        0.0f, 1.0f,
+
+        // Top Face
+        0.0f, 1.0f,
+        0.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 1.0f,
+        0.0f, 1.0f,
+
+        // Bottom Face
+        0.0f, 1.0f,
+        0.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 1.0f,
+        0.0f, 1.0f
+    };
 
 	// gl begins
 	// 1 step
@@ -673,6 +760,14 @@ int initialize(void)
 	// unbind
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	
+    // Texture Coordinate VBO
+	glGenBuffers(1, &vbo_texture);
+	glBindBuffer(GL_ARRAY_BUFFER, vbo_texture);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(cube_texture_coordinates), cube_texture_coordinates, GL_STATIC_DRAW);
+	glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 0, NULL);
+	glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	
 	// vao related step
 	glBindVertexArray(0);
 	
@@ -687,6 +782,13 @@ int initialize(void)
     // Sets the color that glClear(GL_COLOR_BUFFER_BIT) will use (RGBA values).
     // Here, it's set to solid blue.
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+
+    // Load Textures
+	if(LoadGLTexture(&texture_kundali, "Kundali.bmp") == False)
+	{
+		fprintf(gpFile, "LoadGLTexture Failed for Kundali \n");
+        return (-6);
+	}
 
     return 0; // Initialization successful.
 }
@@ -719,6 +821,69 @@ void printGLInfo(void)
 	}
 	
     fprintf(gpFile, "****************** \n");
+}
+
+Bool LoadGLTexture(GLuint *texture, const char *imageFilePath)
+{
+	// variable declarations
+	Bool bResult = False;
+	int width, height;
+    unsigned char *imageData = NULL;
+
+	// code
+	// Load the bitmap as image
+	imageData = SOIL_load_image(imageFilePath, &width, &height, NULL, SOIL_LOAD_RGB);
+	
+    if(imageData == NULL)
+    {
+        fprintf(gpFile, "Failed to load Image File. \n");
+        return (False);
+    }
+
+	if(imageData)
+	{
+		bResult = True;
+		
+		// Generate opengl texture object
+		glGenTextures(1, texture);
+		
+		// Bind to the new structure
+		glBindTexture(GL_TEXTURE_2D, *texture);
+		
+		// Unpack the image into memory for faster loading
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+		
+		// Mipmapping
+		// MAG - magnified object when object is near
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		
+		// MIN - minification when object is far
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+		
+		// Specify the texture image data to OpenGL
+		// Parameters:
+		// target: GL_TEXTURE_2D
+		// level: 0 (base mipmap level)
+		// internalformat: GL_RGB (OpenGL will store it as 3 components)
+		// width, height: dimensions of the image
+		// border: Must be 0
+		// format: GL_BGR_EXT (format of the pixel data you are providing)
+		// type: GL_UNSIGNED_BYTE (data type of each color component)
+		// data: pointer to the image data
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, imageData);
+
+		// Generate mipmaps AFTER sending the base image
+		glGenerateMipmap(GL_TEXTURE_2D);
+
+        // free image
+        SOIL_free_image_data(imageData);
+
+		// Unbind
+		glBindTexture(GL_TEXTURE_2D, 0);
+		
+	}
+
+	return bResult;
 }
 
 
@@ -798,17 +963,19 @@ void display(void)
 	// send this matrix to the vertex shader in uniform
 	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
 	
+    // Activate texture unit 0
+    glActiveTexture(GL_TEXTURE0);
+    
+    // Bind the texture (texture_kundali) to texture unit 0
+    glBindTexture(GL_TEXTURE_2D, texture_kundali);
+    
+    glUniform1i(textureSamplerUniform, 0);
+
 	// Bind the VAO before drawing
 	glBindVertexArray(vao);
 	
 	// Draw the vertex arrays
-	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
-    glDrawArrays(GL_TRIANGLE_FAN, 4, 4);
-    glDrawArrays(GL_TRIANGLE_FAN, 8, 4);
-    glDrawArrays(GL_TRIANGLE_FAN, 12, 4);
-    glDrawArrays(GL_TRIANGLE_FAN, 16, 4);
-    glDrawArrays(GL_TRIANGLE_FAN, 20, 4);
-
+    glDrawArrays(GL_TRIANGLES, 0, 36); // 36 vertices for the entire cube (6 faces * 2 triangles/face * 3 vertices/triangle)
 	
 	// Unload
 	// Un-use shaderProgramObject
@@ -872,6 +1039,12 @@ void uninitialize(void)
     // --- OpenGL Context Cleanup ---
     GLXContext currentContext = glXGetCurrentContext(); // Get the currently bound GLX context.
 
+    if(vbo_texture)
+	{
+		glDeleteBuffers(1, &vbo_texture);
+		vbo_texture = 0;
+	}
+	
     // free vbo_position
 	if(vbo_position)
 	{
