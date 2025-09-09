@@ -636,8 +636,8 @@ int initialize(void)
 
 	// Upload data to the bound buffer
 	glBufferData(GL_ARRAY_BUFFER,                   // Target
-				 sizeof(triangle_position),         // Size of data array in bytes
-				 triangle_position,                 // Pointer to the data array
+				 sizeof(sphere_vertices),         // Size of data array in bytes
+				 sphere_vertices,                 // Pointer to the data array
 				 GL_STATIC_DRAW);                   // Usage hint
 
 	// 4 step
