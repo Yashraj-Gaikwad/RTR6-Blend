@@ -27,6 +27,10 @@ using namespace vmath;
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
 
+#define FBO_WIDTH 512
+#define FBO_HEIGHT 512
+
+
 // global functions
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
 
@@ -52,11 +56,16 @@ enum
 	AMC_ATTRIBUTE_POSITION = 0,
     AMC_ATTRIBUTE_COLOR,
 	AMC_ATTRIBUTE_TEXCOORD,
+    AMC_ATTRIBUTE_NORMAL
 };
 
-GLuint vao = 0;
-GLuint vbo_position = 0;
-GLuint vbo_texture = 0;
+GLuint vao_cube = 0;
+GLuint vbo_position_cube = 0;
+GLuint vbo_texture_cube = 0;
+
+GLuint vao_pyramid = 0;
+GLuint vbo_position_pyramid = 0;
+GLuint vbo_texture_pyramid = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
@@ -70,6 +79,84 @@ GLuint texture_kundali;
 
 // Rotation angles
 GLfloat CubeAngle = 0.0f;
+
+GLuint FBO; // Frame buffer object
+GLuint RBO; // Render buffer object
+GLuint fboTexture;
+int fboResult = -1;
+
+// Sphere variables
+GLuint shaderProgramObject_pf_sphere = 0;
+GLuint shaderProgramObject_pv_sphere = 0;
+
+float sphere_vertices[1146];
+float sphere_normals[1146];
+float sphere_textures[746];
+unsigned short sphere_elements[2280];
+unsigned int gNumVertices, gNumElements;
+
+GLuint gVao_sphere = 0;
+GLuint gVbo_sphere_position = 0;
+GLuint gVbo_sphere_normal = 0;
+GLuint gVbo_sphere_element = 0;
+
+GLuint modelMatrixUniform_pv_sphere = 0;
+GLuint viewMatrixUniform_pv_sphere = 0;
+GLuint projectionMatrixUniform_pv_sphere = 0;
+
+GLuint modelMatrixUniform_pf_sphere = 0;
+GLuint viewMatrixUniform_pf_sphere = 0;
+GLuint projectionMatrixUniform_pf_sphere = 0;
+
+GLuint laUniform_pv_sphere[3]; // light ambient
+GLuint ldUniform_pv_sphere[3]; // light diffuse
+GLuint lsUniform_pv_sphere[3]; // light specular
+
+GLuint laUniform_pf_sphere[3]; // light ambient
+GLuint ldUniform_pf_sphere[3]; // light diffuse
+GLuint lsUniform_pf_sphere[3]; // light specular
+
+GLuint lightPositionUniform_sphere[3];
+
+GLuint kaUniform_pv_sphere = 0; // material ambient
+GLuint kdUniform_pv_sphere = 0; // material diffuse
+GLuint ksUniform_pv_sphere = 0; // material specular
+GLuint materialShininessUniform_pv_sphere = 0;
+
+GLuint kaUniform_pf_sphere = 0; // material ambient
+GLuint kdUniform_pf_sphere = 0; // material diffuse
+GLuint ksUniform_pf_sphere = 0; // material specular
+GLuint materialShininessUniform_pf_sphere = 0;
+
+GLuint LKeyPressUniform_sphere = 0;
+
+vmath::mat4 perspectiveProjectionMatrix_sphere;
+
+struct Light
+{
+    vmath::vec4 ambient;
+    vmath::vec4 diffused;
+    vmath::vec4 specular;
+    vmath::vec4 position;
+};
+
+struct Light light_sphere[3];
+
+GLfloat lightAmbient_sphere[] = {0.0f, 0.0f, 0.0f, 1.0f};
+GLfloat lightDefused_sphere[] = {1.0f, 1.0f, 1.0f, 1.0f};
+GLfloat lightSpecular_sphere[] = {1.0f, 1.0f, 1.0f, 1.0f};
+GLfloat lightPosition_sphere[] = {100.0f, 100.0f, 100.0f, 1.0f};
+
+GLfloat materialAmbient_sphere[] = {0.0f, 0.0f, 0.0f, 1.0f};
+GLfloat materialDiffuse_sphere[] = {1.0f, 1.0f, 1.0f, 1.0f};
+GLfloat materialSpecular_sphere[] = {1.0f, 1.0f, 1.0f, 1.0f};
+GLfloat materialShininess_sphere = 50.0f;
+
+BOOL bPerVertex_sphere = FALSE;
+BOOL bPerFragment_sphere = FALSE;
+BOOL bLight_sphere = FALSE;
+
+float angle = 0.0f;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -259,6 +346,34 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
             }
             break;
 
+            case 'L':
+            case 'l':
+                if (bLight_sphere == FALSE)
+                {
+                    bLight_sphere = TRUE;
+                    bPerVertex_sphere = TRUE;
+                }
+                else
+                {
+                    bLight_sphere = FALSE;
+                    bPerVertex_sphere = FALSE;
+                    bPerFragment_sphere = FALSE;
+                }
+                break;
+            case 'V':
+            case 'v':
+                if (bPerVertex_sphere == FALSE)
+                {
+                    bPerVertex_sphere = TRUE;
+                    bPerFragment_sphere = FALSE;
+                }
+                else
+                {
+                    bPerVertex_sphere = FALSE;
+                    bPerFragment_sphere = FALSE;
+                }
+                break;
+    
         default:
             break;
         }
@@ -320,8 +435,8 @@ int initialize(void)
     void printGLInfo(void);
     void resize(int, int);
     void uninitialize(void);
-    
-	BOOL LoadGLTexture(GLuint*, TCHAR[]);
+    BOOL createAndPrepareFboForDrawing(unsigned int, unsigned int);
+    int initialize_sphere(void);
 
 	GLenum glewResult;
 	GLint status = 0;
@@ -674,21 +789,21 @@ int initialize(void)
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes
-	// vao can be created anywhere in gpu memory
-	glGenVertexArrays(1, &vao);
+	// vao_cube can be created anywhere in gpu memory
+	glGenVertexArrays(1, &vao_cube);
 	
 	// 2 step
-	glBindVertexArray(vao);
+	glBindVertexArray(vao_cube);
 	
 	// 3 step
 	// position
 	// create a buffer in gpu memory for my array
-	glGenBuffers(1, &vbo_position);
+	glGenBuffers(1, &vbo_position_cube);
 	
 	// array specific buffer
 	// data will go in buffer
 	// Bind the buffer
-	glBindBuffer(GL_ARRAY_BUFFER, vbo_position);
+	glBindBuffer(GL_ARRAY_BUFFER, vbo_position_cube);
 
 	// Upload data to the bound buffer
 	glBufferData(GL_ARRAY_BUFFER,                   // Target
@@ -709,14 +824,14 @@ int initialize(void)
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	
 	// Texture Coordinate VBO
-	glGenBuffers(1, &vbo_texture);
-	glBindBuffer(GL_ARRAY_BUFFER, vbo_texture);
+	glGenBuffers(1, &vbo_texture_cube);
+	glBindBuffer(GL_ARRAY_BUFFER, vbo_texture_cube);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(cube_texture_coordinates), cube_texture_coordinates, GL_STATIC_DRAW);
 	glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 0, NULL);
 	glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	
-	// vao related step
+	// vao_cube related step
 	glBindVertexArray(0);
 	
 	// gl ends
@@ -730,12 +845,6 @@ int initialize(void)
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	
-    if(LoadGLTexture(&texture_kundali, MAKEINTRESOURCE(IDBITMAP_KUNDALI)) == FALSE)
-    {
-        fprintf(gpFile, "LoadGLTexture Failed for Kundali \n");
-        return (-7);
-    }
-
 	// glLoadIdentity in resize
 	perspectiveProjectionMatrix = mat4::identity();
 	
@@ -745,66 +854,75 @@ int initialize(void)
     return (0); 
 }
 
-BOOL LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
+BOOL createAndPrepareFboForDrawing(unsigned int textureWidth, unsigned int textureHeight)
 {
-	// variable declarations
-	HBITMAP hBitmap = NULL;
-	BITMAP bmp;
-	BOOL bResult = FALSE;
+    // variable declarations
+    GLint maxRenderBufferSize;
 
-	// code
-	// Load the bitmap as image
-	hBitmap = (HBITMAP)LoadImage(GetModuleHandle(NULL), imageResourceId, IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
+    // step 1: check whether textureWidth and textureHeight params are compatible
+    glGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &maxRenderBufferSize);
 
-	if(hBitmap)
-	{
-		bResult = TRUE;
+    if(maxRenderBufferSize <= textureWidth || maxRenderBufferSize <= textureHeight)
+    {
+        fprintf(gpFile, "Max Render Buffer Size is less than texture size\n");
+        return FALSE;
+    }
 
-		// Get bitmap struct from loaded bitmap image
-		GetObject(hBitmap, sizeof(BITMAP), &bmp);
+    // Step 2: Create new Framebuffer for incoming sphere on cube 
+    glGenFramebuffers(1, &FBO);
 
-		// Generate opengl texture object
-		glGenTextures(1, texture);
+    // Step 3: Bind with newly created framebuffer
+    glBindFramebuffer(GL_FRAMEBUFFER, FBO);
 
-		// Bind to the new structure
-		glBindTexture(GL_TEXTURE_2D, *texture);
+    // Step 4: Create render buffer as placeholder for our depth buffer and frame buffer
+    glGenRenderbuffers(1, &RBO);
+    
+    // Step 5: Bind with RBO
+    glGenRenderbuffers(GL_RENDERBUFFER, RBO);
 
-		// Unpack the image into memory for faster loading
-		// This ensures proper byte alignment for your image data
-		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    // Step 6: Give storage to RBO so depth for sphere
+    // GL_DEPTH_COMPONENT16 is 16 bits depth for mobiles
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT16, textureWidth, textureHeight);
 
-		// Mipmapping parameters
-		// MAG_FILTER: how to sample when object is magnified (close up)
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    // Step 7: Create texture object for texture
+    glGenTextures(1, &fboTexture);
 
-		// MIN_FILTER: how to sample when object is minified (far away)
-		// GL_LINEAR_MIPMAP_LINEAR for smoother transitions between mipmap levels
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    // Step 8: Bind with texture object
+    glBindTexture(GL_TEXTURE_2D, fboTexture);
 
-		// Specify the texture image data to OpenGL
-		// Parameters:
-		// target: GL_TEXTURE_2D
-		// level: 0 (base mipmap level)
-		// internalformat: GL_RGB (OpenGL will store it as 3 components)
-		// width, height: dimensions of the image
-		// border: Must be 0
-		// format: GL_BGR_EXT (format of the pixel data you are providing)
-		// type: GL_UNSIGNED_BYTE (data type of each color component)
-		// data: pointer to the image data
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, bmp.bmWidth, bmp.bmHeight, 0, GL_BGR_EXT, GL_UNSIGNED_BYTE, (void*)bmp.bmBits);
+    // Step 9: Set texture parameters
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-		// Generate mipmaps AFTER sending the base image
-		glGenerateMipmap(GL_TEXTURE_2D);
+    // Step 10: Give storage to texture object
+    // last NULL is empty texture, GL_UNSIGNED_SHORT_5_6_5 is 5+6+5=16 for 16 bits and bit for RGB RED 5, GREEN 6, for BLUE 5, why green have one bit extra for green? beacuse green light is senitive for human eyes
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, textureWidth, textureHeight, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, NULL);
+    
+    // Step 11: generate texture mipmaps
+    glGenerateMipmap(GL_TEXTURE_2D);
 
-		// Unbind texture
-		glBindTexture(GL_TEXTURE_2D, 0);
+    // Step 12: give above empty texture to framebuffer
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, fboTexture, 0);
 
-		// Delete the GDI bitmap object
-		DeleteObject(hBitmap);
-		hBitmap = NULL;
-	}
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, RBO);
+    
+    if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+    {
+        fprintf(gpFile, "Frame Buffer Object Incomplete\n");
+        return FALSE;
+    }
+    // Step 13: Unbind FBO
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-	return bResult;
+    return TRUE;
+}
+
+int initialize_sphere(void)
+{
+
+
 }
 
 void printGLInfo(void)
@@ -899,7 +1017,7 @@ void display(void)
     
     glUniform1i(textureSamplerUniform, 0);
 
-    glBindVertexArray(vao);
+    glBindVertexArray(vao_cube);
 
     glDrawArrays(GL_TRIANGLES, 0, 36); // 36 vertices for the entire cube (6 faces * 2 triangles/face * 3 vertices/triangle)
 
@@ -927,24 +1045,24 @@ void uninitialize(void)
         gbFullScreen = FALSE;
     }
 
-    if(vbo_texture)
+    if(vbo_texture_cube)
 	{
-	    glDeleteBuffers(1, &vbo_texture);
-	    vbo_texture = 0;
+	    glDeleteBuffers(1, &vbo_texture_cube);
+	    vbo_texture_cube = 0;
 	}
 	
-	// free vbo_position
-	if(vbo_position)
+	// free vbo_position_cube
+	if(vbo_position_cube)
 	{
-		glDeleteBuffers(1, &vbo_position);
-		vbo_position = 0;
+		glDeleteBuffers(1, &vbo_position_cube);
+		vbo_position_cube = 0;
 	}
 	
-	// free vao
-	if(vao)
+	// free vao_cube
+	if(vao_cube)
 	{
-		glDeleteVertexArrays(1, &vao);
-		vao = 0;
+		glDeleteVertexArrays(1, &vao_cube);
+		vao_cube = 0;
 	}
 	
 	// Detach and Delete shaderProgramObject and shaderobjects
