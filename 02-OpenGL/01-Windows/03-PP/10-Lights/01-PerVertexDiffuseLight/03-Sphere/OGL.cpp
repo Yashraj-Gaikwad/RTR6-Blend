@@ -70,7 +70,6 @@ GLuint lightPositionUniform = 0;
 
 // Materials
 GLuint kdUniform = 0;   // material diffused
-GLuint materialShininessUniform = 0;
 
 // Other
 GLuint lightKeyPressedUniform = 0;

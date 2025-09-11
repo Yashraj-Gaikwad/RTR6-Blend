@@ -767,7 +767,7 @@ void display(void)
 	
 	// 2. Create the Translation Matrix
     // The vmath::translate function creates a translation matrix
-    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f); // Translate on the Z-axis
+    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -2.0f); // Translate on the Z-axis
 	
 	// NOTE: For multiple transformations, the multiplication order matters:
     // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;

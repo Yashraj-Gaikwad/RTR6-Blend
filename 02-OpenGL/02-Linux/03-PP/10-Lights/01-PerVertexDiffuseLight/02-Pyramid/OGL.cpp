@@ -20,7 +20,6 @@
 
 // Custom Header Files
 #include "vmath.h"
-#include "Sphere.h"
 
 // Namespaces
 using namespace vmath;
@@ -67,27 +66,34 @@ GLuint shaderProgramObject = 0;
 enum
 {
 	AMC_ATTRIBUTE_POSITION = 0,
-	AMC_ATTRIBUTE_NORMAL,
+    AMC_ATTRIBUTE_NORMAL,
 };
 
-GLuint gVao_sphere = 0;
-GLuint gVbo_sphere_position = 0;
-GLuint gVbo_sphere_normal = 0;
-GLuint gVbo_sphere_element = 0;
+GLuint vao = 0;
+GLuint vbo_position = 0;
+GLuint vbo_normal = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
+GLuint modelViewMatrixUniform = 0;
+GLuint projectionMatrixUniform = 0;
 
 mat4 perspectiveProjectionMatrix;
 
-// sphere related variables
-float sphere_vertices[1146];
-float sphere_normals[1146];
-float sphere_textures[764];
-unsigned short sphere_elements[2280];
+GLuint ldUniform = 0;
+GLuint kdUniform = 0;
+GLuint lightPositionUniform = 0;
+GLuint lightKeyPressedUniform = 0;
 
-GLfloat gNumVertices;
-GLfloat gNumElements;
+GLfloat lightDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f}; // white light
+GLfloat lightPosition[] = {0.0f, 0.0f, 2.0f, 1.0f};	// x, y, z, w
+GLfloat materialDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f};  // white material
 
+Bool bAnimation = False;
+Bool bLight = False;
+
+
+// Rotation angles
+float anglePyramid = 0.0f;
 
 // ======================================================================================================
 // Function Declarations (Prototypes) - Tell the compiler about functions defined later in the file.
@@ -352,6 +358,32 @@ int main(void)
                         bFullscreen = False;
                     }
                     break;
+                    case 'L':
+                    case 'l':
+                            
+                        if (bLight == False)
+                        {
+                            bLight = True;
+                        }
+                        else
+                        {              
+                            bLight = False;
+                        }
+                        
+                    break;
+                    
+                    case 'A':
+                    case 'a':
+                        if (bAnimation == False)
+                        {
+                            bAnimation = True;
+                        }
+                        else
+                        {
+                            bAnimation = False;
+                        }
+                        break;
+            
                 default:
                     break;
                 }
@@ -375,7 +407,10 @@ int main(void)
         if (bActiveWindow == True) // Only perform rendering and updates if the window has focus.
         {
             display(); // Call the display function to draw a frame.
-            update();  // Call the update function for animation/game logic.
+            if(bAnimation == True)
+            {
+                update();
+            }
         }
     }
 
@@ -453,15 +488,38 @@ int initialize(void)
 	"#version 460 core\n " \
 	
 	"in vec4 aPosition; \n"\
+    "in vec3 aNormal; \n"\
 	
-	"uniform mat4 uMVPMatrix; \n"\
+	"uniform mat4 uMVMatrix; \n"\
+	"uniform mat4 uPMatrix; \n"\
+	
+    "uniform vec3 uLD; \n"\
+	"uniform vec3 uKD; \n"\
+	"uniform vec4 uLightPosition; \n"\
+	"uniform int uLightKeyPressed; \n"\
+	
+	"out vec3 out_diffusedLight; \n"\
 	
 	"void main(void)\n"\
 	
 	"{\n"\
 	
-	"gl_Position = uMVPMatrix * aPosition; \n"\
-	
+        "gl_Position = uPMatrix * uMVMatrix * aPosition; \n"\
+        
+        "if (uLightKeyPressed == 1)\n"\
+        "{"\
+            "vec4 eyeCoordinates = uMVMatrix * aPosition; \n"\
+            "mat3 normalMatrix = mat3(transpose(inverse(uMVMatrix))); \n"\
+            "vec3 transformedNormal = normalize(normalMatrix * aNormal); \n"\
+            "vec3 lightSource = normalize(vec3(uLightPosition - eyeCoordinates)); \n"\
+            "out_diffusedLight = uLD * uKD * max(dot(lightSource, transformedNormal), 0.0); \n"\
+        "}"\
+        
+        "else\n"\
+        "{"\
+            "out_diffusedLight = vec3(1.0, 1.0, 1.0); \n"\
+        "}"\
+        
 	"}\n"; 
 	
 	// 2. create shader object
@@ -509,13 +567,14 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
-	" out vec4 Fragcolor; \n"\
+	"out vec4 Fragcolor; \n"\
+    "in vec3 out_diffusedLight; \n"\
 	
 	"void main(void) \n" \
 
 	"{ \n" \
 
-	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+	"Fragcolor = vec4(out_diffusedLight, 1.0f); \n" \
 
 	"} \n" ;
 
@@ -605,39 +664,87 @@ int initialize(void)
 	// Get the required uniformed location from shader
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
-	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
-
-    getSphereVertexData(sphere_vertices, sphere_normals, sphere_textures, sphere_elements);
-    gNumVertices = getNumberOfSphereVertices();
-    gNumElements = getNumberOfSphereElements();
-
+	modelViewMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVMatrix");
+    projectionMatrixUniform = glGetUniformLocation(shaderProgramObject, "uPMatrix");
+    lightPositionUniform = glGetUniformLocation(shaderProgramObject, "uLightPosition");
+    lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject, "uLightKeyPressed");
+    ldUniform = glGetUniformLocation(shaderProgramObject, "uLD");
+    kdUniform = glGetUniformLocation(shaderProgramObject, "uKD");
+    
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
+	const GLfloat pyramid_position[] = {
+										
+        // Front Face
+        0.0f, 1.0f, 0.0f,	
+        -1.0f, -1.0f, 1.0f,
+        1.0f, -1.0f, 1.0f,
+        
+        // Right Face
+        0.0f, 1.0f, 0.0f,
+        1.0f, -1.0f, 1.0f,
+        1.0f, -1.0f, -1.0f,
+        
+        // Back Face
+        0.0f, 1.0f, 0.0f,
+        1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+        
+        // Left Face
+        0.0f, 1.0f, 0.0f,
+        -1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, 1.0f
+
+};
+
+// normals
+GLfloat pyramidNormals[] =
+{
+// front
+0.000000f, 0.447214f,  0.894427f, // front-top
+0.000000f, 0.447214f,  0.894427f, // front-left
+0.000000f, 0.447214f,  0.894427f, // front-right
+
+// right			    
+0.894427f, 0.447214f,  0.000000f, // right-top
+0.894427f, 0.447214f,  0.000000f, // right-left
+0.894427f, 0.447214f,  0.000000f, // right-right
+
+// back
+0.000000f, 0.447214f, -0.894427f, // back-top
+0.000000f, 0.447214f, -0.894427f, // back-left
+0.000000f, 0.447214f, -0.894427f, // back-right
+
+// left
+-0.894427f, 0.447214f,  0.000000f, // left-top
+-0.894427f, 0.447214f,  0.000000f, // left-left
+-0.894427f, 0.447214f,  0.000000f, // left-right
+};
 
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes
-	// gVao_sphere can be created anywhere in gpu memory
-	glGenVertexArrays(1, &gVao_sphere);
+	// vao can be created anywhere in gpu memory
+	glGenVertexArrays(1, &vao);
 	
 	// 2 step
-	glBindVertexArray(gVao_sphere);
+	glBindVertexArray(vao);
 	
 	// 3 step
 	// position
 	// create a buffer in gpu memory for my array
-	glGenBuffers(1, &gVbo_sphere_position);
+	glGenBuffers(1, &vbo_position);
 	
 	// array specific buffer
 	// data will go in buffer
 	// Bind the buffer
-	glBindBuffer(GL_ARRAY_BUFFER, gVbo_sphere_position);
+	glBindBuffer(GL_ARRAY_BUFFER, vbo_position);
 
 	// Upload data to the bound buffer
 	glBufferData(GL_ARRAY_BUFFER,                   // Target
-				 sizeof(triangle_position),         // Size of data array in bytes
-				 triangle_position,                 // Pointer to the data array
+				 sizeof(pyramid_position),         // Size of data array in bytes
+				 pyramid_position,                 // Pointer to the data array
 				 GL_STATIC_DRAW);                   // Usage hint
 
 	// 4 step
@@ -651,23 +758,19 @@ int initialize(void)
 	// 6 step
 	// unbind
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	
+    // normal
+    glGenBuffers(1, &vbo_normal);
+	glBindBuffer(GL_ARRAY_BUFFER, vbo_normal);
+	glBufferData(GL_ARRAY_BUFFER,                   // Target
+				 sizeof(pyramidNormals),         // Size of data array in bytes
+				 pyramidNormals,                 // Pointer to the data array
+				 GL_STATIC_DRAW);                   // Usage hint
 
-    // normal vbo
-    glGenBuffers(1, &gVbo_sphere_normal);
-    glBindBuffer(GL_ARRAY_BUFFER, gVbo_sphere_normal);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(sphere_normals), sphere_normals, GL_STATIC_DRAW);
     glVertexAttribPointer(AMC_ATTRIBUTE_NORMAL, 3, GL_FLOAT, GL_FALSE, 0, NULL);
     glEnableVertexAttribArray(AMC_ATTRIBUTE_NORMAL);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-    // element vbo
-    glGenBuffers(1, &gVbo_sphere_element);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(sphere_elements), sphere_elements, GL_STATIC_DRAW);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-
 	
-	// gVao_sphere related step
+	// vao related step
 	glBindVertexArray(0);
 	
 	// gl ends
@@ -763,35 +866,50 @@ void display(void)
 	
 	// glloadidentity in display
 	// 1. Create the Model-View Matrix
-	mat4 modelViewMatrix = mat4::identity();
-	
-	// 2. Create the Translation Matrix
-    // The vmath::translate function creates a translation matrix
-    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f); // Translate on the Z-axis
-	
-	// NOTE: For multiple transformations, the multiplication order matters:
-    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
-	
-	// 3. Apply the translation to the model-view matrix
-    // This updates the modelViewMatrix to include the translation
+    mat4 modelViewMatrix = mat4::identity();
+
+    // 2. Create the Translation Matrix
+    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -3.0f);
+
+    // 3. Apply Translation FIRST (to move the object to its position)
+    // This ensures subsequent rotations are around the object's own center
     modelViewMatrix = modelViewMatrix * translateMatrix;
-	
-	mat4 modelViewProjectionMatrix = mat4::identity();
-	
+
+    // 4. Create and Apply Individual Rotation Matrices
+    mat4 rotateMatrixY = vmath::rotate(anglePyramid, 0.0f, 1.0f, 0.0f);
+
+	mat4 scaleMatrix = mat4::identity();
+
+	scaleMatrix = vmath::scale(0.75f, 0.75f, 0.75f);
+  
+  	modelViewMatrix = modelViewMatrix * translateMatrix * scaleMatrix * rotateMatrixY;	// rotate about itself
+
 	// order is imp in matrix multiplication
 	// 4. Combine the Projection and Model-View matrices
-    modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
+    mat4 modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
 	
 	// send this matrix to the vertex shader in uniform
-	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
+    glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
+    glUniformMatrix4fv(modelViewMatrixUniform, 1, GL_FALSE, modelViewMatrix);
 	
-	// Bind the VAO before drawing
-	glBindVertexArray(gVao_sphere);
-	
-	// *** draw, either by glDrawTriangles() or glDrawArrays() or glDrawElements()
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
-    glDrawElements(GL_TRIANGLES, gNumElements, GL_UNSIGNED_SHORT, 0);
+	if(bLight == True)
+    {
+        // if 1 in shader then light
+        glUniform4fv(lightPositionUniform, 1, lightPosition);
+        glUniform3fv(ldUniform, 1, lightDiffused);
+        glUniform3fv(kdUniform, 1, materialDiffused);
+        glUniform1i(lightKeyPressedUniform, 1);
+    }
+    else
+    {
+        // no light in shader
+        glUniform1i(lightKeyPressedUniform, 0);
+    }
 
+    glBindVertexArray(vao);
+    
+    glDrawArrays(GL_TRIANGLES, 0, 12);
+	
 	// Unload
 	// Un-use shaderProgramObject
 	glUseProgram(0);
@@ -805,7 +923,10 @@ void display(void)
 // ======================================================================================================
 void update(void)
 {
-    
+    anglePyramid += 0.5f; // Speed for X rotation
+    if (anglePyramid >= 360.0f) {
+        anglePyramid -= 360.0f;
+    }
 }
 
 // ======================================================================================================
@@ -851,30 +972,24 @@ void uninitialize(void)
     // --- OpenGL Context Cleanup ---
     GLXContext currentContext = glXGetCurrentContext(); // Get the currently bound GLX context.
 
-    // free gVbo_sphere_position
-	if(gVbo_sphere_position)
+    // free vbo_position
+	if(vbo_position)
 	{
-		glDeleteBuffers(1, &gVbo_sphere_position);
-		gVbo_sphere_position = 0;
+		glDeleteBuffers(1, &vbo_position);
+		vbo_position = 0;
 	}
 	
-    if(gVbo_sphere_normal)
-    {
-        glDeleteBuffers(1, &gVbo_sphere_normal);
-        gVbo_sphere_normal = 0;
-    }
-    
-    if(gVbo_sphere_element)
-    {
-        glDeleteBuffers(1, &gVbo_sphere_element);
-        gVbo_sphere_element = 0;
-    }
-	
-	// free gVao_sphere
-	if(gVao_sphere)
+    if(vbo_normal)
 	{
-		glDeleteVertexArrays(1, &gVao_sphere);
-		gVao_sphere = 0;
+		glDeleteBuffers(1, &vbo_normal);
+		vbo_normal = 0;
+	}
+	
+	// free vao
+	if(vao)
+	{
+		glDeleteVertexArrays(1, &vao);
+		vao = 0;
 	}
 	
     // Detach and Delete shaderProgramObject and shaderobjects
