@@ -1,0 +1,6 @@
+#include "OGL_main.h"
+
+MYICON ICON moon.ico
+
+ID_MUSIC WAVE .\assests\audio\Soundtrack.wav
+

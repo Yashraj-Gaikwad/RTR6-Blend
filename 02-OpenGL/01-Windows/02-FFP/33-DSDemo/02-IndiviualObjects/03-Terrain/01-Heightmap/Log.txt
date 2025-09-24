@@ -1,0 +1,4 @@
+Program Started Successfully 
+Heightmap loaded: Width = 512, Height = 512
+initialize():completed successfully
+Program Exited Successfully 
