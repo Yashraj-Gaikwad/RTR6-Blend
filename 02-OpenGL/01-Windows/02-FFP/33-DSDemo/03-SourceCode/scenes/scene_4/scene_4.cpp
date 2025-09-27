@@ -31,9 +31,9 @@ float scene4_moonRadius = 10.0f; // Radius of moon sphere
 
 // Scene-specific lighting properties
 GLfloat scene4_light_position[] = {scene4_moonX, scene4_moonY, scene4_moonZ, 1.0f};    // Directional light (w=0)
-GLfloat scene4_light_ambient[]  = {0.1f, 0.1f, 0.15f, 1.0f};   // Dim bluish ambient light
-GLfloat scene4_light_diffuse[]  = {0.4f, 0.4f, 0.6f, 1.0f};    // Soft bluish diffuse light
-GLfloat scene4_light_specular[] = {0.6f, 0.6f, 0.7f, 1.0f};    // Subtle specular highlights with blue tint
+GLfloat scene4_light_ambient[]  = {0.1f, 0.1f, 0.15f, 1.0f};   // Brighter bluish ambient light
+GLfloat scene4_light_diffuse[]  = {0.4f, 0.4f, 0.6f, 1.0f};    // Much brighter diffuse light
+GLfloat scene4_light_specular[] = {0.6f, 0.6f, 0.7f, 1.0f};    // Bright specular highlights
 
 // Scene-specific camera settings
 float scene4_cameraX = 0.0f;
@@ -84,10 +84,11 @@ int initialize_scene_4(void)
     glEnable(GL_LIGHTING);
     glEnable(GL_LIGHT0);  // Main light for this scene
     
-    // Disable color material to ensure material settings are used
-    glEnable(GL_COLOR_MATERIAL);
+    // Enable color material to allow glColor3f to affect lighting
+    //glEnable(GL_COLOR_MATERIAL);
+    //glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
     
-    glEnable(GL_NORMALIZE);
+    //glEnable(GL_NORMALIZE);
 
     // Set up scene-specific lighting parameters
     glLightfv(GL_LIGHT0, GL_POSITION, scene4_light_position);
@@ -219,13 +220,26 @@ void display_scene_4(void)
 
     // Re-enable lighting for house and other objects
     glEnable(GL_LIGHTING);
+    glEnable(GL_LIGHT0);  // Main light for this scene
+    
+    // Enable color material to allow glColor3f to affect lighting
+    //glEnable(GL_COLOR_MATERIAL);
+    //glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+    
+    //glEnable(GL_NORMALIZE);
+    
+    // Ensure light parameters are set
+    //glLightfv(GL_LIGHT0, GL_POSITION, scene4_light_position);
+    //glLightfv(GL_LIGHT0, GL_AMBIENT, scene4_light_ambient);
+    //glLightfv(GL_LIGHT0, GL_DIFFUSE, scene4_light_diffuse);
+    //glLightfv(GL_LIGHT0, GL_SPECULAR, scene4_light_specular);
+
     //glEnable(GL_TEXTURE_2D);
 
     //glDisable(GL_LIGHTING);
     //glDisable(GL_COLOR_MATERIAL);
 
     drawGround();
-    glEnable(GL_COLOR_MATERIAL);
 
         // Build shadow matrix
         GLfloat groundPlane[4] = {0.0f, 1.0f, 0.0f, 0.0f}; // y = 0
@@ -234,6 +248,7 @@ void display_scene_4(void)
     
         // Draw main tree
         glPushMatrix();
+        glDisable(GL_TEXTURE_2D);
         float branchLength = 3.0f * fminf(growth, 1.0f);
         float branchWidth = 0.5f;
         glTranslatef(0, 0.1f, 0);
@@ -257,11 +272,37 @@ void display_scene_4(void)
         glEnable(GL_COLOR_MATERIAL); // if you use it elsewhere
         
         glPopMatrix();
-        
-    drawGrassField();
-    drawFlowerField();
+
+    // Re-enable lighting for house and other objects
+    //glEnable(GL_LIGHTING);
+    //glEnable(GL_LIGHT0);  // Main light for this scene
+    
+    // Enable color material to allow glColor3f to affect lighting
+    //glEnable(GL_COLOR_MATERIAL);
+    
+    glColor3f(1.0f, 1.0f, 1.0f);
     scene4_drawMoon();
+    
+    // Disable texturing after textured objects
+    glDisable(GL_TEXTURE_2D);
+    //glBindTexture(GL_TEXTURE_2D, 0);
+    
+    drawGround();
+
+    // Draw non-textured objects
+    glPushMatrix();
     drawRain();
+    glPopMatrix();
+
+    glPushMatrix();
+    drawGrassField();
+    glPopMatrix();
+
+    glPushMatrix();
+    drawFlowerField();
+    glPopMatrix();
+    
+    glEnable(GL_TEXTURE_2D);
 
     glDisable(GL_COLOR_MATERIAL);
 
@@ -282,6 +323,8 @@ void display_scene_4(void)
 
 void scene4_drawMoon()
 {
+    glEnable(GL_COLOR_MATERIAL);
+    
     // Create a quadric object to draw sphere
     GLUquadric* quad = gluNewQuadric();
     gluQuadricTexture(quad, GL_TRUE);
@@ -389,6 +432,7 @@ void drawShadowTriangleLeaf() {
 }
 
 void drawBranch(float length, float width, int depth) {
+    glEnable(GL_COLOR_MATERIAL);
     if (depth > maxDepth) {
         // Draw a leaf with fixed size, no rotation
         glPushMatrix();
@@ -546,7 +590,7 @@ void scene4_updateCameraAnimation(float deltaTime) {
     float smoothProgress = scene4_smoothStep(progress);
     
     // Circular camera movement around the tree
-    float angle = progress * 2.0f * 3.14159f; // Full 360-degree rotation
+    float angle = progress * 3.0f * 3.14159f; // Full 360-degree rotation
     
     // Calculate camera position in a circle around the tree
     scene4_cameraX = scene4_treeX + scene4_cameraRadius * sinf(angle);

@@ -134,6 +134,23 @@ GLfloat plane3_P1[2] = {-6.0f, 1.0f};	// Control point 1 (mid-left, pulls up)
 GLfloat plane3_P2[2] = {12.0f, 1.0f};	// Control point 2 (mid-right, pulls up)
 GLfloat plane3_P3[2] = {10.0f, -15.0f}; // End point (off-screen right, bottom)
 
+float UpperJetRotation = 0.0f;
+float UpperJetRotation2 = 0.0f;
+
+float lowerJetRotation = 0.0f;
+float lowerJetRotation2 = 0.0f;
+
+float JetPercent = 0.0f;
+float JetMiddlePercent = 0.0f;
+float JetPercentY = 0.0f;
+
+double theta = -180.0f;
+double theta2 = -90.0f;
+double theta3 = 180.0f;
+double theta4 = -90.0f;
+
+BOOL planeAnimation = TRUE;
+
 void drawBezierCurve(GLfloat P0[2], GLfloat P1[2], GLfloat P2[2], GLfloat P3[2], int segments);
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
@@ -148,6 +165,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 	void drawFighterPlane1();
 	void drawFighterPlane2();
 	void drawFighterPlane3();
+	void FighterJetUpper();
+	void FighterJetLower();
+	void FightMiddle();
 
 	// local variables
 	static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
@@ -279,7 +299,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 		ZeroMemory((void *)&wpPrev, sizeof(WINDOWPLACEMENT));
 		wpPrev.length = sizeof(WINDOWPLACEMENT);
 
-		// PlaySound(TEXT("Song.wav"), NULL, SND_ASYNC);
+		PlaySound(TEXT("Song.wav"), NULL, SND_ASYNC);
 
 		break;
 
@@ -569,8 +589,24 @@ void display(void)
 	}
 
 	drawFighterPlane1();
-	drawFighterPlane2();
-	drawFighterPlane3();
+	//drawFighterPlane2();
+	//drawFighterPlane3();
+
+	glPushMatrix();
+	glTranslatef(-3.0f, -4.8f, 0.0f);
+	FighterJetLower();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(-3.0f, 4.8f, 0.0f);
+	FighterJetUpper();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(-3.0f, 0.0f, 0.0f);
+	FightMiddle();
+	glPopMatrix();
+
 
 	// drawBezierCurve(plane2_P0, plane2_P1, plane2_P2, plane2_P3, 100);  // 100 segments = smoother curve
 
@@ -4323,56 +4359,204 @@ void drawIAFInsignia(float cx, float cy, float cz, float radius)
 	drawFilledCircle(cx, cy, cz, radius * 0.34f, 0.0f, 0.5f, 0.0f); // Dark Green
 }
 
+void FighterJetUpper()
+{
+	float x = 0.0f + 4.0f * cos((M_PI / 180.0f) * theta);
+	float y = 0.0f + 4.0f * sin((M_PI / 180.0f) * theta);
+
+	glPushMatrix();
+	if(UpperJetRotation < 1.0f)
+	{
+		glTranslatef(x, y, 0.0f);
+		glScalef(0.5f, 0.5f, 0.5f);
+		glRotatef(180 + (90.0f * UpperJetRotation), 0.0f, 0.0f, 1.0f);
+	}
+
+	if(UpperJetRotation >= 1.0f && JetPercent < 1.0f)
+	{
+		glTranslatef(x + ((7.0f - x) * JetPercent), y, 0.0f);
+		glScalef(0.5f, 0.5f, 0.5f);
+		glRotatef(270, 0.0f, 0.0f, 1.0f);
+	}
+
+	if(JetPercent > 1.0f)
+	{
+		float x1 = 0.0f + 4.0f * cos((M_PI / 180.0f) * theta2);
+		float y1 = 0.0f + 4.0f * sin((M_PI / 180.0f) * theta2);
+
+		glTranslatef(x1 + 7.0f, y1, 0.0f);
+		glScalef(0.5f, 0.5f, 0.5f);
+		glRotatef(270 + (90 * UpperJetRotation2), 0.0f, 0.0f, 1.0f);
+
+		if(UpperJetRotation2 >= 1.0f)
+		{
+			glTranslatef(x1, y1 + (1.0f * JetPercentY), 0.0f);
+			glScalef(0.5f, 0.5f, 0.5f);
+			glRotatef(360, 0.0f, 0.0f, 1.0f);
+	
+		}
+	}
+	drawFighterPlane2();
+	glPopMatrix();
+
+}
+
+void FighterJetLower()
+{
+	float x = 0.0f + 4.0f * cos((M_PI / 180.0f) * theta3);
+	float y = 0.0f + 4.0f * sin((M_PI / 180.0f) * theta3);
+
+	glPushMatrix();
+	if(lowerJetRotation < 1.0f)
+	{
+		glTranslatef(x, y, 0.0f);
+		glScalef(0.5f, 0.5f, 0.5f);
+		glRotatef(0 + (-90.0f * lowerJetRotation), 0.0f, 0.0f, 1.0f);
+	}
+
+	if(lowerJetRotation >= 1.0f && JetPercent < 1.0f)
+	{
+		glTranslatef(x + ((7.0f - x) * JetPercent), y, 0.0f);
+		glScalef(0.5f, 0.5f, 0.5f);
+		glRotatef(270, 0.0f, 0.0f, 1.0f);
+	}
+
+	if(JetPercent > 1.0f)
+	{
+		float x1 = 0.0f + 4.0f * cos((M_PI / 180.0f) * theta4);
+		float y1 = 0.0f + 4.0f * sin((M_PI / 180.0f) * theta4);
+
+		glTranslatef(x1 + 7.0f, y1, 0.0f);
+		glScalef(0.5f, 0.5f, 0.5f);
+		glRotatef(270 + (-90 * lowerJetRotation2), 0.0f, 0.0f, 1.0f);
+
+		/*
+		if(lowerJetRotation2 >= 1.0f)
+		{
+			glTranslatef(x1, y1 + (1.0f * JetPercentY), 0.0f);
+			glScalef(0.5f, 0.5f, 0.5f);
+			glRotatef(360, 0.0f, 0.0f, 1.0f);
+	
+		}
+		*/
+	}
+	drawFighterPlane3();
+	glPopMatrix();
+
+}
+
+void FightMiddle()
+{
+	glTranslatef(-5.0f + (18.0f * JetMiddlePercent), 0.0f, 0.0f);
+	glScalef(0.5f, 0.5f, 0.5f);
+	glRotatef(-90.0f, 0.0f, 0.0f, 1.0f);
+	drawFighterPlane1();
+
+}
+
 void update(void)
 {
-	if (animatePlane1 >= -3.0f && blendB <= 1.0f)
+	if(planeAnimation)
 	{
-		blendB += 0.0001f;
-	}
 
-	if (animatePlane1 >= -2.5f && blendH <= 1.0f)
-	{
-		blendH += 0.0001f;
-	}
 
-	if (animatePlane1 >= -1.5f && blendA1 <= 1.0f)
-	{
-		blendA1 += 0.0001f;
-	}
+		if (animatePlane1 >= -3.0f && blendB <= 1.0f)
+		{
+			blendB += 0.0001f;
+		}
 
-	if (animatePlane1 >= 1.0f && blendR <= 1.0f)
-	{
-		blendR += 0.0001f;
-	}
+		if (animatePlane1 >= -2.5f && blendH <= 1.0f)
+		{
+			blendH += 0.0001f;
+		}
 
-	if (animatePlane1 >= 1.5f && blendA2 <= 1.0f)
-	{
-		blendA2 += 0.0001f;
-	}
+		if (animatePlane1 >= -1.5f && blendA1 <= 1.0f)
+		{
+			blendA1 += 0.0001f;
+		}
 
-	if (animatePlane1 >= 3.0f && blendT <= 1.0f)
-	{
-		blendT += 0.0001f;
-	}
+		if (animatePlane1 >= 1.0f && blendR <= 1.0f)
+		{
+			blendR += 0.0001f;
+		}
 
-	animatePlane1 += 0.0002f;
-	if (animatePlane1 >= 25.0f)
-	{
-		animatePlane1 = 25.0f;
-	}
+		if (animatePlane1 >= 1.5f && blendA2 <= 1.0f)
+		{
+			blendA2 += 0.0001f;
+		}
 
-	animatePlane2 += 0.0002f;
-	if (animatePlane2 >= 25.0f)
-	{
-		animatePlane2 = 25.0f;
-	}
+		if (animatePlane1 >= 3.0f && blendT <= 1.0f)
+		{
+			blendT += 0.0001f;
+		}
 
-	animatePlane3 += 0.0002f;
-	if (animatePlane3 >= 25.0f)
-	{
-		animatePlane3 = 25.0f;
-	}
+		if(JetMiddlePercent > 1.0f)
+		{
+			// upper plane
+			if(theta < -90.0f)
+			{
+				theta = theta + 0.5f;
+			}
 
+			if(UpperJetRotation < 1.0f)
+			{
+				UpperJetRotation = UpperJetRotation + 0.06f; // 00
+			}
+
+			if(JetPercent >= 1.0f)
+			{
+				if(theta2 < 0.0f)
+				{
+					theta2 = theta2 + 0.5f;
+				}
+				if(UpperJetRotation2 < 1.0f)
+				{
+					UpperJetRotation2 = UpperJetRotation2 + 0.06f;	// 00
+				}
+
+				if(theta4 > 0.0f)
+				{
+					theta4 = theta4 - 0.5f;
+				}
+				if(lowerJetRotation2 < 1.0f)
+				{
+					lowerJetRotation2 = lowerJetRotation2 + 0.06; // 00
+				}
+			}
+
+			// lower plane
+			if(theta3 > 90.0f)
+			{
+				theta3 = theta3 - 0.5f;
+			}
+			if(lowerJetRotation < 1.0f)
+			{
+				lowerJetRotation = lowerJetRotation + 0.06;
+			}
+
+		}
+
+		animatePlane1 += 0.0002f;
+		if (animatePlane1 >= 25.0f)
+		{
+			animatePlane1 = 25.0f;
+		}
+
+		animatePlane2 += 0.0002f;
+		if (animatePlane2 >= 25.0f)
+		{
+			animatePlane2 = 25.0f;
+		}
+
+		animatePlane3 += 0.0002f;
+		if (animatePlane3 >= 25.0f)
+		{
+			animatePlane3 = 25.0f;
+		}
+
+
+	}
+	
 	animateB += 0.0003f;
 	if (animateB >= -3.5f)
 	{
@@ -4431,6 +4615,10 @@ void update(void)
 	if (animateT <= 3.5f)
 	{
 		animateT = 3.5f;
+	}
+	else if(animateT == 3.5f)
+	{
+		planeAnimation = TRUE;
 	}
 }
 

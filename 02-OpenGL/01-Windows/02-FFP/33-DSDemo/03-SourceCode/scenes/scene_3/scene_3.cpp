@@ -224,7 +224,7 @@ int initialize_scene_3(void)
     //initFadeEffect();
     //startFadeIn(0.02f); // Start with fade in effect
     
-    initFont("assests\\textures\\arial.ttf");
+    //initFont("assests\\textures\\arial.ttf");
     initCloth();
 
     // Store original camera settings (if we need to restore them later)
@@ -298,7 +298,9 @@ void display_scene_3(void)
     glLightf(GL_LIGHT0, GL_CONSTANT_ATTENUATION, 0.1f);
     glLightf(GL_LIGHT0, GL_LINEAR_ATTENUATION, 0.01f);
     glLightf(GL_LIGHT0, GL_QUADRATIC_ATTENUATION, 0.0001f);
-
+    
+    glEnable(GL_LIGHTING);
+    
     // Render the room elements
     glEnable(GL_TEXTURE_2D); // Enable texturing globally for room
     //glEnable(GL_COLOR_MATERIAL);
