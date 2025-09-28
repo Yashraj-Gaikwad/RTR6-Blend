@@ -123,16 +123,22 @@ GLfloat blendA2 = 0.0f;
 GLfloat blendT = 0.0f;
 
 // PLane 2 Points Top Orange
-GLfloat plane2_P0[2] = {-8.0f, 5.0f};  // Start point (off-screen left)
-GLfloat plane2_P1[2] = {-6.0f, -2.0f}; // Control point 1 (pulls up)
-GLfloat plane2_P2[2] = {12.0f, -2.0f}; // Control point 2 (pulls up)
-GLfloat plane2_P3[2] = {10.0f, 15.0f}; // End point (off-screen right)
+GLfloat plane2_P0[2] = {-8.0f, 6.0f};  // Start point (off-screen left)
+GLfloat plane2_P1[2] = {-4.0f, 0.5f}; // Control point 1 (pulls up)
+GLfloat plane2_P2[2] = {4.0f, 0.5f}; // Control point 2 (pulls up)
+GLfloat plane2_P3[2] = {8.0f, 6.0f}; // End point (off-screen right)
 
+GLfloat plane2_C1[2] = {-6.0f, 4.0f}; // Example control
+GLfloat plane2_C2[2] = {6.0f, 4.0f}; // Example control
+	
 // PLane 3 Points Bottom Green
-GLfloat plane3_P0[2] = {-8.0f, -5.0f};	// Start point (off-screen left, bottom)
-GLfloat plane3_P1[2] = {-6.0f, 1.0f};	// Control point 1 (mid-left, pulls up)
-GLfloat plane3_P2[2] = {12.0f, 1.0f};	// Control point 2 (mid-right, pulls up)
-GLfloat plane3_P3[2] = {10.0f, -15.0f}; // End point (off-screen right, bottom)
+GLfloat plane3_P0[2] = {-8.0f, -6.0f};  // Start point (off-screen left)
+GLfloat plane3_P1[2] = {-4.0f, -1.0f}; // Control point 1 (pulls up)
+GLfloat plane3_P2[2] = {4.0f, -1.0f}; // Control point 2 (pulls up)
+GLfloat plane3_P3[2] = {8.0f, -6.0f}; // End point (off-screen right)
+
+GLfloat plane3_C1[2] = {-6.0f, -4.0f}; // Example control
+GLfloat plane3_C2[2] = {6.0f, -4.0f}; // Example control
 
 float UpperJetRotation = 0.0f;
 float UpperJetRotation2 = 0.0f;
@@ -299,7 +305,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 		ZeroMemory((void *)&wpPrev, sizeof(WINDOWPLACEMENT));
 		wpPrev.length = sizeof(WINDOWPLACEMENT);
 
-		PlaySound(TEXT("Song.wav"), NULL, SND_ASYNC);
+		//PlaySound(TEXT("Song.wav"), NULL, SND_ASYNC);
 
 		break;
 
@@ -2179,9 +2185,9 @@ void drawColoredA1()
 	glLoadIdentity();
 
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, -0.67f, -8.0f);
+	glTranslatef(0.0f, -0.73f, -8.0f);
 
-	glScalef(0.5f, 1.7f, 1.0f);
+	glScalef(0.5f, 1.8f, 1.0f);
 
 	glBegin(GL_QUADS);
 
@@ -2204,9 +2210,9 @@ void drawColoredA1()
 	glLoadIdentity();
 
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, -0.41f, -8.0f);
+	glTranslatef(0.0f, -0.43f, -8.0f);
 
-	glScalef(0.5f, 0.52f, 1.0f);
+	glScalef(0.5f, 0.55f, 1.0f);
 
 	glBegin(GL_QUADS);
 
@@ -2229,9 +2235,9 @@ void drawColoredA1()
 	glLoadIdentity();
 
 	// Translate Triangle backwards by z
-	glTranslatef(0.0f, -1.8f, -8.0f);
+	glTranslatef(0.0f, -1.86f, -8.0f);
 
-	glScalef(0.5f, 2.0f, 1.0f);
+	glScalef(0.5f, 2.1f, 1.0f);
 
 	glBegin(GL_QUADS);
 
@@ -2906,35 +2912,75 @@ void drawFighterPlane2()
 {
 
 	float t = animatePlane2 / 25.0f;
-	if (t < 0.0f)
-		t = 0.0f;
-	if (t > 1.0f)
-		t = 1.0f;
+	if (t < 0) t = 0;
+	if (t > 1) t = 1;
 
-	float u = t;
-	float plane_x = pow(1 - u, 3) * plane2_P0[0] +
-					3 * pow(1 - u, 2) * u * plane2_P1[0] +
-					3 * (1 - u) * pow(u, 2) * plane2_P2[0] +
-					pow(u, 3) * plane2_P3[0];
+	float plane_x, plane_y, dx, dy;
+	float angle_rad, angle_deg;
 
-	float plane_y = pow(1 - u, 3) * plane2_P0[1] +
-					3 * pow(1 - u, 2) * u * plane2_P1[1] +
-					3 * (1 - u) * pow(u, 2) * plane2_P2[1] +
-					pow(u, 3) * plane2_P3[1];
+	// Define split points for three segments
+	const float t1 = 0.3f; // End of first curve
+	const float t2 = 0.7f; // End of straight line segment
 
-	// Tangent for rotation
-	float dx = -3 * pow(1 - u, 2) * plane2_P0[0] +
-			   3 * (pow(1 - u, 2) - 2 * u * (1 - u)) * plane2_P1[0] +
-			   3 * ((2 * u * (1 - u)) - pow(u, 2)) * plane2_P2[0] +
-			   3 * pow(u, 2) * plane2_P3[0];
+	if (t < t1)
+	{
+		float u = t / t1;
+		float one_minus_u = (1 - u);
 
-	float dy = -3 * pow(1 - u, 2) * plane2_P0[1] +
-			   3 * (pow(1 - u, 2) - 2 * u * (1 - u)) * plane2_P1[1] +
-			   3 * ((2 * u * (1 - u)) - pow(u, 2)) * plane2_P2[1] +
-			   3 * pow(u, 2) * plane2_P3[1];
+		// Position (quadratic Bézier)
+		plane_x = one_minus_u * one_minus_u * plane2_P0[0] +
+				2 * one_minus_u * u * plane2_C1[0] +
+				u * u * plane2_P1[0];
 
-	float angle_rad = atan2(dy, dx);
-	float angle_deg = angle_rad * (180.0f / M_PI);
+		plane_y = one_minus_u * one_minus_u * plane2_P0[1] +
+				2 * one_minus_u * u * plane2_C1[1] +
+				u * u * plane2_P1[1];
+
+		// Derivative for angle
+		dx = 2 * (one_minus_u) * (plane2_C1[0] - plane2_P0[0]) +
+			2 * u * (plane2_P1[0] - plane2_C1[0]);
+		dy = 2 * (one_minus_u) * (plane2_C1[1] - plane2_P0[1]) +
+			2 * u * (plane2_P1[1] - plane2_C1[1]);
+	}
+
+	else if (t < t2)
+	{
+		float u = (t - t1) / (t2 - t1);
+
+		// Position linear interpolation
+		plane_x = plane2_P1[0] + u * (plane2_P2[0] - plane2_P1[0]);
+		plane_y = plane2_P1[1] + u * (plane2_P2[1] - plane2_P1[1]);
+
+		// Direction vector (constant along line)
+		dx = plane2_P2[0] - plane2_P1[0];
+		dy = plane2_P2[1] - plane2_P1[1];
+	}
+	else
+	{
+		float u = (t - t2) / (1 - t2);
+		float one_minus_u = (1 - u);
+
+		// Position (quadratic Bézier)
+		plane_x = one_minus_u * one_minus_u * plane2_P2[0] +
+				2 * one_minus_u * u * plane2_C2[0] +
+				u * u * plane2_P3[0];
+
+		plane_y = one_minus_u * one_minus_u * plane2_P2[1] +
+				2 * one_minus_u * u * plane2_C2[1] +
+				u * u * plane2_P3[1];
+
+		// Derivative for angle
+		dx = 2 * (one_minus_u) * (plane2_C2[0] - plane2_P2[0]) +
+			2 * u * (plane2_P3[0] - plane2_C2[0]);
+		dy = 2 * (one_minus_u) * (plane2_C2[1] - plane2_P2[1]) +
+			2 * u * (plane2_P3[1] - plane2_C2[1]);
+	}
+
+	angle_rad = atan2(dy, dx);
+	angle_deg = angle_rad * (180.0f / M_PI);
+
+	// Use plane_x, plane_y, angle_deg to place and rotate plane parts
+	// ... (rest of your draw code)
 
 	// glColor3f(1.0f, 0.6f, 0.2f);	// Orange
 
@@ -3812,38 +3858,48 @@ void drawFighterPlane1()
 void drawFighterPlane3()
 {
 
-	// Clamp t between 0 and 1
+	// Clip t between 0 and 1
 	float t = animatePlane3 / 25.0f;
-	if (t < 0.0f)
-		t = 0.0f;
-	if (t > 1.0f)
-		t = 1.0f;
+	if (t < 0) t = 0;
+	if (t > 1) t = 1;
 
-	// Bézier position
-	float plane_x = pow(1 - t, 3) * plane3_P0[0] +
-					3 * pow(1 - t, 2) * t * plane3_P1[0] +
-					3 * (1 - t) * pow(t, 2) * plane3_P2[0] +
-					pow(t, 3) * plane3_P3[0];
+	const float t1 = 0.3f; // fraction for end of first curve
+	const float t2 = 0.7f; // fraction for end of straight line
 
-	float plane_y = pow(1 - t, 3) * plane3_P0[1] +
-					3 * pow(1 - t, 2) * t * plane3_P1[1] +
-					3 * (1 - t) * pow(t, 2) * plane3_P2[1] +
-					pow(t, 3) * plane3_P3[1];
+	float plane_x, plane_y, dx, dy;
 
-	// Bézier tangent (derivative) for orientation
-	float dx = -3 * pow(1 - t, 2) * plane3_P0[0] +
-			   3 * (pow(1 - t, 2) - 2 * t * (1 - t)) * plane3_P1[0] +
-			   3 * ((2 * t * (1 - t)) - pow(t, 2)) * plane3_P2[0] +
-			   3 * pow(t, 2) * plane3_P3[0];
-
-	float dy = -3 * pow(1 - t, 2) * plane3_P0[1] +
-			   3 * (pow(1 - t, 2) - 2 * t * (1 - t)) * plane3_P1[1] +
-			   3 * ((2 * t * (1 - t)) - pow(t, 2)) * plane3_P2[1] +
-			   3 * pow(t, 2) * plane3_P3[1];
+	if (t < t1) {
+		// Quadratic Bézier curve from plane3_P0 to plane3_P1
+		float u = t / t1;
+		float omu = 1-u;
+		plane_x = omu*omu*plane3_P0[0] + 2*omu*u*plane3_C1[0] + u*u*plane3_P1[0];
+		plane_y = omu*omu*plane3_P0[1] + 2*omu*u*plane3_C1[1] + u*u*plane3_P1[1];
+		dx = 2*omu*(plane3_C1[0]-plane3_P0[0]) + 2*u*(plane3_P1[0]-plane3_C1[0]);
+		dy = 2*omu*(plane3_C1[1]-plane3_P0[1]) + 2*u*(plane3_P1[1]-plane3_C1[1]);
+	}
+	else if (t < t2) {
+		// Linear interpolation from plane3_P1 to plane3_P2
+		float u = (t - t1)/(t2 - t1);
+		plane_x = plane3_P1[0] + u*(plane3_P2[0] - plane3_P1[0]);
+		plane_y = plane3_P1[1] + u*(plane3_P2[1] - plane3_P1[1]);
+		dx = plane3_P2[0] - plane3_P1[0];
+		dy = plane3_P2[1] - plane3_P1[1];
+	}
+	else {
+		// Quadratic Bézier curve from plane3_P2 to plane3_P3
+		float u = (t - t2)/(1 - t2);
+		float omu = 1-u;
+		plane_x = omu*omu*plane3_P2[0] + 2*omu*u*plane3_C2[0] + u*u*plane3_P3[0];
+		plane_y = omu*omu*plane3_P2[1] + 2*omu*u*plane3_C2[1] + u*u*plane3_P3[1];
+		dx = 2*omu*(plane3_C2[0]-plane3_P2[0]) + 2*u*(plane3_P3[0]-plane3_C2[0]);
+		dy = 2*omu*(plane3_C2[1]-plane3_P2[1]) + 2*u*(plane3_P3[1]-plane3_C2[1]);
+	}
 
 	float angle_rad = atan2(dy, dx);
 	float angle_deg = angle_rad * (180.0f / M_PI);
 
+	// Use plane_x, plane_y, angle_deg for all your transformations
+	// Then proceed to draw as before with glTranslatef, glRotatef, glScalef, etc.
 	// Body
 	glLoadIdentity();
 
@@ -4462,32 +4518,32 @@ void update(void)
 
 		if (animatePlane1 >= -3.0f && blendB <= 1.0f)
 		{
-			blendB += 0.0001f;
+			blendB += 0.001f;
 		}
 
 		if (animatePlane1 >= -2.5f && blendH <= 1.0f)
 		{
-			blendH += 0.0001f;
+			blendH += 0.001f;
 		}
 
 		if (animatePlane1 >= -1.5f && blendA1 <= 1.0f)
 		{
-			blendA1 += 0.0001f;
+			blendA1 += 0.001f;
 		}
 
 		if (animatePlane1 >= 1.0f && blendR <= 1.0f)
 		{
-			blendR += 0.0001f;
+			blendR += 0.001f;
 		}
 
 		if (animatePlane1 >= 1.5f && blendA2 <= 1.0f)
 		{
-			blendA2 += 0.0001f;
+			blendA2 += 0.001f;
 		}
 
 		if (animatePlane1 >= 3.0f && blendT <= 1.0f)
 		{
-			blendT += 0.0001f;
+			blendT += 0.001f;
 		}
 
 		if(JetMiddlePercent > 1.0f)
@@ -4536,19 +4592,19 @@ void update(void)
 
 		}
 
-		animatePlane1 += 0.0002f;
+		animatePlane1 += 0.00094f;
 		if (animatePlane1 >= 25.0f)
 		{
 			animatePlane1 = 25.0f;
 		}
 
-		animatePlane2 += 0.0002f;
+		animatePlane2 += 0.001f;
 		if (animatePlane2 >= 25.0f)
 		{
 			animatePlane2 = 25.0f;
 		}
 
-		animatePlane3 += 0.0002f;
+		animatePlane3 += 0.001f;
 		if (animatePlane3 >= 25.0f)
 		{
 			animatePlane3 = 25.0f;
@@ -4557,61 +4613,61 @@ void update(void)
 
 	}
 	
-	animateB += 0.0003f;
+	animateB += 0.003f;
 	if (animateB >= -3.5f)
 	{
 		animateB = -3.5f;
 	}
 
-	animateH_X += 0.0003f;
+	animateH_X += 0.003f;
 	if (animateH_X >= -2.2f)
 	{
 		animateH_X = -2.2f;
 	}
 
-	animateH_Y -= 0.0003f;
+	animateH_Y -= 0.003f;
 	if (animateH_Y <= -0.7f)
 	{
 		animateH_Y = -0.7f;
 	}
 
-	animateA_X_1 += 0.0003f;
+	animateA_X_1 += 0.003f;
 	if (animateA_X_1 >= 0.0f)
 	{
 		animateA_X_1 = 0.0f;
 	}
 
-	animateA_Y_1 += 0.0003f;
+	animateA_Y_1 += 0.003f;
 	if (animateA_Y_1 >= -0.67f)
 	{
 		animateA_Y_1 = -0.67f;
 	}
 
-	animateR_X -= 0.0003f;
+	animateR_X -= 0.003f;
 	if (animateR_X <= 0.5f)
 	{
 		animateR_X = 0.5f;
 	}
 
-	animateR_Y -= 0.0003f;
+	animateR_Y -= 0.003f;
 	if (animateR_Y <= -0.5f)
 	{
 		animateR_Y = -0.5f;
 	}
 
-	animateA_X_2 -= 0.0003f;
+	animateA_X_2 -= 0.003f;
 	if (animateA_X_2 <= 1.7f)
 	{
 		animateA_X_2 = 1.7f;
 	}
 
-	animateA_Y_2 += 0.0003f;
+	animateA_Y_2 += 0.003f;
 	if (animateA_Y_2 >= -0.7f)
 	{
 		animateA_Y_2 = -0.7f;
 	}
 
-	animateT -= 0.0003f;
+	animateT -= 0.003f;
 	if (animateT <= 3.5f)
 	{
 		animateT = 3.5f;
