@@ -19,6 +19,15 @@
 #include <GL/glu.h> // OpenGL Utility Library (GLU) - provides helpful functions (e.g., for perspective), though not extensively used here.
 #include <GL/glx.h> // OpenGL X Extension - critical for integrating OpenGL rendering with X Window System.
 
+// OpenAL Related Header Files
+#include <AL/alut.h>
+
+// OpenAL related variables
+ALuint error;
+ALuint audioBuffer;
+ALuint audioSource;
+
+
 // ======================================================================================================
 // Macros
 // ======================================================================================================
@@ -69,9 +78,9 @@ GLfloat animateA_Y_2 = -25.0f;
 // right
 GLfloat animateT = 30.0f;
 
-GLfloat animatePlane1 = -26.0f; // white
-GLfloat animatePlane2 = -16.0f; // orange
-GLfloat animatePlane3 = -16.0f; // green
+GLfloat animatePlane1 = -30.5f; // white
+GLfloat animatePlane2 = -21.0f; // orange
+GLfloat animatePlane3 = -21.0f; // green
 
 GLfloat blendB = 0.0f; // Start at 0 (invisible), animate to 1 (fully visible)
 GLfloat blendH = 0.0f;
@@ -81,16 +90,22 @@ GLfloat blendA2 = 0.0f;
 GLfloat blendT = 0.0f;
 
 // PLane 2 Points Top Orange
-GLfloat plane2_P0[2] = {-8.0f, 5.0f};  // Start point (off-screen left)
-GLfloat plane2_P1[2] = {-6.0f, -2.0f}; // Control point 1 (pulls up)
-GLfloat plane2_P2[2] = {10.0f, -2.0f}; // Control point 2 (pulls up)
-GLfloat plane2_P3[2] = {10.0f, 12.0f}; // End point (off-screen right)
+GLfloat plane2_P0[2] = {-7.0f, 7.0f};  // Start point (off-screen left)
+GLfloat plane2_P1[2] = {-3.5f, 0.6f}; // Control point 1 (pulls up)
+GLfloat plane2_P2[2] = {3.5f, 0.6f}; // Control point 2 (pulls up)
+GLfloat plane2_P3[2] = {7.0f, 7.0f}; // End point (off-screen right)
 
+GLfloat plane2_C1[2] = {-7.0f, 0.6f}; // Example control
+GLfloat plane2_C2[2] = {7.0f, 0.6f}; // Example control
+	
 // PLane 3 Points Bottom Green
-GLfloat plane3_P0[2] = {-8.0f, -5.0f};  // Start point (off-screen left, bottom)
-GLfloat plane3_P1[2] = {-6.0f, 1.0f};   // Control point 1 (mid-left, pulls up)
-GLfloat plane3_P2[2] = {10.0f, 1.0f};   // Control point 2 (mid-right, pulls up)
-GLfloat plane3_P3[2] = {10.0f, -12.0f}; // End point (off-screen right, bottom)
+GLfloat plane3_P0[2] = {-7.0f, -7.0f};  // Start point (off-screen left)
+GLfloat plane3_P1[2] = {-3.5f, -1.4f}; // Control point 1 (pulls up)
+GLfloat plane3_P2[2] = {3.5f, -1.4f}; // Control point 2 (pulls up)
+GLfloat plane3_P3[2] = {7.0f, -7.0f}; // End point (off-screen right)
+
+GLfloat plane3_C1[2] = {-7.0f, -1.4f};  
+GLfloat plane3_C2[2] = {7.0f, -1.4f}; 
 
 void drawBezierCurve(GLfloat P0[2], GLfloat P1[2], GLfloat P2[2], GLfloat P3[2], int segments);
 void drawFighterPlane1();
@@ -346,6 +361,9 @@ int main(void)
 // ======================================================================================================
 int initialize(void)
 {
+    // function declarations
+    void initializeAudio(void);
+
     // --- OpenGL Initialization ---
 
     // 1. Create OpenGL Rendering Context
@@ -380,7 +398,89 @@ int initialize(void)
     // Sets the color that glClear(GL_COLOR_BUFFER_BIT) will use (RGBA values).
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
+    initializeAudio();
+
     return 0; // Initialization successful.
+}
+
+void initializeAudio(void)
+{
+    // function declarations
+    void uninitializeAudio(void);
+
+    // code
+    // Initialize ALUT
+    alutInit(NULL, 0);
+
+    error = alutGetError();
+    if(error != ALUT_ERROR_NO_ERROR)
+    {
+        fprintf(gpFile, "alutInit() Failed. \n");
+        uninitializeAudio(void);
+        return;
+    }
+
+    // Create Audio Buffer from audio file
+    audioBuffer = alutCreateBufferFromFile("Song.wav");
+
+    if(audioBuffer == NULL)
+    {
+        fprintf(gpFile, "alutCreateBufferFromFile() Failed. \n");
+        uninitializeAudio(void);
+        return;
+    }
+
+    // Create Audio Source
+    alGenSources(1, &audioSource);
+
+    if(audioSource == AL_NONE)
+    {
+        fprintf(gpFile, "alGenSources() Failed. \n");
+        uninitializeAudio(void);
+        return;
+    }
+
+    // Attach Audio Buffer to Source
+    alSourcei(audioSource, AL_BUFFER, audioBuffer);
+
+    // Set Source Properties
+    alSourcef(audioSource, AL_PITCH, 1.0f);
+    alSourcef(audioSource, AL_GAIN, 1.0f);
+    alSource3f(audioSource, AL_POSITION, 0.0f, 0.0f, 0.0f);
+    alSource3f(audioSource, AL_VELOCITY, 0.0f, 0.0f, 0.0f);
+    alSourcei(audioSource, AL_LOOPING, AL_TRUE);
+
+    // Play Audio
+    alSourcePlay(audioSource);
+
+}
+
+void uninitializeAudio(void)
+{
+    // code
+    ALint state;
+
+    // get audio source state
+    alGetSourcei(audioSource, AL_SOURCE_STATE, &state);
+
+    if(state == AL_PLAYING)
+    {
+        // Stop Audio
+        alSourceStop(audioSource);
+
+    }
+    
+    // Delete Audio Source
+    alDeleteSources(1, &audioSource);
+
+    // Destroy Audio Buffer
+    alDeleteBuffers(1, &audioBuffer);
+
+    audioSource = 0;
+    audioBuffer = 0;
+
+    // Terminate ALUT
+    alutExit();
 }
 
 // ======================================================================================================
@@ -2796,35 +2896,72 @@ void drawFighterPlane2()
 {
 
     float t = animatePlane2 / 25.0f;
-    if (t < 0.0f)
-        t = 0.0f;
-    if (t > 1.0f)
-        t = 1.0f;
+	if (t < 0) t = 0;
+	if (t > 1) t = 1;
 
-    float u = t;
-    float plane_x = pow(1 - u, 3) * plane2_P0[0] +
-                    3 * pow(1 - u, 2) * u * plane2_P1[0] +
-                    3 * (1 - u) * pow(u, 2) * plane2_P2[0] +
-                    pow(u, 3) * plane2_P3[0];
+	float plane_x, plane_y, dx, dy;
+	float angle_rad, angle_deg;
 
-    float plane_y = pow(1 - u, 3) * plane2_P0[1] +
-                    3 * pow(1 - u, 2) * u * plane2_P1[1] +
-                    3 * (1 - u) * pow(u, 2) * plane2_P2[1] +
-                    pow(u, 3) * plane2_P3[1];
+	// Define split points for three segments
+	const float t1 = 0.3f; // End of first curve
+	const float t2 = 0.7f; // End of straight line segment
 
-    // Tangent for rotation
-    float dx = -3 * pow(1 - u, 2) * plane2_P0[0] +
-               3 * (pow(1 - u, 2) - 2 * u * (1 - u)) * plane2_P1[0] +
-               3 * ((2 * u * (1 - u)) - pow(u, 2)) * plane2_P2[0] +
-               3 * pow(u, 2) * plane2_P3[0];
+	if (t < t1)
+	{
+		float u = t / t1;
+		float one_minus_u = (1 - u);
 
-    float dy = -3 * pow(1 - u, 2) * plane2_P0[1] +
-               3 * (pow(1 - u, 2) - 2 * u * (1 - u)) * plane2_P1[1] +
-               3 * ((2 * u * (1 - u)) - pow(u, 2)) * plane2_P2[1] +
-               3 * pow(u, 2) * plane2_P3[1];
+		// Position (quadratic Bézier)
+		plane_x = one_minus_u * one_minus_u * plane2_P0[0] +
+				2 * one_minus_u * u * plane2_C1[0] +
+				u * u * plane2_P1[0];
 
-    float angle_rad = atan2(dy, dx);
-    float angle_deg = angle_rad * (180.0f / M_PI);
+		plane_y = one_minus_u * one_minus_u * plane2_P0[1] +
+				2 * one_minus_u * u * plane2_C1[1] +
+				u * u * plane2_P1[1];
+
+		// Derivative for angle
+		dx = 2 * (one_minus_u) * (plane2_C1[0] - plane2_P0[0]) +
+			2 * u * (plane2_P1[0] - plane2_C1[0]);
+		dy = 2 * (one_minus_u) * (plane2_C1[1] - plane2_P0[1]) +
+			2 * u * (plane2_P1[1] - plane2_C1[1]);
+	}
+
+	else if (t < t2)
+	{
+		float u = (t - t1) / (t2 - t1);
+
+		// Position linear interpolation
+		plane_x = plane2_P1[0] + u * (plane2_P2[0] - plane2_P1[0]);
+		plane_y = plane2_P1[1] + u * (plane2_P2[1] - plane2_P1[1]);
+
+		// Direction vector (constant along line)
+		dx = plane2_P2[0] - plane2_P1[0];
+		dy = plane2_P2[1] - plane2_P1[1];
+	}
+	else
+	{
+		float u = (t - t2) / (1 - t2);
+		float one_minus_u = (1 - u);
+
+		// Position (quadratic Bézier)
+		plane_x = one_minus_u * one_minus_u * plane2_P2[0] +
+				2 * one_minus_u * u * plane2_C2[0] +
+				u * u * plane2_P3[0];
+
+		plane_y = one_minus_u * one_minus_u * plane2_P2[1] +
+				2 * one_minus_u * u * plane2_C2[1] +
+				u * u * plane2_P3[1];
+
+		// Derivative for angle
+		dx = 2 * (one_minus_u) * (plane2_C2[0] - plane2_P2[0]) +
+			2 * u * (plane2_P3[0] - plane2_C2[0]);
+		dy = 2 * (one_minus_u) * (plane2_C2[1] - plane2_P2[1]) +
+			2 * u * (plane2_P3[1] - plane2_C2[1]);
+	}
+
+	angle_rad = atan2(dy, dx);
+	angle_deg = angle_rad * (180.0f / M_PI);
 
     // glColor3f(1.0f, 0.6f, 0.2f);	// Orange
 
@@ -4284,79 +4421,79 @@ void update(void)
         blendT += 0.001f;
     }
 
-    animatePlane1 += 0.002f;
+    animatePlane1 += 0.0014f;
     if (animatePlane1 >= 25.0f)
     {
         animatePlane1 = 25.0f;
     }
 
-    animatePlane2 += 0.002f;
+    animatePlane2 += 0.0015f;
     if (animatePlane2 >= 25.0f)
     {
         animatePlane2 = 25.0f;
     }
 
-    animatePlane3 += 0.002f;
+    animatePlane3 += 0.0015f;
     if (animatePlane3 >= 25.0f)
     {
         animatePlane3 = 25.0f;
     }
 
-    animateB += 0.003f;
+    animateB += 0.002f;
     if (animateB >= -3.5f)
     {
         animateB = -3.5f;
     }
 
-    animateH_X += 0.003f;
+    animateH_X += 0.002f;
     if (animateH_X >= -2.2f)
     {
         animateH_X = -2.2f;
     }
 
-    animateH_Y -= 0.003f;
+    animateH_Y -= 0.002f;
     if (animateH_Y <= -0.7f)
     {
         animateH_Y = -0.7f;
     }
 
-    animateA_X_1 += 0.003f;
+    animateA_X_1 += 0.002f;
     if (animateA_X_1 >= 0.0f)
     {
         animateA_X_1 = 0.0f;
     }
 
-    animateA_Y_1 += 0.003f;
+    animateA_Y_1 += 0.002f;
     if (animateA_Y_1 >= -0.67f)
     {
         animateA_Y_1 = -0.67f;
     }
 
-    animateR_X -= 0.003f;
+    animateR_X -= 0.002f;
     if (animateR_X <= 0.5f)
     {
         animateR_X = 0.5f;
     }
 
-    animateR_Y -= 0.003f;
+    animateR_Y -= 0.002f;
     if (animateR_Y <= -0.5f)
     {
         animateR_Y = -0.5f;
     }
 
-    animateA_X_2 -= 0.003f;
+    animateA_X_2 -= 0.002f;
     if (animateA_X_2 <= 1.7f)
     {
         animateA_X_2 = 1.7f;
     }
 
-    animateA_Y_2 += 0.003f;
+    animateA_Y_2 += 0.002f;
     if (animateA_Y_2 >= -0.7f)
     {
         animateA_Y_2 = -0.7f;
     }
 
-    animateT -= 0.003f;
+    animateT -= 0.002f;
     if (animateT <= 3.5f)
     {
         animateT = 3.5f;

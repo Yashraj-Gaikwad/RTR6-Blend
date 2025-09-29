@@ -111,9 +111,9 @@ GLfloat animateA_Y_2 = -25.0f;
 // right
 GLfloat animateT = 30.0f;
 
-GLfloat animatePlane1 = -25.5f; // white
-GLfloat animatePlane2 = -16.0f; // orange
-GLfloat animatePlane3 = -16.1f; // green
+GLfloat animatePlane1 = -30.5f; // white
+GLfloat animatePlane2 = -21.0f; // orange
+GLfloat animatePlane3 = -21.0f; // green
 
 GLfloat blendB = 0.0f; // Start at 0 (invisible), animate to 1 (fully visible)
 GLfloat blendH = 0.0f;
@@ -123,41 +123,22 @@ GLfloat blendA2 = 0.0f;
 GLfloat blendT = 0.0f;
 
 // PLane 2 Points Top Orange
-GLfloat plane2_P0[2] = {-8.0f, 6.0f};  // Start point (off-screen left)
-GLfloat plane2_P1[2] = {-4.0f, 0.5f}; // Control point 1 (pulls up)
-GLfloat plane2_P2[2] = {4.0f, 0.5f}; // Control point 2 (pulls up)
-GLfloat plane2_P3[2] = {8.0f, 6.0f}; // End point (off-screen right)
+GLfloat plane2_P0[2] = {-7.0f, 7.0f};  // Start point (off-screen left)
+GLfloat plane2_P1[2] = {-3.5f, 0.6f}; // Control point 1 (pulls up)
+GLfloat plane2_P2[2] = {3.5f, 0.6f}; // Control point 2 (pulls up)
+GLfloat plane2_P3[2] = {7.0f, 7.0f}; // End point (off-screen right)
 
-GLfloat plane2_C1[2] = {-6.0f, 4.0f}; // Example control
-GLfloat plane2_C2[2] = {6.0f, 4.0f}; // Example control
+GLfloat plane2_C1[2] = {-7.0f, 0.6f}; // Example control
+GLfloat plane2_C2[2] = {7.0f, 0.6f}; // Example control
 	
 // PLane 3 Points Bottom Green
-GLfloat plane3_P0[2] = {-8.0f, -6.0f};  // Start point (off-screen left)
-GLfloat plane3_P1[2] = {-4.0f, -1.0f}; // Control point 1 (pulls up)
-GLfloat plane3_P2[2] = {4.0f, -1.0f}; // Control point 2 (pulls up)
-GLfloat plane3_P3[2] = {8.0f, -6.0f}; // End point (off-screen right)
+GLfloat plane3_P0[2] = {-7.0f, -7.0f};  // Start point (off-screen left)
+GLfloat plane3_P1[2] = {-3.5f, -1.4f}; // Control point 1 (pulls up)
+GLfloat plane3_P2[2] = {3.5f, -1.4f}; // Control point 2 (pulls up)
+GLfloat plane3_P3[2] = {7.0f, -7.0f}; // End point (off-screen right)
 
-GLfloat plane3_C1[2] = {-6.0f, -4.0f}; // Example control
-GLfloat plane3_C2[2] = {6.0f, -4.0f}; // Example control
-
-float UpperJetRotation = 0.0f;
-float UpperJetRotation2 = 0.0f;
-
-float lowerJetRotation = 0.0f;
-float lowerJetRotation2 = 0.0f;
-
-float JetPercent = 0.0f;
-float JetMiddlePercent = 0.0f;
-float JetPercentY = 0.0f;
-
-double theta = -180.0f;
-double theta2 = -90.0f;
-double theta3 = 180.0f;
-double theta4 = -90.0f;
-
-BOOL planeAnimation = TRUE;
-
-void drawBezierCurve(GLfloat P0[2], GLfloat P1[2], GLfloat P2[2], GLfloat P3[2], int segments);
+GLfloat plane3_C1[2] = {-7.0f, -1.4f};  
+GLfloat plane3_C2[2] = {7.0f, -1.4f}; 
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -171,9 +152,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
 	void drawFighterPlane1();
 	void drawFighterPlane2();
 	void drawFighterPlane3();
-	void FighterJetUpper();
-	void FighterJetLower();
-	void FightMiddle();
+	void drawBezierCurve(GLfloat P0[2], GLfloat P1[2], GLfloat P2[2], GLfloat P3[2], int segments);
 
 	// local variables
 	static TCHAR szAppName[] = TEXT("Yashraj Gaikwad");
@@ -305,7 +284,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 		ZeroMemory((void *)&wpPrev, sizeof(WINDOWPLACEMENT));
 		wpPrev.length = sizeof(WINDOWPLACEMENT);
 
-		//PlaySound(TEXT("Song.wav"), NULL, SND_ASYNC);
+		PlaySound(TEXT("Song.wav"), NULL, SND_ASYNC);
 
 		break;
 
@@ -595,26 +574,8 @@ void display(void)
 	}
 
 	drawFighterPlane1();
-	//drawFighterPlane2();
-	//drawFighterPlane3();
-
-	glPushMatrix();
-	glTranslatef(-3.0f, -4.8f, 0.0f);
-	FighterJetLower();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(-3.0f, 4.8f, 0.0f);
-	FighterJetUpper();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(-3.0f, 0.0f, 0.0f);
-	FightMiddle();
-	glPopMatrix();
-
-
-	// drawBezierCurve(plane2_P0, plane2_P1, plane2_P2, plane2_P3, 100);  // 100 segments = smoother curve
+	drawFighterPlane2();
+	drawFighterPlane3();
 
 	// swap the buffers
 	SwapBuffers(ghdc);
@@ -3858,45 +3819,37 @@ void drawFighterPlane1()
 void drawFighterPlane3()
 {
 
-	// Clip t between 0 and 1
-	float t = animatePlane3 / 25.0f;
-	if (t < 0) t = 0;
-	if (t > 1) t = 1;
+	// Clamp t between 0 and 1
+    float t = animatePlane3 / 25.0f;
+    if (t < 0.0f)
+        t = 0.0f;
+    if (t > 1.0f)
+        t = 1.0f;
 
-	const float t1 = 0.3f; // fraction for end of first curve
-	const float t2 = 0.7f; // fraction for end of straight line
+    // Bézier position
+    float plane_x = pow(1 - t, 3) * plane3_P0[0] +
+                    3 * pow(1 - t, 2) * t * plane3_P1[0] +
+                    3 * (1 - t) * pow(t, 2) * plane3_P2[0] +
+                    pow(t, 3) * plane3_P3[0];
 
-	float plane_x, plane_y, dx, dy;
+    float plane_y = pow(1 - t, 3) * plane3_P0[1] +
+                    3 * pow(1 - t, 2) * t * plane3_P1[1] +
+                    3 * (1 - t) * pow(t, 2) * plane3_P2[1] +
+                    pow(t, 3) * plane3_P3[1];
 
-	if (t < t1) {
-		// Quadratic Bézier curve from plane3_P0 to plane3_P1
-		float u = t / t1;
-		float omu = 1-u;
-		plane_x = omu*omu*plane3_P0[0] + 2*omu*u*plane3_C1[0] + u*u*plane3_P1[0];
-		plane_y = omu*omu*plane3_P0[1] + 2*omu*u*plane3_C1[1] + u*u*plane3_P1[1];
-		dx = 2*omu*(plane3_C1[0]-plane3_P0[0]) + 2*u*(plane3_P1[0]-plane3_C1[0]);
-		dy = 2*omu*(plane3_C1[1]-plane3_P0[1]) + 2*u*(plane3_P1[1]-plane3_C1[1]);
-	}
-	else if (t < t2) {
-		// Linear interpolation from plane3_P1 to plane3_P2
-		float u = (t - t1)/(t2 - t1);
-		plane_x = plane3_P1[0] + u*(plane3_P2[0] - plane3_P1[0]);
-		plane_y = plane3_P1[1] + u*(plane3_P2[1] - plane3_P1[1]);
-		dx = plane3_P2[0] - plane3_P1[0];
-		dy = plane3_P2[1] - plane3_P1[1];
-	}
-	else {
-		// Quadratic Bézier curve from plane3_P2 to plane3_P3
-		float u = (t - t2)/(1 - t2);
-		float omu = 1-u;
-		plane_x = omu*omu*plane3_P2[0] + 2*omu*u*plane3_C2[0] + u*u*plane3_P3[0];
-		plane_y = omu*omu*plane3_P2[1] + 2*omu*u*plane3_C2[1] + u*u*plane3_P3[1];
-		dx = 2*omu*(plane3_C2[0]-plane3_P2[0]) + 2*u*(plane3_P3[0]-plane3_C2[0]);
-		dy = 2*omu*(plane3_C2[1]-plane3_P2[1]) + 2*u*(plane3_P3[1]-plane3_C2[1]);
-	}
+    // Bézier tangent (derivative) for orientation
+    float dx = -3 * pow(1 - t, 2) * plane3_P0[0] +
+               3 * (pow(1 - t, 2) - 2 * t * (1 - t)) * plane3_P1[0] +
+               3 * ((2 * t * (1 - t)) - pow(t, 2)) * plane3_P2[0] +
+               3 * pow(t, 2) * plane3_P3[0];
 
-	float angle_rad = atan2(dy, dx);
-	float angle_deg = angle_rad * (180.0f / M_PI);
+    float dy = -3 * pow(1 - t, 2) * plane3_P0[1] +
+               3 * (pow(1 - t, 2) - 2 * t * (1 - t)) * plane3_P1[1] +
+               3 * ((2 * t * (1 - t)) - pow(t, 2)) * plane3_P2[1] +
+               3 * pow(t, 2) * plane3_P3[1];
+
+    float angle_rad = atan2(dy, dx);
+    float angle_deg = angle_rad * (180.0f / M_PI);
 
 	// Use plane_x, plane_y, angle_deg for all your transformations
 	// Then proceed to draw as before with glTranslatef, glRotatef, glScalef, etc.
@@ -4415,266 +4368,114 @@ void drawIAFInsignia(float cx, float cy, float cz, float radius)
 	drawFilledCircle(cx, cy, cz, radius * 0.34f, 0.0f, 0.5f, 0.0f); // Dark Green
 }
 
-void FighterJetUpper()
-{
-	float x = 0.0f + 4.0f * cos((M_PI / 180.0f) * theta);
-	float y = 0.0f + 4.0f * sin((M_PI / 180.0f) * theta);
-
-	glPushMatrix();
-	if(UpperJetRotation < 1.0f)
-	{
-		glTranslatef(x, y, 0.0f);
-		glScalef(0.5f, 0.5f, 0.5f);
-		glRotatef(180 + (90.0f * UpperJetRotation), 0.0f, 0.0f, 1.0f);
-	}
-
-	if(UpperJetRotation >= 1.0f && JetPercent < 1.0f)
-	{
-		glTranslatef(x + ((7.0f - x) * JetPercent), y, 0.0f);
-		glScalef(0.5f, 0.5f, 0.5f);
-		glRotatef(270, 0.0f, 0.0f, 1.0f);
-	}
-
-	if(JetPercent > 1.0f)
-	{
-		float x1 = 0.0f + 4.0f * cos((M_PI / 180.0f) * theta2);
-		float y1 = 0.0f + 4.0f * sin((M_PI / 180.0f) * theta2);
-
-		glTranslatef(x1 + 7.0f, y1, 0.0f);
-		glScalef(0.5f, 0.5f, 0.5f);
-		glRotatef(270 + (90 * UpperJetRotation2), 0.0f, 0.0f, 1.0f);
-
-		if(UpperJetRotation2 >= 1.0f)
-		{
-			glTranslatef(x1, y1 + (1.0f * JetPercentY), 0.0f);
-			glScalef(0.5f, 0.5f, 0.5f);
-			glRotatef(360, 0.0f, 0.0f, 1.0f);
-	
-		}
-	}
-	drawFighterPlane2();
-	glPopMatrix();
-
-}
-
-void FighterJetLower()
-{
-	float x = 0.0f + 4.0f * cos((M_PI / 180.0f) * theta3);
-	float y = 0.0f + 4.0f * sin((M_PI / 180.0f) * theta3);
-
-	glPushMatrix();
-	if(lowerJetRotation < 1.0f)
-	{
-		glTranslatef(x, y, 0.0f);
-		glScalef(0.5f, 0.5f, 0.5f);
-		glRotatef(0 + (-90.0f * lowerJetRotation), 0.0f, 0.0f, 1.0f);
-	}
-
-	if(lowerJetRotation >= 1.0f && JetPercent < 1.0f)
-	{
-		glTranslatef(x + ((7.0f - x) * JetPercent), y, 0.0f);
-		glScalef(0.5f, 0.5f, 0.5f);
-		glRotatef(270, 0.0f, 0.0f, 1.0f);
-	}
-
-	if(JetPercent > 1.0f)
-	{
-		float x1 = 0.0f + 4.0f * cos((M_PI / 180.0f) * theta4);
-		float y1 = 0.0f + 4.0f * sin((M_PI / 180.0f) * theta4);
-
-		glTranslatef(x1 + 7.0f, y1, 0.0f);
-		glScalef(0.5f, 0.5f, 0.5f);
-		glRotatef(270 + (-90 * lowerJetRotation2), 0.0f, 0.0f, 1.0f);
-
-		/*
-		if(lowerJetRotation2 >= 1.0f)
-		{
-			glTranslatef(x1, y1 + (1.0f * JetPercentY), 0.0f);
-			glScalef(0.5f, 0.5f, 0.5f);
-			glRotatef(360, 0.0f, 0.0f, 1.0f);
-	
-		}
-		*/
-	}
-	drawFighterPlane3();
-	glPopMatrix();
-
-}
-
-void FightMiddle()
-{
-	glTranslatef(-5.0f + (18.0f * JetMiddlePercent), 0.0f, 0.0f);
-	glScalef(0.5f, 0.5f, 0.5f);
-	glRotatef(-90.0f, 0.0f, 0.0f, 1.0f);
-	drawFighterPlane1();
-
-}
-
 void update(void)
 {
-	if(planeAnimation)
-	{
-
-
 		if (animatePlane1 >= -3.0f && blendB <= 1.0f)
 		{
-			blendB += 0.001f;
+			blendB += 0.0001f;
 		}
 
 		if (animatePlane1 >= -2.5f && blendH <= 1.0f)
 		{
-			blendH += 0.001f;
+			blendH += 0.0001f;
 		}
 
 		if (animatePlane1 >= -1.5f && blendA1 <= 1.0f)
 		{
-			blendA1 += 0.001f;
+			blendA1 += 0.0001f;
 		}
 
 		if (animatePlane1 >= 1.0f && blendR <= 1.0f)
 		{
-			blendR += 0.001f;
+			blendR += 0.0001f;
 		}
 
 		if (animatePlane1 >= 1.5f && blendA2 <= 1.0f)
 		{
-			blendA2 += 0.001f;
+			blendA2 += 0.0001f;
 		}
 
 		if (animatePlane1 >= 3.0f && blendT <= 1.0f)
 		{
-			blendT += 0.001f;
+			blendT += 0.0001f;
 		}
 
-		if(JetMiddlePercent > 1.0f)
-		{
-			// upper plane
-			if(theta < -90.0f)
-			{
-				theta = theta + 0.5f;
-			}
-
-			if(UpperJetRotation < 1.0f)
-			{
-				UpperJetRotation = UpperJetRotation + 0.06f; // 00
-			}
-
-			if(JetPercent >= 1.0f)
-			{
-				if(theta2 < 0.0f)
-				{
-					theta2 = theta2 + 0.5f;
-				}
-				if(UpperJetRotation2 < 1.0f)
-				{
-					UpperJetRotation2 = UpperJetRotation2 + 0.06f;	// 00
-				}
-
-				if(theta4 > 0.0f)
-				{
-					theta4 = theta4 - 0.5f;
-				}
-				if(lowerJetRotation2 < 1.0f)
-				{
-					lowerJetRotation2 = lowerJetRotation2 + 0.06; // 00
-				}
-			}
-
-			// lower plane
-			if(theta3 > 90.0f)
-			{
-				theta3 = theta3 - 0.5f;
-			}
-			if(lowerJetRotation < 1.0f)
-			{
-				lowerJetRotation = lowerJetRotation + 0.06;
-			}
-
-		}
-
-		animatePlane1 += 0.00094f;
+		animatePlane1 += 0.00014f;
 		if (animatePlane1 >= 25.0f)
 		{
 			animatePlane1 = 25.0f;
 		}
 
-		animatePlane2 += 0.001f;
+		animatePlane2 += 0.00015f;
 		if (animatePlane2 >= 25.0f)
 		{
 			animatePlane2 = 25.0f;
 		}
 
-		animatePlane3 += 0.001f;
+		animatePlane3 += 0.00015f;
 		if (animatePlane3 >= 25.0f)
 		{
 			animatePlane3 = 25.0f;
 		}
-
-
-	}
 	
-	animateB += 0.003f;
+	animateB += 0.0002f;
 	if (animateB >= -3.5f)
 	{
 		animateB = -3.5f;
 	}
 
-	animateH_X += 0.003f;
+	animateH_X += 0.0002f;
 	if (animateH_X >= -2.2f)
 	{
 		animateH_X = -2.2f;
 	}
 
-	animateH_Y -= 0.003f;
+	animateH_Y -= 0.0002f;
 	if (animateH_Y <= -0.7f)
 	{
 		animateH_Y = -0.7f;
 	}
 
-	animateA_X_1 += 0.003f;
+	animateA_X_1 += 0.0002f;
 	if (animateA_X_1 >= 0.0f)
 	{
 		animateA_X_1 = 0.0f;
 	}
 
-	animateA_Y_1 += 0.003f;
+	animateA_Y_1 += 0.0002f;
 	if (animateA_Y_1 >= -0.67f)
 	{
 		animateA_Y_1 = -0.67f;
 	}
 
-	animateR_X -= 0.003f;
+	animateR_X -= 0.0002f;
 	if (animateR_X <= 0.5f)
 	{
 		animateR_X = 0.5f;
 	}
 
-	animateR_Y -= 0.003f;
+	animateR_Y -= 0.0002f;
 	if (animateR_Y <= -0.5f)
 	{
 		animateR_Y = -0.5f;
 	}
 
-	animateA_X_2 -= 0.003f;
+	animateA_X_2 -= 0.0002f;
 	if (animateA_X_2 <= 1.7f)
 	{
 		animateA_X_2 = 1.7f;
 	}
 
-	animateA_Y_2 += 0.003f;
+	animateA_Y_2 += 0.0002f;
 	if (animateA_Y_2 >= -0.7f)
 	{
 		animateA_Y_2 = -0.7f;
 	}
 
-	animateT -= 0.003f;
+	animateT -= 0.0002f;
 	if (animateT <= 3.5f)
 	{
 		animateT = 3.5f;
-	}
-	else if(animateT == 3.5f)
-	{
-		planeAnimation = TRUE;
 	}
 }
 
