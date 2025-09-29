@@ -16,53 +16,6 @@ float end_credits_lookAtZ = 0.0f;
 float end_credits_yaw = 0.0f;
 float end_credits_pitch = 0.0f;
 
-// Credits text array
-const char* credits_text[] = {
-    "Chandoba Chandoba Bhaglas Ka",
-    "",
-    "Developed by",
-    "Yashraj Gaikwad",
-    "",
-    "Group Leader",
-    "Siddhant Kshirsagar",
-    "",
-    "Technologies used",
-    "Operating System - Windows 11",
-    "Programming Language - C, C++",
-    "Audio Editing - Audacity",
-    "Recording - OBS Studio",
-    "Data Structure - Linked List",
-    "Graphics - OpenGL FFP",
-    "Windowing - Win32",
-    "Editor - Visual Studio",
-    "Audio - Play Sound",
-    "Reference - RTR Assignments",
-    "",
-    "Music",
-    "Chandoba Chandoba Bhaglas Ka",
-    "Singer - Asha Bhosle",
-    "Lyrics - Ga. Di. Madgulkar (G.D. Madgulkar)",
-    "Music - Bhaskar Chandavarkar",
-    "",
-    "Special Thanks",
-    "Dr. Rama Gokhale Madam",
-    "Pradnya Gokhale Madam",
-    "",
-    "Ignited By",
-    "Dr. Vijay D. Gokhale",
-    "",
-    "Thank You"
-};
-
-const int credits_count = sizeof(credits_text) / sizeof(credits_text[0]);
-float credits_scroll_y = -50.0f;  // Start below screen
-float credits_scroll_speed = 0.002f;  // Slower speed
-bool credits_finished = false;  // Track if credits have finished scrolling
-bool credits_started = false;  // Track if credits have been started
-
-// Font display list base
-GLuint fontBase = 0;
-
 int initialize_end_credits(void)
 {
     // Reset all OpenGL state that might be affected by other scenes
@@ -102,47 +55,15 @@ int initialize_end_credits(void)
     lookAtZ = end_credits_lookAtZ;
     
     // Initialize fade effect for this scene
-    //initFadeEffect();
-    //startFadeIn(0.02f); // Start with fade in effect
-
-    // Create font display lists for text rendering
-    HDC hDC = wglGetCurrentDC();
-    if (hDC) {
-        fontBase = glGenLists(96);
-        HFONT hFont = CreateFont(
-            28,                        // Height (slightly larger for bold)
-            0,                         // Width
-            0,                         // Escapement
-            0,                         // Orientation
-            FW_BOLD,                   // Weight (changed to bold)
-            FALSE,                     // Italic
-            FALSE,                     // Underline
-            FALSE,                     // StrikeOut
-            ANSI_CHARSET,              // CharSet
-            OUT_TT_PRECIS,             // OutPrecision
-            CLIP_DEFAULT_PRECIS,       // ClipPrecision
-            ANTIALIASED_QUALITY,       // Quality
-            FF_ROMAN | DEFAULT_PITCH,  // PitchAndFamily (changed to Roman family)
-            L"Times New Roman"         // FaceName (changed to Times New Roman)
-        );
-        
-        if (hFont) {
-            HFONT hOldFont = (HFONT)SelectObject(hDC, hFont);
-            wglUseFontBitmaps(hDC, 32, 96, fontBase);
-            SelectObject(hDC, hOldFont);
-            DeleteObject(hFont);
-        }
-    }
+    initFadeEffect();
+    startFadeIn(0.02f); // Start with fade in effect
 
     return 0;
 }
 
 void start_end_credits(void)
 {
-    // Reset credits to start position
-    credits_scroll_y = -50.0f;
-    credits_finished = false;
-    credits_started = true;
+    
 }
 
 void display_end_credits(void)
@@ -175,46 +96,7 @@ void display_end_credits(void)
     glDisable(GL_LIGHTING);
     glDisable(GL_DEPTH_TEST);
     
-    // Set up orthographic projection for 2D text
-    glMatrixMode(GL_PROJECTION);
-    glPushMatrix();
-    glLoadIdentity();
-    glOrtho(-10.0, 10.0, -10.0, 10.0, -1.0, 1.0);
     
-    glMatrixMode(GL_MODELVIEW);
-    glPushMatrix();
-    glLoadIdentity();
-    
-    // Set text color to white
-    glColor3f(1.0f, 1.0f, 1.0f);
-    
-    // Draw each line of credits
-    for (int i = 0; i < credits_count; i++) {
-        float y_pos = credits_scroll_y + (credits_count - i - 1) * 0.8f;
-        
-        // Only draw if text is visible on screen
-        if (y_pos > -11.0f && y_pos < 11.0f) {
-            const char* text = credits_text[i];
-            if (fontBase > 0 && strlen(text) > 0) {
-                // Calculate text width for centering (approximate)
-                float text_width = strlen(text) * 0.15f; // Approximate character width
-                float x_pos = -text_width / 2.0f; // Center horizontally
-                
-                glRasterPos2f(x_pos, y_pos);
-                
-                glPushAttrib(GL_LIST_BIT);
-                glListBase(fontBase - 32);
-                glCallLists(strlen(text), GL_UNSIGNED_BYTE, text);
-                glPopAttrib();
-            }
-        }
-    }
-    
-    // Restore matrices
-    glPopMatrix();
-    glMatrixMode(GL_PROJECTION);
-    glPopMatrix();
-    glMatrixMode(GL_MODELVIEW);
     
     glEnable(GL_DEPTH_TEST);
     //glEnable(GL_LIGHTING);
@@ -228,40 +110,19 @@ void display_end_credits(void)
     lookAtZ = temp_lookAtZ;
     
     // Render fade effect overlay
-    //renderFadeEffect();
+    renderFadeEffect();
 }
 
 void update_end_credits(void)
 {
     // Update fade effect
-    //updateFadeEffect();
-    
-    // Update credits scrolling only if started and not finished
-    if (credits_started && !credits_finished) {
-        credits_scroll_y += credits_scroll_speed;
-        
-        // Stop scrolling when all credits have scrolled off screen
-        if (credits_scroll_y > credits_count * 0.8f + 15.0f) {
-            credits_finished = true;
-        }
-    }
+    updateFadeEffect();
     
     // No fade out needed for end credits as it's the last scene
 }
 
 void uninitialize_end_credits(void)
 {
-    // Clean up font display lists
-    if (fontBase > 0) {
-        glDeleteLists(fontBase, 96);
-        fontBase = 0;
-    }
-    
-    // Reset credits state
-    credits_scroll_y = -50.0f;
-    credits_finished = false;
-    credits_started = false;
-    
     // Reset lighting settings to prevent affecting other scenes
     glDisable(GL_LIGHT0);
     glDisable(GL_LIGHT1);

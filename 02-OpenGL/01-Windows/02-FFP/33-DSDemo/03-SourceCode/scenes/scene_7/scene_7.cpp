@@ -211,8 +211,8 @@ int initialize_scene_7(void)
     lookAtZ = scene7_lookAtZ;
     
     // Initialize fade effect for this scene
-    //initFadeEffect();
-    //startFadeIn(0.02f); // Start with fade in effect
+    initFadeEffect();
+    startFadeIn(0.02f); // Start with fade in effect
 
     return (0);
 }
@@ -416,7 +416,7 @@ void display_scene_7(void)
     lookAtZ = temp_lookAtZ;
     
     // Render fade effect overlay
-    //renderFadeEffect();
+    renderFadeEffect();
 
     glPopAttrib();
 
@@ -425,13 +425,13 @@ void display_scene_7(void)
 void update_scene_7(void)
 {
     // Update fade effect
-    //updateFadeEffect();
+    updateFadeEffect();
 
     simulate(0.01f);
     
     // Start fade out when approaching next scene
     if (ELLAPSED_TIME > START_TIME_SCENE_EIGHT - 1.0f && !isFadingOut) {
-        //startFadeOut(0.02f);
+        startFadeOut(0.02f);
     }
 }
 

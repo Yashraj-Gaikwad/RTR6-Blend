@@ -122,6 +122,14 @@ GLfloat scene1_material_diffuse[] = { 0.2f, 0.2f, 0.3f, 1.0f }; // Enhanced blui
 GLfloat scene1_material_specular[] = { 0.3f, 0.3f, 0.4f, 1.0f }; // Stronger specular for mountain highlights
 GLfloat scene1_material_shininess = 15.0f; // Higher shininess for better reflections
 
+// Font data for Windows CreateFont
+GLuint scene1_fontBase = 0;
+
+void scene1_drawRain();
+void scene1_updateRain(float deltaTime);
+void scene1_initRain();
+void scene1_init_font();
+void scene1_render_text(float x, float y, const char* text);
 
 int initialize_scene_1(void)
 {
@@ -180,7 +188,7 @@ int initialize_scene_1(void)
     generateTerrain(); // Generate terrain heights using Perlin Noise
     calculateAveragedNormals();
 
-    initRain();
+    scene1_initRain();
     scene1_setupFog(); // Setup atmospheric fog for night scene
 
     // Store original camera settings (if we need to restore them later)
@@ -208,8 +216,8 @@ int initialize_scene_1(void)
     pitch = scene1_pitch;   // level with horizon
     
     // Initialize fade effect for this scene
-    //initFadeEffect();
-    //startFadeIn(0.02f); // Start with fade in effect
+    initFadeEffect();
+    startFadeIn(0.02f); // Start with fade in effect
     
     // Calculate lookAt point 1 unit forward in camera direction
     float radYaw = yaw * (3.14159f / 180.0f);
@@ -314,9 +322,72 @@ int initialize_scene_1(void)
     generateBushPositions();
     //generateRockPositions();
 
+    scene1_init_font();
+
     glPopAttrib();
 
     return (0);
+}
+
+void scene1_drawRain() {
+    glEnable(GL_COLOR_MATERIAL);
+    glPushMatrix();
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_LIGHTING);
+    glLineWidth(2.0f);
+
+    glBegin(GL_LINES);
+    for (int i = 0; i < MAX_RAINDROPS; i++) {
+        float alpha = 0.3f + ((float)rand() / RAND_MAX) * 0.4f;
+        float dropLength = 1.0f + ((float)rand() / RAND_MAX) * 1.5f;
+        glColor4f(0.4f, 0.4f, 0.7f, alpha);
+        glVertex3f(rainDrops[i].x, rainDrops[i].y, rainDrops[i].z);
+        glVertex3f(rainDrops[i].x + 0.1f, rainDrops[i].y - dropLength, rainDrops[i].z + 0.1f);
+    }
+    glEnd();
+
+    // Optional small raindrops with points
+    glPointSize(1.0f);
+    glBegin(GL_POINTS);
+    for (int i = 0; i < MAX_RAINDROPS / 2; i++) {
+        glColor4f(0.4f, 0.4f, 0.7f, 0.2f);
+        glVertex3f(rainDrops[i].x, rainDrops[i].y, rainDrops[i].z);
+    }
+    glEnd();
+
+    glEnable(GL_LIGHTING);
+    glDisable(GL_BLEND);
+    glPopMatrix();
+    glDisable(GL_COLOR_MATERIAL);
+}
+
+void scene1_updateRain(float deltaTime) {
+    for (int i = 0; i < MAX_RAINDROPS; i++) {
+        rainDrops[i].x += rainDrops[i].vx * deltaTime;
+        rainDrops[i].z += rainDrops[i].vz * deltaTime;
+        rainDrops[i].y -= rainDrops[i].speed * deltaTime;
+
+        if (rainDrops[i].y <= 0) {
+            rainDrops[i].x = (((float)rand() / RAND_MAX) - 0.5f) * 400.0f;
+            rainDrops[i].y = 40.0f + ((float)rand() / RAND_MAX) * 20.0f;
+            rainDrops[i].z = (((float)rand() / RAND_MAX) - 0.5f) * 400.0f;
+            rainDrops[i].speed = 10.0f + ((float)rand() / RAND_MAX) * 10.0f;
+            rainDrops[i].vx = (((float)rand() / RAND_MAX) - 0.5f) * 0.5f;
+            rainDrops[i].vz = (((float)rand() / RAND_MAX) - 0.5f) * 0.5f;
+        }
+    }
+}
+
+void scene1_initRain() {
+    for (int i = 0; i < MAX_RAINDROPS; i++) {
+        rainDrops[i].x = (((float)rand() / RAND_MAX) - 0.5f) * 200.0f;   // -100 to +100
+        rainDrops[i].y = 40.0f + ((float)rand() / RAND_MAX) * 20.0f;      // 40 to 60
+        rainDrops[i].z = (((float)rand() / RAND_MAX) - 0.5f) * 200.0f;   // -100 to +100
+        rainDrops[i].speed = 10.0f + ((float)rand() / RAND_MAX) * 10.0f; // 10 to 20
+        rainDrops[i].vx = (((float)rand() / RAND_MAX) - 0.5f) * 0.5f;    // small horizontal drift
+        rainDrops[i].vz = (((float)rand() / RAND_MAX) - 0.5f) * 0.5f;
+    }
 }
 
 // Perlin Noise Helper Functions
@@ -333,6 +404,82 @@ static float grad(int hash, float x, float y) {
     float u = h < 8 ? x : y;
     float v = h < 4 ? y : h == 12 || h == 14 ? x : 0;
     return ((h & 1) == 0 ? u : -u) + ((h & 2) == 0 ? v : -v);
+}
+
+void scene1_init_font() {
+    // Create font display lists for text rendering using Windows CreateFont
+    HDC hDC = wglGetCurrentDC();
+    if (hDC) {
+        scene1_fontBase = glGenLists(96);
+        HFONT hFont = CreateFont(
+            50,                        // Height (larger for bold appearance)
+            0,                         // Width
+            0,                         // Escapement
+            0,                         // Orientation
+            FW_BOLD,                   // Weight (bold)
+            FALSE,                     // Italic
+            FALSE,                     // Underline
+            FALSE,                     // StrikeOut
+            ANSI_CHARSET,              // CharSet
+            OUT_TT_PRECIS,             // OutPrecision
+            CLIP_DEFAULT_PRECIS,       // ClipPrecision
+            ANTIALIASED_QUALITY,       // Quality
+            FF_ROMAN | DEFAULT_PITCH,  // PitchAndFamily (Roman/serif family)
+            L"Times New Roman"         // FaceName
+        );
+        
+        if (hFont) {
+            HFONT hOldFont = (HFONT)SelectObject(hDC, hFont);
+            wglUseFontBitmaps(hDC, 32, 96, scene1_fontBase);
+            SelectObject(hDC, hOldFont);
+            DeleteObject(hFont);
+        }
+    }
+}
+
+void scene1_render_text(float x, float y, const char* text) {
+    glDisable(GL_LIGHTING);
+    glDisable(GL_DEPTH_TEST);
+    
+    // Set up orthographic projection for 2D text
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    
+    // Get current window dimensions
+    RECT rect;
+    GetClientRect(ghwnd, &rect);
+    float window_width = (float)rect.right;
+    float window_height = (float)rect.bottom;
+    
+    glOrtho(0, window_width, window_height, 0, -1, 1);
+    
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+    
+    // Set text color to white
+    glColor3f(1.0f, 1.0f, 1.0f);
+    
+    // Position the text
+    glRasterPos2f(x, y);
+    
+    // Render text using font display lists
+    if (scene1_fontBase > 0 && strlen(text) > 0) {
+        glPushAttrib(GL_LIST_BIT);
+        glListBase(scene1_fontBase - 32);
+        glCallLists(strlen(text), GL_UNSIGNED_BYTE, text);
+        glPopAttrib();
+    }
+    
+    // Restore matrices
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
+    
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_LIGHTING);
 }
 
 // Initialize permutation table and gradients for Perlin Noise
@@ -1296,6 +1443,11 @@ void display_scene_1(void)
     glLoadIdentity();
     glTranslatef(10.0f, -40.0f, -cameraZ);
 
+    scene1_render_text(150, 200, "ASTROMEDICOMP");
+    scene1_render_text(250, 250, "Presents");
+    scene1_render_text(50, 300, "Chandoma Chandoma Bhaglas Ka");
+    scene1_render_text(200, 350, "By Blend Group");
+    
     // Lighting and materials are already set up in initialize_scene_1() - no need to override here
     
     glPushMatrix();
@@ -1416,7 +1568,7 @@ void display_scene_1(void)
 
     glPopMatrix();
 
-    drawRain();
+    scene1_drawRain();
 
     drawTrees();
 
@@ -1446,7 +1598,7 @@ void display_scene_1(void)
     pitch = temp_pitch;
     
     // Render fade effect overlay
-    //renderFadeEffect();
+    renderFadeEffect();
 
     glPopAttrib();
 
@@ -1458,14 +1610,14 @@ void update_scene_1(void)
     scene1_updateCameraAnimation(0.016f); // Assuming ~60 FPS (16ms per frame)
     
     // Update rain animation
-    updateRain(0.16f);
+    scene1_updateRain(0.16f);
     
     // Update fade effect
-    //updateFadeEffect();
+    updateFadeEffect();
     
     // Start fade out when approaching next scene
     if (ELLAPSED_TIME > START_TIME_SCENE_TWO - 1.0f && !isFadingOut && !fadeOutComplete) {
-        //startFadeOut(0.02f);
+        startFadeOut(0.02f);
     }
 }
 

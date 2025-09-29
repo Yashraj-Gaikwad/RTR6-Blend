@@ -620,11 +620,11 @@ void display(void)
     {
     case SCENE_ONE:
         // Sky blue used by scene 1
-        glClearColor(0.529f, 0.808f, 0.922f, 1.0f);
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         break;
     case SCENE_TWO:
         // Dark blue background used by scene 2
-        glClearColor(0.2f, 0.2f, 0.3f, 1.0f);
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         break;
     default:
         // Default background
@@ -653,7 +653,6 @@ void display(void)
     displaySceneFromList(selectedScene);
 
 
-
     // Swap buffers
     SwapBuffers(ghdc);
 }
@@ -661,56 +660,57 @@ void display(void)
 void update(void)
 {
     // code
-    /*
+    
+    // 
     if (ELLAPSED_TIME > START_TIME_OPENING && ELLAPSED_TIME < START_TIME_SCENE_ONE)
-    {
-        selectedScene = SCENE_OPENING;
-    }
-    else if (ELLAPSED_TIME > START_TIME_SCENE_ONE && ELLAPSED_TIME < START_TIME_SCENE_TWO)
     {
         selectedScene = SCENE_ONE;
     }
-    else if (ELLAPSED_TIME > START_TIME_SCENE_TWO && ELLAPSED_TIME < START_TIME_SCENE_THREE)
+    else if (ELLAPSED_TIME > START_TIME_SCENE_ONE && ELLAPSED_TIME < START_TIME_SCENE_TWO)
     {
         selectedScene = SCENE_TWO;
     }
-    else if (ELLAPSED_TIME > START_TIME_SCENE_THREE && ELLAPSED_TIME < START_TIME_SCENE_FOUR)
+    else if (ELLAPSED_TIME > START_TIME_SCENE_TWO && ELLAPSED_TIME < START_TIME_SCENE_THREE)
     {
         selectedScene = SCENE_THREE;
     }
-    else if (ELLAPSED_TIME > START_TIME_SCENE_FOUR && ELLAPSED_TIME < START_TIME_SCENE_FIVE)
+    else if (ELLAPSED_TIME > START_TIME_SCENE_THREE && ELLAPSED_TIME < START_TIME_SCENE_FOUR)
     {
         selectedScene = SCENE_FOUR;
     }
-    else if (ELLAPSED_TIME > START_TIME_SCENE_FIVE && ELLAPSED_TIME < START_TIME_SCENE_SIX)
-    {
-        selectedScene = SCENE_FIVE;
-    }
-    else if (ELLAPSED_TIME > START_TIME_SCENE_SIX && ELLAPSED_TIME < START_TIME_SCENE_SEVEN)
-    {
-        selectedScene = SCENE_SIX;
-    }
-    else if (ELLAPSED_TIME > START_TIME_SCENE_SEVEN && ELLAPSED_TIME < START_TIME_SCENE_EIGHT)
+    else if (ELLAPSED_TIME > START_TIME_SCENE_FOUR && ELLAPSED_TIME < START_TIME_SCENE_FIVE)
     {
         selectedScene = SCENE_SEVEN;
     }
-    else if (ELLAPSED_TIME > START_TIME_SCENE_EIGHT && ELLAPSED_TIME < START_TIME_SCENE_NINE)
+    else if (ELLAPSED_TIME > START_TIME_SCENE_FIVE && ELLAPSED_TIME < START_TIME_SCENE_SIX)
+    {
+        selectedScene = SCENE_SIX;
+    }
+    else if (ELLAPSED_TIME > START_TIME_SCENE_SIX && ELLAPSED_TIME < START_TIME_SCENE_SEVEN)
     {
         selectedScene = SCENE_EIGHT;
     }
+    else if (ELLAPSED_TIME > START_TIME_SCENE_SEVEN && ELLAPSED_TIME < START_TIME_SCENE_EIGHT)
+    {
+        selectedScene = SCENE_FIVE;
+    }
+    else if (ELLAPSED_TIME > START_TIME_SCENE_EIGHT && ELLAPSED_TIME < START_TIME_SCENE_NINE)
+    {
+       // selectedScene = SCENE_EIGHT;
+    }
     else if (ELLAPSED_TIME > START_TIME_SCENE_NINE && ELLAPSED_TIME < START_TIME_SCENE_TEN)
     {
-        selectedScene = SCENE_NINE;
+        //selectedScene = SCENE_NINE;
     }
     else if (ELLAPSED_TIME > START_TIME_SCENE_TEN && ELLAPSED_TIME < START_TIME_END_CREDITS)
     {
-        selectedScene = SCENE_TEN;
+        //selectedScene = SCENE_TEN;
     }
     else if (ELLAPSED_TIME > START_TIME_END_CREDITS)
     {
-        selectedScene = SCENE_END_CREDITS;
+        //selectedScene = SCENE_END_CREDITS;
     }
-    */
+    // */
 
     // Track scene transitions to start end credits when scene becomes active
     static int previousScene = -1;
@@ -725,11 +725,11 @@ void update(void)
     switch(selectedScene)
     {
         case SCENE_OPENING:
-            update_opening();
+            //update_opening();
             break;
 
         case SCENE_END_CREDITS:
-            update_end_credits();
+            //update_end_credits();
             break;
 
         case SCENE_ONE:
@@ -757,10 +757,10 @@ void update(void)
             update_scene_8();
             break;
         case SCENE_NINE:
-            update_scene_9();
+            //update_scene_9();
             break;
         case SCENE_TEN:
-            update_scene_10();
+            //update_scene_10();
             break;
         default:
             break;

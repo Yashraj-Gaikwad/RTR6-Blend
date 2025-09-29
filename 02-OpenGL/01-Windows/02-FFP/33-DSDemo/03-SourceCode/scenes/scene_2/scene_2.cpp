@@ -117,8 +117,8 @@ int initialize_scene_2(void)
     pitch = scene2_pitch;
     
     // Initialize fade effect for this scene
-    //initFadeEffect();
-    //startFadeIn(0.02f); // Start with fade in effect
+    initFadeEffect();
+    startFadeIn(0.02f); // Start with fade in effect
     
     // Keep lookAt one unit forward (optional, not required for FFP rotate/translate)
     lookAtX = scene2_lookAtX;
@@ -346,7 +346,7 @@ void DrawTerrain(float size, int resolution, float heightScale, float textureRep
     glEnable(GL_LIGHTING);
 
     // Render fade effect overlay
-    //renderFadeEffect();
+    renderFadeEffect();
 
     glPopAttrib();
 
@@ -1065,7 +1065,7 @@ void update_scene_2(void)
     scene2_updateCameraAnimation(0.016f); // Assuming ~60 FPS (16ms per frame)
     
     // Update fade effect
-    //updateFadeEffect();
+    updateFadeEffect();
     
     updateRain(0.16f);
 
@@ -1075,7 +1075,7 @@ void update_scene_2(void)
 
     // Start fade out when approaching next scene
     if (ELLAPSED_TIME > START_TIME_SCENE_THREE - 1.0f && !isFadingOut && !fadeOutComplete) {
-        //startFadeOut(0.02f);
+        startFadeOut(0.02f);
     }
 }
 

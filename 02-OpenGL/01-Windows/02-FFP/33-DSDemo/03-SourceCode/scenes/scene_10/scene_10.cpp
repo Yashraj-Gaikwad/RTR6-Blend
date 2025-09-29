@@ -46,12 +46,6 @@ float scene10_lookAtZ = 0.0f;
 float scene10_yaw = 0.0f;
 float scene10_pitch = 0.0f;
 
-// Animation variables
-static float moonAlpha = 1.0f;  // For fading the moon in/out
-static float moonX = 0.0f;      // For moving the moon
-static bool moonVisible = true;
-static float animationTime = 0.0f;
-
 int initialize_scene_10(void)
 {
     // Reset all OpenGL state that might be affected by other scenes
@@ -94,12 +88,6 @@ int initialize_scene_10(void)
     initFadeEffect();
     startFadeIn(0.02f); // Start with fade in effect
     
-    // Reset animation variables
-    moonAlpha = 1.0f;
-    moonX = 0.0f;
-    moonVisible = true;
-    animationTime = 0.0f;
-
     return (0);
 }
 
@@ -132,46 +120,6 @@ void display_scene_10(void)
               lookAtX, lookAtY, lookAtZ,
               0.0f, 1.0f, 0.0f);
 
-    // Draw night sky background
-    glDisable(GL_LIGHTING);
-    glBegin(GL_QUADS);
-        glColor3f(0.02f, 0.02f, 0.15f); // dark blue
-        glVertex3f(-10, -10, -5);
-        glVertex3f( 10, -10, -5);
-        glColor3f(0.0f, 0.0f, 0.0f); // fade to black top
-        glVertex3f( 10, 10, -5);
-        glVertex3f(-10, 10, -5);
-    glEnd();
-    
-    // Draw stars
-    glPointSize(2.0f);
-    glBegin(GL_POINTS);
-        glColor3f(1, 1, 1);
-        for(int i=0; i<50; i++) {
-            // Use consistent star positions
-            float x = sin(i * 0.573f) * 8.0f;
-            float y = cos(i * 0.921f) * 8.0f;
-            glVertex3f(x, y, -4.9f);
-        }
-    glEnd();
-    
-    // Draw moon if visible
-    if (moonVisible && moonAlpha > 0.01f) {
-        glEnable(GL_LIGHTING);
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        
-        // Set moon color with alpha
-        GLfloat moonColor[] = {1.0f, 1.0f, 0.8f, moonAlpha};
-        glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, moonColor);
-        
-        glPushMatrix();
-            glTranslatef(moonX, 1.0f, -3.0f);
-            gluSphere(quadric, 0.5f, 32, 32);
-        glPopMatrix();
-        
-        glDisable(GL_BLEND);
-    }
     
     // Restore global camera settings after rendering this scene
     cameraX = temp_cameraX;
@@ -182,7 +130,7 @@ void display_scene_10(void)
     lookAtZ = temp_lookAtZ;
     
     // Render fade effect overlay
-    //renderFadeEffect();
+    renderFadeEffect();
 
     glPopAttrib();
 
@@ -190,50 +138,13 @@ void display_scene_10(void)
 
 void update_scene_10(void)
 {
-    // Update animation time
-    animationTime += 0.01f;
-    
-    // First phase: Moon disappears (0-3 seconds)
-    if (animationTime < 3.0f) {
-        moonAlpha = 1.0f - (animationTime / 3.0f);
-        moonX = 0.0f;
-        
-        // When fully transparent, set invisible
-        if (moonAlpha <= 0.0f) {
-            moonVisible = false;
-            moonAlpha = 0.0f;
-        }
-    }
-    // Second phase: Wait a bit (3-5 seconds)
-    else if (animationTime < 5.0f) {
-        moonVisible = false;
-        moonAlpha = 0.0f;
-    }
-    // Third phase: Moon reappears from other side (5-8 seconds)
-    else if (animationTime < 8.0f) {
-        float t = (animationTime - 5.0f) / 3.0f;
-        moonVisible = true;
-        moonAlpha = t;
-        moonX = -5.0f + t * 5.0f; // Move from left to center
-    }
-    // Final phase: Moon stays visible
-    else {
-        moonVisible = true;
-        moonAlpha = 1.0f;
-        moonX = 0.0f;
-    }
-    
-    // Loop animation after 10 seconds
-    if (animationTime > 10.0f) {
-        animationTime = 0.0f;
-    }
     
     // Update fade effect
-    //updateFadeEffect();
+    updateFadeEffect();
     
     // Start fade out when approaching next scene
     if (ELLAPSED_TIME > START_TIME_END_CREDITS - 1.0f && !isFadingOut) {
-        //startFadeOut(0.02f);
+        startFadeOut(0.02f);
     }
 }
 

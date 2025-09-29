@@ -139,8 +139,8 @@ int initialize_scene_6(void)
     lookAtZ = scene6_lookAtZ;
     
     // Initialize fade effect for this scene
-    //initFadeEffect();
-    //startFadeIn(0.02f); // Start with fade in effect
+    initFadeEffect();
+    startFadeIn(0.02f); // Start with fade in effect
 
     glEnable(GL_TEXTURE_2D);
 
@@ -341,7 +341,7 @@ void display_scene_6(void)
     lookAtZ = temp_lookAtZ;
     
     // Render fade effect overlay
-    //renderFadeEffect();
+    renderFadeEffect();
 
     glPopAttrib();
 
@@ -535,7 +535,7 @@ void update_scene_6(void)
 {
 
     // Update fade effect
-    //updateFadeEffect();
+    updateFadeEffect();
     
     updateOceanWaves(); // Update wave positions and normals
 	

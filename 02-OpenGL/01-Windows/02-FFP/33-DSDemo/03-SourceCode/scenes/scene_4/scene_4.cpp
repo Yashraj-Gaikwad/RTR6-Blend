@@ -122,8 +122,8 @@ int initialize_scene_4(void)
     lookAtZ = scene4_lookAtZ;
     
     // Initialize fade effect for this scene
-    //initFadeEffect();
-    //startFadeIn(0.02f); // Start with fade in effect
+    initFadeEffect();
+    startFadeIn(0.02f); // Start with fade in effect
 
     if (loadPNGTexture("assests\\textures\\skybox_front.png", &g_skybox_texture_front) == FALSE)
 	{
@@ -315,7 +315,7 @@ void display_scene_4(void)
     lookAtZ = temp_lookAtZ;
     
     // Render fade effect overlay
-    //renderFadeEffect();
+    renderFadeEffect();
     
     glPopAttrib();
 
@@ -630,11 +630,11 @@ void update_scene_4(void)
     scene4_updateCameraAnimation(0.016f); // Assuming ~60 FPS (16ms per frame)
     
     // Update fade effect
-    //updateFadeEffect();
+    updateFadeEffect();
     
     // Start fade out when approaching next scene
     if (ELLAPSED_TIME > START_TIME_SCENE_FIVE - 1.0f && !isFadingOut && !fadeOutComplete) {
-        //startFadeOut(0.02f);
+        startFadeOut(0.02f);
     }
 
     if (!pauseGrowth) {

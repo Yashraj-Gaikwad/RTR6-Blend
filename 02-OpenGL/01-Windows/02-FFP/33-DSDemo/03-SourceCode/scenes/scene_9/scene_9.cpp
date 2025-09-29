@@ -48,111 +48,6 @@ float scene9_pitch = -20.0f; // Looking down at the table
 
 extern GLUquadricObj* quadric;
 
-// Colors
-GLfloat tableColor[] = {0.55f, 0.27f, 0.07f, 1.0f};     // Brown table wood
-GLfloat plateColor[] = {1.0f, 1.0f, 1.0f, 1.0f};       // White plates
-GLfloat rotiColor[] = {0.93f, 0.76f, 0.5f, 1.0f};      // Light tan roti
-GLfloat gheeColor[] = {1.0f, 0.93f, 0.72f, 1.0f};      // Pale yellow ghee
-//GLfloat moonColor[] = {1.0f, 1.0f, 0.8f, 1.0f};        // Pale yellow moon glow
-//GLfloat noEmission[] = {0.0f, 0.0f, 0.0f, 1.0f};
-
-void drawTable();
-void drawPlate();
-void drawRoti();
-void drawGhee();
-void drawChandobasFeast();
-
-// Draw simple rectangular table top and legs
-void drawTable()
-{
-    // Table top (scaled cube or rectangle)
-    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, tableColor);
-    glPushMatrix();
-        glTranslatef(0.0f, 0.5f, 0.0f);    // Raise table top half meter
-        glScalef(1.5f, 0.1f, 1.0f);        // Width, thin height, depth
-        drawCube();                // Use GLUT cube for simplicity
-    glPopMatrix();
-
-    // Four legs as cylinders
-    float legHeight = 0.5f;
-    float legRadius = 0.05f;
-    float xOffset = 0.65f, zOffset = 0.45f;
-
-    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, tableColor);
-    for (int i = -1; i <=1; i+=2) {
-        for (int j = -1; j <=1; j+=2) {
-            glPushMatrix();
-                glTranslatef(i * xOffset, legHeight/2.0f, j * zOffset);
-                glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);  // Orient along Y axis
-                gluCylinder(quadric, legRadius, legRadius, legHeight, 16, 8);
-            glPopMatrix();
-        }
-    }
-}
-
-// Draw round plate as a thin disk
-void drawPlate()
-{
-    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, plateColor);
-    glPushMatrix();
-        glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);  // Flat on table surface
-        gluDisk(quadric, 0.0, 0.3, 32, 1);    // Outer radius 0.3
-        // Optional: small inner disk for rim coloring (not done here)
-    glPopMatrix();
-}
-
-// Draw roti as a slightly raised disk on plate
-void drawRoti()
-{
-    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, rotiColor);
-    glPushMatrix();
-        glTranslatef(0.0f, 0.01f, 0.0f);         // Slightly above plate
-        glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
-        gluDisk(quadric, 0.0, 0.25, 32, 1);
-    glPopMatrix();
-}
-
-// Draw ghee as a smaller yellow disk on roti
-void drawGhee()
-{
-    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, gheeColor);
-    glPushMatrix();
-        glTranslatef(0.0f, 0.02f, 0.0f);         // Slightly above roti
-        glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
-        gluDisk(quadric, 0.0, 0.1, 32, 1);
-    glPopMatrix();
-}
-
-// Draw the entire "Chandoba’s Feast" scene
-void drawChandobasFeast()
-{
-    glPushMatrix();
-
-    drawTable();
-
-    // Draw multiple plates with food positioned on table
-    float platePositions[3][3] = {
-        {-0.5f, 0.55f, 0.2f},
-        {0.0f, 0.55f, -0.3f},
-        {0.5f, 0.55f, 0.1f}
-    };
-
-    for (int i = 0; i < 3; ++i)
-    {
-        glPushMatrix();
-            glTranslatef(platePositions[i][0], platePositions[i][1], platePositions[i][2]);
-            drawPlate();
-            drawRoti();
-            drawGhee();
-        glPopMatrix();
-    }
-
-    // Draw moon hovering above
-    drawMoon();
-
-    glPopMatrix();
-}
-
 int initialize_scene_9(void)
 {
     // Reset all OpenGL state that might be affected by other scenes
@@ -226,11 +121,6 @@ void display_scene_9(void)
               lookAtX, lookAtY, lookAtZ,
               0.0f, 1.0f, 0.0f);
 
-    // Apply additional translation if needed
-    glTranslatef(0.0f, 0.0f, -5.0f);
-
-    drawChandobasFeast();
-    
     // Restore global camera settings after rendering this scene
     cameraX = temp_cameraX;
     cameraY = temp_cameraY;
@@ -240,7 +130,7 @@ void display_scene_9(void)
     lookAtZ = temp_lookAtZ;
     
     // Render fade effect overlay
-    //renderFadeEffect();
+    renderFadeEffect();
 
     glPopAttrib();
 }
@@ -248,11 +138,11 @@ void display_scene_9(void)
 void update_scene_9(void)
 {
     // Update fade effect
-    //updateFadeEffect();
+    updateFadeEffect();
     
     // Start fade out when approaching next scene
     if (ELLAPSED_TIME > START_TIME_SCENE_TEN - 1.0f && !isFadingOut) {
-        //startFadeOut(0.02f);
+        startFadeOut(0.02f);
     }
 }
 

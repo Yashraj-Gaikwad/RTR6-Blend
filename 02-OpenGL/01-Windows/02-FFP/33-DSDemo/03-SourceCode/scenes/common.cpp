@@ -282,8 +282,8 @@ void updateRain(float deltaTime) {
             rainDrops[i].y = 40.0f + ((float)rand() / RAND_MAX) * 20.0f;
             rainDrops[i].z = (((float)rand() / RAND_MAX) - 0.5f) * 200.0f;
             rainDrops[i].speed = 10.0f + ((float)rand() / RAND_MAX) * 10.0f;
-            rainDrops[i].vx = (((float)rand() / RAND_MAX) - 0.5f) * 0.5f;
-            rainDrops[i].vz = (((float)rand() / RAND_MAX) - 0.5f) * 0.5f;
+            rainDrops[i].vx = (((float)rand() / RAND_MAX) - 0.5f) * 2.0f;
+            rainDrops[i].vz = (((float)rand() / RAND_MAX) - 0.5f) * 2.0f;
         }
     }
 }
@@ -294,8 +294,8 @@ void initRain() {
         rainDrops[i].y = 40.0f + ((float)rand() / RAND_MAX) * 20.0f;      // 40 to 60
         rainDrops[i].z = (((float)rand() / RAND_MAX) - 0.5f) * 200.0f;   // -100 to +100
         rainDrops[i].speed = 10.0f + ((float)rand() / RAND_MAX) * 10.0f; // 10 to 20
-        rainDrops[i].vx = (((float)rand() / RAND_MAX) - 0.5f) * 0.5f;    // small horizontal drift
-        rainDrops[i].vz = (((float)rand() / RAND_MAX) - 0.5f) * 0.5f;
+        rainDrops[i].vx = (((float)rand() / RAND_MAX) - 0.5f) * 2.0f;    // small horizontal drift
+        rainDrops[i].vz = (((float)rand() / RAND_MAX) - 0.5f) * 2.0f;
     }
 }
 

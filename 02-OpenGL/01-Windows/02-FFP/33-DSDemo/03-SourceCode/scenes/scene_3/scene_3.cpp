@@ -221,8 +221,8 @@ int initialize_scene_3(void)
     // Add other textures as needed
     
     // Initialize fade effect for this scene
-    //initFadeEffect();
-    //startFadeIn(0.02f); // Start with fade in effect
+    initFadeEffect();
+    startFadeIn(0.02f); // Start with fade in effect
     
     //initFont("assests\\textures\\arial.ttf");
     initCloth();
@@ -344,7 +344,7 @@ void display_scene_3(void)
         // Rotate cloth around axis (angle in degrees)
         glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
 
-        glScalef(1.5, 0.3, 0.6);
+        glScalef(1.0, 0.3, 0.6);
 
         // Enable texturing before drawing cloth
         glEnable(GL_TEXTURE_2D);
@@ -399,7 +399,7 @@ void display_scene_3(void)
     lookAtZ = temp_lookAtZ;
     
     // Render fade effect overlay
-    //renderFadeEffect();
+    renderFadeEffect();
 
     //glDisable(GL_LIGHTING);
     //glDisable(GL_COLOR_MATERIAL);
@@ -1141,11 +1141,11 @@ void update_scene_3(void)
     simulate(0.01f);
     
     // Update fade effect
-    //updateFadeEffect();
+    updateFadeEffect();
     
     // Start fade out when approaching next scene
     if (ELLAPSED_TIME > START_TIME_SCENE_FOUR - 1.0f && !isFadingOut && !fadeOutComplete) {
-        //startFadeOut(0.02f);
+        startFadeOut(0.02f);
     }
 }
 

@@ -419,7 +419,7 @@ void display_scene_8(void)
     lookAtZ = temp_lookAtZ;
     
     // Render fade effect overlay
-    //renderFadeEffect();
+    renderFadeEffect();
 
     glPopAttrib();
 
@@ -428,13 +428,13 @@ void display_scene_8(void)
 void update_scene_8(void)
 {
     // Update fade effect
-    //updateFadeEffect();
+    updateFadeEffect();
     
     simulate(0.01f);
 
     // Start fade out when approaching next scene
     if (ELLAPSED_TIME > START_TIME_SCENE_NINE - 1.0f && !isFadingOut) {
-        //startFadeOut(0.02f);
+        startFadeOut(0.02f);
     }
 }
 

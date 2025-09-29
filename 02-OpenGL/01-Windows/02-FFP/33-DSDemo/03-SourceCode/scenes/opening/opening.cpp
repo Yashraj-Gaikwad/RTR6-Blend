@@ -12,7 +12,6 @@ GLfloat opening_light_ambient[]  = {0.4f, 0.4f, 0.4f, 1.0f}; // Bright ambient f
 GLfloat opening_light_diffuse[]  = {0.8f, 0.8f, 0.8f, 1.0f}; // Bright diffuse light
 GLfloat opening_light_specular[] = {0.5f, 0.5f, 0.5f, 1.0f}; // Moderate specular
 
-
 // Scene-specific camera settings
 float opening_cameraX = 0.0f;
 float opening_cameraY = 0.0f;
@@ -73,8 +72,8 @@ int initialize_opening(void)
     lookAtZ = opening_lookAtZ;
     
     // Initialize fade effect for this scene
-    //initFadeEffect();
-    //startFadeIn(0.02f); // Start with fade in effect
+    initFadeEffect();
+    startFadeIn(0.02f); // Start with fade in effect
     
     // load textures
     // if (loadGLTexture(&texture_Ram_01, MAKEINTRESOURCE(IDBITMAP_TEXTURE_RAM_01)) == FALSE)
@@ -102,7 +101,7 @@ void init_font() {
     if (hDC) {
         openingFontBase = glGenLists(96);
         HFONT hFont = CreateFont(
-            36,                        // Height (larger for bold appearance)
+            50,                        // Height (larger for bold appearance)
             0,                         // Width
             0,                         // Escapement
             0,                         // Orientation
@@ -241,22 +240,23 @@ void display_opening(void)
     float start_y = (window_height / 2.0f) - (total_text_height / 2.0f);
 
     // Render each line, calculating its centered X position
-    render_text((window_width / 2.0f) - (width1 / 2.0f), start_y, title_line1);
+    render_text(((window_width / 2.0f) - (width1 / 2.0f)) - 50.0f, start_y, title_line1);
     start_y += font_height + line_spacing;
 
     render_text((window_width / 2.0f) - (width2 / 2.0f), start_y, title_line2);
     start_y += font_height + line_spacing;
 
-    render_text((window_width / 2.0f) - (width3 / 2.0f), start_y, title_line3);
+    render_text(((window_width / 2.0f) - (width3 / 2.0f)) + 50.0f, start_y, title_line3);
     start_y += font_height + line_spacing;
 
     render_text((window_width / 2.0f) - (width4 / 2.0f), start_y, title_line4);
 
     // --- Original Text (Optional, if you still want these) ---
     // You might remove these if you want only the movie title.
-    // render_text(10, 50, "Hello, OpenGL FFP!");
-    // render_text(10, 100, "Using stb_truetype.h");
-    // render_text(10, 150, "C Language");
+    //render_text(500, 200, "ASTROMEDICOMP");
+    //render_text(600, 300, "Presents");
+    //render_text(500, 400, "Chandoma Chandoma Bhaglas Ka");
+    //render_text(600, 500, "By Blend Group");
     
     // Restore global camera settings after rendering this scene
     cameraX = temp_cameraX;
@@ -267,7 +267,7 @@ void display_opening(void)
     lookAtZ = temp_lookAtZ;
     
     // Render fade effect overlay
-    //renderFadeEffect();
+    renderFadeEffect();
 }
 
 // Add this helper function somewhere accessible, e.g., above display()
@@ -324,7 +324,7 @@ void resize_opening(int width, int height)
 void update_opening(void)
 {
     // Update fade effect
-    //updateFadeEffect();
+    updateFadeEffect();
 }
 
 void uninitialize_opening(void)
