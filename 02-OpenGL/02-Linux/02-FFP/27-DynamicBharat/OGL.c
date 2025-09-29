@@ -416,17 +416,17 @@ void initializeAudio(void)
     if(error != ALUT_ERROR_NO_ERROR)
     {
         fprintf(gpFile, "alutInit() Failed. \n");
-        uninitializeAudio(void);
+        uninitializeAudio();
         return;
     }
 
     // Create Audio Buffer from audio file
     audioBuffer = alutCreateBufferFromFile("Song.wav");
 
-    if(audioBuffer == NULL)
+    if(audioBuffer == 0)
     {
         fprintf(gpFile, "alutCreateBufferFromFile() Failed. \n");
-        uninitializeAudio(void);
+        uninitializeAudio();
         return;
     }
 
@@ -436,7 +436,7 @@ void initializeAudio(void)
     if(audioSource == AL_NONE)
     {
         fprintf(gpFile, "alGenSources() Failed. \n");
-        uninitializeAudio(void);
+        uninitializeAudio();
         return;
     }
 
