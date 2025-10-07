@@ -45,6 +45,10 @@ FILE *gpFile = NULL;
 BOOL gbActiveWindow = FALSE;  // active window variable
 BOOL gbEscKeyPressed = FALSE; // exit key press related
 
+// Window dimensions
+int giWindowWidth = WIN_WIDTH;
+int giWindowHeight = WIN_HEIGHT;
+
 // OpenGL related global variables
 HDC ghdc = NULL;
 HGLRC ghrc = NULL;
@@ -310,7 +314,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         return (0);
 
     case WM_SIZE:
-        resize(LOWORD(lParam), HIWORD(lParam)); // width, height
+        giWindowWidth = LOWORD(lParam);
+        giWindowHeight = HIWORD(lParam);
+        resize(giWindowWidth, giWindowHeight); // width, height
 
         break;
 
@@ -1509,7 +1515,7 @@ void display(void)
         display_sphere();
     }
     // call cube's resize to compensate sphere's resize
-    resize(WIN_WIDTH, WIN_HEIGHT);
+    resize(giWindowWidth, giWindowHeight);
     
     
     // clear color again to compensate clear color of sphere
@@ -1563,12 +1569,12 @@ void display(void)
     glBindVertexArray(vao_cube);
 
     // draw the vertex arrays
-    glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
-    glDrawArrays(GL_TRIANGLE_FAN, 4, 4);
-    glDrawArrays(GL_TRIANGLE_FAN, 8, 4);
-    glDrawArrays(GL_TRIANGLE_FAN, 12, 4);
-    glDrawArrays(GL_TRIANGLE_FAN, 16, 4);
-    glDrawArrays(GL_TRIANGLE_FAN, 20, 4);
+    glDrawArrays(GL_TRIANGLES, 0, 6);   // Front face
+    glDrawArrays(GL_TRIANGLES, 6, 6);   // Right face
+    glDrawArrays(GL_TRIANGLES, 12, 6);  // Back face
+    glDrawArrays(GL_TRIANGLES, 18, 6);  // Left face
+    glDrawArrays(GL_TRIANGLES, 24, 6);  // Top face
+    glDrawArrays(GL_TRIANGLES, 30, 6);  // Bottom face
 
     glBindTexture(GL_TEXTURE_2D, 0);
 
@@ -1630,9 +1636,20 @@ void display_sphere(void)
     translationMatrix = vmath::mat4::identity();
     translationMatrix = vmath::translate(0.0f, 0.0f, -2.0f);
     modelMatrix = translationMatrix; // order is important
-    glUniformMatrix4fv(modelMatrixUniform_pv_sphere, 1, GL_FALSE, modelMatrix);
-    glUniformMatrix4fv(viewMatrixUniform_pv_sphere, 1, GL_FALSE, ViewMatrix);
-    glUniformMatrix4fv(projectionMatrixUniform_pv_sphere, 1, GL_FALSE, perspectiveProjectionMatrix_sphere);
+    
+    // Set uniforms based on active shader
+    if (bPerFragment_sphere)
+    {
+        glUniformMatrix4fv(modelMatrixUniform_pf_sphere, 1, GL_FALSE, modelMatrix);
+        glUniformMatrix4fv(viewMatrixUniform_pf_sphere, 1, GL_FALSE, ViewMatrix);
+        glUniformMatrix4fv(projectionMatrixUniform_pf_sphere, 1, GL_FALSE, perspectiveProjectionMatrix_sphere);
+    }
+    else
+    {
+        glUniformMatrix4fv(modelMatrixUniform_pv_sphere, 1, GL_FALSE, modelMatrix);
+        glUniformMatrix4fv(viewMatrixUniform_pv_sphere, 1, GL_FALSE, ViewMatrix);
+        glUniformMatrix4fv(projectionMatrixUniform_pv_sphere, 1, GL_FALSE, perspectiveProjectionMatrix_sphere);
+    }
 
     if ((bLight_sphere && bPerVertex_sphere) || (bLight_sphere && bPerFragment_sphere))
     {
@@ -1664,17 +1681,17 @@ void display_sphere(void)
         {
             glUniform3fv(laUniform_pf_sphere[0], 1, light_sphere[0].ambient);
             glUniform3fv(ldUniform_pf_sphere[0], 1, light_sphere[0].diffused);
-            glUniform3fv(lsUniform_pv_sphere[0], 1, light_sphere[0].specular);
+            glUniform3fv(lsUniform_pf_sphere[0], 1, light_sphere[0].specular);
             glUniform4fv(lightPositionUniform_sphere[0], 1, light_sphere[0].position);
 
             glUniform3fv(laUniform_pf_sphere[1], 1, light_sphere[1].ambient);
             glUniform3fv(ldUniform_pf_sphere[1], 1, light_sphere[1].diffused);
-            glUniform3fv(lsUniform_pv_sphere[1], 1, light_sphere[1].specular);
+            glUniform3fv(lsUniform_pf_sphere[1], 1, light_sphere[1].specular);
             glUniform4fv(lightPositionUniform_sphere[1], 1, light_sphere[1].position);
 
             glUniform3fv(laUniform_pf_sphere[2], 1, light_sphere[2].ambient);
             glUniform3fv(ldUniform_pf_sphere[2], 1, light_sphere[2].diffused);
-            glUniform3fv(lsUniform_pv_sphere[2], 1, light_sphere[2].specular);
+            glUniform3fv(lsUniform_pf_sphere[2], 1, light_sphere[2].specular);
             glUniform4fv(lightPositionUniform_sphere[2], 1, light_sphere[2].position);
 
             glUniform3fv(kaUniform_pf_sphere, 1, materialAmbient_sphere);
@@ -1712,6 +1729,12 @@ void update(void)
     angleCube += 0.05f; // Speed for X rotation
     if (angleCube >= 360.0f) {
         angleCube -= 360.0f;
+    }
+    
+    // Update sphere light angle
+    Angle += 0.05f;
+    if (Angle >= 360.0f) {
+        Angle -= 360.0f;
     }
 }
 
