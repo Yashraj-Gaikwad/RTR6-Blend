@@ -108,6 +108,10 @@ GLfloat angleForZRotation = 0.0f;
 
 GLint keyPressed = 0;
 
+// Calculate light position based on rotation
+float radius = 100.0f; // Distance of light from scene center
+float angleRad;
+
 // Material structure
 struct Material {
     vec3 Ka;  // ambient
@@ -830,6 +834,13 @@ int initialize(void)
     // Tell opengl to Choose the color to clear the screen
     glClearColor(0.25f, 0.25f, 0.25f, 1.0f);
 	
+    // Default light position (centered at origin, along Z)
+    lightPosition[0] = 0.0f;
+    lightPosition[1] = 0.0f;
+    lightPosition[2] = radius;
+    lightPosition[3] = 1.0f; // Positional light
+
+
 	// glLoadIdentity in resize
 	perspectiveProjectionMatrix = mat4::identity();
 	
@@ -900,22 +911,12 @@ void display(void)
 	// Create view matrix - position camera to see all spheres
 	mat4 viewMatrix = vmath::translate(-10.0f, -5.0f, -20.0f);
 
-    // Calculate light position based on rotation
-    float radius = 100.0f; // Distance of light from scene center
-    float angleRad;
-
-    // Default light position (centered at origin, along Z)
-    lightPosition[0] = 0.0f;
-    lightPosition[1] = 0.0f;
-    lightPosition[2] = radius;
-    lightPosition[3] = 1.0f; // Positional light
-
     if(keyPressed == 1) // Rotate around X axis
     {
         angleRad = angleForXRotation * M_PI / 180.0f;
         lightPosition[0] = 0.0f;
-        lightPosition[1] = radius * cos(angleRad); // Y
         lightPosition[2] = radius * sin(angleRad); // Z
+        lightPosition[1] = radius * cos(angleRad); // Y
         lightPosition[3] = 0.0f;
     }
     else if(keyPressed == 2) // Rotate around Y axis
@@ -929,8 +930,8 @@ void display(void)
     else if(keyPressed == 3) // Rotate around Z axis
     {
         angleRad = angleForZRotation * M_PI / 180.0f;
-        lightPosition[0] = radius * cos(angleRad); // X
         lightPosition[1] = radius * sin(angleRad); // Y
+        lightPosition[0] = radius * cos(angleRad); // X
         lightPosition[2] = 0.0f;
         lightPosition[3] = 0.0f;
     }

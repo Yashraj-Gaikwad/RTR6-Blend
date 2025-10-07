@@ -1,5 +1,21 @@
-// OPENGL PP
+/*
+Solar System with Moon - Programmable Pipeline
+Sun, Earth, and Moon with revolution and rotation
 
+Keyboard Controls:
+Y - Earth revolves around Sun (clockwise)
+y - Earth revolves around Sun (counter-clockwise)
+D - Earth rotates on its axis (clockwise)
+d - Earth rotates on its axis (counter-clockwise)
+M - Moon rotates on its axis (clockwise)
+m - Moon rotates on its axis (counter-clockwise)
+N - Moon revolves around Earth (clockwise)
+n - Moon revolves around Earth (counter-clockwise)
+L - Toggle lighting
+F - Toggle fullscreen
+*/
+
+// OPENGL PP
 #define UNICODE
 
 // Std Header Files
@@ -14,6 +30,7 @@
 // Custom Header Files
 #include "OGL.h"
 #include "vmath.h"
+#include "Sphere.h"
 
 // Namespaces
 using namespace vmath;
@@ -21,6 +38,7 @@ using namespace vmath;
 // OpenGL related libraries
 #pragma comment(lib, "glew32.lib")
 #pragma comment(lib, "opengl32.lib")
+#pragma comment(lib,"Sphere.lib")
 
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
@@ -47,15 +65,48 @@ GLuint shaderProgramObject = 0;
 
 enum
 {
-	AMC_ATTRIBUTE_POSITION = 0
+	AMC_ATTRIBUTE_POSITION = 0,
+	AMC_ATTRIBUTE_NORMAL = 1,
 };
 
-GLuint vao = 0;
-GLuint vbo_position = 0;
+// Spheres
+GLuint gVao_sphere = 0;
+GLuint gVbo_sphere_position = 0;
+GLuint gVbo_sphere_normal = 0;
+GLuint gVbo_sphere_element = 0;
 
-GLuint mvpMatrixUniform = 0;	// mvp = model view position
+// Matrices
+GLuint modelMatrixUniform = 0;
+GLuint viewMatrixUniform = 0;
+GLuint projectionMatrixUniform = 0;
+
+// Lights
+GLuint laUniform = 0;   // light ambient
+GLuint ldUniform = 0;   // light diffused
+GLuint lsUniform = 0;   // light specular
+GLuint lightPositionUniform = 0;
+
+// Materials
+GLuint kaUniform = 0;   // material ambient
+GLuint kdUniform = 0;   // material diffused
+GLuint ksUniform = 0;   // material specular
+GLuint materialShininessUniform = 0;
+
+// Other
+GLuint lightKeyPressedUniform = 0;
 
 mat4 perspectiveProjectionMatrix;
+
+// Sphere related variables
+float sphere_vertices[1146];
+float sphere_normals[1146];
+float sphere_textures[764];
+unsigned short sphere_elements[2280];
+
+GLfloat gNumVertices;
+GLfloat gNumElements;
+
+BOOL bLight = FALSE;
 
 // Solar system related variables
 int Earthyear = 0;
@@ -63,8 +114,21 @@ int Earthdate = 0;
 int Moonyear = 0;
 int Moondate = 0;
 
+// Albedo PBR Superbible 7th edition
+// Lights
+GLfloat lightAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};	// no light
+GLfloat lightDiffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white light
+GLfloat lightSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white light
+GLfloat lightPosition[] = {100.0f, 100.0f, 100.0f, 1.0f};	// x,y,z,w
+
+// Materials
+GLfloat materialAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};
+GLfloat materialDiffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white color of object
+GLfloat materialSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white
+GLfloat materialShininess = 50.0f;
 
 // global funtions
+	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
 	// local functions
@@ -254,54 +318,52 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
             }
             break;
         
-            case 'D':
-			
-			Earthdate = (Earthdate + 6) % 360;
-			
-		break;
-		
-		case 'd':
-			
-			Earthdate = (Earthdate - 6) % 360;
-		
-		break;
-		
-		case 'Y':
+        case 'L':
+        case 'l':
+                
+            if (bLight == FALSE)
+            {
+                bLight = TRUE;
+            }
+            else
+            {              
+                bLight = FALSE;
+            }
+            
+        break;
         
-			Earthyear = (Earthyear + 3) % 360;
-		
-		break;
-		
-		case 'y':
-           
-		   Earthyear = (Earthyear - 3) % 360;
-		
-		break;
-		
-		case 'M':
-			
-			Moondate = (Moondate + 5) % 360;
-			
-		break;
-		
-		case 'm':
-			
-			Moondate = (Moondate - 5) % 360;
-		
-		break;
-		
-		case 'N':
+        case 'D':
+            Earthdate = (Earthdate + 6) % 360;
+        break;
         
-			Moonyear = (Moonyear + 2) % 360;
-		
-		break;
-		
-		case 'n':
-           
-		   Moonyear = (Moonyear - 2) % 360;
-		
-		break;
-		
+        case 'd':
+            Earthdate = (Earthdate - 6) % 360;
+        break;
+        
+        case 'Y':
+            Earthyear = (Earthyear + 3) % 360;
+        break;
+        
+        case 'y':
+            Earthyear = (Earthyear - 3) % 360;
+        break;
+        
+        case 'M':
+            Moondate = (Moondate + 5) % 360;
+        break;
+        
+        case 'm':
+            Moondate = (Moondate - 5) % 360;
+        break;
+        
+        case 'N':
+            Moonyear = (Moonyear + 2) % 360;
+        break;
+        
+        case 'n':
+            Moonyear = (Moonyear - 2) % 360;
+        break;
+        
         default:
             break;
         }
@@ -363,7 +425,6 @@ int initialize(void)
 	void printGLInfo(void);
 	void resize(int, int);
 	void uninitialize(void);
-	
 	
 	GLenum glewResult;
 	GLint status = 0;
@@ -445,15 +506,39 @@ int initialize(void)
 	"#version 460 core\n " \
 	
 	"in vec4 aPosition; \n"\
+    "in vec3 aNormal; \n"\
 	
-	"uniform mat4 uMVPMatrix; \n"\
-	
+	"uniform mat4 uMMatrix; \n"\
+	"uniform mat4 uVMatrix; \n"\
+	"uniform mat4 uPMatrix; \n"\
+    
+    "uniform vec4 uLightPosition; \n"\
+	"uniform int uLightKeyPressed; \n"\
+
+    "out vec3 out_transformedNormal; \n"\
+    "out vec3 out_lightDirection; \n"\
+    "out vec3 out_viewerVector; \n"\
+
 	"void main(void)\n"\
 	
 	"{\n"\
 	
-	"gl_Position = uMVPMatrix * aPosition; \n"\
-	
+        "gl_Position = uPMatrix * uVMatrix * uMMatrix * aPosition; \n"\
+        
+        "if (uLightKeyPressed == 1)\n"\
+        "{"\
+            "vec4 eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"\
+            
+            "mat3 normalMatrix = mat3(uVMatrix * uMMatrix); \n"\
+            
+            "out_transformedNormal = (normalMatrix * aNormal); \n"\
+            
+            "out_lightDirection = (vec3(uLightPosition - eyeCoordinates)); \n"\
+            
+            "out_viewerVector = (-eyeCoordinates.xyz); \n"\
+            
+        "}"\
+        
 	"}\n"; 
 	
 	// 2. create shader object
@@ -501,13 +586,56 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
-	" out vec4 Fragcolor; \n"\
 	
+    "out vec4 Fragcolor; \n"\
+    "in vec3 out_transformedNormal; \n"\
+    "in vec3 out_lightDirection; \n"\
+    "in vec3 out_viewerVector; \n"\
+
+    "uniform vec3 uLA; \n"\
+    "uniform vec3 uLD; \n"\
+    "uniform vec3 uLS; \n"\
+    
+    "uniform vec3 uKA; \n"\
+    "uniform vec3 uKD; \n"\
+    "uniform vec3 uKS; \n"\
+
+    "uniform float uMaterialShininess; \n"\
+    "uniform int uLightKeyPressed; \n"\
+
 	"void main(void) \n" \
 
 	"{ \n" \
 
-	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+        "vec3 phong_ads_light; \n"\
+        
+        "if (uLightKeyPressed == 1)\n"\
+        "{"\
+    
+            "vec3 normalized_transformedNormal = normalize(out_transformedNormal); \n"\
+            "vec3 normalized_lightDirection = normalize(out_lightDirection); \n"\
+            "vec3 normalized_viewerVector = normalize(out_viewerVector); \n"\
+
+            "vec3 ambientLight = uLA * uKA; \n"\
+            
+            "vec3 diffuseLight = uLD * uKD * max(dot(normalized_lightDirection, normalized_transformedNormal), 0.0); \n"\
+            
+            "vec3 reflectionVector = reflect(-normalized_lightDirection, normalized_transformedNormal); \n"\
+            
+            "vec3 viewerVector = normalize(-normalized_transformedNormal); \n"\
+            
+            "vec3 specularLight = uLS * uKS * pow(max(dot(reflectionVector, normalized_viewerVector), 0.0), uMaterialShininess); \n"\
+            
+            "phong_ads_light = ambientLight + diffuseLight + specularLight; \n"\
+
+            "Fragcolor = vec4(phong_ads_light, 1.0f); \n" \
+        
+        "}"\
+
+        "else\n"\
+        "{"\
+            "Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+        "}"\
 
 	"} \n" ;
 
@@ -558,6 +686,7 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_NORMAL, "aNormal");
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -596,37 +725,53 @@ int initialize(void)
 	// Get the required uniformed location from shader
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
-	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
+	modelMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMMatrix");
+	viewMatrixUniform = glGetUniformLocation(shaderProgramObject, "uVMatrix");
+    projectionMatrixUniform = glGetUniformLocation(shaderProgramObject, "uPMatrix");
+    
+    lightPositionUniform = glGetUniformLocation(shaderProgramObject, "uLightPosition");
+    lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject, "uLightKeyPressed");
+    
+    laUniform = glGetUniformLocation(shaderProgramObject, "uLA");
+    ldUniform = glGetUniformLocation(shaderProgramObject, "uLD");
+    lsUniform = glGetUniformLocation(shaderProgramObject, "uLS");
+    
+    kdUniform = glGetUniformLocation(shaderProgramObject, "uKD");
+    kaUniform = glGetUniformLocation(shaderProgramObject, "uKA");
+    ksUniform = glGetUniformLocation(shaderProgramObject, "uKS");
+
+    materialShininessUniform = glGetUniformLocation(shaderProgramObject, "uMaterialShininess");
 	
-	// provide vertex position, color, normal, texcoord, ...etc
+    
+    // provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	const GLfloat triangle_position[] = {0.0f, 1.0f, 0.0f,
-										1.0f, -1.0f, 0.0f,
-										-1.0f, -1.0f, 0.0f};
-	
+    getSphereVertexData(sphere_vertices, sphere_normals, sphere_textures, sphere_elements);
+    gNumVertices = getNumberOfSphereVertices();
+    gNumElements = getNumberOfSphereElements();
+
 	// gl begins
 	// 1 step
 	// vertex array object for arrays of vertex attributes
-	// vao can be created anywhere in gpu memory
-	glGenVertexArrays(1, &vao);
+	// gVao_sphere can be created anywhere in gpu memory
+	glGenVertexArrays(1, &gVao_sphere);
 	
 	// 2 step
-	glBindVertexArray(vao);
+	glBindVertexArray(gVao_sphere);
 	
 	// 3 step
 	// position
 	// create a buffer in gpu memory for my array
-	glGenBuffers(1, &vbo_position);
+	glGenBuffers(1, &gVbo_sphere_position);
 	
 	// array specific buffer
 	// data will go in buffer
 	// Bind the buffer
-	glBindBuffer(GL_ARRAY_BUFFER, vbo_position);
+	glBindBuffer(GL_ARRAY_BUFFER, gVbo_sphere_position);
 
 	// Upload data to the bound buffer
 	glBufferData(GL_ARRAY_BUFFER,                   // Target
-				 sizeof(triangle_position),         // Size of data array in bytes
-				 triangle_position,                 // Pointer to the data array
+				 sizeof(sphere_vertices),         // Size of data array in bytes
+				 sphere_vertices,                 // Pointer to the data array
 				 GL_STATIC_DRAW);                   // Usage hint
 
 	// 4 step
@@ -641,7 +786,24 @@ int initialize(void)
 	// unbind
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	
-	// vao related step
+    // normal vbo
+    glGenBuffers(1, &gVbo_sphere_normal);
+    glBindBuffer(GL_ARRAY_BUFFER, gVbo_sphere_normal);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(sphere_normals), sphere_normals, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(AMC_ATTRIBUTE_NORMAL, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_NORMAL);
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+    // element vbo
+    glGenBuffers(1, &gVbo_sphere_element);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(sphere_elements), sphere_elements, GL_STATIC_DRAW);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+
+	// Unbind gVao_sphere related step
 	glBindVertexArray(0);
 	
 	// gl ends
@@ -728,34 +890,117 @@ void display(void)
 	
 	// glloadidentity in display
 	// 1. Create the Model-View Matrix
-	mat4 modelViewMatrix = mat4::identity();
+	mat4 modelMatrix = mat4::identity();
+	mat4 viewMatrix = mat4::identity();
+
+	// 2. Create the View Matrix (equivalent to gluLookAt)
+    viewMatrix = vmath::lookat(vec3(0.0f, 0.0f, 5.0f),  // eye position
+                               vec3(0.0f, 0.0f, 0.0f),  // look at point
+                               vec3(0.0f, 1.0f, 0.0f)); // up vector
 	
-	// 2. Create the Translation Matrix
-    // The vmath::translate function creates a translation matrix
-    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f); // Translate on the Z-axis
+    // Set lighting uniforms
+    if(bLight == TRUE)
+    {
+        // if 1 in shader then light
+        glUniform4fv(lightPositionUniform, 1, lightPosition);
+        glUniform3fv(laUniform, 1, lightAmbient);
+        glUniform3fv(ldUniform, 1, lightDiffuse);
+        glUniform3fv(lsUniform, 1, lightSpecular);
+        
+        glUniform3fv(kdUniform, 1, materialDiffuse);
+        glUniform3fv(kaUniform, 1, materialAmbient);
+        glUniform3fv(ksUniform, 1, materialSpecular);
+        glUniform1f(materialShininessUniform, materialShininess);
+        
+        glUniform1i(lightKeyPressedUniform, 1);
+    }
+    else
+    {
+        // no light in shader
+        glUniform1i(lightKeyPressedUniform, 0);
+    }
+
+	// Bind the gVao_sphere before drawing
+	glBindVertexArray(gVao_sphere);
 	
-	// NOTE: For multiple transformations, the multiplication order matters:
-    // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
-	
-	// 3. Apply the translation to the model-view matrix
-    // This updates the modelViewMatrix to include the translation
-    modelViewMatrix = modelViewMatrix * translateMatrix;
-	
-	mat4 modelViewProjectionMatrix = mat4::identity();
-	
-	// order is imp in matrix multiplication
-	// 4. Combine the Projection and Model-View matrices
-    modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
-	
-	// send this matrix to the vertex shader in uniform
-	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
-	
-	// Bind the VAO before drawing
-	glBindVertexArray(vao);
-	
-	// Draw the vertex arrays
-	glDrawArrays(GL_TRIANGLES, 0, 3);
-	
+	// *** SUN ***
+    // Save the current model matrix (push matrix)
+    mat4 sunModelMatrix = modelMatrix;
+    
+    // Rotate to adjust poles of the sphere
+    sunModelMatrix = sunModelMatrix * vmath::rotate(90.0f, 1.0f, 0.0f, 0.0f);
+    
+    // Set sun material (yellow)
+    GLfloat sunMaterialDiffuse[] = {1.0f, 1.0f, 0.0f, 1.0f};
+    glUniform3fv(kdUniform, 1, sunMaterialDiffuse);
+    
+    // Set matrices for sun
+    glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, sunModelMatrix);
+    glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
+    glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
+    
+    // Draw sun (scale by 0.75)
+    mat4 sunScaleMatrix = sunModelMatrix * vmath::scale(0.75f, 0.75f, 0.75f);
+    glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, sunScaleMatrix);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
+    glDrawElements(GL_TRIANGLES, gNumElements, GL_UNSIGNED_SHORT, 0);
+    
+    // *** EARTH ***
+    // Restore to base model matrix (pop matrix)
+    mat4 earthModelMatrix = modelMatrix;
+    
+    // Apply Earth's revolution around sun
+    earthModelMatrix = earthModelMatrix * vmath::rotate((GLfloat)Earthyear, 0.0f, 1.0f, 0.0f);
+    
+    // Translate Earth away from sun
+    earthModelMatrix = earthModelMatrix * vmath::translate(1.5f, 0.0f, 0.0f);
+    
+    // Adjust poles
+    earthModelMatrix = earthModelMatrix * vmath::rotate(90.0f, 1.0f, 0.0f, 0.0f);
+    
+    // Apply Earth's rotation on its axis
+    earthModelMatrix = earthModelMatrix * vmath::rotate((GLfloat)Earthdate, 0.0f, 0.0f, 1.0f);
+    
+    // Set earth material (blue)
+    GLfloat earthMaterialDiffuse[] = {0.4f, 0.7f, 1.0f, 1.0f};
+    glUniform3fv(kdUniform, 1, earthMaterialDiffuse);
+    
+    // Draw earth (scale by 0.2)
+    mat4 earthScaleMatrix = earthModelMatrix * vmath::scale(0.2f, 0.2f, 0.2f);
+    glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, earthScaleMatrix);
+    glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
+    glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
+    glDrawElements(GL_TRIANGLES, gNumElements, GL_UNSIGNED_SHORT, 0);
+    
+    // *** MOON ***
+    // Save Earth's matrix (push matrix)
+    mat4 moonModelMatrix = earthModelMatrix;
+    
+    // Apply Moon's revolution around Earth
+    moonModelMatrix = moonModelMatrix * vmath::rotate((GLfloat)Moonyear, 0.0f, 0.0f, 1.0f);
+    
+    // Translate Moon away from Earth
+    moonModelMatrix = moonModelMatrix * vmath::translate(0.5f, 0.0f, 0.0f);
+    
+    // Adjust poles
+    moonModelMatrix = moonModelMatrix * vmath::rotate(90.0f, 0.0f, 0.0f, 1.0f);
+    
+    // Apply Moon's rotation on its axis
+    moonModelMatrix = moonModelMatrix * vmath::rotate((GLfloat)Moondate, 0.0f, 0.0f, 1.0f);
+    
+    // Set moon material (light gray)
+    GLfloat moonMaterialDiffuse[] = {0.9f, 0.9f, 0.85f, 1.0f};
+    glUniform3fv(kdUniform, 1, moonMaterialDiffuse);
+    
+    // Draw moon (scale by 0.1)
+    mat4 moonScaleMatrix = moonModelMatrix * vmath::scale(0.1f, 0.1f, 0.1f);
+    glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, moonScaleMatrix);
+    glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
+    glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
+    glDrawElements(GL_TRIANGLES, gNumElements, GL_UNSIGNED_SHORT, 0);
+
 	// Unload
 	// Un-use shaderProgramObject
 	glUseProgram(0);
@@ -781,18 +1026,30 @@ void uninitialize(void)
         gbFullScreen = FALSE;
     }
 	
-	// free vbo_position
-	if(vbo_position)
+	// free gVbo_sphere_position
+	if(gVbo_sphere_position)
 	{
-		glDeleteBuffers(1, &vbo_position);
-		vbo_position = 0;
+		glDeleteBuffers(1, &gVbo_sphere_position);
+		gVbo_sphere_position = 0;
 	}
 	
-	// free vao
-	if(vao)
+    if(gVbo_sphere_normal)
+    {
+        glDeleteBuffers(1, &gVbo_sphere_normal);
+        gVbo_sphere_normal = 0;
+    }
+    
+    if(gVbo_sphere_element)
+    {
+        glDeleteBuffers(1, &gVbo_sphere_element);
+        gVbo_sphere_element = 0;
+    }
+	
+	// free gVao_sphere
+	if(gVao_sphere)
 	{
-		glDeleteVertexArrays(1, &vao);
-		vao = 0;
+		glDeleteVertexArrays(1, &gVao_sphere);
+		gVao_sphere = 0;
 	}
 	
 	// Detach and Delete shaderProgramObject and shaderobjects
