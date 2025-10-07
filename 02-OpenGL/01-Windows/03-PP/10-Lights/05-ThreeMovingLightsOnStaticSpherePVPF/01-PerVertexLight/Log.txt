@@ -2,10 +2,10 @@ Program Started Successfully
 OpenGL Information 
 ****************** 
 OpenGL Vendor : Intel 
-OpenGL Renderer : Intel(R) Iris(R) Xe Graphics 
-OpenGL Version : 4.6.0 - Build 30.0.100.9805 
-GLSL Version : 4.60 - Build 30.0.100.9805 
-Number of Extensions = 242 
+OpenGL Renderer : Intel(R) RaptorLake-S Mobile Graphics Controller 
+OpenGL Version : 4.6.0 - Build 32.0.101.6733 
+GLSL Version : 4.60 - Build 32.0.101.6733 
+Number of Extensions = 247 
 ****************** 
 initialize():completed successfully
 Program Exited Successfully 

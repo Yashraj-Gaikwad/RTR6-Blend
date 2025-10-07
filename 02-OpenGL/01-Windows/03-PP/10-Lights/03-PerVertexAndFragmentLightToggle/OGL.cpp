@@ -59,10 +59,15 @@ GLuint gVbo_sphere_position = 0;
 GLuint gVbo_sphere_normal = 0;
 GLuint gVbo_sphere_element = 0;
 
-// Matrices
-GLuint modelMatrixUniform = 0;
-GLuint viewMatrixUniform = 0;
-GLuint projectionMatrixUniform = 0;
+// Matrices - PV
+GLuint PV_modelMatrixUniform = 0;
+GLuint PV_viewMatrixUniform = 0;
+GLuint PV_projectionMatrixUniform = 0;
+
+// Matrices - PF
+GLuint PF_modelMatrixUniform = 0;
+GLuint PF_viewMatrixUniform = 0;
+GLuint PF_projectionMatrixUniform = 0;
 
 // PV
 // Lights
@@ -865,9 +870,9 @@ int initialize(void)
 	// Get the required uniformed location from shader
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
-	modelMatrixUniform = glGetUniformLocation(shaderProgramObject_PV, "uMMatrix");
-	viewMatrixUniform = glGetUniformLocation(shaderProgramObject_PV, "uVMatrix");
-    projectionMatrixUniform = glGetUniformLocation(shaderProgramObject_PV, "uPMatrix");
+	PV_modelMatrixUniform = glGetUniformLocation(shaderProgramObject_PV, "uMMatrix");
+	PV_viewMatrixUniform = glGetUniformLocation(shaderProgramObject_PV, "uVMatrix");
+    PV_projectionMatrixUniform = glGetUniformLocation(shaderProgramObject_PV, "uPMatrix");
     
     PV_lightPositionUniform = glGetUniformLocation(shaderProgramObject_PV, "uLightPosition");
     PV_lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject_PV, "uLightKeyPressed");
@@ -935,9 +940,9 @@ int initialize(void)
 	// Get the required uniformed location from shader
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
-	modelMatrixUniform = glGetUniformLocation(shaderProgramObject_PF, "uMMatrix");
-	viewMatrixUniform = glGetUniformLocation(shaderProgramObject_PF, "uVMatrix");
-    projectionMatrixUniform = glGetUniformLocation(shaderProgramObject_PF, "uPMatrix");
+	PF_modelMatrixUniform = glGetUniformLocation(shaderProgramObject_PF, "uMMatrix");
+	PF_viewMatrixUniform = glGetUniformLocation(shaderProgramObject_PF, "uVMatrix");
+    PF_projectionMatrixUniform = glGetUniformLocation(shaderProgramObject_PF, "uPMatrix");
     
     PF_lightPositionUniform = glGetUniformLocation(shaderProgramObject_PF, "uLightPosition");
     PF_lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject_PF, "uLightKeyPressed");
@@ -1090,10 +1095,6 @@ void display(void)
     // Clear opengl buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	
-	// Load
-	// Use shaderProgramObject
-	glUseProgram(shaderProgramObject_PV);
-	
 	// code
 	// transformations
 	
@@ -1113,43 +1114,68 @@ void display(void)
     // This updates the modelViewMatrix to include the translation
     modelMatrix = modelMatrix * translateMatrix;
 	
-	glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, modelMatrix);
-    glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
-    glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
-
+    // Select shader and set uniforms based on lighting mode
     if(bPerVertexLight == TRUE)
     {
-        // if 2 in shader then light
+        // Use Per-Vertex lighting shader
+        glUseProgram(shaderProgramObject_PV);
+
+        // Set matrix uniforms
+        glUniformMatrix4fv(PV_modelMatrixUniform, 1, GL_FALSE, modelMatrix);
+        glUniformMatrix4fv(PV_viewMatrixUniform, 1, GL_FALSE, viewMatrix);
+        glUniformMatrix4fv(PV_projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
+
+        // Set light uniforms
         glUniform4fv(PV_lightPositionUniform, 1, lightPosition);
         glUniform3fv(PV_laUniform, 1, lightAmbient);
         glUniform3fv(PV_ldUniform, 1, lightDiffuse);
         glUniform3fv(PV_lsUniform, 1, lightSpecular);
         
+        // Set material uniforms
         glUniform3fv(PV_kdUniform, 1, materialDiffuse);
         glUniform3fv(PV_kaUniform, 1, materialAmbient);
         glUniform3fv(PV_ksUniform, 1, materialSpecular);
         glUniform1f(PV_materialShininessUniform, materialShininess);
         
+        // Enable lighting
         glUniform1i(PV_lightKeyPressedUniform, 1);
     }
     else if(bPerFragmentLight == TRUE)
     {
-        // if 2 in shader then light
+        // Use Per-Fragment lighting shader
+        glUseProgram(shaderProgramObject_PF);
+
+        // Set matrix uniforms
+        glUniformMatrix4fv(PF_modelMatrixUniform, 1, GL_FALSE, modelMatrix);
+        glUniformMatrix4fv(PF_viewMatrixUniform, 1, GL_FALSE, viewMatrix);
+        glUniformMatrix4fv(PF_projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
+
+        // Set light uniforms
         glUniform4fv(PF_lightPositionUniform, 1, lightPosition);
         glUniform3fv(PF_laUniform, 1, lightAmbient);
         glUniform3fv(PF_ldUniform, 1, lightDiffuse);
         glUniform3fv(PF_lsUniform, 1, lightSpecular);
         
+        // Set material uniforms
         glUniform3fv(PF_kdUniform, 1, materialDiffuse);
         glUniform3fv(PF_kaUniform, 1, materialAmbient);
         glUniform3fv(PF_ksUniform, 1, materialSpecular);
         glUniform1f(PF_materialShininessUniform, materialShininess);
         
+        // Enable lighting
         glUniform1i(PF_lightKeyPressedUniform, 2);
     }
     else
     {
-        // no light in shader
+        // No lighting - use default PV shader
+        glUseProgram(shaderProgramObject_PV);
+        
+        // Set matrix uniforms
+        glUniformMatrix4fv(PV_modelMatrixUniform, 1, GL_FALSE, modelMatrix);
+        glUniformMatrix4fv(PV_viewMatrixUniform, 1, GL_FALSE, viewMatrix);
+        glUniformMatrix4fv(PV_projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
+        
+        // Disable lighting
         glUniform1i(PV_lightKeyPressedUniform, 0);
     }
 

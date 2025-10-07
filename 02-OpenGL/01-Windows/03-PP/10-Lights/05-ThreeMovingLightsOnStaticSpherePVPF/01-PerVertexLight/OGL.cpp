@@ -63,11 +63,23 @@ GLuint modelMatrixUniform = 0;
 GLuint viewMatrixUniform = 0;
 GLuint projectionMatrixUniform = 0;
 
-// Lights
-GLuint laUniform = 0;   // light ambient
-GLuint ldUniform = 0;   // light diffused
-GLuint lsUniform = 0;   // light specular
-GLuint lightPositionUniform = 0;
+// Lights 0
+GLuint laUniform0 = 0;   // light ambient
+GLuint ldUniform0 = 0;   // light diffused
+GLuint lsUniform0 = 0;   // light specular
+GLuint lightPositionUniform0 = 0;
+
+// Lights 1
+GLuint laUniform1 = 0;   // light ambient
+GLuint ldUniform1 = 0;   // light diffused
+GLuint lsUniform1 = 0;   // light specular
+GLuint lightPositionUniform1 = 0;
+
+// Lights 2
+GLuint laUniform2 = 0;   // light ambient
+GLuint ldUniform2 = 0;   // light diffused
+GLuint lsUniform2 = 0;   // light specular
+GLuint lightPositionUniform2 = 0;
 
 // Materials
 GLuint kaUniform = 0;   // material ambient
@@ -475,16 +487,26 @@ int initialize(void)
 	"uniform mat4 uVMatrix; \n"\
 	"uniform mat4 uPMatrix; \n"\
 	
-    "uniform vec3 uLA; \n"\
-    "uniform vec3 uLD; \n"\
-    "uniform vec3 uLS; \n"\
+    "uniform vec3 uLA0; \n"\
+    "uniform vec3 uLD0; \n"\
+    "uniform vec3 uLS0; \n"\
+    
+    "uniform vec3 uLA1; \n"\
+    "uniform vec3 uLD1; \n"\
+    "uniform vec3 uLS1; \n"\
+    
+    "uniform vec3 uLA2; \n"\
+    "uniform vec3 uLD2; \n"\
+    "uniform vec3 uLS2; \n"\
     
     "uniform vec3 uKA; \n"\
     "uniform vec3 uKD; \n"\
     "uniform vec3 uKS; \n"\
     "uniform float uMaterialShininess; \n"\
     
-    "uniform vec4 uLightPosition; \n"\
+    "uniform vec4 uLightPosition0; \n"\
+    "uniform vec4 uLightPosition1; \n"\
+    "uniform vec4 uLightPosition2; \n"\
 	"uniform int uLightKeyPressed; \n"\
 	
 	"out vec3 out_phong_ads_light; \n"\
@@ -500,13 +522,19 @@ int initialize(void)
             "vec4 eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"\
             "mat3 normalMatrix = mat3(uVMatrix * uMMatrix); \n"\
             "vec3 transformedNormal = normalize(normalMatrix * aNormal); \n"\
-            "vec3 lightDirection = normalize(vec3(uLightPosition - eyeCoordinates)); \n"\
             
-            "vec3 ambientLight = uLA * uKA; \n"\
-            "vec3 diffuseLight = uLD * uKD * max(dot(lightDirection, transformedNormal), 0.0); \n"\
-            "vec3 reflectionVector = reflect(-lightDirection, transformedNormal); \n"\
+            "vec3 lightDirection0 = normalize(vec3(uLightPosition0 - eyeCoordinates)); \n"\
+            "vec3 lightDirection1 = normalize(vec3(uLightPosition1 - eyeCoordinates)); \n"\
+            "vec3 lightDirection2 = normalize(vec3(uLightPosition2 - eyeCoordinates)); \n"\
+            
+            "vec3 ambientLight = (uLA0 * uKA) + (uLA1 * uKA) + (uLA2 * uKA); \n"\
+            "vec3 diffuseLight = (uLD0 * uKD * max(dot(lightDirection0, transformedNormal), 0.0)) + (uLD1 * uKD * max(dot(lightDirection1, transformedNormal), 0.0)) + (uLD2 * uKD * max(dot(lightDirection2, transformedNormal), 0.0)); \n"\
+            "vec3 reflectionVector0 = reflect(-lightDirection0, transformedNormal); \n"\
+            "vec3 reflectionVector1 = reflect(-lightDirection1, transformedNormal); \n"\
+            "vec3 reflectionVector2 = reflect(-lightDirection2, transformedNormal); \n"\
+
             "vec3 viewerVector = normalize(-eyeCoordinates.xyz); \n"\
-            "vec3 specularLight = uLS * uKS * pow(max(dot(reflectionVector, viewerVector), 0.0), uMaterialShininess); \n"\
+            "vec3 specularLight = (uLS0 * uKS * pow(max(dot(reflectionVector0, viewerVector), 0.0), uMaterialShininess)) + (uLS1 * uKS * pow(max(dot(reflectionVector1, viewerVector), 0.0), uMaterialShininess)) + (uLS2 * uKS * pow(max(dot(reflectionVector2, viewerVector), 0.0), uMaterialShininess)); \n"\
 
             "out_phong_ads_light = ambientLight + diffuseLight + specularLight; \n"\
         "}"\
@@ -665,13 +693,26 @@ int initialize(void)
 	viewMatrixUniform = glGetUniformLocation(shaderProgramObject, "uVMatrix");
     projectionMatrixUniform = glGetUniformLocation(shaderProgramObject, "uPMatrix");
     
-    lightPositionUniform = glGetUniformLocation(shaderProgramObject, "uLightPosition");
     lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject, "uLightKeyPressed");
     
-    laUniform = glGetUniformLocation(shaderProgramObject, "uLA");
-    ldUniform = glGetUniformLocation(shaderProgramObject, "uLD");
-    lsUniform = glGetUniformLocation(shaderProgramObject, "uLS");
-    
+    // Lights 0
+    laUniform0 = glGetUniformLocation(shaderProgramObject, "uLA0");
+    ldUniform0 = glGetUniformLocation(shaderProgramObject, "uLD0");
+    lsUniform0 = glGetUniformLocation(shaderProgramObject, "uLS0");
+    lightPositionUniform0 = glGetUniformLocation(shaderProgramObject, "uLightPosition0");
+
+    // Lights 1
+    laUniform1 = glGetUniformLocation(shaderProgramObject, "uLA1");
+    ldUniform1 = glGetUniformLocation(shaderProgramObject, "uLD1");
+    lsUniform1 = glGetUniformLocation(shaderProgramObject, "uLS1");
+    lightPositionUniform1 = glGetUniformLocation(shaderProgramObject, "uLightPosition1");
+
+    // Lights 2
+    laUniform2 = glGetUniformLocation(shaderProgramObject, "uLA2");
+    ldUniform2 = glGetUniformLocation(shaderProgramObject, "uLD2");
+    lsUniform2 = glGetUniformLocation(shaderProgramObject, "uLS2");
+    lightPositionUniform2 = glGetUniformLocation(shaderProgramObject, "uLightPosition2");
+
     kdUniform = glGetUniformLocation(shaderProgramObject, "uKD");
     kaUniform = glGetUniformLocation(shaderProgramObject, "uKA");
     ksUniform = glGetUniformLocation(shaderProgramObject, "uKS");
@@ -831,7 +872,7 @@ void display(void)
 
 	// 2. Create the Translation Matrix
     // The vmath::translate function creates a translation matrix
-    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -2.5f); // Translate on the Z-axis
+    mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -1.5f); // Translate on the Z-axis
 	
 	// NOTE: For multiple transformations, the multiplication order matters:
     // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
@@ -847,10 +888,23 @@ void display(void)
     if(bLight == TRUE)
     {
         // if 1 in shader then light
-        glUniform4fv(lightPositionUniform, 1, lightPosition);
-        glUniform3fv(laUniform, 1, lightAmbient);
-        glUniform3fv(ldUniform, 1, lightDiffuse);
-        glUniform3fv(lsUniform, 1, lightSpecular);
+        // Lights 0
+        glUniform4fv(lightPositionUniform0, 1, lightPosition0);
+        glUniform3fv(laUniform0, 1, lightAmbient0);
+        glUniform3fv(ldUniform0, 1, lightDiffuse0);
+        glUniform3fv(lsUniform0, 1, lightSpecular0);
+        
+        // Lights 1
+        glUniform4fv(lightPositionUniform1, 1, lightPosition1);
+        glUniform3fv(laUniform1, 1, lightAmbient1);
+        glUniform3fv(ldUniform1, 1, lightDiffuse1);
+        glUniform3fv(lsUniform1, 1, lightSpecular1);
+        
+        // Lights 2
+        glUniform4fv(lightPositionUniform2, 1, lightPosition2);
+        glUniform3fv(laUniform2, 1, lightAmbient2);
+        glUniform3fv(ldUniform2, 1, lightDiffuse2);
+        glUniform3fv(lsUniform2, 1, lightSpecular2);
         
         glUniform3fv(kdUniform, 1, materialDiffuse);
         glUniform3fv(kaUniform, 1, materialAmbient);
@@ -882,25 +936,46 @@ void display(void)
 
 void update(void)
 {
+    // Update angles
     lightAngle0 += 0.05f;
-	if(lightAngle0 >= 360.0f)
-	{
-		lightAngle0 -= 360.0f;
-	}
-		
-	
-	lightAngle1 += 0.05f;
-	if(lightAngle1 >= 360.0f)
-	{
-		lightAngle1 -= 360.0f;
-	}
-		
-	
-	lightAngle2 += 0.05f;
-	if(lightAngle2 >= 360.0f)
-	{
-		lightAngle2 -= 360.0f;
-	}
+    if(lightAngle0 >= 360.0f)
+    {
+        lightAngle0 -= 360.0f;
+    }
+    
+    lightAngle1 += 0.05f;
+    if(lightAngle1 >= 360.0f)
+    {
+        lightAngle1 -= 360.0f;
+    }
+    
+    lightAngle2 += 0.05f;
+    if(lightAngle2 >= 360.0f)
+    {
+        lightAngle2 -= 360.0f;
+    }
+    
+    // Calculate light positions based on angles
+    // --- Red Light Rotation (around X-axis) ---
+    float radius0 = 100.0f; // adjust as needed
+    float angleRad0 = lightAngle0 * M_PI / 180.0f;
+    lightPosition0[0] = 0.0f; // X remains constant
+    lightPosition0[1] = radius0 * cos(angleRad0); // Y
+    lightPosition0[2] = radius0 * sin(angleRad0); // Z
+
+    // --- Green Light Rotation (around Y-axis) ---
+    float radius1 = 100.0f; // adjust as needed
+    float angleRad1 = lightAngle1 * M_PI / 180.0f;
+    lightPosition1[0] = radius1 * cos(angleRad1); // X
+    lightPosition1[1] = 0.0f; // Y remains constant
+    lightPosition1[2] = radius1 * sin(angleRad1); // Z
+
+    // --- Blue Light Rotation (around Z-axis) ---
+    float radius2 = 100.0f; // adjust as needed
+    float angleRad2 = lightAngle2 * M_PI / 180.0f;
+    lightPosition2[0] = radius2 * cos(angleRad2); // X
+    lightPosition2[1] = radius2 * sin(angleRad2); // Y
+    lightPosition2[2] = 0.0f; // Z remains constant
 
 }
 
