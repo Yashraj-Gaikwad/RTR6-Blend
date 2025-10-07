@@ -69,7 +69,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
     void display(void);
     void uninitialize(void);
     void toggleFullscreen(void);
-    void upEarthdate(void);
+    void update(void);
 	void resize(int, int);
 
     // local variables
@@ -173,7 +173,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
                 else
                 {
                     display();
-                    upEarthdate();
+                    update();
                 }
             }
         }
@@ -529,7 +529,7 @@ void display(void)
     SwapBuffers(ghdc);
 }
 
-void upEarthdate(void)
+void update(void)
 {
 	
 }

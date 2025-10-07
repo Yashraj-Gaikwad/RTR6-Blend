@@ -8,6 +8,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+
 // OpenGL Header Files
 #include <gl/GL.h>
 #include <gl/GLU.h>
@@ -432,7 +433,6 @@ int initialize(void)
 	glEnable(GL_DEPTH_TEST);	//
 	glDepthFunc(GL_LEQUAL);		// 
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);	// Nicest appreance for coorection
-	
 	
     // OpenGL code starts
     // Tell opengl to Choose the color to clear the screen
