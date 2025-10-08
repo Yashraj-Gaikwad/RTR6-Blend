@@ -917,14 +917,14 @@ void display(void)
         lightPosition[0] = 0.0f;
         lightPosition[2] = radius * sin(angleRad); // Z
         lightPosition[1] = radius * cos(angleRad); // Y
-        lightPosition[3] = 0.0f;
+        lightPosition[3] = 1.0f;
     }
     else if(keyPressed == 2) // Rotate around Y axis
     {
         lightPosition[0] = radius * sin(angleRad); // X
         lightPosition[1] = 0.0f;
         lightPosition[2] = radius * cos(angleRad); // Z
-        lightPosition[3] = 0.0f;
+        lightPosition[3] = 1.0f;
         angleRad = angleForYRotation * M_PI / 180.0f;
     }
     else if(keyPressed == 3) // Rotate around Z axis
@@ -933,7 +933,7 @@ void display(void)
         lightPosition[1] = radius * sin(angleRad); // Y
         lightPosition[0] = radius * cos(angleRad); // X
         lightPosition[2] = 0.0f;
-        lightPosition[3] = 0.0f;
+        lightPosition[3] = 1.0f;
     }
 
     // Set light uniforms (same for all spheres)

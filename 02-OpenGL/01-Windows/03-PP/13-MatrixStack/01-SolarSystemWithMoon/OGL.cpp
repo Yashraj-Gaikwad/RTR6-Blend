@@ -46,6 +46,10 @@ using namespace vmath;
 // global functions
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
 
+// Matrix stack function declarations
+void pushMatrix(mat4 matrix);
+mat4 popMatrix(void);
+
 // global variables
 HWND hwnd = NULL;
 WINDOWPLACEMENT wpPrev = {sizeof(wpPrev)};
@@ -126,6 +130,32 @@ GLfloat materialAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};
 GLfloat materialDiffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white color of object
 GLfloat materialSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white
 GLfloat materialShininess = 50.0f;
+
+// Matrix Stack Implementation
+#define MATRIX_STACK_SIZE 32
+mat4 matrixStack[MATRIX_STACK_SIZE];
+int matrixStackTop = -1;
+
+// Stack operations
+void pushMatrix(mat4 matrix)
+{
+    if(matrixStackTop < MATRIX_STACK_SIZE - 1)
+    {
+        matrixStackTop++;
+        matrixStack[matrixStackTop] = matrix;
+    }
+}
+
+mat4 popMatrix()
+{
+    mat4 matrix = mat4::identity();
+    if(matrixStackTop >= 0)
+    {
+        matrix = matrixStack[matrixStackTop];
+        matrixStackTop--;
+    }
+    return matrix;
+}
 
 // global funtions
 	
@@ -924,49 +954,49 @@ void display(void)
 	glBindVertexArray(gVao_sphere);
 	
 	// *** SUN ***
-    // Save the current model matrix (push matrix)
-    mat4 sunModelMatrix = modelMatrix;
+    // Push current matrix onto stack (equivalent to glPushMatrix)
+    pushMatrix(modelMatrix);
     
     // Rotate to adjust poles of the sphere
-    sunModelMatrix = sunModelMatrix * vmath::rotate(90.0f, 1.0f, 0.0f, 0.0f);
+    modelMatrix = modelMatrix * vmath::rotate(90.0f, 1.0f, 0.0f, 0.0f);
     
     // Set sun material (yellow)
     GLfloat sunMaterialDiffuse[] = {1.0f, 1.0f, 0.0f, 1.0f};
     glUniform3fv(kdUniform, 1, sunMaterialDiffuse);
     
-    // Set matrices for sun
-    glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, sunModelMatrix);
+    // Draw sun (scale by 0.75)
+    mat4 sunScaleMatrix = modelMatrix * vmath::scale(0.75f, 0.75f, 0.75f);
+    glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, sunScaleMatrix);
     glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
     glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
-    
-    // Draw sun (scale by 0.75)
-    mat4 sunScaleMatrix = sunModelMatrix * vmath::scale(0.75f, 0.75f, 0.75f);
-    glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, sunScaleMatrix);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
     glDrawElements(GL_TRIANGLES, gNumElements, GL_UNSIGNED_SHORT, 0);
     
+    // Pop matrix from stack (equivalent to glPopMatrix)
+    modelMatrix = popMatrix();
+    
     // *** EARTH ***
-    // Restore to base model matrix (pop matrix)
-    mat4 earthModelMatrix = modelMatrix;
+    // Push current matrix onto stack
+    pushMatrix(modelMatrix);
     
     // Apply Earth's revolution around sun
-    earthModelMatrix = earthModelMatrix * vmath::rotate((GLfloat)Earthyear, 0.0f, 1.0f, 0.0f);
+    modelMatrix = modelMatrix * vmath::rotate((GLfloat)Earthyear, 0.0f, 1.0f, 0.0f);
     
     // Translate Earth away from sun
-    earthModelMatrix = earthModelMatrix * vmath::translate(1.5f, 0.0f, 0.0f);
+    modelMatrix = modelMatrix * vmath::translate(1.5f, 0.0f, 0.0f);
     
     // Adjust poles
-    earthModelMatrix = earthModelMatrix * vmath::rotate(90.0f, 1.0f, 0.0f, 0.0f);
+    modelMatrix = modelMatrix * vmath::rotate(90.0f, 1.0f, 0.0f, 0.0f);
     
     // Apply Earth's rotation on its axis
-    earthModelMatrix = earthModelMatrix * vmath::rotate((GLfloat)Earthdate, 0.0f, 0.0f, 1.0f);
+    modelMatrix = modelMatrix * vmath::rotate((GLfloat)Earthdate, 0.0f, 0.0f, 1.0f);
     
     // Set earth material (blue)
     GLfloat earthMaterialDiffuse[] = {0.4f, 0.7f, 1.0f, 1.0f};
     glUniform3fv(kdUniform, 1, earthMaterialDiffuse);
     
     // Draw earth (scale by 0.2)
-    mat4 earthScaleMatrix = earthModelMatrix * vmath::scale(0.2f, 0.2f, 0.2f);
+    mat4 earthScaleMatrix = modelMatrix * vmath::scale(0.2f, 0.2f, 0.2f);
     glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, earthScaleMatrix);
     glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
     glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
@@ -974,32 +1004,38 @@ void display(void)
     glDrawElements(GL_TRIANGLES, gNumElements, GL_UNSIGNED_SHORT, 0);
     
     // *** MOON ***
-    // Save Earth's matrix (push matrix)
-    mat4 moonModelMatrix = earthModelMatrix;
+    // Push Earth's matrix onto stack (for moon relative to earth)
+    pushMatrix(modelMatrix);
     
     // Apply Moon's revolution around Earth
-    moonModelMatrix = moonModelMatrix * vmath::rotate((GLfloat)Moonyear, 0.0f, 0.0f, 1.0f);
+    modelMatrix = modelMatrix * vmath::rotate((GLfloat)Moonyear, 0.0f, 0.0f, 1.0f);
     
     // Translate Moon away from Earth
-    moonModelMatrix = moonModelMatrix * vmath::translate(0.5f, 0.0f, 0.0f);
+    modelMatrix = modelMatrix * vmath::translate(0.5f, 0.0f, 0.0f);
     
     // Adjust poles
-    moonModelMatrix = moonModelMatrix * vmath::rotate(90.0f, 0.0f, 0.0f, 1.0f);
+    modelMatrix = modelMatrix * vmath::rotate(90.0f, 0.0f, 0.0f, 1.0f);
     
     // Apply Moon's rotation on its axis
-    moonModelMatrix = moonModelMatrix * vmath::rotate((GLfloat)Moondate, 0.0f, 0.0f, 1.0f);
+    modelMatrix = modelMatrix * vmath::rotate((GLfloat)Moondate, 0.0f, 0.0f, 1.0f);
     
     // Set moon material (light gray)
     GLfloat moonMaterialDiffuse[] = {0.9f, 0.9f, 0.85f, 1.0f};
     glUniform3fv(kdUniform, 1, moonMaterialDiffuse);
     
     // Draw moon (scale by 0.1)
-    mat4 moonScaleMatrix = moonModelMatrix * vmath::scale(0.1f, 0.1f, 0.1f);
+    mat4 moonScaleMatrix = modelMatrix * vmath::scale(0.1f, 0.1f, 0.1f);
     glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, moonScaleMatrix);
     glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
     glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
     glDrawElements(GL_TRIANGLES, gNumElements, GL_UNSIGNED_SHORT, 0);
+    
+    // Pop matrix from stack (restore to Earth's matrix)
+    modelMatrix = popMatrix();
+    
+    // Pop matrix from stack (restore to original)
+    modelMatrix = popMatrix();
 
 	// Unload
 	// Un-use shaderProgramObject
