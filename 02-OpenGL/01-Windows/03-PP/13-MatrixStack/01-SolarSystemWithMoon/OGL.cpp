@@ -46,10 +46,6 @@ using namespace vmath;
 // global functions
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
 
-// Matrix stack function declarations
-void pushMatrix(mat4 matrix);
-mat4 popMatrix(void);
-
 // global variables
 HWND hwnd = NULL;
 WINDOWPLACEMENT wpPrev = {sizeof(wpPrev)};
@@ -130,6 +126,10 @@ GLfloat materialAmbient[] = {0.0f, 0.0f, 0.0f, 1.0f};
 GLfloat materialDiffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white color of object
 GLfloat materialSpecular[] = {1.0f, 1.0f, 1.0f, 1.0f};	// white
 GLfloat materialShininess = 50.0f;
+
+// Matrix stack function declarations
+void pushMatrix(mat4 matrix);
+mat4 popMatrix(void);
 
 // Matrix Stack Implementation
 #define MATRIX_STACK_SIZE 32
