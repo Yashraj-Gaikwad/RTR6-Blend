@@ -1024,7 +1024,7 @@ void display(void)
 	
 	// Thumb
 	pushMatrix(modelMatrix);
-	modelMatrix = modelMatrix * vmath::translate(0.0f, 0.2f, 0.0f);
+	modelMatrix = modelMatrix * vmath::translate(0.0f, 0.25f, 0.0f);
 	modelMatrix = modelMatrix * vmath::rotate(80.0f, 0.0f, 0.0f, 1.0f);
 	mat4 thumbFinalMatrix = modelMatrix * vmath::scale(0.165f, 0.09f, 0.15f);
 	glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, thumbFinalMatrix);
@@ -1036,7 +1036,7 @@ void display(void)
 	
 	// Index finger (2nd)
 	pushMatrix(modelMatrix);
-	modelMatrix = modelMatrix * vmath::translate(0.2f, 0.1f, 0.0f);
+	modelMatrix = modelMatrix * vmath::translate(0.2f, 0.15f, 0.0f);
 	mat4 indexFinalMatrix = modelMatrix * vmath::scale(0.2f, 0.08f, 0.2f);
 	glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, indexFinalMatrix);
 	glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
@@ -1047,7 +1047,7 @@ void display(void)
 	
 	// Middle finger (3rd)
 	pushMatrix(modelMatrix);
-	modelMatrix = modelMatrix * vmath::translate(0.3f, 0.0f, 0.0f);
+	modelMatrix = modelMatrix * vmath::translate(0.3f, 0.05f, 0.0f);
 	mat4 middleFinalMatrix = modelMatrix * vmath::scale(0.32f, 0.08f, 0.2f);
 	glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, middleFinalMatrix);
 	glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
@@ -1058,7 +1058,7 @@ void display(void)
 	
 	// Ring finger (4th)
 	pushMatrix(modelMatrix);
-	modelMatrix = modelMatrix * vmath::translate(0.25f, -0.1f, 0.0f);
+	modelMatrix = modelMatrix * vmath::translate(0.25f, -0.05f, 0.0f);
 	mat4 ringFinalMatrix = modelMatrix * vmath::scale(0.26f, 0.08f, 0.2f);
 	glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, ringFinalMatrix);
 	glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
@@ -1069,7 +1069,7 @@ void display(void)
 	
 	// Pinky finger (5th)
 	pushMatrix(modelMatrix);
-	modelMatrix = modelMatrix * vmath::translate(0.15f, -0.19f, 0.0f);
+	modelMatrix = modelMatrix * vmath::translate(0.15f, -0.15f, 0.0f);
 	mat4 pinkyFinalMatrix = modelMatrix * vmath::scale(0.2f, 0.06f, 0.2f);
 	glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, pinkyFinalMatrix);
 	glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
