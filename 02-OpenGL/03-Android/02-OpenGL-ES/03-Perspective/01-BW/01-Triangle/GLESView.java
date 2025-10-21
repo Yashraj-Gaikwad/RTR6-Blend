@@ -423,7 +423,6 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
     private void resize(int width, int height)
     {
         // code
-        System.out.println("AMC: resize() called with width=" + width + ", height=" + height);
         if(height <= 0)
         {
             height = 1;
@@ -432,7 +431,6 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         Matrix.perspectiveM(perspectiveProjectionMatrix, 0,  45.0f, (float)width / (float)height, 0.1f, 100.0f);
 
         GLES32.glViewport(0, 0, width, height);
-        System.out.println("AMC: resize() completed");
     }
 
     private void display()
@@ -483,20 +481,19 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
     private void update()
     {
         // code
-        // System.out.println("AMC: update() called"); // Uncomment for frame-by-frame logging
+        
     }
 
     private void uninitialize()
     {
     
         // code
-        System.out.println("AMC: uninitialize() started");
+        
         // free vbo_position
         if(vbo_position[0] > 0)
         {
             GLES32.glDeleteBuffers(1, vbo_position, 0);
             vbo_position[0] = 0;
-            System.out.println("AMC: VBO deleted");
         }
         
         // free vao
@@ -504,7 +501,6 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         {
             GLES32.glDeleteVertexArrays(1, vao, 0);
             vao[0] = 0;
-            System.out.println("AMC: VAO deleted");
         }
         
         // Detach and Delete shaderProgramObject and shaderobjects
@@ -536,7 +532,6 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
                         GLES32.glDeleteShader(pShaders[i]);
                         pShaders[i] = 0;
                     }
-                    System.out.println("AMC: " + numShaders[0] + " shader(s) detached and deleted");
                 }
             }
             
@@ -544,10 +539,8 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
             GLES32.glUseProgram(0);
             GLES32.glDeleteProgram(shaderProgramObject);
             shaderProgramObject = 0;
-            System.out.println("AMC: Shader program deleted");
         }
 
-        System.out.println("AMC: uninitialize() completed");
     }
 
 }
