@@ -1,0 +1,19 @@
+<lint-module
+    format="1"
+    dir="D:\Yash\AMC\RTR\00-Tutorials\01-OpenGL\03-Android\02-OpenGL-ES\01-Bluescreen\app"
+    name=":app"
+    type="APP"
+    maven="Window:app:unspecified"
+    agpVersion="8.13.0"
+    buildFolder="build"
+    bootClassPath="D:\Yash\Software\AndroidSDK\platforms\android-36\android.jar;D:\Yash\Software\AndroidSDK\build-tools\35.0.0\core-lambda-stubs.jar"
+    javaSourceLevel="11"
+    compileTarget="android-36"
+    neverShrinking="true">
+  <lintOptions
+      abortOnError="true"
+      absolutePaths="true"
+      checkReleaseBuilds="true"
+      explainIssues="true"/>
+  <variant name="debug"/>
+</lint-module>
