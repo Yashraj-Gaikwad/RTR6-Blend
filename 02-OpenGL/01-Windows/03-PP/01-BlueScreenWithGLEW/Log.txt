@@ -3,9 +3,9 @@ OpenGL Information
 ****************** 
 OpenGL Vendor : Intel 
 OpenGL Renderer : Intel(R) Iris(R) Xe Graphics 
-OpenGL Version : 4.6.0 - Build 30.0.100.9805 
-GLSL Version : 4.60 - Build 30.0.100.9805 
-Number of Extensions = 242 
+OpenGL Version : 4.6.0 - Build 31.0.101.5186 
+GLSL Version : 4.60 - Build 31.0.101.5186 
+Number of Extensions = 246 
 GL_3DFX_texture_compression_FXT1 
 GL_AMD_depth_clamp_separate 
 GL_AMD_vertex_shader_layer 
@@ -183,6 +183,8 @@ GL_EXT_framebuffer_object
 GL_EXT_geometry_shader4 
 GL_EXT_gpu_program_parameters 
 GL_EXT_gpu_shader4 
+GL_EXT_memory_object 
+GL_EXT_memory_object_win32 
 GL_EXT_multi_draw_arrays 
 GL_EXT_packed_depth_stencil 
 GL_EXT_packed_float 
@@ -190,6 +192,8 @@ GL_EXT_packed_pixels
 GL_EXT_polygon_offset_clamp 
 GL_EXT_rescale_normal 
 GL_EXT_secondary_color 
+GL_EXT_semaphore 
+GL_EXT_semaphore_win32 
 GL_EXT_separate_specular_color 
 GL_EXT_shader_framebuffer_fetch 
 GL_EXT_shader_integer_mix 
@@ -215,7 +219,6 @@ GL_EXT_texture_swizzle
 GL_EXT_timer_query 
 GL_EXT_transform_feedback 
 GL_IBM_texture_mirrored_repeat 
-GL_INTEL_coarse_fragment_shader 
 GL_INTEL_conservative_rasterization 
 GL_INTEL_fragment_shader_ordering 
 GL_INTEL_framebuffer_CMAA 
@@ -241,6 +244,7 @@ GL_NV_blend_square
 GL_NV_conditional_render 
 GL_NV_primitive_restart 
 GL_NV_texgen_reflection 
+GL_NV_timeline_semaphore 
 GL_OVR_multiview 
 GL_SGIS_generate_mipmap 
 GL_SGIS_texture_edge_clamp 

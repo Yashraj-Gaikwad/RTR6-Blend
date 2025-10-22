@@ -42,6 +42,10 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
 
     private float perspectiveProjectionMatrix[] = new float[16];
 
+    // Rotation angles
+    private float angleTriangle = 0.0f;
+    private boolean isAnimating = false;
+
 
     // Constructor to initialize the TextView and GestureDetector
     public GLESView(Context _context)
@@ -55,7 +59,7 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
 
         // set renderer
         setRenderer(this);  // this class
-        setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);    // render whenever surface changes, dirty page OS
+        setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);    // render when dirtyges, dirty page OS
 
         // create GestureDetector with this class as listener
         gestureDetector = new GestureDetector(context, this, null, false);
@@ -126,6 +130,15 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
     @Override
     public boolean onSingleTapConfirmed(MotionEvent e)
     {
+        isAnimating = !isAnimating;  // Toggle animation on single tap
+        if(isAnimating)
+        {
+            setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
+        }
+        else
+        {
+            setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
+        }
         return true;
     }
 
@@ -332,9 +345,9 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         // provide vertex position, color, normal, texcoord, ...etc
         // no glbegin, glend, glvertex3f, 
         final float triangle_position[] = new float [] {0.0f, 1.0f, 0.0f,
-                                            1.0f, -1.0f, 0.0f,
-                                            -1.0f, -1.0f, 0.0f};
-        
+										1.0f, -1.0f, 0.0f,
+										-1.0f, -1.0f, 0.0f};
+
         // gl begins
         // 1 step
         // vertex array object for arrays of vertex attributes
@@ -428,8 +441,11 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
             height = 1;
         }
 
-        Matrix.perspectiveM(perspectiveProjectionMatrix, 0,  45.0f, (float)width / (float)height, 0.1f, 100.0f);
-
+        Matrix.perspectiveM(perspectiveProjectionMatrix, 0, 45.0f, 	// FOV-Y = field of view
+        (float)width / (float)height, 	// aspect ratio
+        0.1f, 	// near
+        100.0f); 	// far
+        
         GLES32.glViewport(0, 0, width, height);
     }
 
@@ -451,10 +467,10 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         // 1. Create the Model-View Matrix and apply translation
         Matrix.setIdentityM(modelViewMatrix, 0);
         Matrix.translateM(modelViewMatrix, 0, 0.0f, 0.0f, -4.0f); // Translate on the Z-axis
+        Matrix.rotateM(modelViewMatrix, 0, angleTriangle, 0.0f, 1.0f, 0.0f); // Rotate
 
         // NOTE: For multiple transformations, the multiplication order matters:
-        // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
-
+        // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix
         float modelViewProjectionMatrix[] = new float[16];
         
         // order is imp in matrix multiplication
@@ -476,12 +492,22 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         // Unload
         // Un-use shaderProgramObject
         GLES32.glUseProgram(0);
+
+        // SwapBuffers
+        requestRender();
     }
 
     private void update()
     {
         // code
-        
+        if(isAnimating)
+        {
+            angleTriangle += 1.0f;
+            if(angleTriangle >= 360.0f)
+            {
+                angleTriangle = 0.0f;
+            }
+        }
     }
 
     private void uninitialize()
