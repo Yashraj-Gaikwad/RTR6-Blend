@@ -57,8 +57,14 @@ GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 mat4 perspectiveProjectionMatrix;
 
-// global funtions
-	
+// Tesellation related global variables
+GLuint noOfLineSegmentsUniform = 0;
+GLuint noOfLineStripsUniform = 0;
+GLuint lineColorUniform = 0;
+char colorKey = ' ';
+
+unsigned int uiNoOfLineSegments = 1;    // min 1
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
 	// local functions
@@ -225,6 +231,22 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         case VK_ESCAPE:
             gbEscKeyPressed = TRUE;
             break;
+        
+        case VK_UP:
+            uiNoOfLineSegments++;
+            if(uiNoOfLineSegments >= 30)
+            {
+                uiNoOfLineSegments = 30;
+            }
+        break;
+        
+        case VK_DOWN:
+            uiNoOfLineSegments--;
+            if(uiNoOfLineSegments <= 0)
+            {
+                uiNoOfLineSegments = 1;
+            }
+        break;
 
         default:
             break;
@@ -247,7 +269,37 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
                 gbFullScreen = FALSE;
             }
             break;
-
+        
+        case 'R':
+        case 'r':
+            colorKey = 'R';
+        break;
+        
+        case 'G':
+        case 'g':
+            colorKey = 'G';
+        break;
+        
+        case 'B':
+        case 'b':
+            colorKey = 'B';
+        break;
+        
+        case 'Y':
+        case 'y':
+            colorKey = 'Y';
+        break;
+        
+        case 'C':
+        case 'c':
+            colorKey = 'C';
+        break;
+        
+        case 'M':
+        case 'm':
+            colorKey = 'M';
+        break;
+        
         default:
             break;
         }
@@ -309,7 +361,6 @@ int initialize(void)
 	void printGLInfo(void);
 	void resize(int, int);
 	void uninitialize(void);
-	
 	
 	GLenum glewResult;
 	GLint status = 0;
@@ -390,15 +441,12 @@ int initialize(void)
 	const GLchar *vertexShaderSourceCode = 
 	"#version 460 core\n " \
 	
-	"in vec4 aPosition; \n"\
-	
-	"uniform mat4 uMVPMatrix; \n"\
+	"in vec2 vPosition; \n"\
 	
 	"void main(void)\n"\
-	
 	"{\n"\
 	
-	"gl_Position = uMVPMatrix * aPosition; \n"\
+	    "gl_Position =  vec4(vPosition, 0.0, 1.0); \n"\
 	
 	"}\n"; 
 	
@@ -436,6 +484,135 @@ int initialize(void)
 		uninitialize();
 	}
 	
+    // Tesellation Control Shader
+	
+	// re initialize
+	status = 0;
+	infoLogLength = 0;
+	szInfoLog = NULL;
+	
+	// 1. write shader source code
+	// lighting, textures, colors
+	const GLchar* tcsShaderSourceCode = 
+	"#version 460 core \n" \
+	
+    "layout(vertices = 4) out; \n"\
+
+    "uniform int uNoOfLineSegments; \n"\
+    "uniform int uNoOfLineStrips; \n"\
+
+	"void main(void) \n" \
+
+	"{ \n" \
+
+    	"gl_out[gl_InvocationID].gl_Position = gl_in[gl_InvocationID].gl_Position; \n" \
+        
+        "gl_TessLevelOuter[0] = float(uNoOfLineStrips); \n" \
+        "gl_TessLevelOuter[1] = float(uNoOfLineSegments); \n" \
+
+	"} \n" ;
+
+
+	// 2. create shader object
+	GLuint tcsShaderObject = glCreateShader(GL_TESS_CONTROL_SHADER);
+	
+	// 3. give shader source code to shader object
+	glShaderSource(tcsShaderObject, 1, (const GLchar**)&tcsShaderSourceCode, NULL);
+	
+	// 4. compile the shader
+	glCompileShader(tcsShaderObject);
+	
+	// 5. do shader compilation error checking
+	glGetShaderiv(tcsShaderObject, GL_COMPILE_STATUS, &status);
+	
+	if(status == GL_FALSE)
+	{
+		glGetShaderiv(tcsShaderObject, GL_INFO_LOG_LENGTH, &infoLogLength);
+		
+		if(infoLogLength > 0)
+		{
+			szInfoLog = (GLchar*)malloc(infoLogLength * sizeof(GLchar));
+			
+			if(szInfoLog != NULL)
+			{
+				glGetShaderInfoLog(tcsShaderObject, infoLogLength, NULL, szInfoLog);
+				
+				fprintf(gpFile, "TCS Shader Compilation Log = %s \n", szInfoLog);
+				
+				free(szInfoLog);
+				szInfoLog = NULL;
+			}
+		}
+		
+		uninitialize();
+	}
+	
+    // Tesellation Evaluation Shader
+	
+	// re initialize
+	status = 0;
+	infoLogLength = 0;
+	szInfoLog = NULL;
+	
+	// 1. write shader source code
+	// lighting, textures, colors
+	const GLchar* tesShaderSourceCode = 
+	"#version 460 core \n" \
+	
+    "layout(isolines) in; \n"\
+
+    "uniform mat4 uMVPMatrix; \n"\
+
+	"void main(void) \n" \
+
+	"{ \n" \
+
+    	"vec3 p0 = gl_in[0].gl_Position.xyz; \n"\
+        "vec3 p1 = gl_in[1].gl_Position.xyz; \n"\
+        "vec3 p2 = gl_in[2].gl_Position.xyz; \n"\
+        "vec3 p3 = gl_in[3].gl_Position.xyz; \n"\
+
+        "vec3 p = p0 * (1 - gl_TessCoord.x) * (1 - gl_TessCoord.x) * (1 - gl_TessCoord.x) + p1 * 3 * (gl_TessCoord.x) * (1 - gl_TessCoord.x) * (1 - gl_TessCoord.x) + p2 * 3 * (gl_TessCoord.x) * (gl_TessCoord.x) * (1 - gl_TessCoord.x) + p3 * (gl_TessCoord.x) * (gl_TessCoord.x) * (gl_TessCoord.x); \n"\
+        
+        "gl_Position = uMVPMatrix * vec4(p, 1.0); \n" \
+
+	"} \n" ;
+
+    
+	// 2. create shader object
+	GLuint tesShaderObject = glCreateShader(GL_TESS_EVALUATION_SHADER);
+	
+	// 3. give shader source code to shader object
+	glShaderSource(tesShaderObject, 1, (const GLchar**)&tesShaderSourceCode, NULL);
+	
+	// 4. compile the shader
+	glCompileShader(tesShaderObject);
+	
+	// 5. do shader compilation error checking
+	glGetShaderiv(tesShaderObject, GL_COMPILE_STATUS, &status);
+	
+	if(status == GL_FALSE)
+	{
+		glGetShaderiv(tesShaderObject, GL_INFO_LOG_LENGTH, &infoLogLength);
+		
+		if(infoLogLength > 0)
+		{
+			szInfoLog = (GLchar*)malloc(infoLogLength * sizeof(GLchar));
+			
+			if(szInfoLog != NULL)
+			{
+				glGetShaderInfoLog(tesShaderObject, infoLogLength, NULL, szInfoLog);
+				
+				fprintf(gpFile, "TES Shader Compilation Log = %s \n", szInfoLog);
+				
+				free(szInfoLog);
+				szInfoLog = NULL;
+			}
+		}
+		
+		uninitialize();
+	}
+	
 	// Fragment Shader
 	
 	// re initialize
@@ -447,13 +624,16 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
-	" out vec4 Fragcolor; \n"\
+	
+    "uniform vec4 uLineColor; \n"\
+
+    "out vec4 Fragcolor; \n"\
 	
 	"void main(void) \n" \
 
 	"{ \n" \
 
-	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+	    "Fragcolor = uLineColor; \n" \
 
 	"} \n" ;
 
@@ -498,6 +678,8 @@ int initialize(void)
 	
 	// 2. Attach shader objects to shaderProgramObject
 	glAttachShader(shaderProgramObject, vertexShaderObject);
+    glAttachShader(shaderProgramObject, tcsShaderObject);
+    glAttachShader(shaderProgramObject, tesShaderObject);
 	glAttachShader(shaderProgramObject, fragmentShaderObject);
 	
 	// Bind shader attribute at a certain index in shader to same index in host program
@@ -544,11 +726,17 @@ int initialize(void)
 	// attributes = data does not change on runtime
 	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
 	
+    // cooked object, same global space
+    noOfLineSegmentsUniform = glGetUniformLocation(shaderProgramObject, "uNoOfLineSegments");
+    noOfLineStripsUniform = glGetUniformLocation(shaderProgramObject, "uNoOfLineStrips");
+    lineColorUniform = glGetUniformLocation(shaderProgramObject, "uLineColor");
+
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	const GLfloat triangle_position[] = {0.0f, 1.0f, 0.0f,
-										1.0f, -1.0f, 0.0f,
-										-1.0f, -1.0f, 0.0f};
+	const GLfloat line_position[] = {-1.0f, -1.0f,
+                                    -0.5f, 1.0f,
+                                    0.5f, -1.0f,
+                                    1.0f, 1.0f};
 	
 	// gl begins
 	// 1 step
@@ -571,13 +759,13 @@ int initialize(void)
 
 	// Upload data to the bound buffer
 	glBufferData(GL_ARRAY_BUFFER,                   // Target
-				 sizeof(triangle_position),         // Size of data array in bytes
-				 triangle_position,                 // Pointer to the data array
+				 sizeof(line_position),         // Size of data array in bytes
+				 line_position,                 // Pointer to the data array
 				 GL_STATIC_DRAW);                   // Usage hint
 
 	// 4 step
 	// how to use the buffer data
-	glVertexAttribPointer(AMC_ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+	glVertexAttribPointer(AMC_ATTRIBUTE_POSITION, 2, GL_FLOAT, GL_FALSE, 0, NULL);  // only x y
 	
 	// 5 step
 	// Enable binding point
@@ -696,12 +884,58 @@ void display(void)
 	// send this matrix to the vertex shader in uniform
 	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
 	
+    // send line segments as uniform
+    glUniform1i(noOfLineSegmentsUniform, uiNoOfLineSegments);
+    
+    TCHAR str[255];
+    wsprintf(str, TEXT("Yashraj Gaikwad : [No. of Line Segements = %d]"), uiNoOfLineSegments);
+    
+    SetWindowText(hwnd, str);
+
+    // send line strips as uniform
+    glUniform1i(noOfLineStripsUniform, 1);    // only 1 line
+
+    // send color based on key press
+    switch(colorKey)
+    {
+        case 'R':
+        glUniform4fv(lineColorUniform, 1, vmath::vec4(1.0f, 0.0f, 0.0f, 1.0f));
+        break;
+        
+        case 'G':
+        glUniform4fv(lineColorUniform, 1, vmath::vec4(0.0f, 1.0f, 0.0f, 1.0f));
+        break;
+        
+        case 'B':
+        glUniform4fv(lineColorUniform, 1, vmath::vec4(0.0f, 0.0f, 1.0f, 1.0f));
+        break;
+        
+        case 'Y':
+        glUniform4fv(lineColorUniform, 1, vmath::vec4(1.0f, 1.0f, 0.0f, 1.0f));
+        break;
+        
+        case 'C':
+        glUniform4fv(lineColorUniform, 1, vmath::vec4(0.0f, 1.0f, 1.0f, 1.0f));
+        break;
+
+        case 'M':
+        glUniform4fv(lineColorUniform, 1, vmath::vec4(1.0f, 0.0f, 1.0f, 1.0f));
+        break;
+        
+        default:
+            glUniform4fv(lineColorUniform, 1, vmath::vec4(1.0f, 1.0f, 0.0f, 1.0f));
+        break;
+    }
+
+    // decied how many vertices is 1 batch
+    glPatchParameteri(GL_PATCH_VERTICES, 4);
+
 	// Bind the VAO before drawing
 	glBindVertexArray(vao);
 	
 	// Draw the vertex arrays
-	glDrawArrays(GL_TRIANGLES, 0, 3);
-	
+	glDrawArrays(GL_PATCHES, 0, 4);
+
 	// Unload
 	// Un-use shaderProgramObject
 	glUseProgram(0);
