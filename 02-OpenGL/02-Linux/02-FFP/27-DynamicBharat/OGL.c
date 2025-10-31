@@ -99,10 +99,10 @@ GLfloat plane2_C1[2] = {-7.0f, 0.6f}; // Example control
 GLfloat plane2_C2[2] = {7.0f, 0.6f}; // Example control
 	
 // PLane 3 Points Bottom Green
-GLfloat plane3_P0[2] = {-7.0f, -7.0f};  // Start point (off-screen left)
+GLfloat plane3_P0[2] = {-7.0f, -5.0f};  // Start point (off-screen left)
 GLfloat plane3_P1[2] = {-3.5f, -1.4f}; // Control point 1 (pulls up)
 GLfloat plane3_P2[2] = {3.5f, -1.4f}; // Control point 2 (pulls up)
-GLfloat plane3_P3[2] = {7.0f, -7.0f}; // End point (off-screen right)
+GLfloat plane3_P3[2] = {7.0f, -5.0f}; // End point (off-screen right)
 
 GLfloat plane3_C1[2] = {-7.0f, -1.4f};  
 GLfloat plane3_C2[2] = {7.0f, -1.4f}; 
@@ -4393,107 +4393,107 @@ void update(void)
 {
     if (animatePlane1 >= -3.0f && blendB <= 1.0f)
     {
-        blendB += 0.001f;
+        blendB += 0.01f;
     }
 
     if (animatePlane1 >= -2.5f && blendH <= 1.0f)
     {
-        blendH += 0.001f;
+        blendH += 0.01f;
     }
 
     if (animatePlane1 >= -1.5f && blendA1 <= 1.0f)
     {
-        blendA1 += 0.001f;
+        blendA1 += 0.01f;
     }
 
     if (animatePlane1 >= 1.0f && blendR <= 1.0f)
     {
-        blendR += 0.001f;
+        blendR += 0.01f;
     }
 
     if (animatePlane1 >= 1.5f && blendA2 <= 1.0f)
     {
-        blendA2 += 0.001f;
+        blendA2 += 0.01f;
     }
 
     if (animatePlane1 >= 3.0f && blendT <= 1.0f)
     {
-        blendT += 0.001f;
+        blendT += 0.01f;
     }
 
-    animatePlane1 += 0.0014f;
+    animatePlane1 += 0.014f;
     if (animatePlane1 >= 25.0f)
     {
         animatePlane1 = 25.0f;
     }
 
-    animatePlane2 += 0.0015f;
+    animatePlane2 += 0.015f;
     if (animatePlane2 >= 25.0f)
     {
         animatePlane2 = 25.0f;
     }
 
-    animatePlane3 += 0.0015f;
+    animatePlane3 += 0.015f;
     if (animatePlane3 >= 25.0f)
     {
         animatePlane3 = 25.0f;
     }
 
-    animateB += 0.002f;
+    animateB += 0.02f;
     if (animateB >= -3.5f)
     {
         animateB = -3.5f;
     }
 
-    animateH_X += 0.002f;
+    animateH_X += 0.02f;
     if (animateH_X >= -2.2f)
     {
         animateH_X = -2.2f;
     }
 
-    animateH_Y -= 0.002f;
+    animateH_Y -= 0.02f;
     if (animateH_Y <= -0.7f)
     {
         animateH_Y = -0.7f;
     }
 
-    animateA_X_1 += 0.002f;
+    animateA_X_1 += 0.02f;
     if (animateA_X_1 >= 0.0f)
     {
         animateA_X_1 = 0.0f;
     }
 
-    animateA_Y_1 += 0.002f;
+    animateA_Y_1 += 0.02f;
     if (animateA_Y_1 >= -0.67f)
     {
         animateA_Y_1 = -0.67f;
     }
 
-    animateR_X -= 0.002f;
+    animateR_X -= 0.02f;
     if (animateR_X <= 0.5f)
     {
         animateR_X = 0.5f;
     }
 
-    animateR_Y -= 0.002f;
+    animateR_Y -= 0.02f;
     if (animateR_Y <= -0.5f)
     {
         animateR_Y = -0.5f;
     }
 
-    animateA_X_2 -= 0.002f;
+    animateA_X_2 -= 0.02f;
     if (animateA_X_2 <= 1.7f)
     {
         animateA_X_2 = 1.7f;
     }
 
-    animateA_Y_2 += 0.002f;
+    animateA_Y_2 += 0.02f;
     if (animateA_Y_2 >= -0.7f)
     {
         animateA_Y_2 = -0.7f;
     }
 
-    animateT -= 0.002f;
+    animateT -= 0.02f;
     if (animateT <= 3.5f)
     {
         animateT = 3.5f;

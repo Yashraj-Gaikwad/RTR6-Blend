@@ -543,7 +543,6 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 	// x will increment by 6.0f horizontally
 	// y will decrement by 2.0f vertically
@@ -582,7 +581,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(0, height - (height/3), width/5, height/6);
@@ -619,7 +618,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(0, height - (height/2), width/5, height/6);
@@ -656,7 +655,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(0, height/3, width/5, height/6);
@@ -693,7 +692,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(0, height/6, width/5, height/6);
@@ -730,7 +729,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(0, 0, width/5, height/6);
@@ -769,7 +768,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 	
 	glViewport(width/4, height - (height/6), width/5, height/6);
@@ -806,7 +805,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width/4, height - (height/3), width/5, height/6);
@@ -843,7 +842,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 	
 	glViewport(width/4, height - (height/2), width/5, height/6);
@@ -880,7 +879,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width/4, height/3, width/5, height/6);
@@ -917,7 +916,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width/4, height/6, width/5, height/6);
@@ -954,7 +953,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 	
 	glViewport(width/4, 0, width/5, height/6);
@@ -993,7 +992,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width/2, height - (height/6), width/5, height/6);
@@ -1030,7 +1029,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width/2, height - (height/3), width/5, height/6);
@@ -1067,7 +1066,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width/2, height - (height/2), width/5, height/6);
@@ -1104,7 +1103,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width/2, height/3, width/5, height/6);
@@ -1141,7 +1140,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 	
 	glViewport(width/2, height/6, width/5, height/6);
@@ -1178,7 +1177,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width/2, 0, width/5, height/6);
@@ -1217,7 +1216,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width - (width/4), height - (height/6), width/5, height/6);
@@ -1254,7 +1253,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width - (width/4), height - (height/3), width/5, height/6);
@@ -1291,7 +1290,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width - (width/4), height - (height/2), width/5, height/6);
@@ -1328,7 +1327,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width - (width/4), height/3, width/5, height/6);
@@ -1365,7 +1364,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width - (width/4), height/6, width/5, height/6);
@@ -1402,7 +1401,7 @@ void draw24Sphers()
 	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
 
 	// geometry
-	glMatrixMode(GL_MODELVIEW);
+	
 	glLoadIdentity();
 
 	glViewport(width - (width/4), 0, width/5, height/6);
