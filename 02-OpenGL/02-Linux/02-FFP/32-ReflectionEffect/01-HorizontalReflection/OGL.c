@@ -30,11 +30,11 @@
 #define MAX_LIMIT_CUBE_TRANSLATE_X 7.5f
 #define MIN_LIMIT_CUBE_TRANSLATE_X -7.5f
 
-#define MAX_LIMIT_CUBE_TRANSLATE_Y 3.0f
+#define MAX_LIMIT_CUBE_TRANSLATE_Y 7.0f
 #define MIN_LIMIT_CUBE_TRANSLATE_Y 1.5f
 
-#define CLOSEST_LIMIT_CUBE_TRANSLATE_Z 1.5f
-#define FARTHEST_LIMIT_CUBE_TRANSLATE_Z -6.0f
+#define CLOSEST_LIMIT_CUBE_TRANSLATE_Z 3.5f
+#define FARTHEST_LIMIT_CUBE_TRANSLATE_Z -10.0f
 
 #define INCREMENT 0.05f
 #define DECREMENT 0.05f
@@ -311,6 +311,7 @@ int main(void)
                 // Translate towards camera
                 case XK_KP_Add: // Numpad '+'
                 case XK_plus:   // Main keyboard '+' (often shifted '=')
+                case XK_equal:
                     if (translateCubeZ <= CLOSEST_LIMIT_CUBE_TRANSLATE_Z)
                     {
                         translateCubeZ += INCREMENT;

@@ -1,171 +1,321 @@
 Program Started Successfully 
-Left arrow pressed. translateCubeX: -0.05
-Left arrow pressed. translateCubeX: -0.10
-Left arrow pressed. translateCubeX: -0.15
-Left arrow pressed. translateCubeX: -0.20
-Left arrow pressed. translateCubeX: -0.25
-Left arrow pressed. translateCubeX: -0.30
-Left arrow pressed. translateCubeX: -0.35
-Left arrow pressed. translateCubeX: -0.40
-Left arrow pressed. translateCubeX: -0.45
 Left arrow pressed. translateCubeX: -0.50
-Left arrow pressed. translateCubeX: -0.55
-Left arrow pressed. translateCubeX: -0.60
-Left arrow pressed. translateCubeX: -0.65
-Left arrow pressed. translateCubeX: -0.70
-Left arrow pressed. translateCubeX: -0.75
-Left arrow pressed. translateCubeX: -0.80
-Left arrow pressed. translateCubeX: -0.85
-Left arrow pressed. translateCubeX: -0.90
-Left arrow pressed. translateCubeX: -0.95
 Left arrow pressed. translateCubeX: -1.00
-Left arrow pressed. translateCubeX: -1.05
-Left arrow pressed. translateCubeX: -1.10
-Left arrow pressed. translateCubeX: -1.15
-Left arrow pressed. translateCubeX: -1.20
-Left arrow pressed. translateCubeX: -1.25
-Left arrow pressed. translateCubeX: -1.30
-Left arrow pressed. translateCubeX: -1.35
-Left arrow pressed. translateCubeX: -1.40
-Left arrow pressed. translateCubeX: -1.45
 Left arrow pressed. translateCubeX: -1.50
-Left arrow pressed. translateCubeX: -1.55
-Left arrow pressed. translateCubeX: -1.60
-Left arrow pressed. translateCubeX: -1.65
-Left arrow pressed. translateCubeX: -1.70
-Left arrow pressed. translateCubeX: -1.75
-Left arrow pressed. translateCubeX: -1.80
-Left arrow pressed. translateCubeX: -1.85
-Left arrow pressed. translateCubeX: -1.90
-Left arrow pressed. translateCubeX: -1.95
 Left arrow pressed. translateCubeX: -2.00
-Left arrow pressed. translateCubeX: -2.05
-Left arrow pressed. translateCubeX: -2.10
-Left arrow pressed. translateCubeX: -2.15
-Left arrow pressed. translateCubeX: -2.20
-Left arrow pressed. translateCubeX: -2.25
-Left arrow pressed. translateCubeX: -2.30
-Left arrow pressed. translateCubeX: -2.35
-Left arrow pressed. translateCubeX: -2.40
-Left arrow pressed. translateCubeX: -2.45
 Left arrow pressed. translateCubeX: -2.50
-Left arrow pressed. translateCubeX: -2.55
-Left arrow pressed. translateCubeX: -2.60
-Left arrow pressed. translateCubeX: -2.65
-Left arrow pressed. translateCubeX: -2.70
-Left arrow pressed. translateCubeX: -2.75
-Left arrow pressed. translateCubeX: -2.80
-Left arrow pressed. translateCubeX: -2.85
-Left arrow pressed. translateCubeX: -2.90
-Left arrow pressed. translateCubeX: -2.95
 Left arrow pressed. translateCubeX: -3.00
-Left arrow pressed. translateCubeX: -3.05
-Left arrow pressed. translateCubeX: -3.10
-Left arrow pressed. translateCubeX: -3.15
-Left arrow pressed. translateCubeX: -3.20
-Left arrow pressed. translateCubeX: -3.25
-Left arrow pressed. translateCubeX: -3.30
-Left arrow pressed. translateCubeX: -3.35
-Left arrow pressed. translateCubeX: -3.40
-Left arrow pressed. translateCubeX: -3.45
 Left arrow pressed. translateCubeX: -3.50
-Left arrow pressed. translateCubeX: -3.55
-Left arrow pressed. translateCubeX: -3.60
-Left arrow pressed. translateCubeX: -3.65
-Left arrow pressed. translateCubeX: -3.70
-Left arrow pressed. translateCubeX: -3.75
-Left arrow pressed. translateCubeX: -3.80
-Left arrow pressed. translateCubeX: -3.85
-Left arrow pressed. translateCubeX: -3.90
-Left arrow pressed. translateCubeX: -3.95
 Left arrow pressed. translateCubeX: -4.00
-Left arrow pressed. translateCubeX: -4.05
-Left arrow pressed. translateCubeX: -4.10
-Left arrow pressed. translateCubeX: -4.15
-Left arrow pressed. translateCubeX: -4.20
-Left arrow pressed. translateCubeX: -4.25
-Left arrow pressed. translateCubeX: -4.30
-Left arrow pressed. translateCubeX: -4.35
-Left arrow pressed. translateCubeX: -4.40
-Left arrow pressed. translateCubeX: -4.45
 Left arrow pressed. translateCubeX: -4.50
-Left arrow pressed. translateCubeX: -4.55
-Left arrow pressed. translateCubeX: -4.60
-Left arrow pressed. translateCubeX: -4.65
-Left arrow pressed. translateCubeX: -4.70
-Left arrow pressed. translateCubeX: -4.75
-Left arrow pressed. translateCubeX: -4.80
-Left arrow pressed. translateCubeX: -4.85
-Left arrow pressed. translateCubeX: -4.90
-Left arrow pressed. translateCubeX: -4.95
 Left arrow pressed. translateCubeX: -5.00
-Left arrow pressed. translateCubeX: -5.05
-Left arrow pressed. translateCubeX: -5.10
-Left arrow pressed. translateCubeX: -5.15
-Left arrow pressed. translateCubeX: -5.20
-Left arrow pressed. translateCubeX: -5.25
-Left arrow pressed. translateCubeX: -5.30
-Left arrow pressed. translateCubeX: -5.35
-Left arrow pressed. translateCubeX: -5.40
-Left arrow pressed. translateCubeX: -5.45
 Left arrow pressed. translateCubeX: -5.50
-Left arrow pressed. translateCubeX: -5.55
-Left arrow pressed. translateCubeX: -5.60
-Left arrow pressed. translateCubeX: -5.65
-Left arrow pressed. translateCubeX: -5.70
-Left arrow pressed. translateCubeX: -5.75
-Left arrow pressed. translateCubeX: -5.80
-Left arrow pressed. translateCubeX: -5.85
-Left arrow pressed. translateCubeX: -5.90
-Left arrow pressed. translateCubeX: -5.95
 Left arrow pressed. translateCubeX: -6.00
-Left arrow pressed. translateCubeX: -6.05
-Left arrow pressed. translateCubeX: -6.10
-Left arrow pressed. translateCubeX: -6.15
-Left arrow pressed. translateCubeX: -6.20
-Left arrow pressed. translateCubeX: -6.25
-Left arrow pressed. translateCubeX: -6.30
-Right arrow pressed. translateCubeX: -6.25
-Right arrow pressed. translateCubeX: -6.20
-Right arrow pressed. translateCubeX: -6.15
-Right arrow pressed. translateCubeX: -6.10
-Right arrow pressed. translateCubeX: -6.05
+Left arrow pressed. translateCubeX: -6.50
+Left arrow pressed. translateCubeX: -7.00
+Right arrow pressed. translateCubeX: -6.50
 Right arrow pressed. translateCubeX: -6.00
-Right arrow pressed. translateCubeX: -5.95
-Right arrow pressed. translateCubeX: -5.90
-Right arrow pressed. translateCubeX: -5.85
-Right arrow pressed. translateCubeX: -5.80
-Right arrow pressed. translateCubeX: -5.75
-Right arrow pressed. translateCubeX: -5.70
-Right arrow pressed. translateCubeX: -5.65
-Right arrow pressed. translateCubeX: -5.60
-Right arrow pressed. translateCubeX: -5.55
 Right arrow pressed. translateCubeX: -5.50
-Right arrow pressed. translateCubeX: -5.45
-Right arrow pressed. translateCubeX: -5.40
-Right arrow pressed. translateCubeX: -5.35
-Right arrow pressed. translateCubeX: -5.30
-Right arrow pressed. translateCubeX: -5.25
-Right arrow pressed. translateCubeX: -5.20
-Right arrow pressed. translateCubeX: -5.15
-Right arrow pressed. translateCubeX: -5.10
-Right arrow pressed. translateCubeX: -5.05
 Right arrow pressed. translateCubeX: -5.00
-Right arrow pressed. translateCubeX: -4.95
-Right arrow pressed. translateCubeX: -4.90
-Right arrow pressed. translateCubeX: -4.85
-Right arrow pressed. translateCubeX: -4.80
-Right arrow pressed. translateCubeX: -4.75
-Right arrow pressed. translateCubeX: -4.70
-Right arrow pressed. translateCubeX: -4.65
-Right arrow pressed. translateCubeX: -4.60
-Right arrow pressed. translateCubeX: -4.55
 Right arrow pressed. translateCubeX: -4.50
-Right arrow pressed. translateCubeX: -4.45
-Right arrow pressed. translateCubeX: -4.40
-Right arrow pressed. translateCubeX: -4.35
-Right arrow pressed. translateCubeX: -4.30
-Right arrow pressed. translateCubeX: -4.25
-Right arrow pressed. translateCubeX: -4.20
-Right arrow pressed. translateCubeX: -4.15
+Right arrow pressed. translateCubeX: -4.00
+Right arrow pressed. translateCubeX: -3.50
+Right arrow pressed. translateCubeX: -3.00
+Right arrow pressed. translateCubeX: -2.50
+Right arrow pressed. translateCubeX: -2.00
+Right arrow pressed. translateCubeX: -1.50
+Right arrow pressed. translateCubeX: -1.00
+Right arrow pressed. translateCubeX: -0.50
+Right arrow pressed. translateCubeX: 0.00
+Right arrow pressed. translateCubeX: 0.50
+Right arrow pressed. translateCubeX: 1.00
+Right arrow pressed. translateCubeX: 1.50
+Right arrow pressed. translateCubeX: 2.00
+Right arrow pressed. translateCubeX: 2.50
+Right arrow pressed. translateCubeX: 3.00
+Right arrow pressed. translateCubeX: 3.50
+Right arrow pressed. translateCubeX: 4.00
+Right arrow pressed. translateCubeX: 4.50
+Right arrow pressed. translateCubeX: 5.00
+Right arrow pressed. translateCubeX: 5.50
+Right arrow pressed. translateCubeX: 6.00
+Right arrow pressed. translateCubeX: 6.50
+Right arrow pressed. translateCubeX: 7.00
+Right arrow pressed. translateCubeX: 7.50
+Right arrow pressed. translateCubeX: 8.00
+Right arrow pressed. translateCubeX: 8.00
+Left arrow pressed. translateCubeX: 7.50
+Left arrow pressed. translateCubeX: 7.00
+Left arrow pressed. translateCubeX: 6.50
+Left arrow pressed. translateCubeX: 6.00
+Left arrow pressed. translateCubeX: 5.50
+Left arrow pressed. translateCubeX: 5.00
+Left arrow pressed. translateCubeX: 4.50
+Left arrow pressed. translateCubeX: 4.00
+Left arrow pressed. translateCubeX: 3.50
+Left arrow pressed. translateCubeX: 3.00
+Left arrow pressed. translateCubeX: 2.50
+Left arrow pressed. translateCubeX: 2.00
+Left arrow pressed. translateCubeX: 1.50
+Left arrow pressed. translateCubeX: 1.00
+Left arrow pressed. translateCubeX: 0.50
+Left arrow pressed. translateCubeX: 0.00
+Left arrow pressed. translateCubeX: -0.50
+Left arrow pressed. translateCubeX: -1.00
+Left arrow pressed. translateCubeX: -1.50
+Left arrow pressed. translateCubeX: -2.00
+Left arrow pressed. translateCubeX: -2.50
+Down arrow pressed. translateCubeY: 1.00
+Up arrow pressed. translateCubeY: 1.50
+Up arrow pressed. translateCubeY: 2.00
+Left arrow pressed. translateCubeX: -3.00
+Left arrow pressed. translateCubeX: -3.50
+Left arrow pressed. translateCubeX: -4.00
+Left arrow pressed. translateCubeX: -4.50
+Left arrow pressed. translateCubeX: -5.00
+Left arrow pressed. translateCubeX: -5.50
+Left arrow pressed. translateCubeX: -6.00
+Left arrow pressed. translateCubeX: -6.50
+Right arrow pressed. translateCubeX: -6.00
+Right arrow pressed. translateCubeX: -5.50
+Right arrow pressed. translateCubeX: -5.00
+Right arrow pressed. translateCubeX: -4.50
+Right arrow pressed. translateCubeX: -4.00
+Right arrow pressed. translateCubeX: -3.50
+Right arrow pressed. translateCubeX: -3.00
+Right arrow pressed. translateCubeX: -2.50
+Right arrow pressed. translateCubeX: -2.00
+Right arrow pressed. translateCubeX: -1.50
+Right arrow pressed. translateCubeX: -1.00
+Right arrow pressed. translateCubeX: -0.50
+Right arrow pressed. translateCubeX: 0.00
+Right arrow pressed. translateCubeX: 0.50
+Right arrow pressed. translateCubeX: 1.00
+Right arrow pressed. translateCubeX: 1.50
+Right arrow pressed. translateCubeX: 2.00
+Right arrow pressed. translateCubeX: 2.50
+Right arrow pressed. translateCubeX: 3.00
+Right arrow pressed. translateCubeX: 3.50
+Right arrow pressed. translateCubeX: 4.00
+Right arrow pressed. translateCubeX: 4.50
+Right arrow pressed. translateCubeX: 5.00
+Right arrow pressed. translateCubeX: 5.50
+Right arrow pressed. translateCubeX: 6.00
+Right arrow pressed. translateCubeX: 6.50
+Right arrow pressed. translateCubeX: 7.00
+Right arrow pressed. translateCubeX: 7.50
+Left arrow pressed. translateCubeX: 7.00
+Left arrow pressed. translateCubeX: 6.50
+Left arrow pressed. translateCubeX: 6.00
+Left arrow pressed. translateCubeX: 5.50
+Left arrow pressed. translateCubeX: 5.00
+Left arrow pressed. translateCubeX: 4.50
+Left arrow pressed. translateCubeX: 4.00
+Left arrow pressed. translateCubeX: 3.50
+Left arrow pressed. translateCubeX: 3.00
+Left arrow pressed. translateCubeX: 2.50
+Left arrow pressed. translateCubeX: 2.00
+Left arrow pressed. translateCubeX: 1.50
+Up arrow pressed. translateCubeY: 2.50
+Up arrow pressed. translateCubeY: 3.00
+Up arrow pressed. translateCubeY: 3.50
+Up arrow pressed. translateCubeY: 4.00
+Up arrow pressed. translateCubeY: 4.50
+Down arrow pressed. translateCubeY: 4.00
+Down arrow pressed. translateCubeY: 3.50
+Up arrow pressed. translateCubeY: 4.00
+Up arrow pressed. translateCubeY: 4.50
+Down arrow pressed. translateCubeY: 4.00
+Down arrow pressed. translateCubeY: 3.50
+Down arrow pressed. translateCubeY: 3.00
+Down arrow pressed. translateCubeY: 2.50
+Up arrow pressed. translateCubeY: 3.00
+Up arrow pressed. translateCubeY: 3.50
+Up arrow pressed. translateCubeY: 4.00
+Down arrow pressed. translateCubeY: 3.50
+Down arrow pressed. translateCubeY: 3.00
+Down arrow pressed. translateCubeY: 2.50
+Left arrow pressed. translateCubeX: 1.00
+Left arrow pressed. translateCubeX: 0.50
+Left arrow pressed. translateCubeX: 0.00
+Left arrow pressed. translateCubeX: -0.50
+Left arrow pressed. translateCubeX: -1.00
+Left arrow pressed. translateCubeX: -1.50
+Left arrow pressed. translateCubeX: -2.00
+Left arrow pressed. translateCubeX: -2.50
+Left arrow pressed. translateCubeX: -3.00
+Left arrow pressed. translateCubeX: -3.50
+Left arrow pressed. translateCubeX: -4.00
+Left arrow pressed. translateCubeX: -4.50
+Left arrow pressed. translateCubeX: -5.00
+Left arrow pressed. translateCubeX: -5.50
+Left arrow pressed. translateCubeX: -6.00
+Left arrow pressed. translateCubeX: -6.50
+Left arrow pressed. translateCubeX: -7.00
+Left arrow pressed. translateCubeX: -7.50
+Left arrow pressed. translateCubeX: -8.00
+Left arrow pressed. translateCubeX: -8.00
+Left arrow pressed. translateCubeX: -8.00
+Right arrow pressed. translateCubeX: -7.50
+Right arrow pressed. translateCubeX: -7.00
+Right arrow pressed. translateCubeX: -6.50
+Right arrow pressed. translateCubeX: -6.00
+Right arrow pressed. translateCubeX: -5.50
+Right arrow pressed. translateCubeX: -5.00
+Right arrow pressed. translateCubeX: -4.50
+Right arrow pressed. translateCubeX: -4.00
+Right arrow pressed. translateCubeX: -3.50
+Right arrow pressed. translateCubeX: -3.00
+Right arrow pressed. translateCubeX: -2.50
+Right arrow pressed. translateCubeX: -2.00
+Right arrow pressed. translateCubeX: -1.50
+Right arrow pressed. translateCubeX: -1.00
+Right arrow pressed. translateCubeX: -0.50
+Right arrow pressed. translateCubeX: 0.00
+Right arrow pressed. translateCubeX: 0.50
+Right arrow pressed. translateCubeX: 1.00
+Right arrow pressed. translateCubeX: 1.50
+Right arrow pressed. translateCubeX: 2.00
+Right arrow pressed. translateCubeX: 2.50
+Right arrow pressed. translateCubeX: 3.00
+Right arrow pressed. translateCubeX: 3.50
+Right arrow pressed. translateCubeX: 4.00
+Right arrow pressed. translateCubeX: 4.50
+Right arrow pressed. translateCubeX: 5.00
+Right arrow pressed. translateCubeX: 5.50
+Right arrow pressed. translateCubeX: 6.00
+Right arrow pressed. translateCubeX: 6.50
+Right arrow pressed. translateCubeX: 7.00
+Right arrow pressed. translateCubeX: 7.50
+Right arrow pressed. translateCubeX: 8.00
+Right arrow pressed. translateCubeX: 8.00
+Right arrow pressed. translateCubeX: 8.00
+Left arrow pressed. translateCubeX: 7.50
+Left arrow pressed. translateCubeX: 7.00
+Left arrow pressed. translateCubeX: 6.50
+Left arrow pressed. translateCubeX: 6.00
+Left arrow pressed. translateCubeX: 5.50
+Left arrow pressed. translateCubeX: 5.00
+Left arrow pressed. translateCubeX: 4.50
+Left arrow pressed. translateCubeX: 4.00
+Left arrow pressed. translateCubeX: 3.50
+Left arrow pressed. translateCubeX: 3.00
+Subtract pressed. translateCubeZ: -0.50
+Subtract pressed. translateCubeZ: -1.00
+Subtract pressed. translateCubeZ: -1.50
+Subtract pressed. translateCubeZ: -2.00
+Subtract pressed. translateCubeZ: -2.50
+Subtract pressed. translateCubeZ: -3.00
+Subtract pressed. translateCubeZ: -3.50
+Subtract pressed. translateCubeZ: -4.00
+Subtract pressed. translateCubeZ: -4.50
+Subtract pressed. translateCubeZ: -5.00
+Subtract pressed. translateCubeZ: -5.50
+Subtract pressed. translateCubeZ: -6.00
+Subtract pressed. translateCubeZ: -6.50
+Subtract pressed. translateCubeZ: -7.00
+Subtract pressed. translateCubeZ: -7.50
+Subtract pressed. translateCubeZ: -8.00
+Subtract pressed. translateCubeZ: -8.50
+Subtract pressed. translateCubeZ: -9.00
+Subtract pressed. translateCubeZ: -9.50
+Subtract pressed. translateCubeZ: -10.00
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Add pressed. translateCubeZ: -10.00
+Add pressed. translateCubeZ: -9.50
+Add pressed. translateCubeZ: -9.00
+Add pressed. translateCubeZ: -8.50
+Add pressed. translateCubeZ: -8.00
+Add pressed. translateCubeZ: -7.50
+Add pressed. translateCubeZ: -7.00
+Add pressed. translateCubeZ: -6.50
+Add pressed. translateCubeZ: -6.00
+Add pressed. translateCubeZ: -5.50
+Add pressed. translateCubeZ: -5.00
+Add pressed. translateCubeZ: -4.50
+Add pressed. translateCubeZ: -4.00
+Add pressed. translateCubeZ: -3.50
+Add pressed. translateCubeZ: -3.00
+Add pressed. translateCubeZ: -2.50
+Add pressed. translateCubeZ: -2.00
+Add pressed. translateCubeZ: -1.50
+Add pressed. translateCubeZ: -1.00
+Add pressed. translateCubeZ: -0.50
+Add pressed. translateCubeZ: 0.00
+Add pressed. translateCubeZ: 0.50
+Add pressed. translateCubeZ: 1.00
+Add pressed. translateCubeZ: 1.50
+Add pressed. translateCubeZ: 2.00
+Add pressed. translateCubeZ: 2.50
+Add pressed. translateCubeZ: 3.00
+Add pressed. translateCubeZ: 3.50
+Add pressed. translateCubeZ: 4.00
+Add pressed. translateCubeZ: 4.00
+Add pressed. translateCubeZ: 4.00
+Add pressed. translateCubeZ: 4.00
+Add pressed. translateCubeZ: 4.00
+Add pressed. translateCubeZ: 4.00
+Add pressed. translateCubeZ: 4.00
+Add pressed. translateCubeZ: 4.00
+Add pressed. translateCubeZ: 4.00
+Add pressed. translateCubeZ: 4.00
+Subtract pressed. translateCubeZ: 3.50
+Left arrow pressed. translateCubeX: 2.50
+Left arrow pressed. translateCubeX: 2.00
+Left arrow pressed. translateCubeX: 1.50
+Left arrow pressed. translateCubeX: 1.00
+Left arrow pressed. translateCubeX: 0.50
+Left arrow pressed. translateCubeX: 0.00
+Left arrow pressed. translateCubeX: -0.50
+Left arrow pressed. translateCubeX: -1.00
+Left arrow pressed. translateCubeX: -1.50
+Subtract pressed. translateCubeZ: 3.00
+Subtract pressed. translateCubeZ: 2.50
+Subtract pressed. translateCubeZ: 2.00
+Subtract pressed. translateCubeZ: 1.50
+Subtract pressed. translateCubeZ: 1.00
+Subtract pressed. translateCubeZ: 0.50
+Subtract pressed. translateCubeZ: 0.00
+Subtract pressed. translateCubeZ: -0.50
+Subtract pressed. translateCubeZ: -1.00
+Subtract pressed. translateCubeZ: -1.50
+Subtract pressed. translateCubeZ: -2.00
+Subtract pressed. translateCubeZ: -2.50
+Subtract pressed. translateCubeZ: -3.00
+Subtract pressed. translateCubeZ: -3.50
+Subtract pressed. translateCubeZ: -4.00
+Subtract pressed. translateCubeZ: -4.50
+Subtract pressed. translateCubeZ: -5.00
+Subtract pressed. translateCubeZ: -5.50
+Subtract pressed. translateCubeZ: -6.00
+Subtract pressed. translateCubeZ: -6.50
+Subtract pressed. translateCubeZ: -7.00
+Subtract pressed. translateCubeZ: -7.50
+Subtract pressed. translateCubeZ: -8.00
+Subtract pressed. translateCubeZ: -8.50
+Subtract pressed. translateCubeZ: -9.00
+Subtract pressed. translateCubeZ: -9.50
+Subtract pressed. translateCubeZ: -10.00
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
+Subtract pressed. translateCubeZ: -10.50
 Program Exited Successfully 

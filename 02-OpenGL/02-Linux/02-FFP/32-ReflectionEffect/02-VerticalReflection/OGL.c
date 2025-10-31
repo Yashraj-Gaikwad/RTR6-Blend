@@ -27,17 +27,17 @@
 #define WIN_WIDTH 800  // Initial width of the application window.
 #define WIN_HEIGHT 600 // Initial height of the application window.
 
-#define MAX_LIMIT_CUBE_TRANSLATE_X 7.0f
-#define MIN_LIMIT_CUBE_TRANSLATE_X -7.0f
+#define MAX_LIMIT_CUBE_TRANSLATE_X 10.0f
+#define MIN_LIMIT_CUBE_TRANSLATE_X -10.0f
 
-#define MAX_LIMIT_CUBE_TRANSLATE_Y 4.0f
-#define MIN_LIMIT_CUBE_TRANSLATE_Y -4.0f
+#define MAX_LIMIT_CUBE_TRANSLATE_Y 10.0f
+#define MIN_LIMIT_CUBE_TRANSLATE_Y -10.0f
 
-#define CLOSEST_LIMIT_CUBE_TRANSLATE_Z 4.5f
-#define FARTHEST_LIMIT_CUBE_TRANSLATE_Z 1.0f
+#define CLOSEST_LIMIT_CUBE_TRANSLATE_Z 5.5f
+#define FARTHEST_LIMIT_CUBE_TRANSLATE_Z 0.0f
 
-#define INCREMENT 0.05f
-#define DECREMENT 0.05f
+#define INCREMENT 0.5f
+#define DECREMENT 0.5f
 
 // ======================================================================================================
 // Global Variables
@@ -321,6 +321,7 @@ int main(void)
                 // Translate away from camera
                 case XK_KP_Subtract: // Numpad '-'
                 case XK_minus:       // Main keyboard '-'
+                case XK_equal:
                     if (translateCubeZ >= FARTHEST_LIMIT_CUBE_TRANSLATE_Z)
                     {
                         translateCubeZ -= DECREMENT;
@@ -555,7 +556,7 @@ void display(void)
     glLoadIdentity();
 
     // setup camera
-    gluLookAt(0.0f, 0.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+    gluLookAt(0.0f, 0.0f, 15.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
     
     // render the actual cube 
     glPushMatrix();
