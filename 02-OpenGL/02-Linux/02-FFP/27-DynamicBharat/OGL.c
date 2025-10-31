@@ -99,10 +99,10 @@ GLfloat plane2_C1[2] = {-7.0f, 0.6f}; // Example control
 GLfloat plane2_C2[2] = {7.0f, 0.6f}; // Example control
 	
 // PLane 3 Points Bottom Green
-GLfloat plane3_P0[2] = {-7.0f, -5.0f};  // Start point (off-screen left)
+GLfloat plane3_P0[2] = {-7.0f, -2.0f};  // Start point (off-screen left)
 GLfloat plane3_P1[2] = {-3.5f, -1.4f}; // Control point 1 (pulls up)
 GLfloat plane3_P2[2] = {3.5f, -1.4f}; // Control point 2 (pulls up)
-GLfloat plane3_P3[2] = {7.0f, -5.0f}; // End point (off-screen right)
+GLfloat plane3_P3[2] = {7.0f, -2.0f}; // End point (off-screen right)
 
 GLfloat plane3_C1[2] = {-7.0f, -1.4f};  
 GLfloat plane3_C2[2] = {7.0f, -1.4f}; 
