@@ -459,7 +459,10 @@ int initialize(void)
         "for(int i = 0; i < 3; i++); \n" \
         "{ \n" \
             
-            "gl_Position = uMVPMatrix * (gl_in[i].gl_Position + vec4(0.0, 1.0, 0.0, 1.0)); \n" \
+            "gl_Position = uMVPMatrix * (gl_in[i].gl_Position + vec4(0.0, 1.0, 0.0, 0.0)); \n" \
+            "EmitVertex(); \n" \
+
+			"gl_Position = uMVPMatrix * (gl_in[i].gl_Position + vec4(0.0, 1.0, 0.0, 0.0)); \n" \
             "EmitVertex(); \n" \
 
         "} \n" \
