@@ -27,8 +27,8 @@
 #define WIN_WIDTH 800  // Initial width of the application window.
 #define WIN_HEIGHT 600 // Initial height of the application window.
 
-#define MAX_LIMIT_CUBE_TRANSLATE_X 4.0f
-#define MIN_LIMIT_CUBE_TRANSLATE_X -4.0f
+#define MAX_LIMIT_CUBE_TRANSLATE_X 7.0f
+#define MIN_LIMIT_CUBE_TRANSLATE_X -7.0f
 
 #define MAX_LIMIT_CUBE_TRANSLATE_Y 4.0f
 #define MIN_LIMIT_CUBE_TRANSLATE_Y -4.0f
@@ -539,109 +539,85 @@ void resize(int width, int height)
 // ======================================================================================================
 void display(void)
 {
-    // function declarations
-    void drawLitCube();
-    void drawFloor();
+    void drawLitCube(void);
+    void drawFloor(void);
+    
+    // code
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
-    // Clear opengl buffers
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    // Translate triangle backwards by z
+    glTranslatef(0.0f, 0.0f, 0.0f);
 
-    // Set Matrix to Model View Mode
-    // view and model transformation
-    // model view duality
+    // Set matrix to model view mode
     glMatrixMode(GL_MODELVIEW);
 
-    // Set it to identity matrix
+    // set to identity matrix
     glLoadIdentity();
 
-    gluLookAt(0.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
-	
-	// Render the actual cube
-	// pushing camera matrix
-	glPushMatrix();
-	
-	// Translate Triangle backwards by z
-	//glTranslatef(0.0f, 0.0f, -5.0f);
-	glTranslatef(translateCubeX, translateCubeY, translateCubeZ);
-	
-	glScalef(cubeScale, cubeScale, cubeScale);
-	
-	// Rotate
-	glRotatef(angleCube, 1.0f, 1.0f, 1.0f);		// tri axial rotation
-	
-	drawLitCube();
-	
-	glPopMatrix();
-	
-	// Define the floor as stencil
-	// disable depth testing
-	glDisable(GL_DEPTH_TEST);
-	
-	// as we are not going to render anything
-	// mask out all the four components
-	glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);	// do you want to render r,g,b,a 
-	
-	// enable sentcil test 
-	glEnable(GL_STENCIL_TEST);
-	
-	// always pass the sentcil test
-	glStencilFunc(GL_ALWAYS, 1, 1);
-	
-	// what should i do when the stencil test passes
-	// in directx depth and stencil buffer are same
-	// replace all the values in stencil buffer with 2nd param of glStencilFunc
-	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
-	
-	// This call will not render the floor
-	// this is the definition of the stencil buffer
-	drawFloor();
-	
-	// Render the Reflected cube
-	// re enable depth test 
-	glEnable(GL_DEPTH_TEST);
-	
-	// render all
-	glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);	// do you want to render r,g,b,a 
-	
-	// always pass the sentcil test
-	// draw only at 1
-	glStencilFunc(GL_EQUAL, 1, 1);
-	
-	// what should i do when the stencil test passes
-	// in directx depth and stencil buffer are same
-	// replace all the values in stencil buffer with 2nd param of glStencilFunc
-	glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
-	
-	// pushing camera matrix
-	glPushMatrix();
-	
-	glScalef(1.0f, 1.0f, -1.0f);
-	
-	// Translate Triangle backwards by z
-	glTranslatef(translateCubeX, translateCubeY, translateCubeZ);
-	
-	glScalef(cubeScale, cubeScale, cubeScale);
-	
-	// Rotate
-	glRotatef(angleCube, 1.0f, 1.0f, 1.0f);		// tri axial rotation
-	
-	drawLitCube();
-	
-	glPopMatrix();
-	
-	// Render the floor
-	glDisable(GL_STENCIL_TEST);
-	
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	
-	glColor4f(1.0f, 1.0f, 1.0f, 0.7f);
-	
-	drawFloor();
-		
-	glDisable(GL_BLEND);
-	
-    // swap the buffers
+    // setup camera
+    gluLookAt(0.0f, 0.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+    
+    // render the actual cube 
+    glPushMatrix();
+    // Translate triangle backwards by z
+    glTranslatef(translateCubeX, translateCubeY, translateCubeZ);
+
+    //  call here betweeen translate and rotate
+    glScalef(cubeScale, cubeScale, cubeScale);
+
+    glRotatef(angleCube, 1.0f, 0.0f, 0.0f);
+    glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
+    glRotatef(angleCube, 0.0f, 0.0f, 1.0f);
+
+    drawLitCube();
+    glPopMatrix();
+
+    glDisable(GL_DEPTH_TEST);
+    
+    glColorMask(GL_FALSE,GL_FALSE, GL_FALSE, GL_FALSE); 
+    
+    // n stencil test
+    glEnable(GL_STENCIL_TEST);
+    
+    //  be our stencil (below two line)
+    glStencilFunc(GL_ALWAYS, 1, 1);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE); 
+    drawFloor();
+    
+    // render the reflected cube
+    glEnable(GL_DEPTH_TEST);
+    
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    
+    //  there is 1 stored stencil buffer
+    glStencilFunc(GL_EQUAL, 1, 1);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+    
+    glPushMatrix();
+    glScalef(1.0f, 1.0f, -1.0f);  // Vertical reflection (Z-axis)
+    // Translate triangle backwards by z
+    
+    glTranslatef(translateCubeX, translateCubeY, translateCubeZ);
+
+    //  here betweeen translate and rotate
+    glScalef(cubeScale, cubeScale, cubeScale);
+
+    glRotatef(angleCube, 1.0f, 0.0f, 0.0f);
+    glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
+    glRotatef(angleCube, 0.0f, 0.0f, 1.0f);
+
+    drawLitCube();
+    glPopMatrix();
+
+    glDisable(GL_STENCIL_TEST);
+    
+    // render the floor
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glColor4f(1.0f, 1.0f, 1.0f, 0.7f);
+    drawFloor();
+    glDisable(GL_BLEND);
+
     glXSwapBuffers(gpDisplay, window);
 }
 
