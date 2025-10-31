@@ -99,13 +99,13 @@ GLfloat plane2_C1[2] = {-7.0f, 0.6f}; // Example control
 GLfloat plane2_C2[2] = {7.0f, 0.6f}; // Example control
 	
 // PLane 3 Points Bottom Green
-GLfloat plane3_P0[2] = {-9.0f, -7.0f};  // Start point (off-screen left)
-GLfloat plane3_P1[2] = {-5.0f, 0.5f}; // Control point 1 (pulls up)
-GLfloat plane3_P2[2] = {6.0f, 0.5f}; // Control point 2 (pulls up)
-GLfloat plane3_P3[2] = {9.0f, -7.0f}; // End point (off-screen right)
+GLfloat plane3_P0[2] = {-6.0f, -6.0f};  // Start point (off-screen left)
+GLfloat plane3_P1[2] = {-6.5f, 0.45f}; // Control point 1 (pulls up)
+GLfloat plane3_P2[2] = {7.5f, 0.45f}; // Control point 2 (pulls up)
+GLfloat plane3_P3[2] = {6.0f, -6.0f}; // End point (off-screen right)
 
-GLfloat plane3_C1[2] = {-7.0f, -0.4f};  
-GLfloat plane3_C2[2] = {7.0f, -0.4f}; 
+GLfloat plane3_C1[2] = {-7.0f, 0.45f};  
+GLfloat plane3_C2[2] = {8.0f, 0.45f}; 
 
 void drawBezierCurve(GLfloat P0[2], GLfloat P1[2], GLfloat P2[2], GLfloat P3[2], int segments);
 void drawFighterPlane1();
@@ -4393,32 +4393,32 @@ void update(void)
 {
     if (animatePlane1 >= -3.0f && blendB <= 1.0f)
     {
-        blendB += 0.01f;
+        blendB += 0.001f;
     }
 
     if (animatePlane1 >= -2.5f && blendH <= 1.0f)
     {
-        blendH += 0.01f;
+        blendH += 0.001f;
     }
 
     if (animatePlane1 >= -1.5f && blendA1 <= 1.0f)
     {
-        blendA1 += 0.01f;
+        blendA1 += 0.001f;
     }
 
     if (animatePlane1 >= 1.0f && blendR <= 1.0f)
     {
-        blendR += 0.01f;
+        blendR += 0.001f;
     }
 
     if (animatePlane1 >= 1.5f && blendA2 <= 1.0f)
     {
-        blendA2 += 0.01f;
+        blendA2 += 0.001f;
     }
 
     if (animatePlane1 >= 3.0f && blendT <= 1.0f)
     {
-        blendT += 0.01f;
+        blendT += 0.001f;
     }
 
     animatePlane1 += 0.014f;
