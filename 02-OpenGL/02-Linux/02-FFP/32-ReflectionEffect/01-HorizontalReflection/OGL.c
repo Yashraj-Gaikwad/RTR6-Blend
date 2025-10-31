@@ -119,6 +119,7 @@ int main(void)
         GLX_BLUE_SIZE, 8,  // Request 8 bits for the Blue color component.
         GLX_ALPHA_SIZE, 8, // Request 8 bits for the Alpha (transparency) component.
         GLX_DEPTH_SIZE, 24,
+        GLX_STENCIL_SIZE, 8,
         None // This marks the end of the attribute list.
     };
 
