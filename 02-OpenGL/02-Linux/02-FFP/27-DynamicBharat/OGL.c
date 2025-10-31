@@ -99,13 +99,13 @@ GLfloat plane2_C1[2] = {-7.0f, 0.6f}; // Example control
 GLfloat plane2_C2[2] = {7.0f, 0.6f}; // Example control
 	
 // PLane 3 Points Bottom Green
-GLfloat plane3_P0[2] = {-6.0f, -6.0f};  // Start point (off-screen left)
-GLfloat plane3_P1[2] = {-6.5f, 0.45f}; // Control point 1 (pulls up)
-GLfloat plane3_P2[2] = {7.5f, 0.45f}; // Control point 2 (pulls up)
-GLfloat plane3_P3[2] = {6.0f, -6.0f}; // End point (off-screen right)
+GLfloat plane3_P0[2] = {-7.0f, -7.0f};  // Start point (off-screen left)
+GLfloat plane3_P1[2] = {-3.5f, -1.4f}; // Control point 1 (pulls up)
+GLfloat plane3_P2[2] = {3.5f, -1.4f}; // Control point 2 (pulls up)
+GLfloat plane3_P3[2] = {7.0f, -7.0f}; // End point (off-screen right)
 
-GLfloat plane3_C1[2] = {-7.0f, 0.45f};  
-GLfloat plane3_C2[2] = {8.0f, 0.45f}; 
+GLfloat plane3_C1[2] = {-7.0f, -1.4f};  
+GLfloat plane3_C2[2] = {7.0f, -1.4f}; 
 
 void drawBezierCurve(GLfloat P0[2], GLfloat P1[2], GLfloat P2[2], GLfloat P3[2], int segments);
 void drawFighterPlane1();
@@ -3839,37 +3839,73 @@ void drawFighterPlane1()
 void drawFighterPlane3()
 {
 
-    // Clamp t between 0 and 1
     float t = animatePlane3 / 25.0f;
-    if (t < 0.0f)
-        t = 0.0f;
-    if (t > 1.0f)
-        t = 1.0f;
+	if (t < 0) t = 0;
+	if (t > 1) t = 1;
 
-    // Bézier position
-    float plane_x = pow(1 - t, 3) * plane3_P0[0] +
-                    3 * pow(1 - t, 2) * t * plane3_P1[0] +
-                    3 * (1 - t) * pow(t, 2) * plane3_P2[0] +
-                    pow(t, 3) * plane3_P3[0];
+	float plane_x, plane_y, dx, dy;
+	float angle_rad, angle_deg;
 
-    float plane_y = pow(1 - t, 3) * plane3_P0[1] +
-                    3 * pow(1 - t, 2) * t * plane3_P1[1] +
-                    3 * (1 - t) * pow(t, 2) * plane3_P2[1] +
-                    pow(t, 3) * plane3_P3[1];
+	// Define split points for three segments
+	const float t1 = 0.3f; // End of first curve
+	const float t2 = 0.7f; // End of straight line segment
 
-    // Bézier tangent (derivative) for orientation
-    float dx = -3 * pow(1 - t, 2) * plane3_P0[0] +
-               3 * (pow(1 - t, 2) - 2 * t * (1 - t)) * plane3_P1[0] +
-               3 * ((2 * t * (1 - t)) - pow(t, 2)) * plane3_P2[0] +
-               3 * pow(t, 2) * plane3_P3[0];
+	if (t < t1)
+	{
+		float u = t / t1;
+		float one_minus_u = (1 - u);
 
-    float dy = -3 * pow(1 - t, 2) * plane3_P0[1] +
-               3 * (pow(1 - t, 2) - 2 * t * (1 - t)) * plane3_P1[1] +
-               3 * ((2 * t * (1 - t)) - pow(t, 2)) * plane3_P2[1] +
-               3 * pow(t, 2) * plane3_P3[1];
+		// Position (quadratic Bézier)
+		plane_x = one_minus_u * one_minus_u * plane3_P0[0] +
+				2 * one_minus_u * u * plane3_C1[0] +
+				u * u * plane3_P1[0];
 
-    float angle_rad = atan2(dy, dx);
-    float angle_deg = angle_rad * (180.0f / M_PI);
+		plane_y = one_minus_u * one_minus_u * plane3_P0[1] +
+				2 * one_minus_u * u * plane3_C1[1] +
+				u * u * plane3_P1[1];
+
+		// Derivative for angle
+		dx = 2 * (one_minus_u) * (plane3_C1[0] - plane3_P0[0]) +
+			2 * u * (plane3_P1[0] - plane3_C1[0]);
+		dy = 2 * (one_minus_u) * (plane3_C1[1] - plane3_P0[1]) +
+			2 * u * (plane3_P1[1] - plane3_C1[1]);
+	}
+
+	else if (t < t2)
+	{
+		float u = (t - t1) / (t2 - t1);
+
+		// Position linear interpolation
+		plane_x = plane3_P1[0] + u * (plane3_P2[0] - plane3_P1[0]);
+		plane_y = plane3_P1[1] + u * (plane3_P2[1] - plane3_P1[1]);
+
+		// Direction vector (constant along line)
+		dx = plane3_P2[0] - plane3_P1[0];
+		dy = plane3_P2[1] - plane3_P1[1];
+	}
+	else
+	{
+		float u = (t - t2) / (1 - t2);
+		float one_minus_u = (1 - u);
+
+		// Position (quadratic Bézier)
+		plane_x = one_minus_u * one_minus_u * plane3_P2[0] +
+				2 * one_minus_u * u * plane3_C2[0] +
+				u * u * plane3_P3[0];
+
+		plane_y = one_minus_u * one_minus_u * plane3_P2[1] +
+				2 * one_minus_u * u * plane3_C2[1] +
+				u * u * plane3_P3[1];
+
+		// Derivative for angle
+		dx = 2 * (one_minus_u) * (plane3_C2[0] - plane3_P2[0]) +
+			2 * u * (plane3_P3[0] - plane3_C2[0]);
+		dy = 2 * (one_minus_u) * (plane3_C2[1] - plane3_P2[1]) +
+			2 * u * (plane3_P3[1] - plane3_C2[1]);
+	}
+
+	angle_rad = atan2(dy, dx);
+	angle_deg = angle_rad * (180.0f / M_PI);
 
     // Body
     glLoadIdentity();
