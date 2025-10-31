@@ -393,6 +393,8 @@ int initialize(void)
     glEnable(GL_DEPTH_TEST);                           //
     glDepthFunc(GL_LEQUAL);                            //
     glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST); // Nicest appreance for coorection
+    glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     // 3. Set OpenGL Clear Color
     // Sets the color that glClear(GL_COLOR_BUFFER_BIT) will use (RGBA values).
@@ -4427,34 +4429,34 @@ void drawIAFInsignia(float cx, float cy, float cz, float radius)
 // ======================================================================================================
 void update(void)
 {
-    if (animatePlane1 >= -3.0f && blendB <= 1.0f)
+    if (animatePlane1 >= -2.0f && blendB <= 1.0f)
     {
-        blendB += 0.001f;
+        blendB += 0.01f;
     }
 
-    if (animatePlane1 >= -2.5f && blendH <= 1.0f)
+    if (animatePlane1 >= -1.5f && blendH <= 1.0f)
     {
-        blendH += 0.001f;
+        blendH += 0.01f;
     }
 
-    if (animatePlane1 >= -1.5f && blendA1 <= 1.0f)
+    if (animatePlane1 >= -0.5f && blendA1 <= 1.0f)
     {
-        blendA1 += 0.001f;
+        blendA1 += 0.01f;
     }
 
-    if (animatePlane1 >= 1.0f && blendR <= 1.0f)
+    if (animatePlane1 >= 2.0f && blendR <= 1.0f)
     {
-        blendR += 0.001f;
+        blendR += 0.01f;
     }
 
-    if (animatePlane1 >= 1.5f && blendA2 <= 1.0f)
+    if (animatePlane1 >= 3.5f && blendA2 <= 1.0f)
     {
-        blendA2 += 0.001f;
+        blendA2 += 0.01f;
     }
 
-    if (animatePlane1 >= 3.0f && blendT <= 1.0f)
+    if (animatePlane1 >= 4.0f && blendT <= 1.0f)
     {
-        blendT += 0.001f;
+        blendT += 0.01f;
     }
 
     animatePlane1 += 0.014f;
