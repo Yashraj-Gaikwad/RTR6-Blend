@@ -456,14 +456,19 @@ int initialize(void)
 
 	"{ \n" \
 
-        "for(int i = 0; i < 3; i++); \n" \
+        "for(int i = 0; i < 3; i++) \n" \
         "{ \n" \
             
             "gl_Position = uMVPMatrix * (gl_in[i].gl_Position + vec4(0.0, 1.0, 0.0, 0.0)); \n" \
             "EmitVertex(); \n" \
 
-			"gl_Position = uMVPMatrix * (gl_in[i].gl_Position + vec4(0.0, 1.0, 0.0, 0.0)); \n" \
+			"gl_Position = uMVPMatrix * (gl_in[i].gl_Position + vec4(-1.0, -1.0, 0.0, 0.0)); \n" \
             "EmitVertex(); \n" \
+
+			"gl_Position = uMVPMatrix * (gl_in[i].gl_Position + vec4(1.0, -1.0, 0.0, 0.0)); \n" \
+            "EmitVertex(); \n" \
+
+			"EndPrimitive(); \n" \
 
         "} \n" \
     
@@ -565,6 +570,7 @@ int initialize(void)
 	
 	// 2. Attach shader objects to shaderProgramObject
 	glAttachShader(shaderProgramObject, vertexShaderObject);
+	glAttachShader(shaderProgramObject, geometryShaderObject);
 	glAttachShader(shaderProgramObject, fragmentShaderObject);
 	
 	// Bind shader attribute at a certain index in shader to same index in host program
