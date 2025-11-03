@@ -1,31 +1,36 @@
+// Global variables
+var canvas = null;
+var context = null;
+
 function main()
 {
     // Get canvas, DOM API
-    var canvas = document.getElementById("YAG");
+    canvas = document.getElementById("YAG");
 
     // error checking
     if(canvas == null)
     {
-        console.log("Canvas element cannot be obtained");
+        console.log("Error | Canvas element can't be obtained\n");
         return;
     }
     else
     {
-        console.log("Canvas element is successfully obtained");
+        console.log("Info | Canvas element successfully obtained\n");
+        console.log("Info | canvas width:", canvas.width, "canvas height:", canvas.height);
     }
 
     // Get 2d context from canvas
-    var context = canvas.getContext("2d");
+    context = canvas.getContext("2d");
 
     // error checking
     if(context == null)
     {
-        console.log("Context cannot be obtained");
+        console.log("Error | Context cannot be obtained\n");
         return;
     }
     else
     {
-        console.log("Context is successfully obtained");
+        console.log("Info | Context is successfully obtained\n");
     }
 
     // Set canvas to black

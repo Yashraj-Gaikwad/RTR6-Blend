@@ -6,12 +6,13 @@ function main()
     // error checking
     if(canvas == null)
     {
-        console.log("Canvas element cannot be obtained");
+        console.log("Error | Canvas element can't be obtained\n");
         return;
     }
     else
     {
-        console.log("Canvas element is successfully obtained");
+        console.log("Info | Canvas element successfully obtained\n");
+        console.log("Info | canvas width:", canvas.width, "canvas height:", canvas.height);
     }
 
     // Get 2d context from canvas
@@ -20,12 +21,12 @@ function main()
     // error checking
     if(context == null)
     {
-        console.log("Context cannot be obtained");
+        console.log("Error | Context cannot be obtained\n");
         return;
     }
     else
     {
-        console.log("Context is successfully obtained");
+        console.log("Info | Context is successfully obtained\n");
     }
 
     // Set canvas to black

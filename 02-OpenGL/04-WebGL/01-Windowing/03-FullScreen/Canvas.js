@@ -10,12 +10,14 @@ function main()
     // error checking
     if(canvas == null)
     {
-        console.log("Canvas element cannot be obtained");
+        console.log("Error | Canvas element can't be obtained\n");
         return;
     }
     else
     {
-        console.log("Canvas element is successfully obtained");
+        console.log("Info | Canvas element successfully obtained\n");
+        console.log("Info | canvas width:", canvas.width, "canvas height:", canvas.height);
+
     }
 
     // Get 2d context from canvas
@@ -24,12 +26,12 @@ function main()
     // error checking
     if(context == null)
     {
-        console.log("Context cannot be obtained");
+        console.log("Error | Context cannot be obtained\n");
         return;
     }
     else
     {
-        console.log("Context is successfully obtained");
+        console.log("Info | Context is successfully obtained\n");
     }
 
     // Set canvas to black
@@ -97,12 +99,13 @@ function toggleFullScreen()
     var fullscreen_element = document.fullscreenElement || 
                             document.mozFullScreenElement ||        // mozilla
                             document.webkitFullscreenElement ||     // safari
-                            document.msFullscreenElement;           // microsoft 
+                            document.msFullscreenElement || null;           // microsoft 
                             
-    if(fullscreen_element == null)
+    if(fullscreen_element === null)
     {
         // request fullscreen
-        canvas.requestFullscreen();
+        // commented to avoid error
+        //canvas.requestFullscreen();
         
         // like function pointers
         // check for all browsers
@@ -125,8 +128,10 @@ function toggleFullScreen()
     }
     else
     {
+
         // exit fullscreen
-        document.exitFullscreen();
+        // commented to avoid error
+        //document.exitFullscreen();
 
         // call for all browsers
         if(document.exitFullscreen)
