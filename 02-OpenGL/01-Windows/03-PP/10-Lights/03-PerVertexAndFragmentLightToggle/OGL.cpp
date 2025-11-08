@@ -324,46 +324,32 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         case 'L':
         case 'l':
             // Toggle all lights on/off
-            if (bPerVertexLight == TRUE || bPerFragmentLight == TRUE)
+            if (bPerVertexLight == FALSE && bPerFragmentLight == FALSE)
             {
-                // Turn off all lights
-                bPerVertexLight = FALSE;
+                // Turn on per-vertex light by default
+                bPerVertexLight = TRUE;
                 bPerFragmentLight = FALSE;
             }
             else
             {
-                // Turn on per-vertex light by default
-                bPerVertexLight = TRUE;
+                // Turn off all lights
+                bPerVertexLight = FALSE;
                 bPerFragmentLight = FALSE;
             }
         break;
 
         case 'V':
         case 'v':
-            // Toggle per-vertex light on/off
-            if (bPerVertexLight == FALSE)
-            {
-                bPerVertexLight = TRUE;
-                bPerFragmentLight = FALSE;  // Turn off per-fragment
-            }
-            else
-            {
-                bPerVertexLight = FALSE;
-            }
+            // Enable per-vertex light only
+            bPerVertexLight = TRUE;
+            bPerFragmentLight = FALSE;
         break;
 
         case 'F':
         case 'f':
-            // Toggle per-fragment light on/off
-            if (bPerFragmentLight == FALSE)
-            {
-                bPerFragmentLight = TRUE;
-                bPerVertexLight = FALSE;  // Turn off per-vertex
-            }
-            else
-            {
-                bPerFragmentLight = FALSE;
-            }
+            // Enable per-fragment light only
+            bPerVertexLight = FALSE;
+            bPerFragmentLight = TRUE;
         break;
         
         default:
