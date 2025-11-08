@@ -409,43 +409,35 @@ int main(void)
                         bDone = True; // Set flag to exit the main loop.
                     break;
             
-                    case 'F':
-                    case 'f':
-                        if (bPerFragmentLight == False)
+                    case 'L':
+                    case 'l':
+                        // Toggle all lights on/off
+                        if (bPerVertexLight == False && bPerFragmentLight == False)
                         {
-                            bPerFragmentLight = True;
+                            // Turn on per-vertex light by default
+                            bPerVertexLight = True;
+                            bPerFragmentLight = False;
                         }
                         else
-                        {              
+                        {
+                            // Turn off all lights
+                            bPerVertexLight = False;
                             bPerFragmentLight = False;
                         }
                     break;
-                    
+
                     case 'V':
                     case 'v':
-                        if (bPerVertexLight == True)
-                        {                
-                            bPerVertexLight = False;
-                            bPerFragmentLight = True;
-                        }
-                        else if(bPerFragmentLight == True)
-                        {   
-                            bPerFragmentLight = False;           
-                            bPerVertexLight = True;
-                        }
+                        // Enable per-vertex light only
+                        bPerVertexLight = True;
+                        bPerFragmentLight = False;
                     break;
-            
-                    case 'L':
-                    case 'l':
-                            
-                        if (bPerVertexLight == False)
-                        {
-                            bPerVertexLight = True;
-                        }
-                        else
-                        {              
-                            bPerVertexLight = False;
-                        }
+
+                    case 'F':
+                    case 'f':
+                        // Enable per-fragment light only
+                        bPerVertexLight = False;
+                        bPerFragmentLight = True;
                     break;
                         
                     default:
