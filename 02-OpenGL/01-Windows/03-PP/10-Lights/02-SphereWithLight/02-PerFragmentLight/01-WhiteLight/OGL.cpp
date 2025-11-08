@@ -735,11 +735,8 @@ int initialize(void)
     glGenBuffers(1, &gVbo_sphere_normal);
     glBindBuffer(GL_ARRAY_BUFFER, gVbo_sphere_normal);
     glBufferData(GL_ARRAY_BUFFER, sizeof(sphere_normals), sphere_normals, GL_STATIC_DRAW);
-
     glVertexAttribPointer(AMC_ATTRIBUTE_NORMAL, 3, GL_FLOAT, GL_FALSE, 0, NULL);
-
     glEnableVertexAttribArray(AMC_ATTRIBUTE_NORMAL);
-
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     // element vbo

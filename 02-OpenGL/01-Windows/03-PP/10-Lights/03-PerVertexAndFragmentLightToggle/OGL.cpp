@@ -321,42 +321,26 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
             gbEscKeyPressed = TRUE;
         break;
 
-        case 'F':
-        case 'f':
-            if (bPerFragmentLight == FALSE)
-            {
-                bPerFragmentLight = TRUE;
-            }
-            else
-            {              
-                bPerFragmentLight = FALSE;
-            }
-        break;
-        
-        case 'V':
-        case 'v':
-            if (bPerVertexLight == TRUE)
-            {                
-                bPerVertexLight = FALSE;
-                bPerFragmentLight = TRUE;
-            }
-            else if(bPerFragmentLight == TRUE)
-            {   
-                bPerFragmentLight = FALSE;           
-                bPerVertexLight = TRUE;
-            }
-        break;
-
         case 'L':
         case 'l':
-                
-            if (bPerVertexLight == FALSE)
+            // Cycle through: No Light -> Per-Vertex -> Per-Fragment -> No Light
+            if (bPerVertexLight == FALSE && bPerFragmentLight == FALSE)
             {
+                // No light -> Per-Vertex light
                 bPerVertexLight = TRUE;
+                bPerFragmentLight = FALSE;
             }
-            else
-            {              
+            else if (bPerVertexLight == TRUE && bPerFragmentLight == FALSE)
+            {
+                // Per-Vertex -> Per-Fragment light
                 bPerVertexLight = FALSE;
+                bPerFragmentLight = TRUE;
+            }
+            else if (bPerVertexLight == FALSE && bPerFragmentLight == TRUE)
+            {
+                // Per-Fragment -> No light
+                bPerVertexLight = FALSE;
+                bPerFragmentLight = FALSE;
             }
         break;
         

@@ -997,6 +997,7 @@ void display(void)
     
     // Draw earth (scale by 0.2)
     mat4 earthScaleMatrix = modelMatrix * vmath::scale(0.2f, 0.2f, 0.2f);
+    
     glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, earthScaleMatrix);
     glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
     glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
@@ -1036,6 +1037,8 @@ void display(void)
     
     // Pop matrix from stack (restore to original)
     modelMatrix = popMatrix();
+
+    glBindVertexArray(0);
 
 	// Unload
 	// Un-use shaderProgramObject
