@@ -888,12 +888,20 @@ void resize(int width, int height)
         height = 1;
     }
 	
+	// Adjust width
+	if (width <= 0)
+	{
+		width = 1;
+	}
+	
 	// Do prespective Projection
-	// Projection transformation					
+	// Projection transformation
+	// Calculate aspect ratio 
+	GLfloat aspectRatio = (GLfloat)width / (GLfloat)height;
 	perspectiveProjectionMatrix = vmath::perspective(45.0f, 	// FOV-Y = field of view
-													(GLfloat)width/ (GLfloat)height, 	// aspect ration
-													0.1f,	// near
-													100.0f);	// far
+												aspectRatio, 	// aspect ratio
+												0.1f,	// near
+												100.0f);	// far
     // Set the viewport
 	// viewport transformation
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
