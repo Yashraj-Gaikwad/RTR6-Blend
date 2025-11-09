@@ -40,19 +40,8 @@ function main()
     // fill canvas
     context.fillRect(0, 0, canvas.width, canvas.height);
 
-    // to show center text set text properties
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    
-    // set text font
-    context.font = "50px sans-serif";
-    
-    // set color
-    context.fillStyle = "#00FF00";  // lime 
-
-    // set text
-    var str = "Hello World!!";
-    context.fillText(str, canvas.width/2, canvas.height/2);
+    // draw text
+    drawText("Hello World!!");
 
     // Register our callback functions as event listeners
     // event bubbling, David Flangan JS inventor orielly book and X windows 
@@ -154,4 +143,20 @@ function toggleFullScreen()
 
 }
 
+function drawText(text)
+{
+    // code
+    // to show center text set text properties
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    
+    // set text font
+    context.font = "50px sans-serif";
+    
+    // set color
+    context.fillStyle = "#00FF00";  // lime 
 
+    // set text
+    context.fillText(text, canvas.width/2, canvas.height/2);
+
+}
