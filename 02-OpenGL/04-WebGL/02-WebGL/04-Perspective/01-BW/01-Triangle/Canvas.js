@@ -410,14 +410,14 @@ function uninitialize()
     if(vbo)
     {
         gl.deleteBuffer(vbo);
-        vbo = 0;
+        vbo = null;
     }
         
     // free vao
     if(vao)
     {
         gl.deleteVertexArrays(1, vao, 0);
-        vao = 0;
+        vao = null;
     }
         
     // Detach and Delete shaderProgramObject and shaderobjects
