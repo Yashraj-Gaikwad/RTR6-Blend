@@ -913,8 +913,13 @@ void display(void)
 	// Use shaderProgramObject
 	glUseProgram(shaderProgramObject);
 	
-	// Create view matrix - position camera to see all spheres
-	mat4 viewMatrix = vmath::translate(-10.0f, -7.5f, -20.0f);
+	// Create view matrix using lookat - position camera to see all spheres
+	mat4 viewMatrix = vmath::lookat(
+		vec3(0.0f, 0.0f, -20.0f),  // Camera position
+		vec3(0.0f, 0.0f, 0.0f),      // Look at point (center of spheres)
+		vec3(0.0f, 1.0f, 0.0f)        // Up vector
+	);
+
 
     if(keyPressed == 1) // Rotate around X axis
     {
