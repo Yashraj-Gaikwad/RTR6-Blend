@@ -109,20 +109,11 @@ GLuint modelMatrixUniform_pf_sphere = 0;
 GLuint viewMatrixUniform_pf_sphere = 0;
 GLuint projectionMatrixUniform_pf_sphere = 0;
 
-GLuint laUniform_pv_sphere[3]; // light ambient
-GLuint ldUniform_pv_sphere[3]; // light diffuse
-GLuint lsUniform_pv_sphere[3]; // light specular
-
 GLuint laUniform_pf_sphere[3]; // light ambient
 GLuint ldUniform_pf_sphere[3]; // light diffuse
 GLuint lsUniform_pf_sphere[3]; // light specular
 
 GLuint lightPositionUniform_sphere[3];
-
-GLuint kaUniform_pv_sphere = 0; // material ambient
-GLuint kdUniform_pv_sphere = 0; // material diffuse
-GLuint ksUniform_pv_sphere = 0; // material specular
-GLuint materialShininessUniform_pv_sphere = 0;
 
 GLuint kaUniform_pf_sphere = 0; // material ambient
 GLuint kdUniform_pf_sphere = 0; // material diffuse
@@ -153,8 +144,6 @@ GLfloat materialDiffuse_sphere[] = {1.0f, 1.0f, 1.0f, 1.0f};
 GLfloat materialSpecular_sphere[] = {1.0f, 1.0f, 1.0f, 1.0f};
 GLfloat materialShininess_sphere = 50.0f;
 
-BOOL bPerVertex_sphere = FALSE;
-BOOL bPerFragment_sphere = FALSE;
 BOOL bLight_sphere = FALSE;
 
 float Angle = 0.0f;
@@ -344,46 +333,15 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
     case WM_CHAR:
         switch (wParam)
         {
-            case 'F':
-            case 'f':
-                if (bPerFragment_sphere == FALSE)
-                {
-                    bPerFragment_sphere = TRUE;
-                    bPerVertex_sphere = FALSE;
-                }
-                else
-                {
-                    bPerFragment_sphere = FALSE;
-                    bPerVertex_sphere = FALSE;
-                    // bLight = FALSE;
-                }
-                break;
-    
             case 'L':
             case 'l':
                 if (bLight_sphere == FALSE)
                 {
                     bLight_sphere = TRUE;
-                    bPerVertex_sphere = TRUE;
                 }
                 else
                 {
                     bLight_sphere = FALSE;
-                    bPerVertex_sphere = FALSE;
-                    bPerFragment_sphere = FALSE;
-                }
-                break;
-            case 'V':
-            case 'v':
-                if (bPerVertex_sphere == FALSE)
-                {
-                    bPerVertex_sphere = TRUE;
-                    bPerFragment_sphere = FALSE;
-                }
-                else
-                {
-                    bPerVertex_sphere = FALSE;
-                    bPerFragment_sphere = FALSE;
                 }
                 break;
 
@@ -965,198 +923,10 @@ int initialize_sphere(void)
     void uninitialize_sphere(void);
 
     // variable declarations
-    
-    // PER VERTEX
-    // VERTEX SHADER
-    const GLchar *vertexShaderSourceCode_pv =
-        "#version 460 core\n"\
-        
-        "in vec4 aPosition;\n"\
-        "in vec3 aNormal;\n"\
-        
-        "out vec3 out_Phong_ADS_Light;\n"\
-        
-        "uniform mat4 uModelMatrix;\n"\
-        "uniform mat4 uViewMatrix;\n"\
-        "uniform mat4 uProjectionMatrix;\n"\
-        "uniform vec3 uLa[3];\n"\
-        "uniform vec3 uLd[3];\n"\
-        "uniform vec3 uLs[3];\n"\
-        "uniform vec3 uKa;\n"\
-        "uniform vec3 uKd;\n"\
-        "uniform vec3 uKs;\n"\
-        "uniform float uMaterialShininess;\n"\
-        "uniform int uLKeyIsPressed;\n"\
-        "uniform vec4 uLightPosition[3];\n"\
-        
-        "void main(void)\n"\
-        "{\n"\
-            "gl_Position=uProjectionMatrix*uViewMatrix*uModelMatrix*aPosition;\n"\
-            
-            "if(uLKeyIsPressed == 1)\n"\
-            "{\n"\
-                "vec4 eyeCoordinate = uViewMatrix * uModelMatrix * aPosition;\n"\
-                "mat3 normalMatrix = mat3(uViewMatrix * uModelMatrix);\n"\
-                "vec3 transformedNormal = normalize(normalMatrix * aNormal);\n"\
-                "vec3 viewerVector = normalize(-eyeCoordinate.xyz);\n"\
-                "vec3 lightDirection[3];\n"\
-                "vec3 ambientLight[3];\n"\
-                "vec3 diffuseLight[3];\n"\
-                "vec3 reflectionVector[3];\n"\
-                "vec3 specularLight[3];\n"\
-                "out_Phong_ADS_Light = vec3(0.0f, 0.0f, 0.0f);\n"\
-                
-                "for(int i=0; i<3; i++)\n"\
-                "{\n"\
-                    "lightDirection[i] = normalize(vec3(uLightPosition[i] - eyeCoordinate));\n"\
-                    "ambientLight[i] = uLa[i] * uKa;\n"\
-                    "diffuseLight[i] = uLd[i] * uKd * max(dot(lightDirection[i], transformedNormal), 0.0);\n"\
-                    "reflectionVector[i] = reflect(-lightDirection[i], transformedNormal);\n"\
-                    "specularLight[i] = uLs[i] * uKs * pow(max(dot(reflectionVector[i], viewerVector), 0.0f), uMaterialShininess);\n"\
-                    "out_Phong_ADS_Light = out_Phong_ADS_Light + ambientLight[i] + diffuseLight[i] + specularLight[i];\n"\
-                    "}\n"\
-                "}\n"\
-                
-            "else\n"\
-            "{\n"\
-                "out_Phong_ADS_Light = vec3(1.0f, 1.0f, 1.0f);\n"\
-            "}\n"\
-        "}\n";
-
-        // step 2 (Create the shader object)
-    GLuint vertexShaderObject_pv = glCreateShader(GL_VERTEX_SHADER); // parameter of what type of object of shader
-
-    // step 3 (Give shader source code to shader object)
-    glShaderSource(vertexShaderObject_pv, 1, (const GLchar **)&vertexShaderSourceCode_pv, NULL); // 1st para - kunala dyaycha aahe,  2nd Parameter - how many shader you are giving, 3rd para - array of source codes, 4th para - if you give multiple shaders in third parameter then we have to give base address of array of length of every shader in that array, here we are giving 1 hence it is NULL
-
-    // step 4 (Compile the shader)
-    glCompileShader(vertexShaderObject_pv);
-
-    // step 5 shader compilation error checking
     GLint status = 0;
     GLint infoLogLength = 0;
     GLchar *szInfoLog = NULL;
-
-    glGetShaderiv(vertexShaderObject_pv, GL_COMPILE_STATUS, &status);
-
-    if (status == GL_FALSE)
-    {
-        glGetShaderiv(vertexShaderObject_pv, GL_INFO_LOG_LENGTH, &infoLogLength);
-        if (infoLogLength > 0)
-        {
-            szInfoLog = (GLchar *)malloc(infoLogLength * sizeof(GLchar));
-            if (szInfoLog != NULL)
-            {
-                glGetShaderInfoLog(vertexShaderObject_pv, infoLogLength, NULL, szInfoLog); // 3rd parameter - actual written length
-                fprintf(gpFile, "Vertex shader Compilation Log = %s\n", szInfoLog);
-                free(szInfoLog);
-                szInfoLog = NULL;
-            }
-        }
-        uninitialize_sphere();
-    }
-
-    // FRAGMENT SHADER
-    const GLchar *fragmentShaderSourceCode_pv =
-        "#version 460 core\n"\
-        "out vec4 FragColor;\n"\
-        "in vec3 out_Phong_ADS_Light;\n"\
-        "void main(void)\n"\
-        "{\n"\
-        "FragColor=vec4(out_Phong_ADS_Light, 1.0f);\n"\
-        "}\n";
-
-    GLuint fragmentShaderObject_pv = glCreateShader(GL_FRAGMENT_SHADER);
-
-    glShaderSource(fragmentShaderObject_pv, 1, (const GLchar **)&fragmentShaderSourceCode_pv, NULL);
-
-    glCompileShader(fragmentShaderObject_pv);
-
-    status = 0;
-    infoLogLength = 0;
-    szInfoLog = NULL;
-
-    glGetShaderiv(fragmentShaderObject_pv, GL_COMPILE_STATUS, &status);
-    if (status == GL_FALSE)
-    {
-        glGetShaderiv(fragmentShaderObject_pv, GL_INFO_LOG_LENGTH, &infoLogLength);
-        if (infoLogLength > 0)
-        {
-            szInfoLog = (GLchar *)malloc(infoLogLength * sizeof(GLchar));
-            if (szInfoLog != NULL)
-            {
-                glGetShaderInfoLog(fragmentShaderObject_pv, infoLogLength, NULL, szInfoLog);
-                fprintf(gpFile, "Fragment shader Compilation Log = %s\n", szInfoLog);
-                free(szInfoLog);
-                szInfoLog = NULL;
-            }
-        }
-        uninitialize_sphere();
-    }
-
-    // Create, attach, link shader program object
-    shaderProgramObject_pv_sphere = glCreateProgram();
-
-    glAttachShader(shaderProgramObject_pv_sphere, vertexShaderObject_pv);
-    glAttachShader(shaderProgramObject_pv_sphere, fragmentShaderObject_pv);
-
-    // bind shader attribute at a certain index in shader to same index in host program
-    glBindAttribLocation(shaderProgramObject_pv_sphere, AMC_ATTRIBUTE_POSITION, "aPosition");
-    glBindAttribLocation(shaderProgramObject_pv_sphere, AMC_ATTRIBUTE_NORMAL, "aNormal");
-    glLinkProgram(shaderProgramObject_pv_sphere);
-
-    status = 0;
-    infoLogLength = 0;
-    szInfoLog = NULL;
-
-    glGetProgramiv(shaderProgramObject_pv_sphere, GL_LINK_STATUS, &status);
-    if (status == GL_FALSE)
-    {
-        glGetProgramiv(shaderProgramObject_pv_sphere, GL_INFO_LOG_LENGTH, &infoLogLength);
-        if (infoLogLength > 0)
-        {
-            szInfoLog = (GLchar *)malloc(infoLogLength * sizeof(GLchar));
-            if (szInfoLog != NULL)
-            {
-                glGetProgramInfoLog(shaderProgramObject_pv_sphere, infoLogLength, NULL, szInfoLog);
-                fprintf(gpFile, "shader Program Link Log = %s\n", szInfoLog);
-                free(szInfoLog);
-                szInfoLog = NULL;
-            }
-        }
-        uninitialize_sphere();
-    }
-
-    // get the required uniformed location from the shader
-    modelMatrixUniform_pv_sphere = glGetUniformLocation(shaderProgramObject_pv_sphere, "uModelMatrix");
-    viewMatrixUniform_pv_sphere = glGetUniformLocation(shaderProgramObject_pv_sphere, "uViewMatrix");
-    projectionMatrixUniform_pv_sphere = glGetUniformLocation(shaderProgramObject_pv_sphere, "uProjectionMatrix");
-
-    // for light 1
-    laUniform_pv_sphere[0] = glGetUniformLocation(shaderProgramObject_pv_sphere, "uLa[0]");
-    ldUniform_pv_sphere[0] = glGetUniformLocation(shaderProgramObject_pv_sphere, "uLd[0]");
-    lsUniform_pv_sphere[0] = glGetUniformLocation(shaderProgramObject_pv_sphere, "uLs[0]");
-    lightPositionUniform_sphere[0] = glGetUniformLocation(shaderProgramObject_pv_sphere, "uLightPosition[0]");
-
-    // for light 2
-    laUniform_pv_sphere[1] = glGetUniformLocation(shaderProgramObject_pv_sphere, "uLa[1]");
-    ldUniform_pv_sphere[1] = glGetUniformLocation(shaderProgramObject_pv_sphere, "uLd[1]");
-    lsUniform_pv_sphere[1] = glGetUniformLocation(shaderProgramObject_pv_sphere, "uLs[1]");
-    lightPositionUniform_sphere[1] = glGetUniformLocation(shaderProgramObject_pv_sphere, "uLightPosition[1]");
-
-    // for light 3
-    laUniform_pv_sphere[2] = glGetUniformLocation(shaderProgramObject_pv_sphere, "uLa[2]");
-    ldUniform_pv_sphere[2] = glGetUniformLocation(shaderProgramObject_pv_sphere, "uLd[2]");
-    lsUniform_pv_sphere[2] = glGetUniformLocation(shaderProgramObject_pv_sphere, "uLs[2]");
-    lightPositionUniform_sphere[2] = glGetUniformLocation(shaderProgramObject_pv_sphere, "uLightPosition[2]");
-
-    kaUniform_pv_sphere = glGetUniformLocation(shaderProgramObject_pv_sphere, "uKa");
-    kdUniform_pv_sphere = glGetUniformLocation(shaderProgramObject_pv_sphere, "uKd");
-    ksUniform_pv_sphere = glGetUniformLocation(shaderProgramObject_pv_sphere, "uKs");
-    materialShininessUniform_pv_sphere = glGetUniformLocation(shaderProgramObject_pv_sphere, "uMaterialShininess");
-
-    LKeyPressUniform_sphere = glGetUniformLocation(shaderProgramObject_pv_sphere, "uLKeyIsPressed");
-
+    
 
     // PER FRAGMENT
     // step 1 (Write the shaders source code)
@@ -1605,15 +1375,8 @@ void display_sphere(void)
     // clear openGL buffers
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    if (bPerFragment_sphere)
-    {
-        glUseProgram(shaderProgramObject_pf_sphere);
-    }
-    else
-    {
-        glUseProgram(shaderProgramObject_pv_sphere);
-    }
-    // glUseProgram(shaderProgramObject_pv);
+    // Use per-fragment lighting shader
+    glUseProgram(shaderProgramObject_pf_sphere);
     
 
     float theta = (Angle * (M_PI / 180.0f));
@@ -1637,70 +1400,35 @@ void display_sphere(void)
     translationMatrix = vmath::translate(0.0f, 0.0f, -2.0f);
     modelMatrix = translationMatrix; // order is important
     
-    // Set uniforms based on active shader
-    if (bPerFragment_sphere)
+    // Set uniforms for per-fragment shader
+    glUniformMatrix4fv(modelMatrixUniform_pf_sphere, 1, GL_FALSE, modelMatrix);
+    glUniformMatrix4fv(viewMatrixUniform_pf_sphere, 1, GL_FALSE, ViewMatrix);
+    glUniformMatrix4fv(projectionMatrixUniform_pf_sphere, 1, GL_FALSE, perspectiveProjectionMatrix_sphere);
+
+    // Set lighting uniforms for per-fragment shader
+    if (bLight_sphere)
     {
-        glUniformMatrix4fv(modelMatrixUniform_pf_sphere, 1, GL_FALSE, modelMatrix);
-        glUniformMatrix4fv(viewMatrixUniform_pf_sphere, 1, GL_FALSE, ViewMatrix);
-        glUniformMatrix4fv(projectionMatrixUniform_pf_sphere, 1, GL_FALSE, perspectiveProjectionMatrix_sphere);
-    }
-    else
-    {
-        glUniformMatrix4fv(modelMatrixUniform_pv_sphere, 1, GL_FALSE, modelMatrix);
-        glUniformMatrix4fv(viewMatrixUniform_pv_sphere, 1, GL_FALSE, ViewMatrix);
-        glUniformMatrix4fv(projectionMatrixUniform_pv_sphere, 1, GL_FALSE, perspectiveProjectionMatrix_sphere);
-    }
+        glUniform3fv(laUniform_pf_sphere[0], 1, light_sphere[0].ambient);
+        glUniform3fv(ldUniform_pf_sphere[0], 1, light_sphere[0].diffused);
+        glUniform3fv(lsUniform_pf_sphere[0], 1, light_sphere[0].specular);
+        glUniform4fv(lightPositionUniform_sphere[0], 1, light_sphere[0].position);
 
-    if ((bLight_sphere && bPerVertex_sphere) || (bLight_sphere && bPerFragment_sphere))
-    {
-        if (bPerVertex_sphere == TRUE)
-        {
-            glUniform3fv(laUniform_pv_sphere[0], 1, light_sphere[0].ambient);
-            glUniform3fv(ldUniform_pv_sphere[0], 1, light_sphere[0].diffused);
-            glUniform3fv(lsUniform_pv_sphere[0], 1, light_sphere[0].specular);
-            glUniform4fv(lightPositionUniform_sphere[0], 1, light_sphere[0].position);
+        glUniform3fv(laUniform_pf_sphere[1], 1, light_sphere[1].ambient);
+        glUniform3fv(ldUniform_pf_sphere[1], 1, light_sphere[1].diffused);
+        glUniform3fv(lsUniform_pf_sphere[1], 1, light_sphere[1].specular);
+        glUniform4fv(lightPositionUniform_sphere[1], 1, light_sphere[1].position);
 
-            glUniform3fv(laUniform_pv_sphere[1], 1, light_sphere[1].ambient);
-            glUniform3fv(ldUniform_pv_sphere[1], 1, light_sphere[1].diffused);
-            glUniform3fv(lsUniform_pv_sphere[1], 1, light_sphere[1].specular);
-            glUniform4fv(lightPositionUniform_sphere[1], 1, light_sphere[1].position);
+        glUniform3fv(laUniform_pf_sphere[2], 1, light_sphere[2].ambient);
+        glUniform3fv(ldUniform_pf_sphere[2], 1, light_sphere[2].diffused);
+        glUniform3fv(lsUniform_pf_sphere[2], 1, light_sphere[2].specular);
+        glUniform4fv(lightPositionUniform_sphere[2], 1, light_sphere[2].position);
 
-            glUniform3fv(laUniform_pv_sphere[2], 1, light_sphere[2].ambient);
-            glUniform3fv(ldUniform_pv_sphere[2], 1, light_sphere[2].diffused);
-            glUniform3fv(lsUniform_pv_sphere[2], 1, light_sphere[2].specular);
-            glUniform4fv(lightPositionUniform_sphere[2], 1, light_sphere[2].position);
+        glUniform3fv(kaUniform_pf_sphere, 1, materialAmbient_sphere);
+        glUniform3fv(kdUniform_pf_sphere, 1, materialDiffuse_sphere);
+        glUniform3fv(ksUniform_pf_sphere, 1, materialSpecular_sphere);
 
-            glUniform3fv(kaUniform_pv_sphere, 1, materialAmbient_sphere);
-            glUniform3fv(kdUniform_pv_sphere, 1, materialDiffuse_sphere);
-            glUniform3fv(ksUniform_pv_sphere, 1, materialSpecular_sphere);
-
-            glUniform1f(materialShininessUniform_pv_sphere, materialShininess_sphere);
-            glUniform1i(LKeyPressUniform_sphere, 1);
-        }
-        else if (bPerFragment_sphere)
-        {
-            glUniform3fv(laUniform_pf_sphere[0], 1, light_sphere[0].ambient);
-            glUniform3fv(ldUniform_pf_sphere[0], 1, light_sphere[0].diffused);
-            glUniform3fv(lsUniform_pf_sphere[0], 1, light_sphere[0].specular);
-            glUniform4fv(lightPositionUniform_sphere[0], 1, light_sphere[0].position);
-
-            glUniform3fv(laUniform_pf_sphere[1], 1, light_sphere[1].ambient);
-            glUniform3fv(ldUniform_pf_sphere[1], 1, light_sphere[1].diffused);
-            glUniform3fv(lsUniform_pf_sphere[1], 1, light_sphere[1].specular);
-            glUniform4fv(lightPositionUniform_sphere[1], 1, light_sphere[1].position);
-
-            glUniform3fv(laUniform_pf_sphere[2], 1, light_sphere[2].ambient);
-            glUniform3fv(ldUniform_pf_sphere[2], 1, light_sphere[2].diffused);
-            glUniform3fv(lsUniform_pf_sphere[2], 1, light_sphere[2].specular);
-            glUniform4fv(lightPositionUniform_sphere[2], 1, light_sphere[2].position);
-
-            glUniform3fv(kaUniform_pf_sphere, 1, materialAmbient_sphere);
-            glUniform3fv(kdUniform_pf_sphere, 1, materialDiffuse_sphere);
-            glUniform3fv(ksUniform_pf_sphere, 1, materialSpecular_sphere);
-
-            glUniform1f(materialShininessUniform_pf_sphere, materialShininess_sphere);
-            glUniform1i(LKeyPressUniform_sphere, 1);
-        }
+        glUniform1f(materialShininessUniform_pf_sphere, materialShininess_sphere);
+        glUniform1i(LKeyPressUniform_sphere, 1);
     }
     else
     {
