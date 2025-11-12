@@ -54,11 +54,7 @@ enum
 };
 
 GLuint vao = 0;
-GLuint vbo_position = 0;
-GLuint vbo_cube_color = 0;
-GLuint vbo_texture = 0;
-GLuint vbo_normal = 0;
-
+GLuint vbo = 0;
 
 GLuint textureSamplerUniform = 0;
 
@@ -549,13 +545,13 @@ int initialize(void)
     "in vec3 out_lightDirection; \n"\
     "in vec3 out_viewerVector; \n"\
 
-    "uniform vec3 uLA; \n"\
-    "uniform vec3 uLD; \n"\
-    "uniform vec3 uLS; \n"\
+    "uniform vec4 uLA; \n"\
+    "uniform vec4 uLD; \n"\
+    "uniform vec4 uLS; \n"\
     
-    "uniform vec3 uKA; \n"\
-    "uniform vec3 uKD; \n"\
-    "uniform vec3 uKS; \n"\
+    "uniform vec4 uKA; \n"\
+    "uniform vec4 uKD; \n"\
+    "uniform vec4 uKS; \n"\
 
     "uniform float uMaterialShininess; \n"\
     "uniform int uLightKeyPressed; \n"\
@@ -565,7 +561,7 @@ int initialize(void)
 	"void main(void) \n" \
 
 	"{ \n" \
-        "vec3 phong_ads_light; \n"\
+        "vec4 phong_ads_light; \n"\
 
         "if (uLightKeyPressed == 1)\n"\
         "{"\
@@ -574,19 +570,19 @@ int initialize(void)
             "vec3 normalized_lightDirection = normalize(out_lightDirection); \n"\
             "vec3 normalized_viewerVector = normalize(out_viewerVector); \n"\
 
-            "vec3 ambientLight = uLA * uKA; \n"\
+            "vec4 ambientLight = uLA * uKA; \n"\
             
-            "vec3 diffuseLight = uLD * uKD * max(dot(normalized_lightDirection, normalized_transformedNormal), 0.0); \n"\
+            "vec4 diffuseLight = uLD * uKD * max(dot(normalized_lightDirection, normalized_transformedNormal), 0.0); \n"\
             
             "vec3 reflectionVector = reflect(-normalized_lightDirection, normalized_transformedNormal); \n"\
             
             "vec3 viewerVector = normalize(-normalized_transformedNormal); \n"\
             
-            "vec3 specularLight = uLS * uKS * pow(max(dot(reflectionVector, normalized_viewerVector), 0.0), uMaterialShininess); \n"\
+            "vec4 specularLight = uLS * uKS * pow(max(dot(reflectionVector, normalized_viewerVector), 0.0), uMaterialShininess); \n"\
             
             "phong_ads_light = ambientLight + diffuseLight + specularLight; \n"\
 
-            "Fragcolor = vec4(phong_ads_light * fs_in_color.rgb * texture(uTextureSampler, TexCoord).rgb, 1.0f); \n" \
+            "Fragcolor = fs_in_color * texture(uTextureSampler, TexCoord) * phong_ads_light; \n" \
         
         "}"\
 
@@ -708,187 +704,51 @@ int initialize(void)
 
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	const GLfloat cube_position[] = {
-										
-										// Front Face										
-										1.0f, 1.0f, 1.0f,
-										-1.0f, 1.0f, 1.0f,
-										-1.0f, -1.0f, 1.0f,
-										1.0f, -1.0f, 1.0f,
-										
-										// Right Face										
-										1.0f, 1.0f, -1.0f,
-										1.0f, 1.0f, 1.0f,
-										1.0f, -1.0f, 1.0f,
-										1.0f, -1.0f, -1.0f,
-										
-										// Back Face										
-										-1.0f, 1.0f, -1.0f,
-										1.0f, 1.0f, -1.0f,
-										1.0f, -1.0f, -1.0f,
-										-1.0f, -1.0f, -1.0f,
-										
-										// Left Face										
-										-1.0f, 1.0f, 1.0f,
-										-1.0f, 1.0f, -1.0f,
-										-1.0f, -1.0f, -1.0f,
-										-1.0f, -1.0f, 1.0f,
-										
-										// Top Face										
-										1.0f, 1.0f, -1.0f,
-										-1.0f, 1.0f, -1.0f,
-										-1.0f, 1.0f, 1.0f,
-										1.0f, 1.0f, 1.0f,
-										
-										// Bottom Face										
-										1.0f, -1.0f, -1.0f,
-										-1.0f, -1.0f, -1.0f,
-										-1.0f, -1.0f, 1.0f,
-										1.0f, -1.0f, 1.0f,
 
-};
-	
-	const GLfloat cube_colors[] = {
-        
-		// Front Face red
-		1.0f, 0.0f, 0.0f,
-		1.0f, 0.0f, 0.0f,
-		1.0f, 0.0f, 0.0f,
-		1.0f, 0.0f, 0.0f,
-		
-		// Right Face blue
-		0.0f, 1.0f, 0.0f,
-		0.0f, 1.0f, 0.0f,
-		0.0f, 1.0f, 0.0f,
-		0.0f, 1.0f, 0.0f,
-		
-		// Back Face green
-		0.0f, 0.0f, 1.0f,
-		0.0f, 0.0f, 1.0f,
-		0.0f, 0.0f, 1.0f,
-		0.0f, 0.0f, 1.0f,
-		
-		// Left Face cyan
-		0.0f, 1.0f, 1.0f,
-		0.0f, 1.0f, 1.0f,
-		0.0f, 1.0f, 1.0f,
-		0.0f, 1.0f, 1.0f,
-		
-		// Top Face magenta
-		1.0f, 0.0f, 1.0f,
-		1.0f, 0.0f, 1.0f,
-		1.0f, 0.0f, 1.0f,
-		1.0f, 0.0f, 1.0f,
-		
-		// Bottom Face yellow
-		1.0f, 1.0f, 0.0f,
-		1.0f, 1.0f, 0.0f, 
-		1.0f, 1.0f, 0.0f, 
-		1.0f, 1.0f, 0.0f, 
-		
-		
+    const GLfloat cube_PCNT[] =
+    {
+        // front
+        // position				// color			 // normals				// texcoords
+        1.0f,  1.0f,  1.0f,	1.0f, 0.0f, 0.0f,	 0.0f,  0.0f,  1.0f,	1.0f, 1.0f,
+        -1.0f,  1.0f,  1.0f,	1.0f, 0.0f, 0.0f,	 0.0f,  0.0f,  1.0f,	0.0f, 1.0f,
+        -1.0f, -1.0f,  1.0f,	1.0f, 0.0f, 0.0f,	 0.0f,  0.0f,  1.0f,	0.0f, 0.0f,
+        1.0f, -1.0f,  1.0f,	1.0f, 0.0f, 0.0f,	 0.0f,  0.0f,  1.0f,	1.0f, 0.0f,
+                            
+        // right			 
+        // position				// color			 // normals				// texcoords
+        1.0f,  1.0f, -1.0f,	0.0f, 0.0f, 1.0f,	 1.0f,  0.0f,  0.0f,	1.0f, 1.0f,
+        1.0f,  1.0f,  1.0f,	0.0f, 0.0f, 1.0f,	 1.0f,  0.0f,  0.0f,	0.0f, 1.0f,
+        1.0f, -1.0f,  1.0f,	0.0f, 0.0f, 1.0f,	 1.0f,  0.0f,  0.0f,	0.0f, 0.0f,
+        1.0f, -1.0f, -1.0f,	0.0f, 0.0f, 1.0f,	 1.0f,  0.0f,  0.0f,	1.0f, 0.0f,
+                            
+        // back				 
+        // position				// color			 // normals				// texcoords
+        1.0f,  1.0f, -1.0f,	1.0f, 1.0f, 0.0f,	 0.0f,  0.0f, -1.0f,	1.0f, 1.0f,
+        -1.0f,  1.0f, -1.0f,	1.0f, 1.0f, 0.0f,	 0.0f,  0.0f, -1.0f,	0.0f, 1.0f,
+        -1.0f, -1.0f, -1.0f,	1.0f, 1.0f, 0.0f,	 0.0f,  0.0f, -1.0f,	0.0f, 0.0f,
+        1.0f, -1.0f, -1.0f,	1.0f, 1.0f, 0.0f,	 0.0f,  0.0f, -1.0f,	1.0f, 0.0f,
+                            
+        // left				 
+        // position				// color			 // normals				// texcoords
+        -1.0f,  1.0f,  1.0f,	1.0f, 0.0f, 1.0f,	-1.0f,  0.0f,  0.0f,	1.0f, 1.0f,
+        -1.0f,  1.0f, -1.0f,	1.0f, 0.0f, 1.0f,	-1.0f,  0.0f,  0.0f,	0.0f, 1.0f,
+        -1.0f, -1.0f, -1.0f,	1.0f, 0.0f, 1.0f,	-1.0f,  0.0f,  0.0f,	0.0f, 0.0f,
+        -1.0f, -1.0f,  1.0f,	1.0f, 0.0f, 1.0f,	-1.0f,  0.0f,  0.0f,	1.0f, 0.0f,
+                            
+        // top				 
+        // position				// color			 // normals				// texcoords
+        1.0f,  1.0f, -1.0f,	0.0f, 1.0f, 0.0f,	 0.0f,  1.0f,  0.0f,	1.0f, 1.0f,
+        -1.0f,  1.0f, -1.0f,	0.0f, 1.0f, 0.0f,	 0.0f,  1.0f,  0.0f,	0.0f, 1.0f,
+        -1.0f,  1.0f,  1.0f,	0.0f, 1.0f, 0.0f,	 0.0f,  1.0f,  0.0f,	0.0f, 0.0f,
+        1.0f,  1.0f,  1.0f,	0.0f, 1.0f, 0.0f,	 0.0f,  1.0f,  0.0f,	1.0f, 0.0f,
+                            
+        // bottom			 
+        // position				// color			 // normals				// texcoords
+        1.0f, -1.0f,  1.0f,	1.0f, 0.5f, 0.0f,	 0.0f, -1.0f,  0.0f,	1.0f, 1.0f,
+        -1.0f, -1.0f,  1.0f,	1.0f, 0.5f, 0.0f,	 0.0f, -1.0f,  0.0f,	0.0f, 1.0f,
+        -1.0f, -1.0f, -1.0f,	1.0f, 0.5f, 0.0f,	 0.0f, -1.0f,  0.0f,	0.0f, 0.0f,
+        1.0f, -1.0f, -1.0f,	1.0f, 0.5f, 0.0f,	 0.0f, -1.0f,  0.0f,	1.0f, 0.0f,
     };
-	
-    const GLfloat cube_texture_coordinates[] = {
-        // Front Face
-        0.0f, 1.0f,
-        0.0f, 0.0f,
-        1.0f, 0.0f,
-        1.0f, 0.0f,
-        1.0f, 1.0f,
-        0.0f, 1.0f,
-
-        // Right Face
-        0.0f, 1.0f,
-        0.0f, 0.0f,
-        1.0f, 0.0f,
-        1.0f, 0.0f,
-        1.0f, 1.0f,
-        0.0f, 1.0f,
-
-        // Back Face
-        0.0f, 1.0f,
-        0.0f, 0.0f,
-        1.0f, 0.0f,
-        1.0f, 0.0f,
-        1.0f, 1.0f,
-        0.0f, 1.0f,
-
-        // Left Face
-        0.0f, 1.0f,
-        0.0f, 0.0f,
-        1.0f, 0.0f,
-        1.0f, 0.0f,
-        1.0f, 1.0f,
-        0.0f, 1.0f,
-
-        // Top Face
-        0.0f, 1.0f,
-        0.0f, 0.0f,
-        1.0f, 0.0f,
-        1.0f, 0.0f,
-        1.0f, 1.0f,
-        0.0f, 1.0f,
-
-        // Bottom Face
-        0.0f, 1.0f,
-        0.0f, 0.0f,
-        1.0f, 0.0f,
-        1.0f, 0.0f,
-        1.0f, 1.0f,
-        0.0f, 1.0f
-    };
-
-    const GLfloat cube_normal_coordinates[] = {
-    // Front Face (6 vertices)
-    0.0f, 0.0f, 1.0f,
-    0.0f, 0.0f, 1.0f,
-    0.0f, 0.0f, 1.0f,
-    0.0f, 0.0f, 1.0f,
-    0.0f, 0.0f, 1.0f,
-    0.0f, 0.0f, 1.0f,
-    
-    // Right Face (6 vertices)
-    1.0f, 0.0f, 0.0f,
-    1.0f, 0.0f, 0.0f,
-    1.0f, 0.0f, 0.0f,
-    1.0f, 0.0f, 0.0f,
-    1.0f, 0.0f, 0.0f,
-    1.0f, 0.0f, 0.0f,
-    
-    // Back Face (6 vertices)
-    0.0f, 0.0f, -1.0f,
-    0.0f, 0.0f, -1.0f,
-    0.0f, 0.0f, -1.0f,
-    0.0f, 0.0f, -1.0f,
-    0.0f, 0.0f, -1.0f,
-    0.0f, 0.0f, -1.0f,
-    
-    // Left Face (6 vertices)
-    -1.0f, 0.0f, 0.0f,
-    -1.0f, 0.0f, 0.0f,
-    -1.0f, 0.0f, 0.0f,
-    -1.0f, 0.0f, 0.0f,
-    -1.0f, 0.0f, 0.0f,
-    -1.0f, 0.0f, 0.0f,
-    
-    // Top Face (6 vertices)
-    0.0f, 1.0f, 0.0f,
-    0.0f, 1.0f, 0.0f,
-    0.0f, 1.0f, 0.0f,
-    0.0f, 1.0f, 0.0f,
-    0.0f, 1.0f, 0.0f,
-    0.0f, 1.0f, 0.0f,
-    
-    // Bottom Face (6 vertices)
-    0.0f, -1.0f, 0.0f,
-    0.0f, -1.0f, 0.0f,
-    0.0f, -1.0f, 0.0f,
-    0.0f, -1.0f, 0.0f,
-    0.0f, -1.0f, 0.0f,
-    0.0f, -1.0f, 0.0f
-};
-
 
 	// gl begins
 	// 1 step
@@ -899,58 +759,40 @@ int initialize(void)
 	// 2 step
 	glBindVertexArray(vao);
 	
-	// 3 step
-	// position
-	// create a buffer in gpu memory for my array
-	glGenBuffers(1, &vbo_position);
+    // create a common vbo 
+	glGenBuffers(1, &vbo);
 	
 	// array specific buffer
 	// data will go in buffer
 	// Bind the buffer
-	glBindBuffer(GL_ARRAY_BUFFER, vbo_position);
+	glBindBuffer(GL_ARRAY_BUFFER, vbo);
 
 	// Upload data to the bound buffer
 	glBufferData(GL_ARRAY_BUFFER,                   // Target
-				 sizeof(cube_position),         // Size of data array in bytes
-				 cube_position,                 // Pointer to the data array
+				 sizeof(cube_PCNT),         // Size of data array in bytes android - 24 * 11 * 4
+				 cube_PCNT,                 // Pointer to the data array
 				 GL_STATIC_DRAW);                   // Usage hint
 
-	// 4 step
-	// how to use the buffer data
-	glVertexAttribPointer(AMC_ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, 0, NULL);
-	
+    // for position 11 -stride, 0 - position is first
+    glVertexAttribPointer(AMC_ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, 11 * sizeof(GLfloat), (void*)(0 * sizeof(float)));
+
+    // for color 11 - stride, 3 - color
+    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 11 * sizeof(GLfloat), (void*)(3 * sizeof(float)));
+
+    // for normal 11 - stride, 6 - normal
+    glVertexAttribPointer(AMC_ATTRIBUTE_NORMAL, 3, GL_FLOAT, GL_FALSE, 11 * sizeof(GLfloat), (void*)(6 * sizeof(float)));
+
+    // for texcoord 11 - stride, 9 - texcoord
+    glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 11 * sizeof(GLfloat), (void*)(9 * sizeof(float)));
+
 	// 5 step
 	// Enable binding point
 	glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
-	
-	glGenBuffers(1, &vbo_cube_color); // Declare vbo_cube_color globally/as member
-    glBindBuffer(GL_ARRAY_BUFFER, vbo_cube_color); // Bind the color VBO
-    glBufferData(GL_ARRAY_BUFFER,
-                 sizeof(cube_colors),
-                 cube_colors,
-                 GL_STATIC_DRAW);
-    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL); // 3 components (RGB)
-    glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR); // Enable the color attribute
-
-    // Texture Coordinate VBO
-	glGenBuffers(1, &vbo_texture);
-	glBindBuffer(GL_ARRAY_BUFFER, vbo_texture);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(cube_texture_coordinates), cube_texture_coordinates, GL_STATIC_DRAW);
-	glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 0, NULL);
-	glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-    // normal vbo
-    glGenBuffers(1, &vbo_normal);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo_normal);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(cube_normal_coordinates), cube_normal_coordinates, GL_STATIC_DRAW);
-    glVertexAttribPointer(AMC_ATTRIBUTE_NORMAL, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
     glEnableVertexAttribArray(AMC_ATTRIBUTE_NORMAL);
+	
     glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-	// 6 step
-	// unbind
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	
 	// vao related step
 	glBindVertexArray(0);
@@ -958,9 +800,9 @@ int initialize(void)
 	// gl ends
 	
 	// Depth Related Code
-	glClearDepth(1.0f);			// 
-	glEnable(GL_DEPTH_TEST);	//
-	glDepthFunc(GL_LEQUAL);		// 
+	glClearDepth(1.0f);			
+	glEnable(GL_DEPTH_TEST);	
+	glDepthFunc(GL_LEQUAL);
 	
     // OpenGL code starts
     // Tell opengl to Choose the color to clear the screen
@@ -1133,13 +975,13 @@ void display(void)
     {
         // if 1 in shader then light
         glUniform4fv(lightPositionUniform, 1, lightPosition);
-        glUniform3fv(laUniform, 1, lightAmbient);
-        glUniform3fv(ldUniform, 1, lightDiffuse);
-        glUniform3fv(lsUniform, 1, lightSpecular);
+        glUniform4fv(laUniform, 1, lightAmbient);
+        glUniform4fv(ldUniform, 1, lightDiffuse);
+        glUniform4fv(lsUniform, 1, lightSpecular);
         
-        glUniform3fv(kdUniform, 1, materialDiffuse);
-        glUniform3fv(kaUniform, 1, materialAmbient);
-        glUniform3fv(ksUniform, 1, materialSpecular);
+        glUniform4fv(kdUniform, 1, materialDiffuse);
+        glUniform4fv(kaUniform, 1, materialAmbient);
+        glUniform4fv(ksUniform, 1, materialSpecular);
         glUniform1f(materialShininessUniform, materialShininess);
         
         glUniform1i(lightKeyPressedUniform, 1);
@@ -1194,30 +1036,12 @@ void uninitialize(void)
         gbFullScreen = FALSE;
     }
 	
-    if(vbo_normal)
+    if(vbo)
     {
-        glDeleteBuffers(1, &vbo_normal);
-        vbo_normal = 0;
+        glDeleteBuffers(1, &vbo);
+        vbo = 0;
     }
     
-	// free vbo_position
-	if(vbo_position)
-	{
-		glDeleteBuffers(1, &vbo_position);
-		vbo_position = 0;
-	}
-	
-	if (vbo_cube_color) { // New: Delete color VBO
-        glDeleteBuffers(1, &vbo_cube_color);
-        vbo_cube_color = 0;
-    }
-	
-    if(vbo_texture)
-	{
-	    glDeleteBuffers(1, &vbo_texture);
-	    vbo_texture = 0;
-	}
-	
 	// free vao
 	if(vao)
 	{
