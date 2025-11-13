@@ -70,5 +70,49 @@ Thumbs.db
 Makefile.inc
 Makefile.dep
 
+# Android build and APK files
+*.apk
+*.aab
+build/
+.gradle/
+local.properties
+*.jks
+*.keystore
+
+# Android Studio generated files
+.gradle
+.idea/
+*.iml
+*.iws
+*.ipr
+*.apk
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+
+# Gradle files
+.gradle/
+gradle-app.setting
+!gradle-wrapper.jar
+.gradletasknamecache
+
+# Android NDK
+obj/
+libs/
+.ndk/
+
+# Build artifacts
+*.o
+*.a
+*.so
+*.dylib
+
+# Temporary files
+*.tmp
+*.temp
+
 # dont remove bat file
 
