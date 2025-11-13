@@ -325,6 +325,23 @@ int main(void)
                 case XK_Escape:   // If the Escape key is pressed.
                     bDone = True; // Set flag to exit the main loop.
                     break;
+                
+                case XK_Up:
+                    uiNoOfLineSegments++;
+                    if(uiNoOfLineSegments >= 30)
+                    {
+                        uiNoOfLineSegments = 30;
+                    }
+                break;
+        
+                case XK_Down:
+                    uiNoOfLineSegments--;
+                    if(uiNoOfLineSegments <= 0)
+                    {
+                        uiNoOfLineSegments = 1;
+                    }
+                break;
+
                 default:
                     break;
                 }
@@ -346,6 +363,36 @@ int main(void)
                         bFullscreen = False;
                     }
                     break;
+                case 'R':
+                case 'r':
+                    colorKey = 'R';
+                break;
+                
+                case 'G':
+                case 'g':
+                    colorKey = 'G';
+                break;
+                
+                case 'B':
+                case 'b':
+                    colorKey = 'B';
+                break;
+                
+                case 'Y':
+                case 'y':
+                    colorKey = 'Y';
+                break;
+                
+                case 'C':
+                case 'c':
+                    colorKey = 'C';
+                break;
+                
+                case 'M':
+                case 'm':
+                    colorKey = 'M';
+                break;
+                
                 default:
                     break;
                 }
@@ -906,7 +953,7 @@ void display(void)
     char str[255];
     sprintf(str, "Yashraj Gaikwad : [No. of Line Segements = %d]", uiNoOfLineSegments);
     
-    SetWindowText(hwnd, str);
+    XStoreName(gpDisplay, window, str);
 
     // send line strips as uniform
     glUniform1i(noOfLineStripsUniform, 1);    // only 1 line
