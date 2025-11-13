@@ -9,4 +9,6 @@ OpenGL Version : 4.6 (Core Profile) Mesa 25.0.7-2
 GLSL Version : 4.60 
 Number of Extensions = 232 
 ****************** 
+FBO creation successful
+initialize_sphere Successful
 Program Exited Successfully 

@@ -68,10 +68,6 @@ GLuint vao_cube = 0;
 GLuint vbo_position_cube = 0;
 GLuint vbo_texture_cube = 0;
 
-GLuint vao_pyramid = 0;
-GLuint vbo_position_pyramid = 0;
-GLuint vbo_texture_pyramid = 0;
-
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
 
 GLuint textureSamplerUniform = 0;
@@ -88,7 +84,6 @@ int fboResult = -1;
 
 // Sphere variables
 GLuint shaderProgramObject_pf_sphere = 0;
-GLuint shaderProgramObject_pv_sphere = 0;
 
 float sphere_vertices[1146];
 float sphere_normals[1146];
@@ -1523,26 +1518,6 @@ void uninitialize(void)
 		vao_cube = 0;
 	}
 	
-    if(vao_pyramid)
-	{
-		glDeleteVertexArrays(1, &vao_pyramid);
-		vao_pyramid = 0;
-	}
-	
-    if(vbo_texture_pyramid)
-	{
-	    glDeleteBuffers(1, &vbo_texture_pyramid);
-	    vbo_texture_pyramid = 0;
-	}
-	
-	// free vbo_position_cube
-	if(vbo_position_pyramid)
-	{
-		glDeleteBuffers(1, &vbo_position_pyramid);
-		vbo_position_pyramid = 0;
-	}
-	
-
 	// Detach and Delete shaderProgramObject and shaderobjects
 	// Generic for all shaders any no. and type
 	if(shaderProgramObject)
@@ -1665,32 +1640,6 @@ void uninitialize_sphere(void)
         glUseProgram(0);
         glDeleteProgram(shaderProgramObject_pf_sphere);
         shaderProgramObject_pf_sphere = 0;
-    }
-
-    if (shaderProgramObject_pv_sphere)
-    {
-        glUseProgram(shaderProgramObject_pv_sphere);
-        GLint numShaders = 0;
-        glGetProgramiv(shaderProgramObject_pv_sphere, GL_ATTACHED_SHADERS, &numShaders);
-        if (numShaders > 0)
-        {
-            GLuint *pShaders = (GLuint *)malloc(numShaders * sizeof(GLuint));
-            if (pShaders != NULL)
-            {
-                glGetAttachedShaders(shaderProgramObject_pv_sphere, numShaders, NULL, pShaders);
-                for (GLint i = 0; i < numShaders; i++)
-                {
-                    glDetachShader(shaderProgramObject_pv_sphere, pShaders[i]);
-                    glDeleteShader(pShaders[i]);
-                    pShaders[i] = 0;
-                }
-            }
-            free(pShaders);
-            pShaders = NULL;
-        }
-        glUseProgram(0);
-        glDeleteProgram(shaderProgramObject_pv_sphere);
-        shaderProgramObject_pv_sphere = 0;
     }
 
     
