@@ -500,15 +500,17 @@ int initialize(void)
     "void main(void) \n" \
 
 	"{ \n" \
-    "if(uKeyPress != 1 && uKeyPress != 2 && uKeyPress != 3 && uKeyPress != 4) \n" \
-    "{ \n" \
-    "Fragcolor = vec4(1.0, 1.0, 1.0, 1.0); \n" \
-    "} \n" \
-    "else \n" \
-    "{ \n" \
-    "Fragcolor = texture(uTextureSampler, out_TexCoord); \n" \
-    "} \n" \
-	"} \n" ;
+
+        "if(uKeyPress != 1 && uKeyPress != 2 && uKeyPress != 3 && uKeyPress != 4) \n" \
+        "{ \n" \
+            "Fragcolor = vec4(1.0, 1.0, 1.0, 1.0); \n" \
+        "} \n" \
+        "else \n" \
+        "{ \n" \
+            "Fragcolor = texture(uTextureSampler, out_TexCoord); \n" \
+        "} \n" \
+    
+        "} \n" ;
 
 	// 2. create shader object
 	GLuint fragmentShaderObject = glCreateShader(GL_FRAGMENT_SHADER);

@@ -45,7 +45,6 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
     
     private int vbo_position[] = new int[1];
     private int vbo_texture[] = new int[1];
-    private int vbo_normal[] = new int[1];
     
     private int mvpMatrixUniform = 0;	// mvp = model view position
     private int textureSamplerUniform = 0;
@@ -329,7 +328,7 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         // memory mapped
         // cpu 0 = gpu 0
         GLES32.glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
-        GLES32.glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_TEXTURE, "aTexture");
+        GLES32.glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_TEXTURE, "aTexCoord");
 
         // 3. Link shader objects to shaderProgramObject
         GLES32.glLinkProgram(shaderProgramObject);
@@ -655,10 +654,10 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
             vbo_position[0] = 0;
         }
         
-        if(vbo_normal[0] > 0)
+        if(vbo_texture[0] > 0)
         {
-            GLES32.glDeleteBuffers(1, vbo_normal, 0);
-            vbo_normal[0] = 0;
+            GLES32.glDeleteBuffers(1, vbo_texture, 0);
+            vbo_texture[0] = 0;
         }
         
         if(texture_stone[0] >= 0)
