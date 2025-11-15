@@ -108,6 +108,10 @@ GLfloat angleForZRotation = 0.0f;
 
 GLint keyPressed = 0;
 
+// Window dimensions for viewport
+GLfloat gWidth = 800.0f;
+GLfloat gHeight = 600.0f;
+
 // Calculate light position based on rotation
 float radius = 100.0f; // Distance of light from scene center
 float angleRad;
@@ -891,15 +895,19 @@ void resize(int width, int height)
 		width = 1;
 	}
 	
+	// Store window dimensions
+	gWidth = (GLfloat)width;
+	gHeight = (GLfloat)height;
+	
 	// Do prespective Projection
 	// Projection transformation
 	// Calculate aspect ratio 
 	GLfloat aspectRatio = (GLfloat)width / (GLfloat)height;
 	perspectiveProjectionMatrix = vmath::perspective(45.0f, 	// FOV-Y = field of view
-												aspectRatio, 	// aspect ratio
-												0.1f,	// near
-												100.0f);	// far
-    // Set the viewport
+								aspectRatio, 	// aspect ratio
+								0.1f,	// near
+								100.0f);	// far
+    // Set the viewport (will be changed per sphere in display)
 	// viewport transformation
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
 	
@@ -913,8 +921,8 @@ void display(void)
 	// Use shaderProgramObject
 	glUseProgram(shaderProgramObject);
 	
-	// Create view matrix - position camera to see all spheres
-	mat4 viewMatrix = vmath::translate(-10.0f, -7.5f, -20.0f);
+	// Create view matrix - simple translation for viewport approach
+	mat4 viewMatrix = vmath::translate(0.0f, 0.0f, -2.0f);
 
     if(keyPressed == 1) // Rotate around X axis
     {
@@ -959,18 +967,26 @@ void display(void)
 	glBindVertexArray(gVao_sphere);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
 
-    // Draw 24 spheres in a loop
+    // Draw 24 spheres using viewports (FFP style)
     for(int i = 0; i < 24; i++)
     {
         // Calculate position based on column and row
-        int col = i / 6;  // 0, 1, 2, 3
-        int row = i % 6;  // 0, 1, 2, 3, 4, 5
+        int col = i / 6;  // 0, 1, 2, 3 (columns)
+        int row = i % 6;  // 0, 1, 2, 3, 4, 5 (rows)
         
-        float x = 1.5f + col * 6.0f;      // X: 1.5, 7.5, 13.5, 19.5
-        float y = 14.0f - row * 2.5f;     // Y: 14.0, 11.5, 9.0, 6.5, 4.0, 1.5
+        // Calculate viewport position (like FFP)
+        // 4 columns: width/4 spacing
+        // 6 rows: height/6 spacing
+        GLint vpX = (GLint)(col * gWidth / 4.0f);
+        GLint vpY = (GLint)(gHeight - ((row + 1) * gHeight / 6.0f));
+        GLsizei vpWidth = (GLsizei)(gWidth / 5.0f);
+        GLsizei vpHeight = (GLsizei)(gHeight / 6.0f);
         
-        // Create model matrix for this sphere with scale
-        mat4 modelMatrix = vmath::translate(x, y, 0.0f) * vmath::scale(1.5f, 1.5f, 1.5f);
+        // Set viewport for this sphere
+        glViewport(vpX, vpY, vpWidth, vpHeight);
+        
+        // Simple model matrix - just at origin since viewport handles positioning
+        mat4 modelMatrix = mat4::identity();
         
         // Set matrix uniforms
         glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, modelMatrix);

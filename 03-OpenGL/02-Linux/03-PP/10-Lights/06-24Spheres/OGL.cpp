@@ -964,7 +964,7 @@ void display(void)
 	glUseProgram(shaderProgramObject);
 	
 	// Create view matrix - position camera to see all spheres
-	mat4 viewMatrix = vmath::translate(-10.0f, -5.0f, -20.0f);
+	mat4 viewMatrix = vmath::translate(0.0f, 0.0f, -2.0f);
 
     if(keyPressed == 1) // Rotate around X axis
     {
@@ -1009,18 +1009,26 @@ void display(void)
 	glBindVertexArray(gVao_sphere);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
 
-    // Draw 24 spheres in a loop
+    // Draw 24 spheres using viewports (FFP style)
     for(int i = 0; i < 24; i++)
     {
         // Calculate position based on column and row
-        int col = i / 6;  // 0, 1, 2, 3
-        int row = i % 6;  // 0, 1, 2, 3, 4, 5
+        int col = i / 6;  // 0, 1, 2, 3 (columns)
+        int row = i % 6;  // 0, 1, 2, 3, 4, 5 (rows)
         
-        float x = 1.5f + col * 6.0f;      // X: 1.5, 7.5, 13.5, 19.5
-        float y = 14.0f - row * 2.5f;     // Y: 14.0, 11.5, 9.0, 6.5, 4.0, 1.5
+        // Calculate viewport position (like FFP)
+        // 4 columns: width/4 spacing
+        // 6 rows: height/6 spacing
+        GLint vpX = (GLint)(col * currentWinWidth / 4.0f);
+        GLint vpY = (GLint)(currentWinHeight - ((row + 1) * currentWinHeight / 6.0f));
+        GLsizei vpWidth = (GLsizei)(currentWinWidth / 5.0f);
+        GLsizei vpHeight = (GLsizei)(currentWinHeight / 6.0f);
         
-        // Create model matrix for this sphere
-        mat4 modelMatrix = vmath::translate(x, y, 0.0f);
+        // Set viewport for this sphere
+        glViewport(vpX, vpY, vpWidth, vpHeight);
+        
+        // Simple model matrix - just at origin since viewport handles positioning
+        mat4 modelMatrix = mat4::identity();
         
         // Set matrix uniforms
         glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, modelMatrix);
