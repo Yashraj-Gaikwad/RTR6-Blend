@@ -29,6 +29,7 @@ import java.nio.ShortBuffer;
 public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, OnGestureListener, OnDoubleTapListener
 {
     private final static int AMC_ATTRIBUTE_POSITION = 0;
+    private final static int AMC_ATTRIBUTE_NORMAL = 0;
     
     private Context context;    // for real world
     private GestureDetector gestureDetector;
@@ -391,12 +392,12 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
                             verticesBuffer,
                             GLES32.GL_STATIC_DRAW);
         
-        GLES32.glVertexAttribPointer(AMC_ATTRIBUTE_POSITION,
+        GLES32.glVertexAttribPointer(AMC_ATTRIBUTE_NORMAL,
                                      3,
                                      GLES32.GL_FLOAT,
                                      false,0,0);
         
-        GLES32.glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
+        GLES32.glEnableVertexAttribArray(AMC_ATTRIBUTE_NORMAL);
         
         GLES32.glBindBuffer(GLES32.GL_ARRAY_BUFFER,0);
         
