@@ -122,7 +122,6 @@ int main(void)
     // Attributes array for GLX to choose a suitable OpenGL visual (framebuffer configuration).
     int framebufferAttributes[] = {
         GLX_DOUBLEBUFFER, True,              // Enable double buffering
-        GLX_RGBA, True,                      // Request RGBA mode
         GLX_RED_SIZE, 8,
         GLX_GREEN_SIZE, 8,
         GLX_BLUE_SIZE, 8,
