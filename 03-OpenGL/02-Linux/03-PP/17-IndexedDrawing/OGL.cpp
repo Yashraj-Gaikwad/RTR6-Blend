@@ -96,7 +96,6 @@ int main(void)
 {
     // Local variable declarations for the main function
     int defaultScreen;                     // Default screen number of the X display.
-    int defaultDepth;                      // Default color depth of the X display.
     XSetWindowAttributes windowAttributes; // Structure to define window properties like background, events, colormap.
     Atom windowManagerDeleteAtom;          // An X atom for the "WM_DELETE_WINDOW" protocol.
     XEvent event;                          // A union to hold various types of X events (keyboard, mouse, window, etc.).
@@ -151,7 +150,6 @@ int main(void)
 
     // 3. Get Default Screen and Depth Information
     defaultScreen = XDefaultScreen(gpDisplay);              // Get the identifier for the default screen.
-    defaultDepth = XDefaultDepth(gpDisplay, defaultScreen); // Get the default color depth for that screen.
 
     // Step 2 PP
     pGLxFBConfig = glXChooseFBConfig(gpDisplay, defaultScreen, framebufferAttributes, &iNumFBConfigs);
