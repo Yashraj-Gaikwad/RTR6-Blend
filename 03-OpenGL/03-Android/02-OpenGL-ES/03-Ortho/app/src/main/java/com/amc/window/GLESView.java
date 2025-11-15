@@ -40,7 +40,7 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
     private int vbo_position[] = new int[1];
     private int mvpMatrixUniform = 0;	// mvp = model view position
 
-    private float perspectiveProjectionMatrix[] = new float[16];
+    private float orthographicProjectionMatrix[] = new float[16];
 
 
     // Constructor to initialize the TextView and GestureDetector
@@ -331,10 +331,12 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         
         // provide vertex position, color, normal, texcoord, ...etc
         // no glbegin, glend, glvertex3f, 
-        final float triangle_position[] = new float [] {0.0f, 1.0f, 0.0f,
-                                            1.0f, -1.0f, 0.0f,
-                                            -1.0f, -1.0f, 0.0f};
-        
+        final float[] triangle_position = new float[] {
+            0.0f, 50.0f, 0.0f,
+            50.0f, -50.0f, 0.0f,
+            -50.0f, -50.0f, 0.0f
+        };
+
         // gl begins
         // 1 step
         // vertex array object for arrays of vertex attributes
@@ -397,7 +399,7 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         // Clear Color (black background for better visibility)
         GLES32.glClearColor(0.0f, 0.0f, 1.0f, 1.0f);
 
-        Matrix.setIdentityM(perspectiveProjectionMatrix, 0);
+        Matrix.setIdentityM(orthographicProjectionMatrix, 0);
 
         // warmup resize
 	    //resize(WIN_WIDTH, WIN_HEIGHT);
@@ -428,7 +430,28 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
             height = 1;
         }
 
-        Matrix.perspectiveM(perspectiveProjectionMatrix, 0,  45.0f, (float)width / (float)height, 0.1f, 100.0f);
+        // Orthographic projection
+        if(width <= height)
+        {
+            Matrix.orthoM(orthographicProjectionMatrix, 0,
+                         -100.0f,
+                         100.0f,
+                         -100.0f * ((float)height / (float)width),
+                         100.0f * ((float)height / (float)width),
+                         -100.0f,
+                         100.0f);
+        }
+        else
+        {
+            Matrix.orthoM(orthographicProjectionMatrix, 0,
+                         -100.0f * ((float)width / (float)height),
+                         100.0f * ((float)width / (float)height),
+                         -100.0f,
+                         100.0f,
+                         -100.0f,
+                         100.0f);
+        }
+
 
         GLES32.glViewport(0, 0, width, height);
     }
@@ -459,7 +482,7 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         
         // order is imp in matrix multiplication
         // 4. Combine the Projection and Model-View matrices
-        Matrix.multiplyMM(modelViewProjectionMatrix, 0, perspectiveProjectionMatrix, 0, modelViewMatrix, 0);
+        Matrix.multiplyMM(modelViewProjectionMatrix, 0, orthographicProjectionMatrix, 0, modelViewMatrix, 0);
         
         // send this matrix to the vertex shader in uniform
         GLES32.glUniformMatrix4fv(mvpMatrixUniform, 1, false, modelViewProjectionMatrix, 0);
