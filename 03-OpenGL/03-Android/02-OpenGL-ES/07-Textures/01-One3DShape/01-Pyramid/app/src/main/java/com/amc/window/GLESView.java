@@ -541,6 +541,9 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         // generate mipmap
         GLES32.glGenerateMipmap(GLES32.GL_TEXTURE_2D);
 
+        // Unbind Texture
+        GLES32.glBindTexture(GLES32.GL_TEXTURE_2D, 0);
+
         return texture[0];
     }
 
