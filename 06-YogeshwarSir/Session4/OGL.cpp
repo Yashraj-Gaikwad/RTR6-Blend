@@ -48,14 +48,23 @@ GLuint shaderProgramObject = 0;
 
 enum
 {
-	AMC_ATTRIBUTE_POSITION = 0
+	AMC_ATTRIBUTE_POSITION = 0,
+	AMC_ATTRIBUTE_NORMAL = 1,
+	AMC_ATTRIBUTE_TEXCOORD = 2
 };
 
 GLuint vao = 0;
 GLuint vbo_position = 0;
+GLuint vbo_normal = 0;
+GLuint vbo_texcoord = 0;
 GLuint elementBuffer = 0;
 
 GLuint mvpMatrixUniform = 0;	// mvp = model view position
+GLuint modelMatrixUniform = 0;
+GLuint viewMatrixUniform = 0;
+GLuint normalMatrixUniform = 0;
+GLuint lightPosUniform = 0;
+GLuint viewPosUniform = 0;
 
 mat4 perspectiveProjectionMatrix;
 
@@ -67,17 +76,18 @@ struct vec_int
 
 struct vec_float
 {
-    int *pf;
+    float *pf;
     int size;
 };
  
+// Mesh File related global variables
 #define BUFFER_SIZE 1024
 char buffer[BUFFER_SIZE];
 
-FILE *gp_mesh_file;
-struct vec_float *gp_vertex, *gp_textuer, *gp_normal;
-struct vec_float *gp_vertex_sorted, *gp_textuer_sorted, *gp_normal_sorted;
-struct vec_int *gp_vertex_indices, *gp_textuer_indices, *gp_normal_indices;
+FILE *gp_mesh_file = NULL;
+struct vec_float *gp_vertex, *gp_texture, *gp_normal;
+struct vec_float *gp_vertex_sorted, *gp_texture_sorted, *gp_normal_sorted;
+struct vec_int *gp_vertex_indices, *gp_texture_indices, *gp_normal_indices;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -329,7 +339,7 @@ int initialize(void)
 	void printGLInfo(void);
 	void resize(int, int);
 	void uninitialize(void);
-	
+	void load_mesh(void);
 	
 	GLenum glewResult;
 	GLint status = 0;
@@ -411,13 +421,24 @@ int initialize(void)
 	"#version 460 core\n " \
 	
 	"in vec4 aPosition; \n"\
+	"in vec3 aNormal; \n"\
+	"in vec2 aTexCoord; \n"\
 	
 	"uniform mat4 uMVPMatrix; \n"\
+	"uniform mat4 uModelMatrix; \n"\
+	"uniform mat4 uViewMatrix; \n"\
+	"uniform mat4 uNormalMatrix; \n"\
+	
+	"out vec3 vNormal; \n"\
+	"out vec3 vFragPos; \n"\
+	"out vec2 vTexCoord; \n"\
 	
 	"void main(void)\n"\
 	
 	"{\n"\
-	
+	"vFragPos = vec3(uModelMatrix * aPosition); \n"\
+	"vNormal = normalize(vec3(uNormalMatrix * vec4(aNormal, 0.0f))); \n"\
+	"vTexCoord = aTexCoord; \n"\
 	"gl_Position = uMVPMatrix * aPosition; \n"\
 	
 	"}\n"; 
@@ -467,13 +488,35 @@ int initialize(void)
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
 	"#version 460 core \n" \
-	" out vec4 Fragcolor; \n"\
+	"in vec3 vNormal; \n"\
+	"in vec3 vFragPos; \n"\
+	"in vec2 vTexCoord; \n"\
 	
+	"uniform vec3 uLightPos; \n"\
+	"uniform vec3 uViewPos; \n"\
+	
+	"out vec4 Fragcolor; \n"\
+
 	"void main(void) \n" \
 
 	"{ \n" \
+	"vec3 norm = normalize(vNormal); \n"\
+	"vec3 lightDir = normalize(uLightPos - vFragPos); \n"\
+	"vec3 viewDir = normalize(uViewPos - vFragPos); \n"\
+	"vec3 reflectDir = reflect(-lightDir, norm); \n"\
 
-	"Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" \
+	"float ambientStrength = 0.3f; \n"\
+	"vec3 ambient = ambientStrength * vec3(1.0f, 1.0f, 1.0f); \n"\
+
+	"float diff = max(dot(norm, lightDir), 0.0f); \n"\
+	"vec3 diffuse = diff * vec3(1.0f, 1.0f, 1.0f); \n"\
+
+	"float specularStrength = 0.5f; \n"\
+	"float spec = pow(max(dot(viewDir, reflectDir), 0.0f), 32.0f); \n"\
+	"vec3 specular = specularStrength * spec * vec3(1.0f, 1.0f, 1.0f); \n"\
+
+	"vec3 result = (ambient + diffuse + specular) * vec3(0.8f, 0.8f, 0.8f); \n"\
+	"Fragcolor = vec4(result, 1.0f); \n" \
 
 	"} \n" ;
 
@@ -524,6 +567,8 @@ int initialize(void)
 	// memory mapped
 	// cpu 0 = gpu 0
 	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_NORMAL, "aNormal");
+	glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_TEXCOORD, "aTexCoord");
 
 	// 3. Link shader objects to shaderProgramObject
 	glLinkProgram(shaderProgramObject);
@@ -563,6 +608,11 @@ int initialize(void)
 	// 0th index of uniform position in gpu
 	// attributes = data does not change on runtime
 	mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
+	modelMatrixUniform = glGetUniformLocation(shaderProgramObject, "uModelMatrix");
+	viewMatrixUniform = glGetUniformLocation(shaderProgramObject, "uViewMatrix");
+	normalMatrixUniform = glGetUniformLocation(shaderProgramObject, "uNormalMatrix");
+	lightPosUniform = glGetUniformLocation(shaderProgramObject, "uLightPos");
+	viewPosUniform = glGetUniformLocation(shaderProgramObject, "uViewPos");
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
@@ -604,7 +654,28 @@ int initialize(void)
 	// 6 step
 	// unbind
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
-	
+
+	// Normal Buffer
+	glGenBuffers(1, &vbo_normal);
+	glBindBuffer(GL_ARRAY_BUFFER, vbo_normal);
+	glBufferData(GL_ARRAY_BUFFER,
+				 (gp_normal_sorted->size) * sizeof(GLfloat),
+				 gp_normal_sorted->pf,
+				 GL_STATIC_DRAW);
+	glVertexAttribPointer(AMC_ATTRIBUTE_NORMAL, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+	glEnableVertexAttribArray(AMC_ATTRIBUTE_NORMAL);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+	// Texture Coordinate Buffer
+	glGenBuffers(1, &vbo_texcoord);
+	glBindBuffer(GL_ARRAY_BUFFER, vbo_texcoord);
+	glBufferData(GL_ARRAY_BUFFER,
+				 (gp_texture_sorted->size) * sizeof(GLfloat),
+				 gp_texture_sorted->pf,
+				 GL_STATIC_DRAW);
+	glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 0, NULL);
+	glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     glGenBuffers(1, &elementBuffer);
 	
@@ -642,6 +713,153 @@ int initialize(void)
 	resize(WIN_WIDTH, WIN_HEIGHT);
 	
     return (0); 
+}
+
+void load_mesh(void)
+{
+    void uninitialize(void);
+    struct vec_int *create_vec_int();
+    struct vec_float *create_vec_float();
+    int push_back_vec_int(struct vec_int *p_vec_int, int data);
+    int push_back_vec_float(struct vec_float *p_vec_float, float data);
+    void show_vec_int(struct vec_int *p_vec_int);
+    void show_vec_float(struct vec_float *p_vec_float);
+    int destory_vec_float(struct vec_float *p_vec_float);
+    int destory_vec_int(struct vec_int *p_vec_int);
+    
+    char *space = " ", *slash = "/", *first_token = NULL, *token;
+    char *f_entries[3] = {NULL, NULL, NULL};
+    int nr_pos_cords=0, nr_tex_cords = 0, nr_normal_cords = 0, nr_faces = 0;
+    int i, vi;
+
+    gp_mesh_file = fopen("Suzanne/Suzanne/Suzanne.obj", "r");
+    if(gp_mesh_file == NULL)
+    {
+        fprintf(gpFile, "Error: Could not open Suzanne.obj file\n");
+        fprintf(stderr, "error in opening file\n");
+        uninitialize();
+        exit(EXIT_FAILURE);
+    }
+    
+    fprintf(gpFile, "Mesh file loaded successfully\n");
+
+    gp_vertex = create_vec_float();
+    gp_texture = create_vec_float();
+    gp_normal = create_vec_float();
+
+    gp_vertex_indices = create_vec_int();
+    gp_texture_indices = create_vec_int();
+    gp_normal_indices = create_vec_int();
+
+    while(fgets(buffer, BUFFER_SIZE, gp_mesh_file) != NULL)
+    {
+        first_token = strtok(buffer, space);
+
+        if(strcmp(first_token, "v") == 0)
+        {
+            nr_pos_cords++;
+            while((token = strtok(NULL, space)) != NULL)
+            {
+                push_back_vec_float((gp_vertex), atof(token));
+            }
+        }
+        else if(strcmp(first_token, "vt") == 0)
+        {
+            nr_tex_cords++;
+            while((token = strtok(NULL, space)) != NULL)
+            {
+                push_back_vec_float(gp_texture, atof(token));
+            }
+        }
+        else if(strcmp(first_token, "vn") == 0)
+        {
+            nr_normal_cords++;
+            while((token = strtok(NULL, space)) != NULL)
+            {
+                push_back_vec_float(gp_normal, atof(token));
+            }
+        }
+        else if(strcmp(first_token, "f") == 0)
+        {
+            nr_faces++;
+            for(i = 0; i < 3; i++)
+            {
+                f_entries[i] = strtok(NULL, space);
+            }
+            for(i = 0; i < 3; i++)
+            {
+                token = strtok(f_entries[i], slash);
+                push_back_vec_int(gp_vertex_indices, atoi(token)-1);
+                token = strtok(NULL, slash);
+                push_back_vec_int(gp_texture_indices, atoi(token)-1);
+                token = strtok(NULL, slash);
+                push_back_vec_int(gp_normal_indices, atoi(token)-1);
+            }
+        }
+
+    }   
+
+    gp_vertex_sorted = create_vec_float();
+    for(int i = 0; i < gp_vertex_indices->size; i++)
+    {
+        int vertex_index = gp_vertex_indices->p[i];
+        push_back_vec_float(gp_vertex_sorted, gp_vertex->pf[vertex_index * 3]);
+        push_back_vec_float(gp_vertex_sorted, gp_vertex->pf[vertex_index * 3 + 1]);
+        push_back_vec_float(gp_vertex_sorted, gp_vertex->pf[vertex_index * 3 + 2]);
+    }
+
+    gp_texture_sorted = create_vec_float();
+    for(int i = 0; i < gp_texture_indices->size; i++)
+    {
+        int texture_index = gp_texture_indices->p[i];
+        push_back_vec_float(gp_texture_sorted, gp_texture->pf[texture_index * 2]);
+        push_back_vec_float(gp_texture_sorted, gp_texture->pf[texture_index * 2 + 1]);
+    }
+
+    gp_normal_sorted = create_vec_float();
+    for(int i = 0; i < gp_normal_indices->size; i++)
+    {
+        int normal_index = gp_normal_indices->p[i];
+        push_back_vec_float(gp_normal_sorted, gp_normal->pf[normal_index * 3]);
+        push_back_vec_float(gp_normal_sorted, gp_normal->pf[normal_index * 3 + 1]);
+        push_back_vec_float(gp_normal_sorted, gp_normal->pf[normal_index * 3 + 2]);
+    }
+    
+    fclose(gp_mesh_file);
+    gp_mesh_file = NULL;
+    
+    fprintf(gpFile, "Mesh parsing completed successfully\n");
+    fprintf(gpFile, "Vertex indices size: %d\n", gp_vertex_indices->size);
+
+    // Print
+    /*
+    fprintf(gpFile, "vertices:%d\n", nr_pos_cords);
+    fprintf(gpFile, "texture:%d\n", nr_tex_cords);
+    fprintf(gpFile, "normal:%d\n", nr_normal_cords);
+    fprintf(gpFile, "faces:%d\n", nr_faces);
+
+    fprintf(gpFile, "vert size:%d\n", gp_vertex->size);
+    fprintf(gpFile, "texture size:%d\n", gp_texture->size);
+    fprintf(gpFile, "normal size:%d\n", gp_normal->size);
+
+    fprintf(gpFile, "vert indices:%d\n", gp_vertex_indices->size);
+    fprintf(gpFile, "texture indices:%d\n", gp_texture_indices->size);
+    fprintf(gpFile, "normal indices:%d\n", gp_normal_indices->size);
+
+    fprintf(gpFile, "Vertex Array\n");
+    show_vec_float(gp_vertex);
+
+    fprintf(gpFile, "Normal Array\n");
+    show_vec_float(gp_normal);
+
+    fprintf(gpFile, "Vertex Array Indices\n");
+    show_vec_float(gp_vertex_indices);
+
+    fprintf(gpFile, "Normal Array Indices\n");
+    show_vec_float(gp_normal_indices);
+
+    */
+
 }
 
 void printGLInfo(void)
@@ -730,11 +948,26 @@ void display(void)
 	// send this matrix to the vertex shader in uniform
 	glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
 	
+	// Send model matrix
+	mat4 modelMatrix = mat4::identity();
+	glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, modelMatrix);
+	
+	// Send view matrix
+	mat4 viewMatrix = mat4::identity();
+	glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
+	
+	// Send normal matrix (use model-view matrix as normal matrix)
+	glUniformMatrix4fv(normalMatrixUniform, 1, GL_FALSE, modelViewMatrix);
+	
+	// Send lighting uniforms
+	glUniform3f(lightPosUniform, 5.0f, 5.0f, 5.0f);
+	glUniform3f(viewPosUniform, 0.0f, 0.0f, 4.0f);
+	
 	// Bind the VAO before drawing
 	glBindVertexArray(vao);
 	
 	// Draw the vertex arrays
-	glDrawArrays(GL_TRIANGLES, 0, 3);
+	glDrawArrays(GL_TRIANGLES, 0, gp_vertex_indices->size);
 	
 	// Unload
 	// Un-use shaderProgramObject
@@ -766,6 +999,27 @@ void uninitialize(void)
 	{
 		glDeleteBuffers(1, &vbo_position);
 		vbo_position = 0;
+	}
+	
+	// free vbo_normal
+	if(vbo_normal)
+	{
+		glDeleteBuffers(1, &vbo_normal);
+		vbo_normal = 0;
+	}
+	
+	// free vbo_texcoord
+	if(vbo_texcoord)
+	{
+		glDeleteBuffers(1, &vbo_texcoord);
+		vbo_texcoord = 0;
+	}
+	
+	// free element buffer
+	if(elementBuffer)
+	{
+		glDeleteBuffers(1, &elementBuffer);
+		elementBuffer = 0;
 	}
 	
 	// free vao
@@ -863,22 +1117,22 @@ struct vec_float *create_vec_float()
 
 int push_back_vec_int(struct vec_int *push_vec_int, int data)
 {
-    p_vec_int -> p = (int*)realloc(p_vec_int -> p, (p_vec_int -> size + 1) * sizeof(int));
+    push_vec_int -> p = (int*)realloc(push_vec_int -> p, (push_vec_int -> size + 1) * sizeof(int));
 
     // check validity of dynamic memory allocation
-    p_vec_int -> size = p_vec_int -> size + 1;
-    p_vec_int -> p[p_vec_int -> size-1] = data;
+    push_vec_int -> size = push_vec_int -> size + 1;
+    push_vec_int -> p[push_vec_int -> size-1] = data;
 
     return(0);
 }
 
 int push_back_vec_float(struct vec_float *push_vec_float, float data)
 {
-    p_vec_float -> pf = (int*)realloc(p_vec_float -> pf, (p_vec_float -> size + 1) * sizeof(float));
+    push_vec_float -> pf = (float*)realloc(push_vec_float -> pf, (push_vec_float -> size + 1) * sizeof(float));
 
     // check validity of dynamic memory allocation
-    p_vec_float -> size = p_vec_float -> size + 1;
-    p_vec_float -> p[p_vec_float -> size-1] = data;
+    push_vec_float -> size = push_vec_float -> size + 1;
+    push_vec_float -> pf[push_vec_float -> size-1] = data;
 
     return(0);
 }
@@ -893,7 +1147,7 @@ int destory_vec_int(struct vec_int *p_vec_int)
 
 int destory_vec_float(struct vec_float *p_vec_float)
 {
-    free(p_vec_float -> p);
+    free(p_vec_float -> pf);
     free(p_vec_float);
 
     return(0);
@@ -904,7 +1158,7 @@ void show_vec_float(struct vec_float *p_vec_float)
     int i;
     for(i = 0; i < p_vec_float -> size; i++)
     {
-        fprintf(gpFile, "%f\n", p_vec_float -> pf[i]);
+        fprintf(gpFile, "%f\n", (double)p_vec_float -> pf[i]);
     }   
 }
 
@@ -913,7 +1167,7 @@ void show_vec_int(struct vec_int *p_vec_int)
     int i;
     for(i = 0; i < p_vec_int -> size; i++)
     {
-        fprintf(gpFile, "%f\n", p_vec_int -> p[i]);
+        fprintf(gpFile, "%d\n", p_vec_int -> p[i]);
     }   
 }
 
