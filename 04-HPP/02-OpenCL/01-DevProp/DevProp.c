@@ -4,8 +4,7 @@
 #include <stdlib.h>
 
 // OpenCl Header
-#include <opencl.h>
-//#include <CL/cl_platform.h>
+#include <CL/cl.h>
 
 int main(void)
 {

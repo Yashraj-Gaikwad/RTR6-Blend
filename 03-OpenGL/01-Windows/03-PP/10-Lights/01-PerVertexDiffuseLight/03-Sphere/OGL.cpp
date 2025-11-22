@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// OpenGL Header Files
+// OpenGL Header Files  
 #include <gl/glew.h>	// must be included before gl.h
 #include <gl/GL.h>
 

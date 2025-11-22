@@ -533,6 +533,7 @@ int initialize(void)
 	"#version 460 core \n" \
 	
     "out vec4 Fragcolor; \n"\
+    
     "in vec3 out_transformedNormal; \n"\
     "in vec3 out_lightDirection; \n"\
     "in vec3 out_viewerVector; \n"\

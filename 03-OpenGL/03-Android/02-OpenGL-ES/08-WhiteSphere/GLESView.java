@@ -508,6 +508,8 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         // Unload
         // Un-use shaderProgramObject
         GLES32.glUseProgram(0);
+
+        requestRender();  // Force redraw
     }
 
     private void update()

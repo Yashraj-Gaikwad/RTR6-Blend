@@ -62,6 +62,7 @@ GLuint gVbo_sphere_element = 0;
 GLuint modelMatrixUniform = 0;
 GLuint viewMatrixUniform = 0;
 GLuint projectionMatrixUniform = 0;
+GLuint textureSamplerUniform = 0;
 
 // Lights 0
 GLuint laUniform0 = 0;   // light ambient

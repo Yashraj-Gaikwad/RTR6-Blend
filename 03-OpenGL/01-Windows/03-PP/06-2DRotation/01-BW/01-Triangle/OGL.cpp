@@ -1,5 +1,4 @@
 // OPENGL PP
-
 #define UNICODE
 
 // Std Header Files

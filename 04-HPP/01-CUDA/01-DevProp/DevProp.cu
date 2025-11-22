@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <cuda_runtime.h>
 
 int main(void)
 {
@@ -76,7 +77,9 @@ void PrintCUDADeviceProperties(void)
 			
 			printf("GPU Device Compute Capability											: %d.%d \n", dev_prop.major, dev_prop.minor);
 			
-			printf("GPU Device Clock Rate												: %d \n", dev_prop.clockRate);
+			int clockRate = 0;
+			cudaDeviceGetAttribute(&clockRate, cudaDevAttrClockRate, i);
+			printf("GPU Device Clock Rate												: %d kHz \n", clockRate);
 			
 			printf("GPU Device Type													:  ");
 		
