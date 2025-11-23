@@ -34,7 +34,6 @@ float timeOnGPU = 0.0f;
 // no return type
 // kernel replaces loop
 // __global__ = Call on CPU, run on GPU
-
 __global__ void matMulGPU(int *A, int *B, int *C, int numARows, int numAColumns, int numBColumns, int numCColumns)
 {
 
@@ -379,9 +378,6 @@ void matMulCPU(int* A, int* B, int* C, int numARows, int numAColumns, int numBCo
 }
 
 
-
-
-
 void cleanup(void)
 {
 	// code
@@ -435,9 +431,6 @@ void cleanup(void)
 	
 	
 }
-
-
-
 
 
 
