@@ -33,6 +33,7 @@ using namespace vmath;
 // OpenGL related libraries
 #pragma comment(lib, "glew32.lib")
 #pragma comment(lib, "opengl32.lib")
+#pragma comment(lib, "winmm.lib")
 
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
@@ -65,7 +66,6 @@ enum
 
 GLuint vao = 0;
 GLuint vbo_position_cpu = 0;
-GLuint vbo_color_cpu = 0;
 
 GLuint vbo_gpu;
 
@@ -241,6 +241,8 @@ LRESULT CALLBACK WndProc(HWND ghwnd, UINT message, WPARAM wParam, LPARAM lParam)
     case WM_CREATE:
         ZeroMemory((void *)&wpPrev, sizeof(WINDOWPLACEMENT));
         wpPrev.length = sizeof(WINDOWPLACEMENT);
+
+        PlaySound(TEXT("SineWave.wav"), NULL, SND_ASYNC);
 
         break;
 
@@ -724,7 +726,6 @@ int initialize(void)
     // step 6
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-
     // GPU
     glGenBuffers(1, &vbo_gpu); 
 
@@ -736,25 +737,6 @@ int initialize(void)
 
     // step 6
     glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-    // Color
-    // // step 1 : this array is in cpu memory and to put this in gpu memory create buffer in gpu memory
-    // glGenBuffers(1, &vbo_color_cpu); // 1st para - how many array, 2nd para - vbo - vertex buffer object (ID of buffer in gpu)
-
-    // // step 2
-    // glBindBuffer(GL_ARRAY_BUFFER, vbo_color_cpu);
-
-    // // step 3
-    // glBufferData(GL_ARRAY_BUFFER, sizeof(triangle_color), triangle_color, GL_STATIC_DRAW); 
-
-    // // step 4
-    // glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL);
-
-    // // step 5
-    // glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR);
-
-    // // step 6
-    // glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     glBindVertexArray(0);
 
@@ -771,6 +753,8 @@ int initialize(void)
     if(cudaResult != cudaSuccess)
     {
         fprintf(gpFile, "cudaGraphicsGLRegisterBuffer() failed: %s \n", cudaGetErrorString(cudaResult));
+        uninitialize();
+        exit(0);
     }
     else
     {
@@ -1044,12 +1028,6 @@ void uninitialize(void)
 	{
 		glDeleteBuffers(1, &vbo_position_cpu);
 		vbo_position_cpu = 0;
-	}
-	
-    if(vbo_color_cpu)
-	{
-		glDeleteBuffers(1, &vbo_color_cpu);
-		vbo_color_cpu = 0;
 	}
 	
     if(vbo_gpu)

@@ -1,11 +1,11 @@
 Program Started Successfully 
 OpenGL Information 
 ****************** 
-OpenGL Vendor : Intel 
-OpenGL Renderer : Intel(R) Iris(R) Xe Graphics 
-OpenGL Version : 4.6.0 - Build 31.0.101.5186 
-GLSL Version : 4.60 - Build 31.0.101.5186 
-Number of Extensions = 246 
+OpenGL Vendor : NVIDIA Corporation 
+OpenGL Renderer : NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2 
+OpenGL Version : 4.6.0 NVIDIA 581.08 
+GLSL Version : 4.60 NVIDIA 
+Number of Extensions = 404 
 ****************** 
 initialize():completed successfully
 Program Exited Successfully 

@@ -10,7 +10,6 @@ Number of Extensions = 404
 Allocated position array: 64 x 64 x 4 = 16384 floats
 CUDA-OpenGL interop initialized successfully.
 initialize():completed successfully
-Color: RED
 Mesh size increased to: 128 x 128
 Reallocated position array: 128 x 128 x 4 = 65536 floats
 CUDA-OpenGL interop re-initialized successfully for new mesh size.
@@ -20,18 +19,88 @@ CUDA-OpenGL interop re-initialized successfully for new mesh size.
 Mesh size increased to: 256 x 256
 Reallocated position array: 256 x 256 x 4 = 262144 floats
 CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Color: RED
+Color: GREEN
+Color: BLUE
 Mesh size increased to: 320 x 320
 Reallocated position array: 320 x 320 x 4 = 409600 floats
 CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Color: CYAN
+Color: MAGENTA
 Mesh size increased to: 384 x 384
 Reallocated position array: 384 x 384 x 4 = 589824 floats
 CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Color: INDIGO
+Color: VIOLET
 Mesh size increased to: 448 x 448
 Reallocated position array: 448 x 448 x 4 = 802816 floats
 CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Color: ORANGE
 Mesh size increased to: 512 x 512
 Reallocated position array: 512 x 512 x 4 = 1048576 floats
 CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Color: YELLOW
+Mesh size increased to: 576 x 576
+Reallocated position array: 576 x 576 x 4 = 1327104 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size increased to: 640 x 640
+Reallocated position array: 640 x 640 x 4 = 1638400 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Color: BLACK (with gray background)
+Mesh size increased to: 704 x 704
+Reallocated position array: 704 x 704 x 4 = 1982464 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size increased to: 768 x 768
+Reallocated position array: 768 x 768 x 4 = 2359296 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size increased to: 832 x 832
+Reallocated position array: 832 x 832 x 4 = 2768896 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size increased to: 896 x 896
+Reallocated position array: 896 x 896 x 4 = 3211264 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Color: RED
+Mesh size increased to: 960 x 960
+Reallocated position array: 960 x 960 x 4 = 3686400 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size increased to: 1024 x 1024
+Reallocated position array: 1024 x 1024 x 4 = 4194304 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Color: GREEN
+Color: BLUE
+Color: CYAN
+Color: MAGENTA
+Color: VIOLET
+Color: INDIGO
+Color: YELLOW
+Color: ORANGE
+Mesh size decreased to: 960 x 960
+Reallocated position array: 960 x 960 x 4 = 3686400 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size decreased to: 896 x 896
+Reallocated position array: 896 x 896 x 4 = 3211264 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size decreased to: 832 x 832
+Reallocated position array: 832 x 832 x 4 = 2768896 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size decreased to: 768 x 768
+Reallocated position array: 768 x 768 x 4 = 2359296 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size decreased to: 704 x 704
+Reallocated position array: 704 x 704 x 4 = 1982464 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size decreased to: 640 x 640
+Reallocated position array: 640 x 640 x 4 = 1638400 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size decreased to: 576 x 576
+Reallocated position array: 576 x 576 x 4 = 1327104 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size decreased to: 512 x 512
+Reallocated position array: 512 x 512 x 4 = 1048576 floats
+CUDA-OpenGL interop re-initialized successfully for new mesh size.
+Color: RED
+Color: CYAN
+Color: MAGENTA
 Mesh size increased to: 576 x 576
 Reallocated position array: 576 x 576 x 4 = 1327104 floats
 CUDA-OpenGL interop re-initialized successfully for new mesh size.

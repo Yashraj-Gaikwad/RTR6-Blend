@@ -1,11 +1,12 @@
 Program Started Successfully 
 OpenGL Information 
 ****************** 
-OpenGL Vendor : Intel 
-OpenGL Renderer : Intel(R) RaptorLake-S Mobile Graphics Controller 
-OpenGL Version : 4.6.0 - Build 32.0.101.6733 
-GLSL Version : 4.60 - Build 32.0.101.6733 
-Number of Extensions = 247 
+OpenGL Vendor : NVIDIA Corporation 
+OpenGL Renderer : NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2 
+OpenGL Version : 4.6.0 NVIDIA 581.08 
+GLSL Version : 4.60 NVIDIA 
+Number of Extensions = 404 
 ****************** 
+Allocated position array: 64 x 64 x 4 = 16384 floats
 initialize():completed successfully
 Program Exited Successfully 

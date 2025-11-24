@@ -9,7 +9,7 @@
 
 // cuda headers
 // OpenCL headers
-#include "opencl.h"
+#include <CL/opencl.h>
 
 #include "helper_timer.h" // Assuming this is a custom header
 
