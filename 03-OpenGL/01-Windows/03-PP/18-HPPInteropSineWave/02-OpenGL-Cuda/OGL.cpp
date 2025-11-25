@@ -233,6 +233,7 @@ LRESULT CALLBACK WndProc(HWND ghwnd, UINT message, WPARAM wParam, LPARAM lParam)
 	void resize(int, int);
 	void toggleFullscreen(void);
 	void uninitialize(void);
+    void reinitializeBuffers(void);
 
     // code
     switch (message)
@@ -280,8 +281,7 @@ LRESULT CALLBACK WndProc(HWND ghwnd, UINT message, WPARAM wParam, LPARAM lParam)
                 if (gMeshHeight > MAX_MESH_SIZE) gMeshHeight = MAX_MESH_SIZE;
                 fprintf(gpFile, "Mesh size increased to: %u x %u\n", gMeshWidth, gMeshHeight);
                 
-                // Reallocate position array and GPU buffers
-                void reinitializeBuffers(void);
+                // Reallocate position array and GPU buffers                
                 reinitializeBuffers();
             }
             break;
@@ -297,7 +297,6 @@ LRESULT CALLBACK WndProc(HWND ghwnd, UINT message, WPARAM wParam, LPARAM lParam)
                 fprintf(gpFile, "Mesh size decreased to: %u x %u\n", gMeshWidth, gMeshHeight);
                 
                 // Reallocate position array and GPU buffers
-                void reinitializeBuffers(void);
                 reinitializeBuffers();
             }
             break;
@@ -688,6 +687,7 @@ int initialize(void)
 
     // Allocate position array dynamically
     unsigned int totalSize = gMeshWidth * gMeshHeight * gMeshDepth;
+
     if (position != NULL)
     {
         free(position);

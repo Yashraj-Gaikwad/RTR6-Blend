@@ -101,7 +101,6 @@ GLuint PF_materialShininessUniform = 0;
 // Other
 GLuint PF_lightKeyPressedUniform = 0;
 
-
 mat4 perspectiveProjectionMatrix;
 
 // Sphere related variables

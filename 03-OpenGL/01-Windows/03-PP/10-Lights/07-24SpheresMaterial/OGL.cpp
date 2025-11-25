@@ -899,6 +899,8 @@ void resize(int width, int height)
 	gWidth = (GLfloat)width;
 	gHeight = (GLfloat)height;
 	
+    glViewport(0, 0, (GLsizei)width, (GLsizei)height);
+
 	// Do prespective Projection
 	// Projection transformation
 	// Calculate aspect ratio 
@@ -909,7 +911,6 @@ void resize(int width, int height)
 								100.0f);	// far
     // Set the viewport (will be changed per sphere in display)
 	// viewport transformation
-    glViewport(0, 0, (GLsizei)width, (GLsizei)height);
 	
 }
 
@@ -979,7 +980,7 @@ void display(void)
         // 6 rows: height/6 spacing
         GLint vpX = (GLint)(col * gWidth / 4.0f);
         GLint vpY = (GLint)(gHeight - ((row + 1) * gHeight / 6.0f));
-        GLsizei vpWidth = (GLsizei)(gWidth / 5.0f);
+        GLsizei vpWidth = (GLsizei)(gWidth / 6.0f);
         GLsizei vpHeight = (GLsizei)(gHeight / 6.0f);
         
         // Set viewport for this sphere
