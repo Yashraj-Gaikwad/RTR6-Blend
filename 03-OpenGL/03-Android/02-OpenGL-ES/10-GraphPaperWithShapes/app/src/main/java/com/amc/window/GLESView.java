@@ -58,6 +58,7 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
     private boolean gbTriangleKeyPressed = false;
     private boolean gbGraphKeyPressed = false;
     private boolean gbZeroKeyPressed = false;
+    private boolean gbAllShapesKeyPressed = false;
 
     private float perspectiveProjectionMatrix[] = new float[16];
 
@@ -145,42 +146,48 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
     @Override
     public boolean onSingleTapConfirmed(MotionEvent e)
     {
-        // Cycle through shapes: Graph -> Circle -> Square -> Triangle -> Zero -> Graph
-        if(gbGraphKeyPressed)
+        // Cycle: Zero -> Graph -> Circle -> Square -> Triangle -> All Shapes -> Zero
+        if(gbZeroKeyPressed)
+        {
+            gbZeroKeyPressed = false;
+            gbGraphKeyPressed = true;
+            System.out.println("AMC: Tap 2 - Switched to Graph Paper");
+        }
+        else if(gbGraphKeyPressed)
         {
             gbGraphKeyPressed = false;
             gbCircleKeyPressed = true;
-            System.out.println("AMC: Switched to Circle");
+            System.out.println("AMC: Tap 3 - Switched to Circle");
         }
         else if(gbCircleKeyPressed)
         {
             gbCircleKeyPressed = false;
             gbSquareKeyPressed = true;
-            System.out.println("AMC: Switched to Square");
+            System.out.println("AMC: Tap 4 - Switched to Square");
         }
         else if(gbSquareKeyPressed)
         {
             gbSquareKeyPressed = false;
             gbTriangleKeyPressed = true;
-            System.out.println("AMC: Switched to Triangle");
+            System.out.println("AMC: Tap 5 - Switched to Triangle");
         }
         else if(gbTriangleKeyPressed)
         {
             gbTriangleKeyPressed = false;
-            gbZeroKeyPressed = true;
-            System.out.println("AMC: Switched to Zero (Clear Screen)");
+            gbAllShapesKeyPressed = true;
+            System.out.println("AMC: Tap 6 - Switched to All Shapes (Circle + Square + Triangle)");
         }
-        else if(gbZeroKeyPressed)
+        else if(gbAllShapesKeyPressed)
         {
-            gbZeroKeyPressed = false;
-            gbGraphKeyPressed = true;
-            System.out.println("AMC: Switched to Graph Paper");
+            gbAllShapesKeyPressed = false;
+            gbZeroKeyPressed = true;
+            System.out.println("AMC: Tap 7 - Switched to Zero (Black Screen)");
         }
         else
         {
-            // Initial state - show graph
-            gbGraphKeyPressed = true;
-            System.out.println("AMC: Initial state - showing Clear Screen");
+            // Initial state - show black screen (zero)
+            gbZeroKeyPressed = true;
+            System.out.println("AMC: Tap 1 - Initial state - showing Black Screen");
         }
         
         return true;
@@ -630,7 +637,7 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         GLES32.glDrawArrays(GLES32.GL_LINES, 2, 2);
         
         // ========== DRAW CIRCLE ON TOP ==========
-        if(gbCircleKeyPressed)
+        if(gbCircleKeyPressed || gbAllShapesKeyPressed)
         {
             System.out.println("AMC: Drawing Circle - vertexCount=" + circleVertexCount);
             GLES32.glUniform3f(colorUniform, 1.0f, 1.0f, 0.0f); // Yellow
@@ -640,7 +647,7 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         }
         
         // ========== DRAW SQUARE ON TOP ==========
-        if(gbSquareKeyPressed)
+        if(gbSquareKeyPressed || gbAllShapesKeyPressed)
         {
             System.out.println("AMC: Drawing Square");
             GLES32.glUniform3f(colorUniform, 1.0f, 1.0f, 0.0f); // Yellow
@@ -650,7 +657,7 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         }
         
         // ========== DRAW TRIANGLE ON TOP ==========
-        if(gbTriangleKeyPressed)
+        if(gbTriangleKeyPressed || gbAllShapesKeyPressed)
         {
             System.out.println("AMC: Drawing Triangle");
             GLES32.glUniform3f(colorUniform, 1.0f, 1.0f, 0.0f); // Yellow

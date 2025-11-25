@@ -395,7 +395,7 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         GLES32.glDepthFunc(GLES32.GL_LEQUAL);
 
         // Clear Color (black background for better visibility)
-        GLES32.glClearColor(0.0f, 0.0f, 1.0f, 1.0f);
+        GLES32.glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
         Matrix.setIdentityM(perspectiveProjectionMatrix, 0);
 
@@ -476,6 +476,8 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         // Unload
         // Un-use shaderProgramObject
         GLES32.glUseProgram(0);
+
+        requestRender();  // Force redraw
     }
 
     private void update()
