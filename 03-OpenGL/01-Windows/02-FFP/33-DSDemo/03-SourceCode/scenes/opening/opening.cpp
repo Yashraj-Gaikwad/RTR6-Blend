@@ -199,10 +199,7 @@ void display_opening(void)
               lookAtX, lookAtY, lookAtZ,
               0.0f, 1.0f, 0.0f);
 
-    // Start fade out when approaching next scene
-    if (ELLAPSED_TIME > START_TIME_SCENE_ONE - 1.0f && !isFadingOut) {
-        startFadeOut(0.02f);
-    }
+    // Fade out removed - only fade in at scene start
     
     if (ELLAPSED_TIME > START_TIME_SCENE_ONE)
     {
@@ -222,7 +219,7 @@ void display_opening(void)
     // --- Title Text ---
     const char* title_line1 = "ASTROMEDICOMP";
     const char* title_line2 = "Presents";
-    const char* title_line3 = "Chandoma Chandoma Bhaglas Ka";
+    const char* title_line3 = "Chandoba Chandoba Bhaglas Ka";
     const char* title_line4 = "By Blend Group";
 
     // Calculate text widths

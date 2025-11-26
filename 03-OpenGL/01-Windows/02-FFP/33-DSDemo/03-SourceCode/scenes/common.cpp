@@ -61,7 +61,7 @@ Flower flowerField[NUM_FLOWERS];
 void initGrassField()
 {
     srand((unsigned int)time(NULL));
-    float areaSize = 80.0f; // +/-5 units in x and z
+    float areaSize = 120.0f; // +/-60 units in x and z
     
     for (int i = 0; i < NUM_GRASS_BLADES; i++)
     {
@@ -73,13 +73,13 @@ void initGrassField()
 
 void initFlowerField()
 {
-    srand((unsigned int)time(NULL));
-    float areaSize = 80.0f;
+    float areaSize = 120.0f;
     for (int i = 0; i < NUM_FLOWERS; i++)
     {
         flowerField[i].x = ((float)rand() / RAND_MAX) * areaSize - areaSize / 2.0f;
         flowerField[i].z = ((float)rand() / RAND_MAX) * areaSize - areaSize / 2.0f;
-        flowerField[i].swayOffset = ((float)rand() / RAND_MAX) * 6.28319f;
+        flowerField[i].swayOffset = ((float)rand() / RAND_MAX) * 6.28f; // Random phase
+        flowerField[i].colorType = rand() % 5; // Random color type (0-4)
     }
 }
 
@@ -104,7 +104,7 @@ void drawGrassBlade()
 
     // Tip light green
     glColor3f(0.5f, 0.9f, 0.4f);
-    glVertex3f(0.0f, 0.8f, 0.0f);
+    glVertex3f(0.0f, 1.0f, 0.0f);
     
     glEnd();
 
@@ -112,27 +112,65 @@ void drawGrassBlade()
     glPopMatrix();
 }
 
-// Draw grass blades with animation sway
-// Draw grass with turbulence animation    
+// OPTIMIZED: Batched rendering - single draw call for all grass blades
+// Significantly reduces CPU overhead and improves GPU utilization
 void drawGrassField()
 {
     glEnable(GL_COLOR_MATERIAL);
     
+    // Single draw call for ALL grass blades - massive performance improvement
+    glBegin(GL_TRIANGLES);
+    
     for (int i = 0; i < NUM_GRASS_BLADES; i++)
     {
-        glPushMatrix();
-
-        glTranslatef(grassField[i].x, 0.0f, grassField[i].z);
-
-        // Add turbulence by phase shifting the sway sine wave by swayOffset
-        float sway = 20.0f * sin(grassAnimationAngle + grassField[i].swayOffset);
-        glRotatef(sway, 0.0f, 0.0f, 1.0f);
-
-        drawGrassBlade();
-
-        glPopMatrix();
+        float posX = grassField[i].x;
+        float posY = 0.0f;
+        float posZ = grassField[i].z;
+        
+        // Calculate sway animation
+        float swayAngle = 20.0f * sin(grassAnimationAngle + grassField[i].swayOffset);
+        float swayRad = swayAngle * 3.14159f / 180.0f;
+        float cosS = cos(swayRad);
+        float sinS = sin(swayRad);
+        
+        // Grass blade vertices (isosceles triangle)
+        // Base vertices (bottom left and right)
+        float v1x = -0.05f;
+        float v1y = 0.0f;
+        float v2x = 0.05f;
+        float v2y = 0.0f;
+        // Tip vertex (top center)
+        float v3x = 0.0f;
+        float v3y = 1.0f;
+        
+        // Apply rotation (around Z axis) and translation
+        // Rotated vertex 1
+        float rv1x = v1x * cosS - v1y * sinS;
+        float rv1y = v1x * sinS + v1y * cosS;
+        // Rotated vertex 2
+        float rv2x = v2x * cosS - v2y * sinS;
+        float rv2y = v2x * sinS + v2y * cosS;
+        // Rotated vertex 3
+        float rv3x = v3x * cosS - v3y * sinS;
+        float rv3y = v3x * sinS + v3y * cosS;
+        
+        // Set normal for lighting
+        glNormal3f(0.0f, 0.0f, 1.0f);
+        
+        // Vertex 1 (base left - dark green)
+        glColor3f(0.1f, 0.4f, 0.1f);
+        glVertex3f(posX + rv1x, posY + rv1y, posZ);
+        
+        // Vertex 2 (base right - dark green)
+        glColor3f(0.1f, 0.4f, 0.1f);
+        glVertex3f(posX + rv2x, posY + rv2y, posZ);
+        
+        // Vertex 3 (tip - light green)
+        glColor3f(0.5f, 0.9f, 0.4f);
+        glVertex3f(posX + rv3x, posY + rv3y, posZ);
     }
-
+    
+    glEnd();
     glDisable(GL_COLOR_MATERIAL);
 }
 
@@ -151,29 +189,192 @@ void drawGround() {
     glEnable(GL_COLOR_MATERIAL);
     glColor3f(0.1f, 0.5f, 0.1f);
     glBegin(GL_QUADS);
-    glVertex3f(-40, 0, -40);
-    glVertex3f(40, 0, -40);
-    glVertex3f(40, 0, 40);
-    glVertex3f(-40, 0, 40);
+    glVertex3f(-60, 0, -60);
+    glVertex3f(60, 0, -60);
+    glVertex3f(60, 0, 60);
+    glVertex3f(-60, 0, 60);
     glEnd();
     glDisable(GL_COLOR_MATERIAL);
     glColor3f(1.0f, 1.0f, 1.0f);
 }
 
+// OPTIMIZED: Batched rendering for flowers - single draw call
 void drawFlowerField()
 {
     glEnable(GL_COLOR_MATERIAL);
-
+    
+    // Batch all flower petals in one draw call
+    glBegin(GL_TRIANGLES);
+    
     for (int i = 0; i < NUM_FLOWERS; i++)
     {
-        glPushMatrix();
-        glTranslatef(flowerField[i].x, 0.5f, flowerField[i].z);
-        float sway = 20.0f * sin(grassAnimationAngle + flowerField[i].swayOffset);
-        glRotatef(sway, 0.0f, 0.0f, 1.0f);
-        drawFlower();
-        glPopMatrix();
-    }
+        float posX = flowerField[i].x;
+        float posY = 0.6f;
+        float posZ = flowerField[i].z;
+        
+        // Calculate sway animation
+        float swayAngle = 20.0f * sin(grassAnimationAngle + flowerField[i].swayOffset);
+        float swayRad = swayAngle * 3.14159f / 180.0f;
+        float cosS = cos(swayRad);
+        float sinS = sin(swayRad);
+        
+        // Draw stem first (scaled quad as two triangles)
+        // Stem dimensions: width=0.03, height=0.45, centered at y=-0.225
+        float stemWidth = 0.03f;
+        float stemHeight = 0.45f;
+        float stemCenterY = -0.225f;
+        
+        // Stem quad vertices (before rotation)
+        float s1x = -stemWidth * 0.5f;
+        float s1y = stemCenterY - stemHeight * 0.5f;
+        float s2x = stemWidth * 0.5f;
+        float s2y = stemCenterY - stemHeight * 0.5f;
+        float s3x = stemWidth * 0.5f;
+        float s3y = stemCenterY + stemHeight * 0.5f;
+        float s4x = -stemWidth * 0.5f;
+        float s4y = stemCenterY + stemHeight * 0.5f;
+        
+        // Apply sway to stem vertices
+        float ss1x = s1x * cosS - s1y * sinS;
+        float ss1y = s1x * sinS + s1y * cosS;
+        float ss2x = s2x * cosS - s2y * sinS;
+        float ss2y = s2x * sinS + s2y * cosS;
+        float ss3x = s3x * cosS - s3y * sinS;
+        float ss3y = s3x * sinS + s3y * cosS;
+        float ss4x = s4x * cosS - s4y * sinS;
+        float ss4y = s4x * sinS + s4y * cosS;
+        
+        // Draw stem as two triangles (quad)
+        glColor3f(0.13f, 0.55f, 0.13f); // Dark green
+        glNormal3f(0.0f, 0.0f, 1.0f);
+        
+        // First triangle (bottom-left, bottom-right, top-right)
+        glVertex3f(posX + ss1x, posY + ss1y, posZ);
+        glVertex3f(posX + ss2x, posY + ss2y, posZ);
+        glVertex3f(posX + ss3x, posY + ss3y, posZ);
+        
+        // Second triangle (bottom-left, top-right, top-left)
+        glVertex3f(posX + ss1x, posY + ss1y, posZ);
+        glVertex3f(posX + ss3x, posY + ss3y, posZ);
+        glVertex3f(posX + ss4x, posY + ss4y, posZ);
+        
+        // Draw 7 petals around center
+        int numPetals = 7;
+        for (int p = 0; p < numPetals; p++)
+        {
+            float angle = p * (360.0f / numPetals);
+            float angleRad = angle * 3.14159f / 180.0f;
+            float cosA = cos(angleRad);
+            float sinA = sin(angleRad);
+            
+            // Petal as triangle pointing outward
+            // Scale: width=0.08, height=0.30
+            float v1x = 0.0f;
+            float v1y = 0.5f * 0.30f;  // tip
+            float v2x = -0.4f * 0.08f;
+            float v2y = -0.5f * 0.30f; // base left
+            float v3x = 0.4f * 0.08f;
+            float v3y = -0.5f * 0.30f; // base right
+            
+            // Apply petal rotation
+            float pv1x = v1x * cosA - v1y * sinA;
+            float pv1y = v1x * sinA + v1y * cosA;
+            float pv2x = v2x * cosA - v2y * sinA;
+            float pv2y = v2x * sinA + v2y * cosA;
+            float pv3x = v3x * cosA - v3y * sinA;
+            float pv3y = v3x * sinA + v3y * cosA;
+            
+            // Move petal away from center
+            pv1y += 0.15f;
+            pv2y += 0.15f;
+            pv3y += 0.15f;
+            
+            // Apply flower sway
+            float fv1x = pv1x * cosS - pv1y * sinS;
+            float fv1y = pv1x * sinS + pv1y * cosS;
+            float fv2x = pv2x * cosS - pv2y * sinS;
+            float fv2y = pv2x * sinS + pv2y * cosS;
+            float fv3x = pv3x * cosS - pv3y * sinS;
+            float fv3y = pv3x * sinS + pv3y * cosS;
+            
+            // Color based on flower type
+            float r, g, b;
+            switch (flowerField[i].colorType) {
+                   case 0: // Red/Pink flowers
+                    r = 1.0f;
+                    g = 0.2f + 0.3f * ((float)p / numPetals);
+                    b = 0.3f;
+                    break;
+                    
+                    case 1: // Blue/Purple flowers
+                    r = 0.5f + 0.3f * ((float)p / numPetals);
+                    g = 0.3f;
+                    b = 1.0f;
+                    break;
+                    
+                    case 2: // Yellow/Orange flowers
+                
+                    r = 1.0f;                    
+                    g = 0.7f + 0.3f * ((float)p / numPetals);
+                    b = 0.1f;
+                    break;
+                    
+                    case 3: // White flowers
+                    r = 0.95f;
+                    g = 0.95f;
+                    b = 1.0f;
+                    break;
+                            
+                    case 4: // Pink/Magenta flowers
+                    r = 1.0f;
+                    g = 0.4f;
+                    b = 0.8f + 0.2f * ((float)p / numPetals);
+                    break;
+                    
+                    default:
+                    r = 1.0f;
+                    g = 0.8f;
+                    b = 0.3f;
+                }
+                        
+                glNormal3f(0.0f, 0.0f, 1.0f);
+                glColor3f(r, g, b);
 
+            glVertex3f(posX + fv1x, posY + fv1y, posZ);
+            glVertex3f(posX + fv2x, posY + fv2y, posZ);
+            glVertex3f(posX + fv3x, posY + fv3y, posZ);
+        }
+        
+        // Draw center disc as triangle fan (simplified as triangles)
+        /*
+        glColor3f(1.0f, 0.75f, 0.3f);
+        int centerSegments = 10;
+        for (int s = 0; s < centerSegments; s++)
+        {
+            float a1 = s * (360.0f / centerSegments) * 3.14159f / 180.0f;
+            float a2 = (s + 1) * (360.0f / centerSegments) * 3.14159f / 180.0f;
+            
+            float cx1 = cos(a1) * 0.08f;
+            float cy1 = sin(a1) * 0.08f;
+            float cx2 = cos(a2) * 0.08f;
+            float cy2 = sin(a2) * 0.08f;
+            
+            // Apply sway to center
+            float fcx1 = cx1 * cosS - cy1 * sinS;
+            float fcy1 = cx1 * sinS + cy1 * cosS;
+            float fcx2 = cx2 * cosS - cy2 * sinS;
+            float fcy2 = cx2 * sinS + cy2 * cosS;
+            
+            glVertex3f(posX, posY, posZ);
+            glVertex3f(posX + fcx1, posY + fcy1, posZ);
+            glVertex3f(posX + fcx2, posY + fcy2, posZ);
+        }
+        */
+    }
+    
+
+    glEnd();
+    
     glDisable(GL_COLOR_MATERIAL);
 }
 
@@ -403,7 +604,7 @@ void initFadeEffect(void) {
 
 // Start a fade in effect (from black to scene)
 void startFadeIn(float speed) {
-    if (!fadeEnabled || fadeInComplete) return;
+    if (!fadeEnabled) return;
     
     fadeAlpha = 1.0f;      // Start fully opaque (black)
     isFadingIn = true;
@@ -415,11 +616,12 @@ void startFadeIn(float speed) {
 
 // Start a fade out effect (from scene to black)
 void startFadeOut(float speed) {
-    if (!fadeEnabled || fadeOutComplete) return;
+    if (!fadeEnabled) return;
     
     fadeAlpha = 0.0f;      // Start fully transparent
     isFadingIn = false;
     isFadingOut = true;
+    fadeInComplete = false;
     fadeOutComplete = false;
     fadeSpeed = speed;
 }

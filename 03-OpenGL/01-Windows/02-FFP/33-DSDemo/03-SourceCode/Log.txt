@@ -6,5 +6,6 @@ OpenGL Renderer : Intel(R) RaptorLake-S Mobile Graphics Controller
 OpenGL Version : 4.6.0 - Build 32.0.101.6733
 *******************
 Moon texture loaded successfully
+Font texture loaded successfully
 initialize():completed successfully
 Program terminated successfully

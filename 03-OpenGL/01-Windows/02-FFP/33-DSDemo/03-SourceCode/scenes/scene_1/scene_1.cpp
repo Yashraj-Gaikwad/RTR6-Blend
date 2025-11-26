@@ -2,9 +2,12 @@
 #define CELL_SIZE 1.5f   // Size of each grid cell
 #define MAX_HEIGHT 50.0f // Maximum height for the terrain
 
-#define NUM_BUSHES 50
-#define NUM_ROCKS 50
-#define NUM_PINE_TREES 50
+#define NUM_BUSHES 10
+#define NUM_ROCKS 10
+#define NUM_PINE_TREES 400
+#define NUM_OAK_TREES 300
+#define NUM_BIRCH_TREES 200
+#define NUM_WILLOW_TREES 100
 
 typedef struct {
     float x, y, z;
@@ -13,6 +16,9 @@ typedef struct {
 Vec3 bushPositions[NUM_BUSHES];
 Vec3 rockPositions[NUM_ROCKS];
 Vec3 pinePositions[NUM_PINE_TREES];
+Vec3 oakPositions[NUM_OAK_TREES];
+Vec3 birchPositions[NUM_BIRCH_TREES];
+Vec3 willowPositions[NUM_WILLOW_TREES];
 
 //#define STB_IMAGE_IMPLEMENTATION
 #include "../../external/stb_image.h"
@@ -23,11 +29,28 @@ Vec3 pinePositions[NUM_PINE_TREES];
 // Project common headers (Win32, OpenGL, globals)
 #include "../common.h"
 #include <math.h>
+#include <ctime>
 
 // Fallback for very old GL headers
 #ifndef GL_CLAMP_TO_EDGE
 #define GL_CLAMP_TO_EDGE 0x812F
 #endif
+
+#define S1_NUM_GRASS_BLADES 100
+#define S1_NUM_FLOWERS 100
+
+// Ripple system constants for Scene 1
+#define S1_MAX_RIPPLES 10           // Maximum number of active ripples
+#define S1_RIPPLE_LIFETIME 2.5f     // How long ripples last (seconds)
+#define S1_RIPPLE_SPEED 4.0f        // How fast ripples expand
+#define S1_RIPPLE_AMPLITUDE 0.2f    // Initial ripple height
+
+// Firefly system constants
+#define NUM_FIREFLIES 1000            // Number of fireflies in scene
+#define FIREFLY_SIZE 0.1f           // Size of firefly billboard
+#define FIREFLY_MIN_HEIGHT 5.0f     // Minimum height above terrain
+#define FIREFLY_MAX_HEIGHT 10.0f    // Maximum height above terrain
+
 
 // Forward declarations for functions used before definitions
 void generateTerrain();
@@ -39,15 +62,44 @@ void generateRockPositions();
 void drawCube(float s);
 void drawCylinder(float radius, float height);
 void drawPineTree(float x, float y, float z);
+void drawPineTreesBatched();
 void drawTree(float x, float y, float z);
+void drawOakTree(float x, float y, float z);
+void drawBirchTree(float x, float y, float z);
+void drawWillowTree(float x, float y, float z);
+void generateOakPositions();
+void generateBirchPositions();
+void generateWillowPositions();
 void scene1_drawMoon();
 void scene1_setupFog();
 void scene1_updateCameraAnimation(float deltaTime);
 
 // Moon variables for scene 1
 GLuint scene1_moonTextureID = 0;   // OpenGL texture ID for moon texture
-float scene1_moonX = 0.0f, scene1_moonY = 50.0f, scene1_moonZ = -200.0f; // Moon position (closer and more visible)
+float scene1_moonX = 33.0f, scene1_moonY = 50.0f, scene1_moonZ = -200.0f; // Moon position (closer and more visible)
 float scene1_moonRadius = 10.0f; // Radius of moon sphere (slightly larger)
+
+// 3D Cloud system constants for Scene 1
+#define SCENE1_NUM_CLOUDS 30
+#define SCENE1_CLOUD_PUFFS_PER_CLOUD 10
+
+// Cloud structure for volumetric 3D clouds
+typedef struct {
+    float x, y, z;           // Cloud center position
+    float vx, vy, vz;        // Drift velocity
+    float scale;             // Overall cloud size
+    float density;           // Opacity (0-1)
+    float puffOffsets[SCENE1_CLOUD_PUFFS_PER_CLOUD][3];  // Offset for each puff sphere
+    float puffSizes[SCENE1_CLOUD_PUFFS_PER_CLOUD];       // Size of each puff
+} Scene1_Cloud;
+
+// Cloud array for Scene 1
+Scene1_Cloud scene1_clouds[SCENE1_NUM_CLOUDS];
+
+// Cloud function declarations
+void scene1_initClouds();
+void scene1_updateClouds(float deltaTime);
+void scene1_drawClouds();
 
 #define WATER_LEVEL 20.0f  // Height below which is water surface
 #define WAVE_AMPLITUDE 0.3f
@@ -90,7 +142,14 @@ typedef struct {
 
 Vec3 grassPositions[NUM_GRASS];
 
+// GrassBlade, Flower, S1_NUM_GRASS_BLADES, S1_NUM_FLOWERS defined in common.h
+
 Lantern lanterns[NUM_LANTERNS];
+
+#define CHECKBOARD_WIDTH 24
+#define CHECKBOARD_HEIGHT 24
+GLubyte checkerboard[CHECKBOARD_HEIGHT][CHECKBOARD_WIDTH][4];	// 3d array column major
+GLuint texture_checkerboard;
 
 // Scene-specific camera settings
 float scene1_cameraX = 0.0f;
@@ -109,6 +168,13 @@ bool scene1_animationComplete = false;
 float scene1_initialCameraX = 0.0f;
 float scene1_initialCameraY = 45.0f;
 float scene1_initialCameraZ = 220.0f;
+
+// Text animation variables for scene 1
+float scene1_textAnimationTime = 0.0f;
+float scene1_textAnimationDuration = 3.0f; // 3 seconds for text to rise
+bool scene1_textAnimationStarted = false;
+bool scene1_textAnimationComplete = false;
+float scene1_textYOffset = 0.0f; // Current Y offset for text animation
 float scene1_finalCameraX = 0.0f;
 float scene1_finalCameraY = 40.0f;
 float scene1_finalCameraZ = -100.0f;
@@ -124,12 +190,111 @@ GLfloat scene1_material_shininess = 15.0f; // Higher shininess for better reflec
 
 // Font data for Windows CreateFont
 GLuint scene1_fontBase = 0;
+GLuint scene1_fontTextureID = 0;  // Texture ID for 3D text
+
+float animateTexture = 0.0f;
+// Permutation table for hashing coordinates (256 elements repeated)
+const int permutation[] = {
+    151,160,137,91,90,15,
+    131,13,201,95,96,53,194,233,7,225,
+    140,36,103,30,69,142,8,99,37,240,21,10,
+    23,190, 6,148,247,120,234,75,0,26,197,
+    62,94,252,219,203,117,35,11,32,57,177,
+    33,88,237,149,56,87,174,20,125,136,171,
+    168, 68,175,74,165,71,134,139,48,27,166,
+    77,146,158,231,83,111,229,122,60,211,133,
+    230,220,105,92,41,55,46,245,40,244,102,
+    143,54, 65,25,63,161,1,216,80,73,209,
+    76,132,187,208,89,18,169,200,196,135,130,
+    116,188,159,86,164,100,109,198,173,186,3,
+    64,52,217,226,250,124,123,5,202,38,147,
+    118,126,255,82,85,212,207,206,59,227,47,
+    16,58,17,182,189,28,42,223,183,170,213,
+    119,248,152, 2,44,154,163,70,221,153,101,
+    155,167, 43,172,9,129,22,39,253, 19,98,
+    108,110,79,113,224,232,178,185, 112,104,
+    218,246,97,228,251,34,242,193,238,210,144,
+    12,191,179,162,241,81,51,145,235,249,14,
+    239,107,49,192,214,31,181,199,106,157,184,
+    84,204,176,115,121,50,45,127, 4,150,254,
+    138,236,205,93,222,114,67,29,24,72,243,
+    141,128,195,78,66,215,61,156,180
+};
+
+int perlin[512];
+float timer = 0.0f;
+
+// Structure to define a water ripple
+typedef struct {
+    float x, z;           // Center position of ripple
+    float age;            // How old the ripple is (0 = just created)
+    bool active;          // Whether this ripple slot is in use
+} Scene1_Ripple;
+
+// Ripple array for Scene 1
+Scene1_Ripple scene1_ripples[S1_MAX_RIPPLES];
+
+// Structure for firefly particle
+typedef struct {
+    float x, y, z;          // Current position
+    float baseX, baseZ;     // Base position for circular motion
+    float vx, vy, vz;       // Velocity
+    float brightness;       // Current brightness (0.0 - 1.0)
+    float pulsePhase;       // Phase offset for pulsing animation
+    float pulseSpeed;       // Speed of pulsing
+    float orbitRadius;      // Radius of circular motion
+    float orbitAngle;       // Current angle in orbit
+    float orbitSpeed;       // Speed of orbital motion
+} Firefly;
+
+// Firefly array
+Firefly fireflies[NUM_FIREFLIES];
+
+// Lightning system variables
+static float lightningTimer = 0.0f;
+static float lightningIntensity = 0.0f;
+static bool lightningActive = false;
+static float lightningCooldown = 0.0f;
+static float nextLightningDelay = 0.0f;
+
+// grassAnimationAngle, grassField, flowerField declared extern in common.h
+
+//RainDrop rainDrops[MAX_RAINDROPS];
 
 void scene1_drawRain();
 void scene1_updateRain(float deltaTime);
 void scene1_initRain();
 void scene1_init_font();
-void scene1_render_text(float x, float y, const char* text);
+void scene1_render_text(float x, float y, float z, const char* text);
+void initPerlin();
+float fontPerlinNoise2D(float x, float y);
+static inline GLubyte clampToByte(float v);
+void makeSpacePerlinNoise(float time);
+void LoadFontTexture(void);
+void scene1_initGrassField();
+void scene1_initFlowerField();
+void scene1_drawGrassField();
+void scene1_drawGrassBlade();
+void scene1_drawFlower();
+void scene1_drawFlowerField();
+
+// Ripple functions for Scene 1
+void scene1_initRipples();
+void scene1_createRipple(float x, float z);
+void scene1_updateRipples(float deltaTime);
+void scene1_drawRipples();
+
+// Firefly functions for Scene 1
+void scene1_initFireflies();
+void scene1_updateFireflies(float deltaTime);
+void scene1_drawFireflies();
+
+// Lightning system functions for Scene 1
+void scene1_initLightning();
+void scene1_updateLightning(float deltaTime);
+void scene1_drawLightningFlash();
+void scene1_drawLightningBolt();
+
 
 int initialize_scene_1(void)
 {
@@ -188,7 +353,15 @@ int initialize_scene_1(void)
     generateTerrain(); // Generate terrain heights using Perlin Noise
     calculateAveragedNormals();
 
+    // Initialize grass and flowers on terrain
+    scene1_initGrassField();
+    scene1_initFlowerField();
+
     scene1_initRain();
+    scene1_initRipples(); // Initialize water ripple system
+    scene1_initFireflies(); // Initialize firefly particle system
+    scene1_initLightning(); // Initialize lightning system
+    scene1_initClouds(); // Initialize 3D cloud system
     scene1_setupFog(); // Setup atmospheric fog for night scene
 
     // Store original camera settings (if we need to restore them later)
@@ -205,6 +378,12 @@ int initialize_scene_1(void)
     scene1_cameraAnimationTime = 0.0f;
     scene1_animationComplete = false;
     
+    // Initialize text animation
+    scene1_textAnimationTime = 0.0f;
+    scene1_textAnimationStarted = false;
+    scene1_textAnimationComplete = false;
+    scene1_textYOffset = 100.0f; // Start text off-screen at bottom
+    
     // Set scene-specific camera settings to initial animation position
     scene1_cameraX = scene1_initialCameraX;
     scene1_cameraY = scene1_initialCameraY;
@@ -219,6 +398,7 @@ int initialize_scene_1(void)
     initFadeEffect();
     startFadeIn(0.02f); // Start with fade in effect
     
+    /*
     // Calculate lookAt point 1 unit forward in camera direction
     float radYaw = yaw * (3.14159f / 180.0f);
     float radPitch = pitch * (3.14159f / 180.0f);
@@ -237,6 +417,7 @@ int initialize_scene_1(void)
     scene1_lookAtX = lookAtX;
     scene1_lookAtY = lookAtY;
     scene1_lookAtZ = lookAtZ;
+    */
 
     if (loadPNGTexture("assests\\textures\\skybox_front.png", &g_skybox_texture_front) == FALSE)
 	{
@@ -296,6 +477,18 @@ int initialize_scene_1(void)
         fprintf(gpFile, "Moon texture loaded successfully\n");
     }
 
+    // Load texture for 3D text
+    if (loadPNGTexture("assests\\textures\\font.png", &scene1_fontTextureID) == FALSE)
+    {
+        fprintf(gpFile, "LoadGLTexture Failed for font.png, text will use material color only\n");
+        scene1_fontTextureID = 0; // Set to 0 to use fallback rendering without texture
+        // Don't return error, continue without texture
+    }
+    else
+    {
+        fprintf(gpFile, "Font texture loaded successfully\n");
+    }
+
     // Configure skybox textures to avoid seams and ensure smooth sampling
     glEnable(GL_TEXTURE_2D);
     GLuint skybox_textures[6] = {
@@ -320,7 +513,12 @@ int initialize_scene_1(void)
 
     generateGrassPositions();
     generateBushPositions();
+    generateOakPositions();
+    generateBirchPositions();
+    generateWillowPositions();
     //generateRockPositions();
+
+    LoadFontTexture();
 
     scene1_init_font();
 
@@ -335,24 +533,61 @@ void scene1_drawRain() {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDisable(GL_LIGHTING);
-    glLineWidth(2.0f);
 
+    // Draw main rain streaks with varying thickness
     glBegin(GL_LINES);
     for (int i = 0; i < MAX_RAINDROPS; i++) {
-        float alpha = 0.3f + ((float)rand() / RAND_MAX) * 0.4f;
-        float dropLength = 1.0f + ((float)rand() / RAND_MAX) * 1.5f;
-        glColor4f(0.4f, 0.4f, 0.7f, alpha);
+        // Vary alpha and brightness based on speed and height
+        float speedFactor = rainDrops[i].speed / 30.0f;  // 0-1+ range
+        float alpha = 0.4f + ((float)rand() / RAND_MAX) * 0.5f;  // 0.4-0.9
+        
+        // Longer streaks for faster drops (motion blur)
+        float dropLength = 1.5f + speedFactor * 3.0f;  // 1.5-4.5 units
+        
+        // Vary line thickness based on height (depth perception)
+        float distanceFactor = (rainDrops[i].y - 5.0f) / 55.0f;
+        float thickness = 1.5f + distanceFactor * 1.5f;  // 1.5-3.0 pixels
+        glLineWidth(thickness);
+        
+        // Brighter, more white-blue color
+        glColor4f(0.6f, 0.7f, 0.9f, alpha);
+        
+        // Add wind angle to rain streak
+        float windX = rainDrops[i].vx * 0.3f;
+        float windZ = rainDrops[i].vz * 0.3f;
+        
         glVertex3f(rainDrops[i].x, rainDrops[i].y, rainDrops[i].z);
-        glVertex3f(rainDrops[i].x + 0.1f, rainDrops[i].y - dropLength, rainDrops[i].z + 0.1f);
+        glVertex3f(rainDrops[i].x + windX, rainDrops[i].y - dropLength, rainDrops[i].z + windZ);
     }
     glEnd();
 
-    // Optional small raindrops with points
-    glPointSize(1.0f);
+    // Add mist effect with points (lighter, more diffuse)
+    glPointSize(1.5f);
     glBegin(GL_POINTS);
     for (int i = 0; i < MAX_RAINDROPS / 2; i++) {
-        glColor4f(0.4f, 0.4f, 0.7f, 0.2f);
+        glColor4f(0.5f, 0.6f, 0.8f, 0.3f);
         glVertex3f(rainDrops[i].x, rainDrops[i].y, rainDrops[i].z);
+    }
+    glEnd();
+    
+    // Add smafll splash particles near ground
+    glPointSize(2.0f);
+    glBegin(GL_POINTS);
+    for (int i = 0; i < MAX_RAINDROPS / 4; i++) {
+        if (rainDrops[i].y < 3.0f && rainDrops[i].y > 0.0f) {  // Near ground
+            float splashAlpha = 0.4f * (1.0f - rainDrops[i].y / 3.0f);  // Fade with height
+            glColor4f(0.7f, 0.8f, 1.0f, splashAlpha);
+            // Small splash pattern
+            for (int s = 0; s < 4; s++) {
+                float angle = (float)s * 1.57f;  // 90 degree intervals
+                float splashDist = 0.2f + ((float)rand() / RAND_MAX) * 0.3f;
+                glVertex3f(
+                    rainDrops[i].x + cos(angle) * splashDist,
+                    0.2f,
+                    rainDrops[i].z + sin(angle) * splashDist
+                );
+            }
+        }
     }
     glEnd();
 
@@ -364,29 +599,40 @@ void scene1_drawRain() {
 
 void scene1_updateRain(float deltaTime) {
     for (int i = 0; i < MAX_RAINDROPS; i++) {
+        // Apply horizontal drift (wind)
         rainDrops[i].x += rainDrops[i].vx * deltaTime;
         rainDrops[i].z += rainDrops[i].vz * deltaTime;
+        
+        // Apply gravity acceleration for realistic physics
+        rainDrops[i].speed += 12.0f * deltaTime;  // Gravity acceleration
+        if (rainDrops[i].speed > 35.0f) rainDrops[i].speed = 35.0f;  // Terminal velocity
+        
         rainDrops[i].y -= rainDrops[i].speed * deltaTime;
 
+        // Respawn raindrop when it hits ground
         if (rainDrops[i].y <= 0) {
-            rainDrops[i].x = (((float)rand() / RAND_MAX) - 0.5f) * 400.0f;
-            rainDrops[i].y = 40.0f + ((float)rand() / RAND_MAX) * 20.0f;
-            rainDrops[i].z = (((float)rand() / RAND_MAX) - 0.5f) * 400.0f;
-            rainDrops[i].speed = 10.0f + ((float)rand() / RAND_MAX) * 10.0f;
-            rainDrops[i].vx = (((float)rand() / RAND_MAX) - 0.5f) * 0.5f;
-            rainDrops[i].vz = (((float)rand() / RAND_MAX) - 0.5f) * 0.5f;
+            // Wider spawn area for better coverage
+            rainDrops[i].x = (((float)rand() / RAND_MAX) - 0.5f) * 500.0f;  // -250 to +250
+            rainDrops[i].y = 50.0f + ((float)rand() / RAND_MAX) * 40.0f;     // 50-90 (higher start)
+            rainDrops[i].z = (((float)rand() / RAND_MAX) - 0.5f) * 500.0f;  // -250 to +250
+            rainDrops[i].speed = 15.0f + ((float)rand() / RAND_MAX) * 15.0f;  // 15-30 initial speed
+            // Add wind drift (diagonal rain)
+            rainDrops[i].vx = (((float)rand() / RAND_MAX) - 0.3f) * 2.5f;  // Wind effect
+            rainDrops[i].vz = (((float)rand() / RAND_MAX) - 0.5f) * 2.0f;
         }
     }
 }
 
 void scene1_initRain() {
     for (int i = 0; i < MAX_RAINDROPS; i++) {
-        rainDrops[i].x = (((float)rand() / RAND_MAX) - 0.5f) * 200.0f;   // -100 to +100
-        rainDrops[i].y = 40.0f + ((float)rand() / RAND_MAX) * 20.0f;      // 40 to 60
-        rainDrops[i].z = (((float)rand() / RAND_MAX) - 0.5f) * 200.0f;   // -100 to +100
-        rainDrops[i].speed = 10.0f + ((float)rand() / RAND_MAX) * 10.0f; // 10 to 20
-        rainDrops[i].vx = (((float)rand() / RAND_MAX) - 0.5f) * 0.5f;    // small horizontal drift
-        rainDrops[i].vz = (((float)rand() / RAND_MAX) - 0.5f) * 0.5f;
+        // Wider initial distribution for better coverage
+        rainDrops[i].x = (((float)rand() / RAND_MAX) - 0.5f) * 500.0f;   // -250 to +250
+        rainDrops[i].y = 50.0f + ((float)rand() / RAND_MAX) * 40.0f;      // 50 to 90 (higher)
+        rainDrops[i].z = (((float)rand() / RAND_MAX) - 0.5f) * 500.0f;   // -250 to +250
+        rainDrops[i].speed = 15.0f + ((float)rand() / RAND_MAX) * 15.0f; // 15 to 30 (faster)
+        // Add wind effect for diagonal rain
+        rainDrops[i].vx = (((float)rand() / RAND_MAX) - 0.3f) * 2.5f;    // Wind drift
+        rainDrops[i].vz = (((float)rand() / RAND_MAX) - 0.5f) * 2.0f;    // Side wind
     }
 }
 
@@ -406,80 +652,183 @@ static float grad(int hash, float x, float y) {
     return ((h & 1) == 0 ? u : -u) + ((h & 2) == 0 ? v : -v);
 }
 
+void UpdateTexture(float time)
+{
+	makeSpacePerlinNoise(time);
+	//makeEarthPerlinNoise(time);
+	
+    //makeRainbowPerlinNoise(time);
+	//makeGrassPerlinNoise(time);
+	
+    glBindTexture(GL_TEXTURE_2D, texture_checkerboard);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, CHECKBOARD_WIDTH, CHECKBOARD_HEIGHT, GL_RGBA, GL_UNSIGNED_BYTE, checkerboard);
+    glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+void LoadFontTexture(void)
+{
+    // code
+    initPerlin();
+    //UpdateTexture(animateTexture);
+        
+    // Generate opengl texture object
+    glGenTextures(1, &texture_checkerboard);
+        
+    // Bind to the new structure
+    glBindTexture(GL_TEXTURE_2D, texture_checkerboard);
+        
+    // Unpack the image into memory for faster loading, rgba
+    // never 0
+    // 1 - dont do unpacking by row column - default
+    // 2 - do unpacking by a number divisible by 2
+    // 4 - do unpacking by rgba row column method
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+    // Mipmapping
+    // MAG - magnified object when object is near
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        
+    // MIN - minification when object is far
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+
+    // GL_TEXTURE_WRAP_S - wrap horizontally
+    // repeat the patterns
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+
+    // GL_TEXTURE_WRAP_T - wrap vertically
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+        
+    // Combination of two functions = glTexImage2D, glGenerateMipMap
+    //gluBuild2DMipmaps(GL_TEXTURE_2D, 3, bmp.bmWidth, bmp.bmHeight, GL_BGR_EXT, GL_UNSIGNED_BYTE, bmp.bmBits);
+
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, CHECKBOARD_WIDTH, CHECKBOARD_HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, checkerboard);
+
+    // Unbind
+    glBindTexture(GL_TEXTURE_2D, 0);
+}
+
 void scene1_init_font() {
-    // Create font display lists for text rendering using Windows CreateFont
+    // Create 3D font display lists for text rendering using Windows CreateFont
     HDC hDC = wglGetCurrentDC();
     if (hDC) {
-        scene1_fontBase = glGenLists(96);
-        HFONT hFont = CreateFont(
-            50,                        // Height (larger for bold appearance)
-            0,                         // Width
-            0,                         // Escapement
-            0,                         // Orientation
+        GLYPHMETRICSFLOAT gmf[256];
+        scene1_fontBase = glGenLists(256);
+        HFONT hFont = CreateFontW(
+            -30,                       // Height (negative for better scaling)
+            0,                         // Width (0 = default)
+            0,                         // Escapement (rotation angle in 0.1 degree units, 0 = no rotation)
+            0,                         // Orientation (same as escapement for TrueType fonts)
             FW_BOLD,                   // Weight (bold)
             FALSE,                     // Italic
             FALSE,                     // Underline
             FALSE,                     // StrikeOut
             ANSI_CHARSET,              // CharSet
-            OUT_TT_PRECIS,             // OutPrecision
+            OUT_TT_PRECIS,             // OutPrecision (TrueType precision)
             CLIP_DEFAULT_PRECIS,       // ClipPrecision
             ANTIALIASED_QUALITY,       // Quality
-            FF_ROMAN | DEFAULT_PITCH,  // PitchAndFamily (Roman/serif family)
-            L"Times New Roman"         // FaceName
+            FF_DONTCARE | DEFAULT_PITCH,  // PitchAndFamily
+            L"Copperplate Gothic Bold"         // FaceName
         );
         
         if (hFont) {
             HFONT hOldFont = (HFONT)SelectObject(hDC, hFont);
-            wglUseFontBitmaps(hDC, 32, 96, scene1_fontBase);
+            // Use wglUseFontOutlinesW for 3D polygon text
+            // Parameters: DC, first char, num chars, base, deviation, extrusion (depth), format, metrics
+            wglUseFontOutlinesW(hDC, 0, 256, scene1_fontBase, 0.0f, 0.4f, WGL_FONT_POLYGONS, gmf);
             SelectObject(hDC, hOldFont);
             DeleteObject(hFont);
         }
     }
 }
 
-void scene1_render_text(float x, float y, const char* text) {
-    glDisable(GL_LIGHTING);
-    glDisable(GL_DEPTH_TEST);
+void scene1_render_text(float x, float y, float z, const char* text) {
+    // Render 3D text in world space with lighting and texture
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LIGHTING_BIT | GL_TEXTURE_BIT);
     
-    // Set up orthographic projection for 2D text
-    glMatrixMode(GL_PROJECTION);
+    // Disable fog for text so it's always visible
+    glDisable(GL_FOG);
+    
+    // Ensure lighting is enabled for 3D text
+    glEnable(GL_LIGHTING);
+    glEnable(GL_COLOR_MATERIAL);
+    glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+    
+    // Enable texturing if texture is loaded
+    if (texture_checkerboard != 0) {
+        glEnable(GL_TEXTURE_2D);
+        glBindTexture(GL_TEXTURE_2D, texture_checkerboard);
+        glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+        
+        // Set texture parameters for better quality
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+        
+        // Enable automatic texture coordinate generation
+        // Since wglUseFontOutlinesW doesn't generate texture coords
+        glEnable(GL_TEXTURE_GEN_S);
+        glEnable(GL_TEXTURE_GEN_T);
+        
+        // Use object linear mapping for texture coordinates
+        glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
+        glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
+        
+        // Set up texture coordinate planes
+        GLfloat sPlane[] = {0.1f, 0.0f, 0.0f, 0.0f};  // S based on X coordinate
+        GLfloat tPlane[] = {0.0f, 0.1f, 0.0f, 0.0f};  // T based on Y coordinate
+        glTexGenfv(GL_S, GL_OBJECT_PLANE, sPlane);
+        glTexGenfv(GL_T, GL_OBJECT_PLANE, tPlane);
+    }
+    
     glPushMatrix();
-    glLoadIdentity();
     
-    // Get current window dimensions
-    RECT rect;
-    GetClientRect(ghwnd, &rect);
-    float window_width = (float)rect.right;
-    float window_height = (float)rect.bottom;
+    // Position text in 3D space
+    glTranslatef(x, y, z);
     
-    glOrtho(0, window_width, window_height, 0, -1, 1);
+    // Rotate 180 degrees around Y axis to flip text to face camera
+    // This ensures the front face of the 3D text is visible
+    glRotatef(180.0f, 0.0f, 1.0f, 0.0f);
+    glRotatef(-10.0f, 1.0f, 0.0f, 0.0f);
     
-    glMatrixMode(GL_MODELVIEW);
-    glPushMatrix();
-    glLoadIdentity();
+    // Scale text for appropriate size (uniform scaling to avoid distortion)
+    glScalef(1.7f, 1.7f, 1.7f);
     
-    // Set text color to white
+    // Set text color - bright white for good contrast
     glColor3f(1.0f, 1.0f, 1.0f);
     
-    // Position the text
-    glRasterPos2f(x, y);
+    // Set material properties for textured appearance
+    GLfloat text_ambient[] = {1.0f, 1.0f, 1.0f, 1.0f};    // Full white ambient
+    GLfloat text_diffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};    // Full white diffuse
+    GLfloat text_specular[] = {1.0f, 1.0f, 1.0f, 1.0f};   // Full white specular
+    GLfloat text_shininess = 80.0f;
+    GLfloat text_emission[] = {0.4f, 0.4f, 0.4f, 1.0f};   // Reduced emission to let texture show through
     
-    // Render text using font display lists
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, text_ambient);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, text_diffuse);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, text_specular);
+    glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, text_shininess);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, text_emission);
+    
+    // Render 3D text using font display lists
     if (scene1_fontBase > 0 && strlen(text) > 0) {
         glPushAttrib(GL_LIST_BIT);
-        glListBase(scene1_fontBase - 32);
+        glListBase(scene1_fontBase);
         glCallLists(strlen(text), GL_UNSIGNED_BYTE, text);
         glPopAttrib();
     }
     
-    // Restore matrices
     glPopMatrix();
-    glMatrixMode(GL_PROJECTION);
-    glPopMatrix();
-    glMatrixMode(GL_MODELVIEW);
     
-    glEnable(GL_DEPTH_TEST);
-    glEnable(GL_LIGHTING);
+    // Disable texture and texture generation after rendering
+    if (texture_checkerboard != 0) {
+        glDisable(GL_TEXTURE_GEN_S);
+        glDisable(GL_TEXTURE_GEN_T);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        glDisable(GL_TEXTURE_2D);
+    }
+    
+    glPopAttrib(); // Restore all previous states
 }
 
 // Initialize permutation table and gradients for Perlin Noise
@@ -509,6 +858,92 @@ void initPerlinNoise() {
     }
 }
 
+void makeSpacePerlinNoise(float time)
+{
+    int i, j;
+    float scale = 10.5f;    // Larger scale for more visible patterns on text
+    float speed = 0.3f;     // Slower animation speed for elegance
+    
+    for (i = 0; i < CHECKBOARD_HEIGHT; i++) {
+        for (j = 0; j < CHECKBOARD_WIDTH; j++) {
+            // Multi-octave noise for richer detail
+            float n1 = fontPerlinNoise2D(j * scale, i * scale + time * speed);
+            float n2 = fontPerlinNoise2D(j * scale * 2.0f, i * scale * 2.0f + time * speed * 1.5f) * 0.5f;
+            float n = n1 + n2;
+            
+            // Normalize noise from [-1.5,1.5] to [0,1]
+            n = (n + 1.5f) / 3.0f;
+            
+            // Add slight center bias for better readability
+            float centerX = (float)j / CHECKBOARD_WIDTH;
+            float centerY = (float)i / CHECKBOARD_HEIGHT;
+            float distFromCenter = sqrtf((centerX - 0.5f) * (centerX - 0.5f) + 
+                                         (centerY - 0.5f) * (centerY - 0.5f));
+            
+            // Enhance contrast with power function
+            float intensity = powf(n, 0.8f) * (1.0f - distFromCenter * 0.2f);
+            
+            // Clamp intensity to [0,1]
+            if (intensity > 1.0f) intensity = 1.0f;
+            if (intensity < 0.0f) intensity = 0.0f;
+            
+            // Smoother color transitions using smoothstep interpolation
+            // Define color stops for gradient
+            float r, g, b;
+            
+            // Use smoothstep for smoother transitions: t * t * (3 - 2 * t)
+            auto smoothstep = [](float edge0, float edge1, float x) -> float {
+                float t = (x - edge0) / (edge1 - edge0);
+                if (t < 0.0f) t = 0.0f;
+                if (t > 1.0f) t = 1.0f;
+                return t * t * (3.0f - 2.0f * t);
+            };
+            
+            // Color stops: Dark blue-black -> Blue -> Silver -> Golden-white
+            if (intensity < 0.25f) {
+                // Dark blue-black base with smooth ramp
+                float t = smoothstep(0.0f, 0.25f, intensity);
+                r = 0.0f + t * 0.1f;
+                g = 0.0f + t * 0.15f;
+                b = 0.05f + t * 0.2f;
+            }
+            else if (intensity < 0.5f) {
+                // Blue to silver transition
+                float t = smoothstep(0.25f, 0.5f, intensity);
+                r = 0.1f + t * 0.45f;
+                g = 0.15f + t * 0.5f;
+                b = 0.25f + t * 0.45f;
+            }
+            else if (intensity < 0.75f) {
+                // Silver to golden transition
+                float t = smoothstep(0.5f, 0.75f, intensity);
+                r = 0.55f + t * 0.25f;
+                g = 0.65f + t * 0.2f;
+                b = 0.7f + t * 0.15f;
+            }
+            else {
+                // Golden to bright white highlights
+                float t = smoothstep(0.75f, 1.0f, intensity);
+                r = 0.8f + t * 0.2f;
+                g = 0.85f + t * 0.15f;
+                b = 0.85f + t * 0.15f;
+            }
+            
+            checkerboard[i][j][0] = clampToByte(r * 255.0f);
+            checkerboard[i][j][1] = clampToByte(g * 255.0f);
+            checkerboard[i][j][2] = clampToByte(b * 255.0f);
+            checkerboard[i][j][3] = 255;  // Fully opaque
+        }
+    }
+}
+
+// Initialize permutation table (call once before noise)
+void initPerlin()
+{
+    for (int i = 0; i < 256; i++)
+        perlin[256 + i] = perlin[i] = permutation[i];
+}
+
 // 2D Perlin Noise function
 float perlinNoise2D(float x, float y) {
     int X = (int)floorf(x) & 255;
@@ -528,6 +963,41 @@ float perlinNoise2D(float x, float y) {
                        lerp(u, grad(p[A + 1], x, y - 1),
                                 grad(p[B + 1], x - 1, y - 1)));
     return (res + 1.0f) / 2.0f; // Normalize to [0, 1]
+}
+
+// Helper function to clamp values between 0 and 255
+static inline GLubyte clampToByte(float v) {
+    if (v < 0.0f) return 0;
+    if (v > 255.0f) return 255;
+    return (GLubyte)v;
+}
+
+float fontPerlinNoise2D(float x, float y)
+{
+    // Find unit grid cell containing point
+    int X = (int)floorf(x) & 255;
+    int Y = (int)floorf(y) & 255;
+
+    // Relative x, y in cell
+    float xf = x - floorf(x);
+    float yf = y - floorf(y);
+
+    // Compute fade curves for x and y
+    float u = fade(xf);
+    float v = fade(yf);
+
+    // Hash coordinates of the 4 corners
+    int aa = perlin[perlin[X] + Y];
+    int ab = perlin[perlin[X] + Y + 1];
+    int ba = perlin[perlin[X + 1] + Y];
+    int bb = perlin[perlin[X + 1] + Y + 1];
+
+    // Add blended results from 4 corners
+    float x1 = lerp(grad(aa, xf, yf), grad(ba, xf - 1, yf), u);
+    float x2 = lerp(grad(ab, xf, yf - 1), grad(bb, xf - 1, yf - 1), u);
+    float result = lerp(x1, x2, v);
+
+    return result;  // Range approx [-1,1]
 }
 
 // Function to generate terrain heights using Perlin Noise
@@ -776,17 +1246,32 @@ void drawGrassTuft(float x, float y, float z, float size, float cameraAngleY)
     glPopMatrix();
 }
 
-
 void drawBush(float x, float y, float z, float radius)
 {
     GLUquadric* quad = gluNewQuadric();
+    gluQuadricNormals(quad, GLU_SMOOTH);
 
     glPushMatrix();
     glTranslatef(x, y, z);
 
-    glColor3f(0.0f, 0.5f, 0.0f); // darker green
+    // Draw multi-layered bush for more realistic appearance
+    // Bottom layer - darker green
+    glColor3f(0.0f, 0.45f, 0.0f);
+    gluSphere(quad, radius, 12, 10);
 
-    gluSphere(quad, radius, 8, 6);  // low-poly sphere
+    // Middle layer - medium green, slightly offset
+    glPushMatrix();
+    glTranslatef(0.0f, radius * 0.3f, 0.0f);
+    glColor3f(0.1f, 0.55f, 0.1f);
+    gluSphere(quad, radius * 0.8f, 12, 10);
+    glPopMatrix();
+
+    // Top layer - lighter green for highlights
+    glPushMatrix();
+    glTranslatef(0.0f, radius * 0.5f, 0.0f);
+    glColor3f(0.2f, 0.65f, 0.2f);
+    gluSphere(quad, radius * 0.6f, 12, 10);
+    glPopMatrix();
 
     glPopMatrix();
 
@@ -796,59 +1281,73 @@ void drawBush(float x, float y, float z, float radius)
 void drawRock(float x, float y, float z, float scale)
 {
     glPushMatrix();
-
     glTranslatef(x, y, z);
 
-    // Rotate rock randomly for variety
-    float angle = (float)(rand() % 360);
-    //
-    //glRotatef(angle, 0, 1, 0);
+    // Use position-based hash for consistent but varied appearance (no srand to avoid affecting rain)
+    unsigned int seed = (unsigned int)(x * 1000 + z * 1000);
+    
+    // Fixed rotation based on position (not random each frame)
+    float angleY = (float)((seed % 360));
+    float angleX = (float)(((seed * 7) / 10) % 30) - 15.0f; // -15 to +15 degrees
+    float angleZ = (float)(((seed * 13) / 20) % 30) - 15.0f;
+    
+    glRotatef(angleY, 0, 1, 0);
+    glRotatef(angleX, 1, 0, 0);
+    glRotatef(angleZ, 0, 0, 1);
 
-    glScalef(scale, scale * 0.6f, scale); // non-uniform scale to look irregular
+    // More irregular scaling for natural rock shapes
+    float scaleX = scale * (0.8f + ((seed * 17) % 40) / 100.0f); // 0.8 to 1.2
+    float scaleY = scale * (0.5f + ((seed * 23) % 30) / 100.0f); // 0.5 to 0.8
+    float scaleZ = scale * (0.7f + ((seed * 31) % 50) / 100.0f); // 0.7 to 1.2
+    glScalef(scaleX, scaleY, scaleZ);
 
-    glColor3f(0.4f, 0.4f, 0.4f);
-
-    // Draw cube centered at origin (size 1)
-    glBegin(GL_QUADS);
-
-    // Front face
-    glVertex3f(-0.5f, 0.0f, 0.5f);
-    glVertex3f(0.5f, 0.0f, 0.5f);
-    glVertex3f(0.5f, 1.0f, 0.5f);
-    glVertex3f(-0.5f, 1.0f, 0.5f);
-
-    // Back face
-    glVertex3f(-0.5f, 0.0f, -0.5f);
-    glVertex3f(-0.5f, 1.0f, -0.5f);
-    glVertex3f(0.5f, 1.0f, -0.5f);
-    glVertex3f(0.5f, 0.0f, -0.5f);
-
-    // Left face
-    glVertex3f(-0.5f, 0.0f, -0.5f);
-    glVertex3f(-0.5f, 0.0f, 0.5f);
-    glVertex3f(-0.5f, 1.0f, 0.5f);
-    glVertex3f(-0.5f, 1.0f, -0.5f);
-
-    // Right face
-    glVertex3f(0.5f, 0.0f, -0.5f);
-    glVertex3f(0.5f, 1.0f, -0.5f);
-    glVertex3f(0.5f, 1.0f, 0.5f);
-    glVertex3f(0.5f, 0.0f, 0.5f);
-
-    // Top face
-    glVertex3f(-0.5f, 1.0f, 0.5f);
-    glVertex3f(0.5f, 1.0f, 0.5f);
-    glVertex3f(0.5f, 1.0f, -0.5f);
-    glVertex3f(-0.5f, 1.0f, -0.5f);
-
-    // Bottom face
-    glVertex3f(-0.5f, 0.0f, 0.5f);
-    glVertex3f(-0.5f, 0.0f, -0.5f);
-    glVertex3f(0.5f, 0.0f, -0.5f);
-    glVertex3f(0.5f, 0.0f, 0.5f);
-
-    glEnd();
-
+    // Color variation - different shades of gray/brown for realism
+    float colorVar = ((seed * 11) % 20) / 100.0f; // 0.0 to 0.2 variation
+    float baseGray = 0.35f + colorVar;
+    float brownTint = 0.05f + ((seed * 19) % 10) / 200.0f; // Slight brown tint
+    
+    // Draw irregular rock using multiple overlapping shapes
+    GLUquadric* quad = gluNewQuadric();
+    gluQuadricNormals(quad, GLU_SMOOTH);
+    
+    // Main rock body - slightly flattened sphere
+    glColor3f(baseGray, baseGray - brownTint * 0.5f, baseGray - brownTint);
+    glPushMatrix();
+    glScalef(1.0f, 0.7f, 1.0f);
+    gluSphere(quad, 0.5f, 10, 8); // Low poly for performance
+    glPopMatrix();
+    
+    // Add bumps/irregularities with smaller spheres
+    glColor3f(baseGray + 0.05f, baseGray, baseGray - brownTint * 0.3f);
+    
+    // Bump 1
+    glPushMatrix();
+    glTranslatef(0.25f, 0.1f, 0.15f);
+    gluSphere(quad, 0.25f, 8, 6);
+    glPopMatrix();
+    
+    // Bump 2
+    glPushMatrix();
+    glTranslatef(-0.2f, 0.05f, -0.2f);
+    gluSphere(quad, 0.2f, 8, 6);
+    glPopMatrix();
+    
+    // Bump 3 (smaller)
+    glPushMatrix();
+    glTranslatef(0.1f, 0.15f, -0.25f);
+    glColor3f(baseGray + 0.1f, baseGray + 0.05f, baseGray);
+    gluSphere(quad, 0.15f, 6, 5);
+    glPopMatrix();
+    
+    // Add darker crevices/shadows with small dark spheres
+    glColor3f(baseGray - 0.15f, baseGray - 0.15f, baseGray - 0.1f);
+    glPushMatrix();
+    glTranslatef(-0.15f, -0.1f, 0.1f);
+    gluSphere(quad, 0.12f, 6, 5);
+    glPopMatrix();
+    
+    gluDeleteQuadric(quad);
+    
     glPopMatrix();
 }
 
@@ -931,7 +1430,7 @@ void drawVegetation(float cameraAngleY)
     glEnable(GL_COLOR_MATERIAL);
     
     // Draw grass
-    for(int i = 0; i < NUM_GRASS; i++)
+    //for(int i = 0; i < NUM_GRASS; i++)
         //drawGrassTuft(grassPositions[i].x, grassPositions[i].y, grassPositions[i].z, 0.5f, cameraAngleY);
 
     // Draw bushes
@@ -942,8 +1441,18 @@ void drawVegetation(float cameraAngleY)
     for(int i = 0; i < NUM_ROCKS; i++)
         drawRock(rockPositions[i].x, rockPositions[i].y, rockPositions[i].z, 0.7f);
 
-    for (int i = 0; i < NUM_PINE_TREES; i++)
-        drawPineTree(pinePositions[i].x, pinePositions[i].y, pinePositions[i].z);
+    // Batch render all pine trees in a single optimized pass
+    drawPineTreesBatched();
+    
+    // Draw other tree types
+    //for(int i = 0; i < NUM_OAK_TREES; i++)
+        //drawOakTree(oakPositions[i].x, oakPositions[i].y, oakPositions[i].z);
+    
+    //for(int i = 0; i < NUM_BIRCH_TREES; i++)
+        //drawBirchTree(birchPositions[i].x, birchPositions[i].y, birchPositions[i].z);
+    
+    //for(int i = 0; i < NUM_WILLOW_TREES; i++)
+        //drawWillowTree(willowPositions[i].x, willowPositions[i].y, willowPositions[i].z);
 
     glDisable(GL_COLOR_MATERIAL);
 }
@@ -1062,6 +1571,144 @@ void drawCone(float baseRadius, float height)
     gluDeleteQuadric(quad);
 }
 
+// Helper function to draw a cone manually for batching
+void drawConeManual(float baseRadius, float height, int segments)
+{
+    float angleStep = 2.0f * 3.14159f / segments;
+    
+    // Draw cone sides as triangles
+    glBegin(GL_TRIANGLES);
+    for (int i = 0; i < segments; i++)
+    {
+        float angle1 = i * angleStep;
+        float angle2 = (i + 1) * angleStep;
+        
+        float x1 = baseRadius * cosf(angle1);
+        float z1 = baseRadius * sinf(angle1);
+        float x2 = baseRadius * cosf(angle2);
+        float z2 = baseRadius * sinf(angle2);
+        
+        // Calculate normal for this triangle
+        float nx = (x1 + x2) * 0.5f;
+        float ny = baseRadius;
+        float nz = (z1 + z2) * 0.5f;
+        float len = sqrtf(nx*nx + ny*ny + nz*nz);
+        if (len > 0.0f) {
+            nx /= len; ny /= len; nz /= len;
+        }
+        
+        glNormal3f(nx, ny, nz);
+        glVertex3f(x1, 0.0f, z1);
+        glVertex3f(x2, 0.0f, z2);
+        glVertex3f(0.0f, height, 0.0f);
+    }
+    glEnd();
+    
+    // Draw base cap
+    glBegin(GL_TRIANGLE_FAN);
+    glNormal3f(0.0f, -1.0f, 0.0f);
+    glVertex3f(0.0f, 0.0f, 0.0f);
+    for (int i = segments; i >= 0; i--)
+    {
+        float angle = i * angleStep;
+        float x = baseRadius * cosf(angle);
+        float z = baseRadius * sinf(angle);
+        glVertex3f(x, 0.0f, z);
+    }
+    glEnd();
+}
+
+// OPTIMIZED: Batch render all pine trees in minimal draw calls
+void drawPineTreesBatched()
+{
+    if (NUM_PINE_TREES == 0) return;
+    
+    glEnable(GL_COLOR_MATERIAL);
+    
+    // Fixed dimensions
+    const float trunkHeight = 1.1f;
+    const float trunkRadius = 0.17f;
+    const float foliageHeight = 0.9f;
+    const float foliageRadius = 0.8f;
+    const float spacing = 0.55f;
+    const int segments = 8; // Lower poly for performance
+    
+    // Batch render all trunks
+    glColor3f(0.50f, 0.25f, 0.07f);
+    for (int i = 0; i < NUM_PINE_TREES; i++)
+    {
+        glPushMatrix();
+        glTranslatef(pinePositions[i].x, pinePositions[i].y, pinePositions[i].z);
+        
+        // Draw trunk as cylinder (using quads for simplicity)
+        float angleStep = 2.0f * 3.14159f / segments;
+        glBegin(GL_QUADS);
+        for (int j = 0; j < segments; j++)
+        {
+            float angle1 = j * angleStep;
+            float angle2 = (j + 1) * angleStep;
+            
+            float x1 = trunkRadius * cosf(angle1);
+            float z1 = trunkRadius * sinf(angle1);
+            float x2 = trunkRadius * cosf(angle2);
+            float z2 = trunkRadius * sinf(angle2);
+            
+            glNormal3f(cosf(angle1), 0.0f, sinf(angle1));
+            glVertex3f(x1, 0.0f, z1);
+            glVertex3f(x1, trunkHeight, z1);
+            glNormal3f(cosf(angle2), 0.0f, sinf(angle2));
+            glVertex3f(x2, trunkHeight, z2);
+            glVertex3f(x2, 0.0f, z2);
+        }
+        glEnd();
+        
+        glPopMatrix();
+    }
+    
+    // Batch render all foliage layers
+    // Layer 1 - Bottom cone (darkest green)
+    glColor3f(0.0f, 0.4f, 0.0f);
+    for (int i = 0; i < NUM_PINE_TREES; i++)
+    {
+        glPushMatrix();
+        glTranslatef(pinePositions[i].x, pinePositions[i].y + trunkHeight, pinePositions[i].z);
+        drawConeManual(foliageRadius, foliageHeight, segments);
+        glPopMatrix();
+    }
+    
+    // Layer 2 - Second cone (medium dark green)
+    glColor3f(0.05f, 0.5f, 0.05f);
+    for (int i = 0; i < NUM_PINE_TREES; i++)
+    {
+        glPushMatrix();
+        glTranslatef(pinePositions[i].x, pinePositions[i].y + trunkHeight + spacing, pinePositions[i].z);
+        drawConeManual(foliageRadius * 0.75f, foliageHeight, segments);
+        glPopMatrix();
+    }
+    
+    // Layer 3 - Third cone (medium green)
+    glColor3f(0.1f, 0.55f, 0.1f);
+    for (int i = 0; i < NUM_PINE_TREES; i++)
+    {
+        glPushMatrix();
+        glTranslatef(pinePositions[i].x, pinePositions[i].y + trunkHeight + spacing * 2, pinePositions[i].z);
+        drawConeManual(foliageRadius * 0.55f, foliageHeight, segments);
+        glPopMatrix();
+    }
+    
+    // Layer 4 - Top cone (lightest green)
+    glColor3f(0.2f, 0.65f, 0.2f);
+    for (int i = 0; i < NUM_PINE_TREES; i++)
+    {
+        glPushMatrix();
+        glTranslatef(pinePositions[i].x, pinePositions[i].y + trunkHeight + spacing * 3, pinePositions[i].z);
+        drawConeManual(foliageRadius * 0.35f, foliageHeight, segments);
+        glPopMatrix();
+    }
+    
+    glDisable(GL_COLOR_MATERIAL);
+}
+
 void drawPineTree(float x, float y, float z)
 {
     glPushMatrix();
@@ -1070,29 +1717,38 @@ void drawPineTree(float x, float y, float z)
 
     glTranslatef(x, y, z);
 
+    // Fixed dimensions - no random variation to prevent flickering
+    float trunkHeight = 1.1f;
+    float trunkRadius = 0.17f;
+
     // Draw trunk - brown cylinder
-    glColor3f(0.55f, 0.27f, 0.07f);
-    drawCylinder(0.15f, 1.0f);
+    glColor3f(0.50f, 0.25f, 0.07f);
+    drawCylinder(trunkRadius, trunkHeight);
 
-    // Draw foliage - 3 stacked green cones
-    
-    float foliageHeight = 0.8f;
-    float foliageRadius = 0.7f;
-    float spacing = 0.6f;
+    // Draw foliage - 4 stacked green cones with color variation
+    float foliageHeight = 0.9f;
+    float foliageRadius = 0.8f;
+    float spacing = 0.55f;
 
-    glColor3f(0.0f, 0.5f, 0.0f);
-
-    // Bottom cone
-    glTranslatef(0, 1.0f, 0);
+    // Bottom cone - darkest green
+    glTranslatef(0, trunkHeight, 0);
+    glColor3f(0.0f, 0.4f, 0.0f);
     drawCone(foliageRadius, foliageHeight);
 
-    // Move up and smaller cone
+    // Second cone - medium dark green
     glTranslatef(0, spacing, 0);
-    drawCone(foliageRadius * 0.7f, foliageHeight);
+    glColor3f(0.05f, 0.5f, 0.05f);
+    drawCone(foliageRadius * 0.75f, foliageHeight);
 
-    // Move up and smallest cone
+    // Third cone - medium green
     glTranslatef(0, spacing, 0);
-    drawCone(foliageRadius * 0.4f, foliageHeight);
+    glColor3f(0.1f, 0.55f, 0.1f);
+    drawCone(foliageRadius * 0.55f, foliageHeight);
+
+    // Top cone - lightest green (sunlit)
+    glTranslatef(0, spacing, 0);
+    glColor3f(0.2f, 0.65f, 0.2f);
+    drawCone(foliageRadius * 0.35f, foliageHeight);
 
     glDisable(GL_COLOR_MATERIAL);
 
@@ -1136,6 +1792,7 @@ void drawCylinder(float radius, float height)
 void drawTree(float x, float y, float z)
 {
     GLUquadric *quad = gluNewQuadric();
+    gluQuadricNormals(quad, GLU_SMOOTH);
 
     glPushMatrix();
     glTranslatef(x, y, z);
@@ -1143,23 +1800,258 @@ void drawTree(float x, float y, float z)
     // Rotate cylinder/cone to point upwards along Y axis
     glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
     
-    // Draw trunk (brown cylinder)  
-    glColor3f(0.55f, 0.27f, 0.07f); // Brown color
-    gluQuadricNormals(quad, GLU_SMOOTH);
-    gluCylinder(quad, 0.2f, 0.2f, 1.0f, 12, 3);
+    // Fixed dimensions - no random variation to prevent flickering
+    float trunkHeight = 1.15f;
+    float trunkRadius = 0.22f;
+    float canopySize = 0.8f;
+    
+    // Draw trunk (brown cylinder with slight taper)
+    glColor3f(0.45f, 0.25f, 0.07f);
+    gluCylinder(quad, trunkRadius, trunkRadius * 0.9f, trunkHeight, 16, 4);
 
     // Move to top of trunk
-    glTranslatef(0, 0, 1.0f);
+    glTranslatef(0, 0, trunkHeight);
 
-    // Draw leaves (green cone)
-    glColor3f(0.0f, 0.6f, 0.0f);
-    gluCylinder(quad, 0.75f, 0.0f, 1.5f, 12, 3);
+    // Draw multi-layered canopy for fuller appearance
+    // Bottom layer - darkest
+    glColor3f(0.0f, 0.5f, 0.0f);
+    gluCylinder(quad, canopySize, 0.0f, 1.2f, 16, 4);
+    
+    // Middle layer - medium green
+    glTranslatef(0, 0, 0.4f);
+    glColor3f(0.1f, 0.6f, 0.1f);
+    gluCylinder(quad, canopySize * 0.8f, 0.0f, 1.0f, 16, 4);
+    
+    // Top layer - lightest (sunlit)
+    glTranslatef(0, 0, 0.4f);
+    glColor3f(0.2f, 0.7f, 0.2f);
+    gluCylinder(quad, canopySize * 0.6f, 0.0f, 0.8f, 16, 4);
 
     glPopMatrix();
     
     glColor3f(1.0f, 1.0f, 1.0f);
 
     gluDeleteQuadric(quad);
+}
+
+// Oak Tree - Broad, rounded canopy
+void drawOakTree(float x, float y, float z)
+{
+    GLUquadric *quad = gluNewQuadric();
+    gluQuadricNormals(quad, GLU_SMOOTH);
+    glEnable(GL_COLOR_MATERIAL);
+
+    glPushMatrix();
+    glTranslatef(x, y, z);
+
+    // Thick trunk
+    glColor3f(0.35f, 0.25f, 0.15f); // Dark brown
+    glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+    gluCylinder(quad, 0.25f, 0.3f, 1.3f, 12, 4); // Thicker at base
+
+    // Broad, rounded canopy using spheres
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+    
+    // Main canopy - large sphere
+    glPushMatrix();
+    glTranslatef(0.0f, 1.5f, 0.0f);
+    glColor3f(0.1f, 0.5f, 0.1f); // Medium green
+    gluSphere(quad, 1.2f, 12, 10);
+    glPopMatrix();
+    
+    // Top highlight
+    glPushMatrix();
+    glTranslatef(0.0f, 2.0f, 0.0f);
+    glColor3f(0.2f, 0.6f, 0.2f); // Lighter green
+    gluSphere(quad, 0.8f, 10, 8);
+    glPopMatrix();
+    
+    // Side bulges for fuller appearance
+    glPushMatrix();
+    glTranslatef(0.6f, 1.3f, 0.0f);
+    glColor3f(0.05f, 0.45f, 0.05f);
+    gluSphere(quad, 0.7f, 10, 8);
+    glPopMatrix();
+    
+    glPushMatrix();
+    glTranslatef(-0.6f, 1.3f, 0.0f);
+    glColor3f(0.05f, 0.45f, 0.05f);
+    gluSphere(quad, 0.7f, 10, 8);
+    glPopMatrix();
+
+    glPopMatrix();
+    glDisable(GL_COLOR_MATERIAL);
+    gluDeleteQuadric(quad);
+}
+
+// Birch Tree - Tall, slender with white bark
+void drawBirchTree(float x, float y, float z)
+{
+    GLUquadric *quad = gluNewQuadric();
+    gluQuadricNormals(quad, GLU_SMOOTH);
+    glEnable(GL_COLOR_MATERIAL);
+
+    glPushMatrix();
+    glTranslatef(x, y, z);
+
+    // White/pale trunk with dark marks
+    glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+    
+    // Main trunk - white
+    glColor3f(0.9f, 0.9f, 0.85f); // Pale white
+    gluCylinder(quad, 0.15f, 0.12f, 1.8f, 12, 4); // Tall and thin
+    
+    // Dark bands (birch characteristic)
+    glColor3f(0.2f, 0.2f, 0.2f);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.0f, 0.5f);
+    gluCylinder(quad, 0.16f, 0.16f, 0.1f, 12, 1);
+    glPopMatrix();
+    
+    glPushMatrix();
+    glTranslatef(0.0f, 0.0f, 1.2f);
+    gluCylinder(quad, 0.13f, 0.13f, 0.08f, 12, 1);
+    glPopMatrix();
+
+    // Small, delicate canopy
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+    
+    glPushMatrix();
+    glTranslatef(0.0f, 1.8f, 0.0f);
+    glColor3f(0.3f, 0.7f, 0.3f); // Light green
+    gluSphere(quad, 0.6f, 10, 8);
+    glPopMatrix();
+    
+    glPushMatrix();
+    glTranslatef(0.0f, 2.2f, 0.0f);
+    glColor3f(0.4f, 0.8f, 0.4f); // Lighter green
+    gluSphere(quad, 0.4f, 8, 6);
+    glPopMatrix();
+
+    glPopMatrix();
+    glDisable(GL_COLOR_MATERIAL);
+    gluDeleteQuadric(quad);
+}
+
+// Willow Tree - Drooping branches
+void drawWillowTree(float x, float y, float z)
+{
+    GLUquadric *quad = gluNewQuadric();
+    gluQuadricNormals(quad, GLU_SMOOTH);
+    glEnable(GL_COLOR_MATERIAL);
+
+    glPushMatrix();
+    glTranslatef(x, y, z);
+
+    // Thick, gnarled trunk
+    glColor3f(0.4f, 0.3f, 0.2f); // Gray-brown
+    glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+    gluCylinder(quad, 0.3f, 0.35f, 1.0f, 12, 4);
+
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+    
+    // Main canopy - wide and drooping
+    glPushMatrix();
+    glTranslatef(0.0f, 1.2f, 0.0f);
+    glColor3f(0.2f, 0.6f, 0.2f); // Yellow-green
+    glScalef(1.5f, 0.8f, 1.5f); // Flatten vertically, widen horizontally
+    gluSphere(quad, 1.0f, 12, 10);
+    glPopMatrix();
+    
+    // Drooping branches (elongated downward spheres)
+    for(int i = 0; i < 6; i++)
+    {
+        float angle = i * 60.0f; // 6 branches around
+        float rad = angle * 3.14159f / 180.0f;
+        float offsetX = 0.8f * cosf(rad);
+        float offsetZ = 0.8f * sinf(rad);
+        
+        glPushMatrix();
+        glTranslatef(offsetX, 0.8f, offsetZ);
+        glColor3f(0.15f, 0.55f, 0.15f);
+        glScalef(0.3f, 1.2f, 0.3f); // Elongate downward
+        gluSphere(quad, 0.5f, 8, 8);
+        glPopMatrix();
+    }
+
+    glPopMatrix();
+    glDisable(GL_COLOR_MATERIAL);
+    gluDeleteQuadric(quad);
+}
+
+// Generate positions for oak trees
+void generateOakPositions()
+{
+    float halfSize = TERRAIN_SIZE * CELL_SIZE / 2.0f;
+    int count = 0;
+    while (count < NUM_OAK_TREES)
+    {
+        float x = ((float)rand() / RAND_MAX) * TERRAIN_SIZE * CELL_SIZE - halfSize;
+        float z = ((float)rand() / RAND_MAX) * TERRAIN_SIZE * CELL_SIZE - halfSize;
+        int ix = (int)((x + halfSize) / CELL_SIZE);
+        int iz = (int)((z + halfSize) / CELL_SIZE);
+        if (ix >= 0 && ix < TERRAIN_SIZE && iz >= 0 && iz < TERRAIN_SIZE)
+        {
+            float y = terrainHeights[ix][iz];
+            if(y > WATER_LEVEL + 1.5f) // Oak trees on higher ground
+            {
+                oakPositions[count].x = x;
+                oakPositions[count].y = y;
+                oakPositions[count].z = z;
+                count++;
+            }
+        }
+    }
+}
+
+// Generate positions for birch trees
+void generateBirchPositions()
+{
+    float halfSize = TERRAIN_SIZE * CELL_SIZE / 2.0f;
+    int count = 0;
+    while (count < NUM_BIRCH_TREES)
+    {
+        float x = ((float)rand() / RAND_MAX) * TERRAIN_SIZE * CELL_SIZE - halfSize;
+        float z = ((float)rand() / RAND_MAX) * TERRAIN_SIZE * CELL_SIZE - halfSize;
+        int ix = (int)((x + halfSize) / CELL_SIZE);
+        int iz = (int)((z + halfSize) / CELL_SIZE);
+        if (ix >= 0 && ix < TERRAIN_SIZE && iz >= 0 && iz < TERRAIN_SIZE)
+        {
+            float y = terrainHeights[ix][iz];
+            if(y > WATER_LEVEL + 1.0f && y < MAX_HEIGHT - 10.0f) // Mid-elevation
+            {
+                birchPositions[count].x = x;
+                birchPositions[count].y = y;
+                birchPositions[count].z = z;
+                count++;
+            }
+        }
+    }
+}
+
+// Generate positions for willow trees
+void generateWillowPositions()
+{
+    float halfSize = TERRAIN_SIZE * CELL_SIZE / 2.0f;
+    int count = 0;
+    while (count < NUM_WILLOW_TREES)
+    {
+        float x = ((float)rand() / RAND_MAX) * TERRAIN_SIZE * CELL_SIZE - halfSize;
+        float z = ((float)rand() / RAND_MAX) * TERRAIN_SIZE * CELL_SIZE - halfSize;
+        int ix = (int)((x + halfSize) / CELL_SIZE);
+        int iz = (int)((z + halfSize) / CELL_SIZE);
+        if (ix >= 0 && ix < TERRAIN_SIZE && iz >= 0 && iz < TERRAIN_SIZE)
+        {
+            float y = terrainHeights[ix][iz];
+            if(y > WATER_LEVEL + 0.5f && y < WATER_LEVEL + 3.0f) // Near water
+            {
+                willowPositions[count].x = x;
+                willowPositions[count].y = y;
+                willowPositions[count].z = z;
+                count++;
+            }
+        }
+    }
 }
 
 void scene1_setupFog()
@@ -1324,6 +2216,372 @@ void scene1_drawMoon()
     gluDeleteQuadric(quad);
 }
 
+// Call once during initialization
+void scene1_initGrassField()
+{
+    srand((unsigned int)time(NULL));
+    float halfSize = TERRAIN_SIZE * CELL_SIZE / 2.0f;
+    int count = 0;
+    
+    while (count < S1_NUM_GRASS_BLADES)
+    {
+        float x = ((float)rand() / RAND_MAX) * TERRAIN_SIZE * CELL_SIZE - halfSize;
+        float z = ((float)rand() / RAND_MAX) * TERRAIN_SIZE * CELL_SIZE - halfSize;
+        int ix = (int)((x + halfSize) / CELL_SIZE);
+        int iz = (int)((z + halfSize) / CELL_SIZE);
+        
+        if (ix >= 0 && ix < TERRAIN_SIZE && iz >= 0 && iz < TERRAIN_SIZE)
+        {
+            float y = terrainHeights[ix][iz];
+            if (y > WATER_LEVEL + 0.5f && y < MAX_HEIGHT - 5.0f) // Across most terrain, except peaks and water
+            {
+                grassField[count].x = x;
+                grassField[count].z = z;
+                grassField[count].swayOffset = ((float)rand() / RAND_MAX) * 3.1415926f * 2.0f;
+                count++;
+            }
+        }
+    }
+}
+
+void scene1_initFlowerField()
+{
+    srand((unsigned int)time(NULL) + 12345); // Different seed from grass
+    float halfSize = TERRAIN_SIZE * CELL_SIZE / 2.0f;
+    int count = 0;
+    
+    while (count < S1_NUM_FLOWERS)
+    {
+        float x = ((float)rand() / RAND_MAX) * TERRAIN_SIZE * CELL_SIZE - halfSize;
+        float z = ((float)rand() / RAND_MAX) * TERRAIN_SIZE * CELL_SIZE - halfSize;
+        int ix = (int)((x + halfSize) / CELL_SIZE);
+        int iz = (int)((z + halfSize) / CELL_SIZE);
+        
+        if (ix >= 0 && ix < TERRAIN_SIZE && iz >= 0 && iz < TERRAIN_SIZE)
+        {
+            float y = terrainHeights[ix][iz];
+            if (y > WATER_LEVEL + 1.0f && y < WATER_LEVEL + 12.0f) // On mid-level ground
+            {
+                flowerField[count].x = x;
+                flowerField[count].z = z;
+                flowerField[count].swayOffset = ((float)rand() / RAND_MAX) * 6.28319f;
+                count++;
+            }
+        }
+    }
+}
+
+// Draw a single grass blade
+void scene1_drawGrassBlade()
+{
+    glEnable(GL_COLOR_MATERIAL);
+    //glColor3f(0.0f, 0.8f, 0.0f); // Bright green
+
+    glPushMatrix();
+
+    // Optional: translate, rotate or scale here if needed
+
+    // Draw isosceles triangle for blade
+    glBegin(GL_TRIANGLES);
+        glNormal3f(0.0f, 0.0f, 1.0f);
+
+    // Base dark green
+    glColor3f(0.1f, 0.4f, 0.1f);
+    glVertex3f(-0.05f, 0.0f, 0.0f);
+    glVertex3f(0.05f, 0.0f, 0.0f);
+
+    // Tip light green
+    glColor3f(0.5f, 0.9f, 0.4f);
+    glVertex3f(0.0f, 0.8f, 0.0f);
+    
+    glEnd();
+
+    glDisable(GL_COLOR_MATERIAL);
+    glPopMatrix();
+}
+
+// OPTIMIZED: Batched rendering - single draw call for all grass blades
+// Significantly reduces CPU overhead and improves GPU utilization
+void scene1_drawGrassField()
+{
+    glEnable(GL_COLOR_MATERIAL);
+    float halfSize = TERRAIN_SIZE * CELL_SIZE / 2.0f;
+    
+    // Single draw call for ALL grass blades - massive performance improvement
+    glBegin(GL_TRIANGLES);
+    
+    for (int i = 0; i < S1_NUM_GRASS_BLADES; i++)
+    {
+        // Get terrain height at grass position
+        int ix = (int)((grassField[i].x + halfSize) / CELL_SIZE);
+        int iz = (int)((grassField[i].z + halfSize) / CELL_SIZE);
+        
+        if (ix >= 0 && ix < TERRAIN_SIZE && iz >= 0 && iz < TERRAIN_SIZE)
+        {
+            float y = terrainHeights[ix][iz];
+            float posX = grassField[i].x;
+            float posZ = grassField[i].z;
+            
+            // Calculate sway animation
+            float swayAngle = 10.0f * sin(grassAnimationAngle + grassField[i].swayOffset);
+            float swayRad = swayAngle * 3.14159f / 180.0f;
+            float cosS = cos(swayRad);
+            float sinS = sin(swayRad);
+            
+            // Grass blade vertices (isosceles triangle)
+            // Base vertices (bottom left and right)
+            float v1x = -0.05f;
+            float v1y = 0.0f;
+            float v2x = 0.05f;
+            float v2y = 0.0f;
+            // Tip vertex (top center)
+            float v3x = 0.0f;
+            float v3y = 0.8f;
+            
+            // Apply rotation (around Z axis) and translation
+            // Rotated vertex 1
+            float rv1x = v1x * cosS - v1y * sinS;
+            float rv1y = v1x * sinS + v1y * cosS;
+            // Rotated vertex 2
+            float rv2x = v2x * cosS - v2y * sinS;
+            float rv2y = v2x * sinS + v2y * cosS;
+            // Rotated vertex 3
+            float rv3x = v3x * cosS - v3y * sinS;
+            float rv3y = v3x * sinS + v3y * cosS;
+            
+            // Set normal for lighting
+            glNormal3f(0.0f, 0.0f, 1.0f);
+            
+            // Vertex 1 (base left - dark green)
+            glColor3f(0.1f, 0.4f, 0.1f);
+            glVertex3f(posX + rv1x, y + rv1y, posZ);
+            
+            // Vertex 2 (base right - dark green)
+            glColor3f(0.1f, 0.4f, 0.1f);
+            glVertex3f(posX + rv2x, y + rv2y, posZ);
+            
+            // Vertex 3 (tip - light green)
+            glColor3f(0.5f, 0.9f, 0.4f);
+            glVertex3f(posX + rv3x, y + rv3y, posZ);
+        }
+    }
+    
+    glEnd();
+    glDisable(GL_COLOR_MATERIAL);
+}
+
+// OPTIMIZED: Batched rendering for flowers - single draw call
+void scene1_drawFlowerField()
+{
+    glEnable(GL_COLOR_MATERIAL);
+    float halfSize = TERRAIN_SIZE * CELL_SIZE / 2.0f;
+    
+    // Batch all flower petals in one draw call
+    glBegin(GL_TRIANGLES);
+    
+    for (int i = 0; i < S1_NUM_FLOWERS; i++)
+    {
+        // Get terrain height at flower position
+        int ix = (int)((flowerField[i].x + halfSize) / CELL_SIZE);
+        int iz = (int)((flowerField[i].z + halfSize) / CELL_SIZE);
+        
+        if (ix >= 0 && ix < TERRAIN_SIZE && iz >= 0 && iz < TERRAIN_SIZE)
+        {
+            float y = terrainHeights[ix][iz];
+            float posX = flowerField[i].x;
+            float posY = y + 0.5f;
+            float posZ = flowerField[i].z;
+            
+            // Calculate sway animation
+            float swayAngle = 8.0f * sin(grassAnimationAngle + flowerField[i].swayOffset);
+            float swayRad = swayAngle * 3.14159f / 180.0f;
+            float cosS = cos(swayRad);
+            float sinS = sin(swayRad);
+            
+            // Draw stem first (scaled quad as two triangles)
+            // Stem dimensions: width=0.03, height=0.35, centered at y=-0.175
+            float stemWidth = 0.03f;
+            float stemHeight = 0.35f;
+            float stemCenterY = -0.175f;
+            
+            // Stem quad vertices (before rotation)
+            float s1x = -stemWidth * 0.5f;
+            float s1y = stemCenterY - stemHeight * 0.5f;
+            float s2x = stemWidth * 0.5f;
+            float s2y = stemCenterY - stemHeight * 0.5f;
+            float s3x = stemWidth * 0.5f;
+            float s3y = stemCenterY + stemHeight * 0.5f;
+            float s4x = -stemWidth * 0.5f;
+            float s4y = stemCenterY + stemHeight * 0.5f;
+            
+            // Apply sway to stem vertices
+            float ss1x = s1x * cosS - s1y * sinS;
+            float ss1y = s1x * sinS + s1y * cosS;
+            float ss2x = s2x * cosS - s2y * sinS;
+            float ss2y = s2x * sinS + s2y * cosS;
+            float ss3x = s3x * cosS - s3y * sinS;
+            float ss3y = s3x * sinS + s3y * cosS;
+            float ss4x = s4x * cosS - s4y * sinS;
+            float ss4y = s4x * sinS + s4y * cosS;
+            
+            // Draw stem as two triangles (quad)
+            glColor3f(0.13f, 0.55f, 0.13f); // Dark green
+            glNormal3f(0.0f, 0.0f, 1.0f);
+            
+            // First triangle (bottom-left, bottom-right, top-right)
+            glVertex3f(posX + ss1x, posY + ss1y, posZ);
+            glVertex3f(posX + ss2x, posY + ss2y, posZ);
+            glVertex3f(posX + ss3x, posY + ss3y, posZ);
+            
+            // Second triangle (bottom-left, top-right, top-left)
+            glVertex3f(posX + ss1x, posY + ss1y, posZ);
+            glVertex3f(posX + ss3x, posY + ss3y, posZ);
+            glVertex3f(posX + ss4x, posY + ss4y, posZ);
+            
+            // Draw 7 petals around center
+            int numPetals = 7;
+            for (int p = 0; p < numPetals; p++)
+            {
+                float angle = p * (360.0f / numPetals);
+                float angleRad = angle * 3.14159f / 180.0f;
+                float cosA = cos(angleRad);
+                float sinA = sin(angleRad);
+                
+                // Petal as triangle pointing outward
+                // Scale: width=0.08, height=0.30
+                float v1x = 0.0f;
+                float v1y = 0.5f * 0.30f;  // tip
+                float v2x = -0.4f * 0.08f;
+                float v2y = -0.5f * 0.30f; // base left
+                float v3x = 0.4f * 0.08f;
+                float v3y = -0.5f * 0.30f; // base right
+                
+                // Apply petal rotation
+                float pv1x = v1x * cosA - v1y * sinA;
+                float pv1y = v1x * sinA + v1y * cosA;
+                float pv2x = v2x * cosA - v2y * sinA;
+                float pv2y = v2x * sinA + v2y * cosA;
+                float pv3x = v3x * cosA - v3y * sinA;
+                float pv3y = v3x * sinA + v3y * cosA;
+                
+                // Move petal away from center
+                pv1y += 0.15f;
+                pv2y += 0.15f;
+                pv3y += 0.15f;
+                
+                // Apply flower sway
+                float fv1x = pv1x * cosS - pv1y * sinS;
+                float fv1y = pv1x * sinS + pv1y * cosS;
+                float fv2x = pv2x * cosS - pv2y * sinS;
+                float fv2y = pv2x * sinS + pv2y * cosS;
+                float fv3x = pv3x * cosS - pv3y * sinS;
+                float fv3y = pv3x * sinS + pv3y * cosS;
+                
+                // Color gradient for petals
+                float t = (float)p / (float)numPetals;
+                float r = 1.0f;
+                float g = 1.0f - 0.3f * t;
+                float b = 0.0f + 0.3f * t;
+                
+                glNormal3f(0.0f, 0.0f, 1.0f);
+                glColor3f(r, g, b);
+                
+                glVertex3f(posX + fv1x, posY + fv1y, posZ);
+                glVertex3f(posX + fv2x, posY + fv2y, posZ);
+                glVertex3f(posX + fv3x, posY + fv3y, posZ);
+            }
+            
+            // Draw center disc as triangle fan (simplified as triangles)
+            glColor3f(1.0f, 0.75f, 0.3f);
+            int centerSegments = 10;
+            for (int s = 0; s < centerSegments; s++)
+            {
+                float a1 = s * (360.0f / centerSegments) * 3.14159f / 180.0f;
+                float a2 = (s + 1) * (360.0f / centerSegments) * 3.14159f / 180.0f;
+                
+                float cx1 = cos(a1) * 0.08f;
+                float cy1 = sin(a1) * 0.08f;
+                float cx2 = cos(a2) * 0.08f;
+                float cy2 = sin(a2) * 0.08f;
+                
+                // Apply sway to center
+                float fcx1 = cx1 * cosS - cy1 * sinS;
+                float fcy1 = cx1 * sinS + cy1 * cosS;
+                float fcx2 = cx2 * cosS - cy2 * sinS;
+                float fcy2 = cx2 * sinS + cy2 * cosS;
+                
+                glVertex3f(posX, posY, posZ);
+                glVertex3f(posX + fcx1, posY + fcy1, posZ);
+                glVertex3f(posX + fcx2, posY + fcy2, posZ);
+            }
+        }
+    }
+    
+    glEnd();
+    glDisable(GL_COLOR_MATERIAL);
+}
+
+void scene1_drawFlower()
+{
+    glEnable(GL_COLOR_MATERIAL);
+
+    glPushMatrix();
+
+    // Draw stem using scaling instead of explicit coordinates
+    glPushMatrix();
+    glColor3f(0.13f, 0.55f, 0.13f); // Dark green
+    glTranslatef(0.0f, -0.175f, 0.0f); // Center the stem under flower
+    glScalef(0.03f, 0.35f, 1.0f);     // Thin and long rectangle
+    glBegin(GL_QUADS);                 // Draw a 1x1 quad centered
+        glVertex3f(-0.5f, -0.5f, 0.0f);
+        glVertex3f( 0.5f, -0.5f, 0.0f);
+        glVertex3f( 0.5f,  0.5f, 0.0f);
+        glVertex3f(-0.5f,  0.5f, 0.0f);
+    glEnd();
+    glPopMatrix();
+
+    // Draw petals using transformations
+    int numPetals = 7;
+    for(int i = 0; i < numPetals; i++)
+    {
+        glPushMatrix();
+        float angle = i * (360.0f / numPetals);
+        glRotatef(angle, 0.0f, 0.0f, 1.0f);
+        glTranslatef(0.0f, 0.15f, 0.0f);   // Move petal away from center
+        glScalef(0.08f, 0.30f, 1.0f);      // Make petal longer/taller
+
+        // For a loop like int i = 0; i < numPetals; i++
+        float t = (float)i / (float)numPetals; // normalized gradient factor (0.0 to 1.0)
+
+        // Interpolate from bright yellow to orange-yellow
+        glColor3f(1.0f, 1.0f - 0.3f * t, 0.0f + 0.3f * t); // from (1.0,1.0,0.0) to (1.0,0.7,0.3)
+
+
+        // Petal as triangle pointing up at origin
+        glBegin(GL_TRIANGLES);
+            glVertex3f(0.0f, 0.5f, 0.0f);   // Top of petal
+            glVertex3f(-0.4f, -0.5f, 0.0f); // Base left
+            glVertex3f(0.4f, -0.5f, 0.0f);  // Base right
+        glEnd();
+
+        glPopMatrix();
+    }
+
+    // Draw center using scaling
+    glPushMatrix();
+    glColor3f(1.0f, 0.75f, 0.3f);
+    glScalef(0.08f, 0.08f, 1.0f); // Center disc slightly larger
+    glBegin(GL_TRIANGLE_FAN);
+        glVertex3f(0.0f, 0.0f, 0.0f);
+        for(int i = 0; i <= 360; i += 36)
+            glVertex3f(cos(i * 3.14159f / 180.0f), sin(i * 3.14159f / 180.0f), 0.0f);
+    glEnd();
+    glPopMatrix();
+
+    glPopMatrix();
+    glDisable(GL_COLOR_MATERIAL);
+}
+
 void display_scene_1(void)
 {
     glPushAttrib(GL_ENABLE_BIT | GL_LIGHTING_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT | GL_COLOR_BUFFER_BIT);
@@ -1351,81 +2609,35 @@ void display_scene_1(void)
     yaw = scene1_yaw;
     pitch = scene1_pitch;
 	
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
+    gluLookAt(cameraX, cameraY, cameraZ, lookAtX, lookAtY, lookAtZ, 0, 1, 0);
 
-    // --- Skybox ---
-    // Draw the skybox centered on the camera with only the camera rotation applied
+    // Disable lighting only for skybox
+    glDisable(GL_LIGHTING);
+
+    glColor3f(1.0f, 1.0f, 1.0f);
+    
+    // Draw skybox - remove camera translation so it stays fixed
+    // Save current matrix
     glPushMatrix();
     
-    // Apply inverse camera orientation (do NOT translate)
-    glRotatef(-pitch, 1.0f, 0.0f, 0.0f); // Pitch (up/down)
-    glRotatef(-yaw,   0.0f, 1.0f, 0.0f); // Yaw (left/right)
-
-    // Disable depth writing so skybox doesn't occlude scene objects
-    glDepthMask(GL_FALSE);
-	glDisable(GL_LIGHTING); // Temporarily disable lighting
-	glDisable(GL_FOG); // Disable fog for skybox
-	glEnable(GL_TEXTURE_2D); // Ensure texturing is enabled
-    glColor3f(1.0f, 1.0f, 1.0f); // Avoid tinting
-    glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE); // Use texture colors as-is
+    // Remove translation component (keep only rotation)
+    // Get the current modelview matrix
+    GLfloat m[16];
+    glGetFloatv(GL_MODELVIEW_MATRIX, m);
     
-    // Make skybox large enough to encompass the scene
-    float size = 50.0f; // Adjust size based on your scene's scale
-
-    // Draw Front face
-    glBindTexture(GL_TEXTURE_2D, g_skybox_texture_front);
-    glBegin(GL_QUADS);
-        glTexCoord2f(0.0f, 0.0f); glVertex3f(-size, -size, -size);
-        glTexCoord2f(1.0f, 0.0f); glVertex3f( size, -size, -size);
-        glTexCoord2f(1.0f, 1.0f); glVertex3f( size,  size, -size);
-        glTexCoord2f(0.0f, 1.0f); glVertex3f(-size,  size, -size);
-    glEnd();
-
-    // Draw Back face
-    glBindTexture(GL_TEXTURE_2D, g_skybox_texture_back);
-    glBegin(GL_QUADS);
-        glTexCoord2f(0.0f, 0.0f); glVertex3f( size, -size,  size);
-        glTexCoord2f(1.0f, 0.0f); glVertex3f(-size, -size,  size);
-        glTexCoord2f(1.0f, 1.0f); glVertex3f(-size,  size,  size);
-        glTexCoord2f(0.0f, 1.0f); glVertex3f( size,  size,  size);
-    glEnd();
-
-    // Draw Left face
-    glBindTexture(GL_TEXTURE_2D, g_skybox_texture_left);
-    glBegin(GL_QUADS);
-        glTexCoord2f(0.0f, 0.0f); glVertex3f(-size, -size,  size);
-        glTexCoord2f(1.0f, 0.0f); glVertex3f(-size, -size, -size);
-        glTexCoord2f(1.0f, 1.0f); glVertex3f(-size,  size, -size);
-        glTexCoord2f(0.0f, 1.0f); glVertex3f(-size,  size,  size);
-    glEnd();
-
-    // Draw Right face
-    glBindTexture(GL_TEXTURE_2D, g_skybox_texture_right);
-    glBegin(GL_QUADS);
-        glTexCoord2f(0.0f, 0.0f); glVertex3f( size, -size, -size);
-        glTexCoord2f(1.0f, 0.0f); glVertex3f( size, -size,  size);
-        glTexCoord2f(1.0f, 1.0f); glVertex3f( size,  size,  size);
-        glTexCoord2f(0.0f, 1.0f); glVertex3f( size,  size, -size);
-    glEnd();
-
-    // Draw Top face
-    glBindTexture(GL_TEXTURE_2D, g_skybox_texture_top);
-    glBegin(GL_QUADS);
-        glTexCoord2f(0.0f, 0.0f); glVertex3f(-size,  size, -size);
-        glTexCoord2f(1.0f, 0.0f); glVertex3f( size,  size, -size);
-        glTexCoord2f(1.0f, 1.0f); glVertex3f( size,  size,  size);
-        glTexCoord2f(0.0f, 1.0f); glVertex3f(-size,  size,  size);
-    glEnd();
-
-    // Draw Bottom face
-    glBindTexture(GL_TEXTURE_2D, g_skybox_texture_bottom);
-    glBegin(GL_QUADS);
-        glTexCoord2f(0.0f, 0.0f); glVertex3f(-size, -size,  size);
-        glTexCoord2f(1.0f, 0.0f); glVertex3f( size, -size,  size);
-        glTexCoord2f(1.0f, 1.0f); glVertex3f( size, -size, -size);
-        glTexCoord2f(0.0f, 1.0f); glVertex3f(-size, -size, -size);
-    glEnd();
+    // Zero out the translation components (last column)
+    m[12] = 0.0f;  // X translation
+    m[13] = 0.0f;  // Y translation
+    m[14] = 0.0f;  // Z translation
+    
+    // Load the modified matrix
+    glLoadMatrixf(m);
+    
+    // Draw skybox at origin (it will appear infinitely far away)
+    drawSkybox(50.0f, 0.0f, 0.0f, 0.0f);
+    
+    // Restore matrix
+    glPopMatrix();
 
     // Re-enable depth writing, lighting, and fog for scene objects
     glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE); // Restore default env mode for lit objects
@@ -1434,19 +2646,29 @@ void display_scene_1(void)
     glDepthMask(GL_TRUE);
     glDisable(GL_TEXTURE_2D);
 
-    // Restore matrix state
-    glPopMatrix();
-
-    // --- Camera (shared yaw/pitch) ---
+    // Only render text if animation has started (after camera animation completes)
+    // Render text BEFORE loading identity so it uses the camera view
+    if (scene1_textAnimationStarted) {
+        // Render 3D text in world space with proper camera view
+        glPushMatrix();
+        
+        // Apply Y offset for animation (scaled for 3D space, minimal offset)
+        float textYOffset3D = scene1_textYOffset * 0.0001f; // Very small offset to reduce Y spacing
+        
+        // Position text in top LEFT side of view
+        // Negative X for left side, higher Y for top
+        scene1_render_text(09.0f, 35.0f + textYOffset3D, -70.0f, "ASTROMEDICOMP");
+        scene1_render_text(06.0f, 33.0f + textYOffset3D, -70.0f, "Presents");
+        scene1_render_text(13.0f, 31.0f + textYOffset3D, -70.0f, "Chandoba Chandoba Bhaglas Ka");
+        scene1_render_text(08.0f, 29.0f + textYOffset3D, -70.0f, "By Blend Group");
+        
+        glPopMatrix();
+    }
+    
     // Apply inverse camera transform for the scene
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     glTranslatef(10.0f, -40.0f, -cameraZ);
-
-    scene1_render_text(150, 200, "ASTROMEDICOMP");
-    scene1_render_text(250, 250, "Presents");
-    scene1_render_text(50, 300, "Chandoma Chandoma Bhaglas Ka");
-    scene1_render_text(200, 350, "By Blend Group");
     
     // Lighting and materials are already set up in initialize_scene_1() - no need to override here
     
@@ -1464,43 +2686,96 @@ void display_scene_1(void)
     glEnable(GL_COLOR_MATERIAL);
     glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
 
-    // Draw the terrain using GL_TRIANGLE_STRIP
+    // --- Batched Terrain Rendering with Vertex Arrays ---
+    // Enable client states for batched rendering
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glEnableClientState(GL_NORMAL_ARRAY);
+    glEnableClientState(GL_COLOR_ARRAY);
+    
+    // Build interleaved vertex data for entire terrain
+    // Each triangle strip row needs (TERRAIN_SIZE * 2) vertices
+    static float* terrainVertexData = NULL;
+    static int totalTerrainVertices = (TERRAIN_SIZE - 1) * TERRAIN_SIZE * 2;
+    
+    // Allocate vertex data buffer once (9 floats per vertex: 3 pos + 3 normal + 3 color)
+    if (terrainVertexData == NULL) {
+        terrainVertexData = (float*)malloc(totalTerrainVertices * 9 * sizeof(float));
+    }
+    
+    // Fill vertex data buffer
+    int vertexIndex = 0;
     for (int i = 0; i < TERRAIN_SIZE - 1; ++i) {
-        glBegin(GL_TRIANGLE_STRIP);
         for (int j = 0; j < TERRAIN_SIZE; ++j) {
             // Vertex 1: (i, j)
             float x1 = i * CELL_SIZE;
             float y1 = terrainHeights[i][j];
             float z1 = j * CELL_SIZE;
-
+            
+            // Calculate color based on height
+            float height_normalized_1 = y1 / MAX_HEIGHT;
+            float r1, g1, b1;
+            if (height_normalized_1 < 0.2) { r1 = 0.1f; g1 = 0.4f; b1 = 0.1f; }
+            else if (height_normalized_1 < 0.5) { r1 = 0.2f; g1 = 0.5f; b1 = 0.2f; }
+            else if (height_normalized_1 < 0.8) { r1 = 0.6f; g1 = 0.5f; b1 = 0.3f; }
+            else { r1 = 0.8f; g1 = 0.8f; b1 = 0.9f; }
+            
+            // Position
+            terrainVertexData[vertexIndex++] = x1;
+            terrainVertexData[vertexIndex++] = y1;
+            terrainVertexData[vertexIndex++] = z1;
+            // Normal
+            terrainVertexData[vertexIndex++] = vertexNormals[i][j][0];
+            terrainVertexData[vertexIndex++] = vertexNormals[i][j][1];
+            terrainVertexData[vertexIndex++] = vertexNormals[i][j][2];
+            // Color
+            terrainVertexData[vertexIndex++] = r1;
+            terrainVertexData[vertexIndex++] = g1;
+            terrainVertexData[vertexIndex++] = b1;
+            
             // Vertex 2: (i+1, j)
             float x2 = (i + 1) * CELL_SIZE;
             float y2 = terrainHeights[i+1][j];
             float z2 = j * CELL_SIZE;
-
-            // Night-time colors - much lighter for better mountain visibility
-            float height_normalized_1 = y1 / MAX_HEIGHT;
-            if (height_normalized_1 < 0.2) glColor3f(0.1f, 0.4f, 0.1f); // Lighter green (lowland)
-            else if (height_normalized_1 < 0.5) glColor3f(0.2f, 0.5f, 0.2f); // Brighter green
-            else if (height_normalized_1 < 0.8) glColor3f(0.6f, 0.5f, 0.3f); // Much lighter sandy brown (hill)
-            else glColor3f(0.8f, 0.8f, 0.9f); // Much lighter bluish white (mountain peak)
-
-            // Use the pre-calculated averaged normal for vertex (i, j)
-            glNormal3f(vertexNormals[i][j][0], vertexNormals[i][j][1], vertexNormals[i][j][2]);
-            glVertex3f(x1, y1, z1);
-
+            
+            // Calculate color based on height
             float height_normalized_2 = y2 / MAX_HEIGHT;
-            if (height_normalized_2 < 0.2) glColor3f(0.1f, 0.4f, 0.1f); // Lighter green (lowland)
-            else if (height_normalized_2 < 0.5) glColor3f(0.2f, 0.5f, 0.2f); // Brighter green
-            else if (height_normalized_2 < 0.8) glColor3f(0.6f, 0.5f, 0.3f); // Much lighter sandy brown (hill)
-            else glColor3f(0.8f, 0.8f, 0.9f); // Much lighter bluish white (mountain peak)
-
-            // Use the pre-calculated averaged normal for vertex (i+1, j)
-            glNormal3f(vertexNormals[i+1][j][0], vertexNormals[i+1][j][1], vertexNormals[i+1][j][2]);
-            glVertex3f(x2, y2, z2);
+            float r2, g2, b2;
+            if (height_normalized_2 < 0.2) { r2 = 0.1f; g2 = 0.4f; b2 = 0.1f; }
+            else if (height_normalized_2 < 0.5) { r2 = 0.2f; g2 = 0.5f; b2 = 0.2f; }
+            else if (height_normalized_2 < 0.8) { r2 = 0.6f; g2 = 0.5f; b2 = 0.3f; }
+            else { r2 = 0.8f; g2 = 0.8f; b2 = 0.9f; }
+            
+            // Position
+            terrainVertexData[vertexIndex++] = x2;
+            terrainVertexData[vertexIndex++] = y2;
+            terrainVertexData[vertexIndex++] = z2;
+            // Normal
+            terrainVertexData[vertexIndex++] = vertexNormals[i+1][j][0];
+            terrainVertexData[vertexIndex++] = vertexNormals[i+1][j][1];
+            terrainVertexData[vertexIndex++] = vertexNormals[i+1][j][2];
+            // Color
+            terrainVertexData[vertexIndex++] = r2;
+            terrainVertexData[vertexIndex++] = g2;
+            terrainVertexData[vertexIndex++] = b2;
         }
-        glEnd();
     }
+    
+    // Set up array pointers (stride = 9 floats = 36 bytes)
+    int stride = 9 * sizeof(float);
+    glVertexPointer(3, GL_FLOAT, stride, terrainVertexData);
+    glNormalPointer(GL_FLOAT, stride, terrainVertexData + 3);
+    glColorPointer(3, GL_FLOAT, stride, terrainVertexData + 6);
+    
+    // Draw all triangle strips in batches
+    int stripVertexCount = TERRAIN_SIZE * 2;
+    for (int i = 0; i < TERRAIN_SIZE - 1; i++) {
+        glDrawArrays(GL_TRIANGLE_STRIP, i * stripVertexCount, stripVertexCount);
+    }
+    
+    // Disable client states
+    glDisableClientState(GL_VERTEX_ARRAY);
+    glDisableClientState(GL_NORMAL_ARRAY);
+    glDisableClientState(GL_COLOR_ARRAY);
 
     // Re-enable lighting and color material for other objects
     //glEnable(GL_LIGHTING);
@@ -1563,6 +2838,9 @@ void display_scene_1(void)
     glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, scene1_material_specular);
     glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, scene1_material_shininess);
 
+    // Draw ripples on water surface before disabling blend
+    scene1_drawRipples();
+
     // Disable blending after
     glDisable(GL_BLEND);
 
@@ -1571,6 +2849,10 @@ void display_scene_1(void)
     scene1_drawRain();
 
     drawTrees();
+    
+    // Draw grass and flowers on terrain
+    //scene1_drawGrassField();
+    //scene1_drawFlowerField();
 
     // Enable lantern lighting for atmospheric effect
     //setupLanternLights();
@@ -1584,8 +2866,17 @@ void display_scene_1(void)
     // Draw vegetation with camera angle for correct billboard facing
     drawVegetation(cameraY);
     
+    // Draw clouds in sky near moon
+    scene1_drawClouds();
+    
     // Draw the moon in the night sky
     scene1_drawMoon();
+    
+    // Draw lightning bolt in 3D space (if active)
+    scene1_drawLightningBolt();
+    
+    // Draw fireflies floating around scene
+    scene1_drawFireflies();
     
     // Restore global camera settings after rendering this scene
     cameraX = temp_cameraX;
@@ -1599,6 +2890,9 @@ void display_scene_1(void)
     
     // Render fade effect overlay
     renderFadeEffect();
+    
+    // Draw lightning screen flash (2D overlay)
+    scene1_drawLightningFlash();
 
     glPopAttrib();
 
@@ -1607,18 +2901,80 @@ void display_scene_1(void)
 void update_scene_1(void)
 {
     // Update camera animation for cinematic intro
-    scene1_updateCameraAnimation(0.016f); // Assuming ~60 FPS (16ms per frame)
+    scene1_updateCameraAnimation(0.02f); // Assuming ~60 FPS (16ms per frame)
+    
+    // Start text animation after camera animation completes
+    if (scene1_animationComplete && !scene1_textAnimationStarted) {
+        scene1_textAnimationStarted = true;
+        scene1_textAnimationTime = 0.0f;
+    }
+    
+    // Update text animation
+    if (scene1_textAnimationStarted && !scene1_textAnimationComplete) {
+        scene1_textAnimationTime += 0.016f; // 16ms per frame
+        float t = scene1_textAnimationTime / scene1_textAnimationDuration;
+        
+        if (t >= 1.0f) {
+            t = 1.0f;
+            scene1_textAnimationComplete = true;
+        }
+        
+        // Apply smooth easing (ease out)
+        float smoothT = t * t * (3.0f - 2.0f * t);
+        
+        // Animate text from bottom (-600) to final position (0)
+        scene1_textYOffset = -100.0f + (100.0f * smoothT);
+    }
     
     // Update rain animation
     scene1_updateRain(0.16f);
     
+    // Update ripples
+    scene1_updateRipples(0.016f);
+    
+    // Update clouds
+    scene1_updateClouds(0.01f);
+    
+    // Create ripples when rain hits water surface
+    for (int i = 0; i < MAX_RAINDROPS; i++) {
+        // Check if raindrop is near water level
+        if (rainDrops[i].y <= WATER_LEVEL + 0.5f && rainDrops[i].y >= WATER_LEVEL - 0.5f) {
+            // Convert world position to terrain grid coordinates
+            float worldX = rainDrops[i].x + terrainHalfSize;
+            float worldZ = rainDrops[i].z + terrainHalfSize;
+            
+            // Check if position is over water (terrain below water level)
+            int gridX = (int)(worldX / CELL_SIZE);
+            int gridZ = (int)(worldZ / CELL_SIZE);
+            
+            if (gridX >= 0 && gridX < TERRAIN_SIZE && gridZ >= 0 && gridZ < TERRAIN_SIZE) {
+                if (terrainHeights[gridX][gridZ] < WATER_LEVEL) {
+                    // Create ripple in grid space (matching water rendering coordinates)
+                    scene1_createRipple(worldX - terrainHalfSize, worldZ - terrainHalfSize);
+                    // Move raindrop below surface to prevent multiple ripples
+                    rainDrops[i].y = WATER_LEVEL - 5.0f;
+                }
+            }
+        }
+    }
+    
+    // Update grass animation
+    grassAnimationAngle += 0.02f;
+    
+    // Update fireflies
+    scene1_updateFireflies(0.016f);
+    
+    // Update lightning system
+    scene1_updateLightning(0.016f);
+    
     // Update fade effect
     updateFadeEffect();
+
+    UpdateTexture(animateTexture);
+	animateTexture += 0.02f;
+	
     
-    // Start fade out when approaching next scene
-    if (ELLAPSED_TIME > START_TIME_SCENE_TWO - 1.0f && !isFadingOut && !fadeOutComplete) {
-        startFadeOut(0.02f);
-    }
+    // Fade out removed - only fade in at scene start
 }
 
 void uninitialize_scene_1(void)
@@ -1670,5 +3026,572 @@ void uninitialize_scene_1(void)
 		glDeleteTextures(1, &scene1_moonTextureID);
 		scene1_moonTextureID = 0;
 	}
+	
+	if(texture_checkerboard)
+	{
+		glDeleteTextures(1, &texture_checkerboard);
+		texture_checkerboard = 0;
+	}
+	
+	// Delete font display lists
+	if(scene1_fontBase > 0)
+	{
+		glDeleteLists(scene1_fontBase, 256);
+		scene1_fontBase = 0;
+	}
     
+}
+
+// --- Water Ripple System Implementation for Scene 1 ---
+
+void scene1_initRipples() {
+    // Initialize all ripples as inactive
+    for (int i = 0; i < S1_MAX_RIPPLES; i++) {
+        scene1_ripples[i].active = false;
+        scene1_ripples[i].age = 0.0f;
+    }
+}
+
+void scene1_createRipple(float x, float z) {
+    // Find an inactive ripple slot
+    for (int i = 0; i < S1_MAX_RIPPLES; i++) {
+        if (!scene1_ripples[i].active) {
+            scene1_ripples[i].x = x;
+            scene1_ripples[i].z = z;
+            scene1_ripples[i].age = 0.0f;
+            scene1_ripples[i].active = true;
+            return;
+        }
+    }
+    // If all slots are full, replace oldest ripple
+    int oldestIndex = 0;
+    float maxAge = scene1_ripples[0].age;
+    for (int i = 1; i < S1_MAX_RIPPLES; i++) {
+        if (scene1_ripples[i].age > maxAge) {
+            maxAge = scene1_ripples[i].age;
+            oldestIndex = i;
+        }
+    }
+    scene1_ripples[oldestIndex].x = x;
+    scene1_ripples[oldestIndex].z = z;
+    scene1_ripples[oldestIndex].age = 0.0f;
+    scene1_ripples[oldestIndex].active = true;
+}
+
+void scene1_updateRipples(float deltaTime) {
+    for (int i = 0; i < S1_MAX_RIPPLES; i++) {
+        if (scene1_ripples[i].active) {
+            scene1_ripples[i].age += deltaTime;
+            // Deactivate ripple if it's too old
+            if (scene1_ripples[i].age > S1_RIPPLE_LIFETIME) {
+                scene1_ripples[i].active = false;
+            }
+        }
+    }
+}
+
+void scene1_drawRipples() {
+    glDisable(GL_LIGHTING);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_TEXTURE_2D);
+    
+    // Draw each active ripple as concentric circles
+    for (int i = 0; i < S1_MAX_RIPPLES; i++) {
+        if (!scene1_ripples[i].active) continue;
+        
+        // Calculate ripple properties
+        float rippleRadius = scene1_ripples[i].age * S1_RIPPLE_SPEED;
+        float lifetimeRatio = scene1_ripples[i].age / S1_RIPPLE_LIFETIME;
+        float alpha = 0.4f * (1.0f - lifetimeRatio); // Fade over lifetime
+        
+        // Draw multiple concentric rings for better visibility
+        for (int ring = 0; ring < 3; ring++) {
+            float ringOffset = ring * 0.3f;
+            float currentRadius = rippleRadius + ringOffset;
+            
+            glBegin(GL_LINE_LOOP);
+            glColor4f(0.7f, 0.9f, 1.0f, alpha * 0.8f); // Light blue-white
+            
+            int segments = 24;
+            for (int seg = 0; seg < segments; seg++) {
+                float angle = (seg / (float)segments) * 2.0f * 3.14159f;
+                float x = scene1_ripples[i].x + cosf(angle) * currentRadius;
+                float z = scene1_ripples[i].z + sinf(angle) * currentRadius;
+                
+                // Draw at water level
+                float y = WATER_LEVEL + 0.05f; // Slightly above water to be visible
+                
+                glVertex3f(x, y, z);
+            }
+            glEnd();
+        }
+    }
+    
+    glDisable(GL_BLEND);
+    glColor4f(1.0f, 1.0f, 1.0f, 1.0f); // Reset color
+}
+
+// --- Firefly Particle System Implementation ---
+
+void scene1_initFireflies() {
+    // Initialize fireflies with random positions and properties
+    for (int i = 0; i < NUM_FIREFLIES; i++) {
+        // Random position in terrain bounds, above water level
+        float randomX = ((rand() % 1000) / 1000.0f - 0.5f) * TERRAIN_SIZE * CELL_SIZE * 0.7f;
+        float randomZ = ((rand() % 1000) / 1000.0f - 0.5f) * TERRAIN_SIZE * CELL_SIZE * 0.7f;
+        
+        // Convert to grid coordinates to check terrain height
+        int gridX = (int)((randomX + terrainHalfSize) / CELL_SIZE);
+        int gridZ = (int)((randomZ + terrainHalfSize) / CELL_SIZE);
+        
+        // Clamp to valid range
+        if (gridX < 0) gridX = 0;
+        if (gridX >= TERRAIN_SIZE) gridX = TERRAIN_SIZE - 1;
+        if (gridZ < 0) gridZ = 0;
+        if (gridZ >= TERRAIN_SIZE) gridZ = TERRAIN_SIZE - 1;
+        
+        float terrainHeight = terrainHeights[gridX][gridZ];
+        
+        // Position firefly above terrain (or water if terrain is underwater)
+        float baseHeight = terrainHeight > WATER_LEVEL ? terrainHeight : WATER_LEVEL;
+        float randomHeight = FIREFLY_MIN_HEIGHT + ((rand() % 1000) / 1000.0f) * 
+                             (FIREFLY_MAX_HEIGHT - FIREFLY_MIN_HEIGHT);
+        
+        fireflies[i].baseX = randomX;
+        fireflies[i].baseZ = randomZ;
+        fireflies[i].x = randomX;
+        fireflies[i].y = baseHeight + randomHeight;
+        fireflies[i].z = randomZ;
+        
+        // Random orbital motion parameters
+        fireflies[i].orbitRadius = 2.0f + ((rand() % 1000) / 1000.0f) * 4.0f; // 2-6 units
+        fireflies[i].orbitAngle = ((rand() % 1000) / 1000.0f) * 2.0f * 3.14159f;
+        fireflies[i].orbitSpeed = 0.3f + ((rand() % 1000) / 1000.0f) * 0.5f; // 0.3-0.8 rad/sec
+        
+        // Random vertical bobbing
+        fireflies[i].vy = 0.2f + ((rand() % 1000) / 1000.0f) * 0.3f; // 0.2-0.5 units/sec
+        
+        // Random pulsing parameters
+        fireflies[i].pulsePhase = ((rand() % 1000) / 1000.0f) * 2.0f * 3.14159f;
+        fireflies[i].pulseSpeed = 2.0f + ((rand() % 1000) / 1000.0f) * 3.0f; // 2-5 Hz
+        fireflies[i].brightness = 0.5f + ((rand() % 1000) / 1000.0f) * 0.5f; // 0.5-1.0
+    }
+}
+
+void scene1_updateFireflies(float deltaTime) {
+    for (int i = 0; i < NUM_FIREFLIES; i++) {
+        // Update orbital angle
+        fireflies[i].orbitAngle += fireflies[i].orbitSpeed * deltaTime;
+        if (fireflies[i].orbitAngle > 2.0f * 3.14159f) {
+            fireflies[i].orbitAngle -= 2.0f * 3.14159f;
+        }
+        
+        // Calculate orbital position (circular motion in XZ plane)
+        float orbitX = cosf(fireflies[i].orbitAngle) * fireflies[i].orbitRadius;
+        float orbitZ = sinf(fireflies[i].orbitAngle) * fireflies[i].orbitRadius;
+        
+        fireflies[i].x = fireflies[i].baseX + orbitX;
+        fireflies[i].z = fireflies[i].baseZ + orbitZ;
+        
+        // Vertical bobbing (sine wave)
+        fireflies[i].pulsePhase += fireflies[i].vy * deltaTime;
+        float verticalOffset = sinf(fireflies[i].pulsePhase) * 2.0f;
+        
+        // Check terrain height at current position
+        int gridX = (int)((fireflies[i].x + terrainHalfSize) / CELL_SIZE);
+        int gridZ = (int)((fireflies[i].z + terrainHalfSize) / CELL_SIZE);
+        
+        // Clamp to valid range
+        if (gridX < 0) gridX = 0;
+        if (gridX >= TERRAIN_SIZE) gridX = TERRAIN_SIZE - 1;
+        if (gridZ < 0) gridZ = 0;
+        if (gridZ >= TERRAIN_SIZE) gridZ = TERRAIN_SIZE - 1;
+        
+        float terrainHeight = terrainHeights[gridX][gridZ];
+        float baseHeight = terrainHeight > WATER_LEVEL ? terrainHeight : WATER_LEVEL;
+        
+        fireflies[i].y = baseHeight + FIREFLY_MIN_HEIGHT + 5.0f + verticalOffset;
+        
+        // Update brightness (pulsing effect)
+        float pulseTime = animateTexture * fireflies[i].pulseSpeed;
+        fireflies[i].brightness = 0.3f + 0.7f * (0.5f + 0.5f * sinf(pulseTime + fireflies[i].pulsePhase));
+    }
+}
+
+void scene1_drawFireflies() {
+    glDisable(GL_LIGHTING);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE); // Additive blending for glow
+    glDepthMask(GL_FALSE); // Don't write to depth buffer
+    glDisable(GL_TEXTURE_2D);
+    
+    // Calculate camera forward vector for billboarding
+    float dx = lookAtX - cameraX;
+    float dy = lookAtY - cameraY;
+    float dz = lookAtZ - cameraZ;
+    float len = sqrtf(dx * dx + dy * dy + dz * dz);
+    if (len > 0.0f) {
+        dx /= len;
+        dy /= len;
+        dz /= len;
+    }
+    
+    // Calculate camera right vector
+    float rightX = dz;
+    float rightY = 0.0f;
+    float rightZ = -dx;
+    
+    // Calculate camera up vector
+    float upX = dy * rightZ - dz * rightY;
+    float upY = dz * rightX - dx * rightZ;
+    float upZ = dx * rightY - dy * rightX;
+    
+    for (int i = 0; i < NUM_FIREFLIES; i++) {
+        glPushMatrix();
+        
+        // Position firefly
+        glTranslatef(fireflies[i].x, fireflies[i].y, fireflies[i].z);
+        
+        // Draw inner glow (bright core)
+        float coreSize = FIREFLY_SIZE * 0.5f;
+        float brightness = fireflies[i].brightness;
+        
+        glBegin(GL_QUADS);
+        
+        // Yellow-green firefly color with current brightness
+        glColor4f(1.0f * brightness, 1.0f * brightness, 0.3f * brightness, 0.9f * brightness);
+        
+        // Billboard quad facing camera
+        glVertex3f(-coreSize * rightX - coreSize * upX,
+                   -coreSize * rightY - coreSize * upY,
+                   -coreSize * rightZ - coreSize * upZ);
+        glVertex3f(coreSize * rightX - coreSize * upX,
+                   coreSize * rightY - coreSize * upY,
+                   coreSize * rightZ - coreSize * upZ);
+        glVertex3f(coreSize * rightX + coreSize * upX,
+                   coreSize * rightY + coreSize * upY,
+                   coreSize * rightZ + coreSize * upZ);
+        glVertex3f(-coreSize * rightX + coreSize * upX,
+                   -coreSize * rightY + coreSize * upY,
+                   -coreSize * rightZ + coreSize * upZ);
+        
+        glEnd();
+        
+        // Draw outer glow (larger, more transparent)
+        float glowSize = FIREFLY_SIZE * 1.5f;
+        
+        glBegin(GL_QUADS);
+        
+        // Dimmer, larger glow
+        glColor4f(0.8f * brightness, 1.0f * brightness, 0.4f * brightness, 0.3f * brightness);
+        
+        glVertex3f(-glowSize * rightX - glowSize * upX,
+                   -glowSize * rightY - glowSize * upY,
+                   -glowSize * rightZ - glowSize * upZ);
+        glVertex3f(glowSize * rightX - glowSize * upX,
+                   glowSize * rightY - glowSize * upY,
+                   glowSize * rightZ - glowSize * upZ);
+        glVertex3f(glowSize * rightX + glowSize * upX,
+                   glowSize * rightY + glowSize * upY,
+                   glowSize * rightZ + glowSize * upZ);
+        glVertex3f(-glowSize * rightX + glowSize * upX,
+                   -glowSize * rightY + glowSize * upY,
+                   -glowSize * rightZ + glowSize * upZ);
+        
+        glEnd();
+        
+        glPopMatrix();
+    }
+    
+    // Restore states
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_LIGHTING);
+    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+}
+
+// --- Lightning System Implementation ---
+
+void scene1_initLightning() {
+    lightningActive = false;
+    lightningIntensity = 0.0f;
+    lightningTimer = 0.0f;
+    lightningCooldown = 0.0f;
+    
+    // Random initial delay before first lightning (3-8 seconds)
+    nextLightningDelay = 3.0f + ((rand() % 1000) / 1000.0f) * 5.0f;
+}
+
+void scene1_updateLightning(float deltaTime) {
+    lightningTimer += deltaTime;
+    
+    // Update cooldown
+    if (lightningCooldown > 0.0f) {
+        lightningCooldown -= deltaTime;
+    }
+    
+    // Check if we should trigger lightning
+    if (!lightningActive && lightningCooldown <= 0.0f && lightningTimer >= nextLightningDelay) {
+        // Trigger lightning strike
+        lightningActive = true;
+        lightningIntensity = 1.0f;
+        lightningTimer = 0.0f;
+        
+        // Set cooldown (minimum 2 seconds between strikes)
+        lightningCooldown = 2.0f;
+        
+        // Random delay for next lightning (5-15 seconds)
+        nextLightningDelay = 5.0f + ((rand() % 1000) / 1000.0f) * 10.0f;
+    }
+    
+    // Fade out lightning
+    if (lightningActive) {
+        lightningIntensity *= 0.85f; // Quick fade
+        
+        if (lightningIntensity < 0.05f) {
+            lightningActive = false;
+            lightningIntensity = 0.0f;
+        }
+    }
+}
+
+void scene1_drawLightningFlash() {
+    if (!lightningActive || lightningIntensity < 0.05f) {
+        return; // No flash to draw
+    }
+    
+    // Save current matrices
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    glOrtho(0, 1, 0, 1, -1, 1); // Normalized 2D coordinates
+    
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+    
+    // Disable depth testing for 2D overlay
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_LIGHTING);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    
+    // Draw white flash overlay
+    float alpha = lightningIntensity * 0.6f; // Max 60% opacity
+    glColor4f(1.0f, 1.0f, 1.0f, alpha);
+    
+    glBegin(GL_QUADS);
+        glVertex2f(0.0f, 0.0f);
+        glVertex2f(1.0f, 0.0f);
+        glVertex2f(1.0f, 1.0f);
+        glVertex2f(0.0f, 1.0f);
+    glEnd();
+    
+    // Restore states
+    glDisable(GL_BLEND);
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_LIGHTING);
+    
+    // Restore matrices
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
+    
+    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+}
+
+void scene1_drawLightningBolt() {
+    if (!lightningActive || lightningIntensity < 0.2f) {
+        return; // Draw bolt when intensity is above 0.2 (visible longer)
+    }
+    
+    glDisable(GL_LIGHTING);
+    glDisable(GL_FOG); // Disable fog so bolt is always visible
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE); // Additive blending for glow
+    glDisable(GL_TEXTURE_2D);
+    glLineWidth(5.0f); // Thicker line for better visibility
+    
+    // Random position in sky (visible in front of camera)
+    float boltX = -30.0f + ((rand() % 60)); // -30 to +30
+    float boltZ = -100.0f - ((rand() % 50)); // -100 to -150 (in front of camera)
+    float boltStartY = 80.0f; // Start higher
+    float boltEndY = WATER_LEVEL + 2.0f;
+    
+    // Draw main lightning bolt (zigzag pattern)
+    glBegin(GL_LINE_STRIP);
+    
+    float currentX = boltX;
+    float currentZ = boltZ;
+    float currentY = boltStartY;
+    
+    float alpha = lightningIntensity;
+    glColor4f(1.0f, 1.0f, 1.0f, alpha); // Pure white, full brightness
+    
+    // Create zigzag pattern descending
+    int segments = 15; // More segments for better visibility
+    for (int i = 0; i <= segments; i++) {
+        glVertex3f(currentX, currentY, currentZ);
+        
+        // Move down
+        currentY -= (boltStartY - boltEndY) / segments;
+        
+        // Random horizontal offset for zigzag
+        if (i < segments) {
+            currentX += ((rand() % 100) / 50.0f - 1.0f) * 3.0f; // -3 to +3 units
+            currentZ += ((rand() % 100) / 50.0f - 1.0f) * 2.0f; // -2 to +2 units
+        }
+    }
+    
+    glEnd();
+    
+    // Draw secondary branches (2-3 branches)
+    int numBranches = 2 + (rand() % 2);
+    for (int b = 0; b < numBranches; b++) {
+        glBegin(GL_LINE_STRIP);
+        
+        // Start branch from middle section
+        int branchStart = 3 + (rand() % 5);
+        float branchY = boltStartY - (branchStart * (boltStartY - boltEndY) / segments);
+        float branchX = boltX + ((rand() % 100) / 50.0f - 1.0f) * 5.0f;
+        float branchZ = boltZ + ((rand() % 100) / 50.0f - 1.0f) * 3.0f;
+        
+        glColor4f(1.0f, 1.0f, 1.0f, alpha * 0.8f); // Bright white for branches
+        
+        // Draw short branch (3-5 segments)
+        int branchSegments = 3 + (rand() % 3);
+        for (int i = 0; i <= branchSegments; i++) {
+            glVertex3f(branchX, branchY, branchZ);
+            branchY -= 5.0f;
+            branchX += ((rand() % 100) / 50.0f - 1.0f) * 2.0f;
+            branchZ += ((rand() % 100) / 50.0f - 1.0f) * 1.5f;
+        }
+        
+        glEnd();
+    }
+    
+    // Restore states
+    glLineWidth(1.0f);
+    glDisable(GL_BLEND);
+    glEnable(GL_LIGHTING);
+    glEnable(GL_FOG); // Re-enable fog
+    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+}
+
+// --- 3D Cloud System Implementation for Scene 1 ---
+
+void scene1_initClouds() {
+    for (int i = 0; i < SCENE1_NUM_CLOUDS; i++) {
+        // Position clouds all over the sky and terrain (including behind moon at z=-200)
+        // Terrain spans -192 to +192, spread clouds across this and beyond
+        scene1_clouds[i].x = (((rand() % 1000) / 1000.0f) - 0.5f) * 400.0f;  // -200 to +200
+        scene1_clouds[i].y = 40.0f + ((rand() % 1000) / 1000.0f) * 40.0f;     // 40-80 height range
+        scene1_clouds[i].z = -280.0f + (((rand() % 1000) / 1000.0f)) * 430.0f;  // -280 to +150 depth (includes behind moon)
+        
+        // Moderate drift velocity
+        scene1_clouds[i].vx = 1.5f + ((rand() % 1000) / 1000.0f) * 3.5f;     // 1.5-5 units/sec
+        scene1_clouds[i].vy = -0.15f + ((rand() % 1000) / 1000.0f) * 0.3f;   // Slight vertical drift
+        scene1_clouds[i].vz = -0.3f + ((rand() % 1000) / 1000.0f) * 0.6f;    // Some depth movement
+        
+        // Cloud size and density (smaller clouds for better detail)
+        scene1_clouds[i].scale = 2.0f + ((rand() % 1000) / 1000.0f) * 3.5f;  // 2.0-5.5 units (reduced)
+        scene1_clouds[i].density = 0.25f + ((rand() % 1000) / 1000.0f) * 0.45f; // 0.25-0.7 opacity
+        
+        // Generate individual puffs for volumetric appearance
+        for (int j = 0; j < SCENE1_CLOUD_PUFFS_PER_CLOUD; j++) {
+            // Random offset from cloud center
+            scene1_clouds[i].puffOffsets[j][0] = (((rand() % 1000) / 1000.0f) - 0.5f) * 2.0f;
+            scene1_clouds[i].puffOffsets[j][1] = (((rand() % 1000) / 1000.0f) - 0.5f) * 1.5f;
+            scene1_clouds[i].puffOffsets[j][2] = (((rand() % 1000) / 1000.0f) - 0.5f) * 2.0f;
+            
+            // Random puff size
+            scene1_clouds[i].puffSizes[j] = 0.5f + ((rand() % 1000) / 1000.0f) * 1.0f; // 0.5-1.5
+        }
+    }
+}
+
+void scene1_updateClouds(float deltaTime) {
+    for (int i = 0; i < SCENE1_NUM_CLOUDS; i++) {
+        // Update position (drift across sky)
+        scene1_clouds[i].x += scene1_clouds[i].vx * deltaTime;
+        scene1_clouds[i].y += scene1_clouds[i].vy * deltaTime;
+        scene1_clouds[i].z += scene1_clouds[i].vz * deltaTime;
+        
+        // Wrap around when clouds move across the entire terrain area
+        if (scene1_clouds[i].x > 250.0f) {
+            scene1_clouds[i].x = -250.0f;
+        }
+        if (scene1_clouds[i].x < -250.0f) {
+            scene1_clouds[i].x = 250.0f;
+        }
+        
+        // Keep clouds in vertical sky range
+        if (scene1_clouds[i].y > 90.0f) scene1_clouds[i].y = 40.0f;
+        if (scene1_clouds[i].y < 35.0f) scene1_clouds[i].y = 80.0f;
+        
+        // Wrap around in depth (extended range to include behind moon)
+        if (scene1_clouds[i].z > 180.0f) scene1_clouds[i].z = -300.0f;
+        if (scene1_clouds[i].z < -300.0f) scene1_clouds[i].z = 180.0f;
+    }
+}
+
+void scene1_drawClouds() {
+    glEnable(GL_LIGHTING);
+    glEnable(GL_FOG);
+    glDisable(GL_TEXTURE_2D);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
+    
+    // Cloud material properties (brighter for moonlit night)
+    GLfloat cloud_ambient[] = {0.6f, 0.62f, 0.65f, 1.0f};   // Brighter ambient (moonlit)
+    GLfloat cloud_diffuse[] = {0.9f, 0.92f, 0.95f, 1.0f};   // Very bright white in light
+    GLfloat cloud_emission[] = {0.15f, 0.16f, 0.18f, 1.0f}; // Slight self-glow from moonlight
+    GLfloat cloud_specular[] = {0.3f, 0.3f, 0.35f, 1.0f};   // More specularity
+    GLfloat cloud_shininess = 8.0f;                         // Soft shine
+    
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, cloud_ambient);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, cloud_diffuse);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, cloud_emission);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, cloud_specular);
+    glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, cloud_shininess);
+    
+    for (int i = 0; i < SCENE1_NUM_CLOUDS; i++) {
+        // Draw each cloud as multiple overlapping spheres (puffs)
+        for (int j = 0; j < SCENE1_CLOUD_PUFFS_PER_CLOUD; j++) {
+            float puffX = scene1_clouds[i].x + scene1_clouds[i].puffOffsets[j][0] * scene1_clouds[i].scale;
+            float puffY = scene1_clouds[i].y + scene1_clouds[i].puffOffsets[j][1] * scene1_clouds[i].scale;
+            float puffZ = scene1_clouds[i].z + scene1_clouds[i].puffOffsets[j][2] * scene1_clouds[i].scale;
+            float puffSize = scene1_clouds[i].puffSizes[j] * scene1_clouds[i].scale;
+            
+            // Adjust material alpha for this puff
+            GLfloat puff_diffuse[] = {0.9f, 0.92f, 0.95f, scene1_clouds[i].density};
+            glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, puff_diffuse);
+            
+            glPushMatrix();
+            glTranslatef(puffX, puffY, puffZ);
+            gluSphere(quadric, puffSize, 16, 16);  // Medium detail spheres
+            glPopMatrix();
+        }
+    }
+    
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+    
+    // Reset color to white
+    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+    
+    // Reset material (important: reset emission!)
+    GLfloat no_emission[] = {0.0f, 0.0f, 0.0f, 1.0f};
+    GLfloat default_ambient[] = {0.2f, 0.2f, 0.2f, 1.0f};
+    GLfloat default_diffuse[] = {0.8f, 0.8f, 0.8f, 1.0f};
+    GLfloat default_specular[] = {0.0f, 0.0f, 0.0f, 1.0f};
+    glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, no_emission);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, default_ambient);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, default_diffuse);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, default_specular);
+    glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 0.0f);
 }

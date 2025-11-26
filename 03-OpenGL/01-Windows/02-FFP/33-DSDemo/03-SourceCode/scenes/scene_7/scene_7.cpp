@@ -39,6 +39,10 @@ float scene7_lookAtZ = 0.0f;
 float scene7_yaw = 0.0f;
 float scene7_pitch = 0.0f;
 
+// External ceiling fan animation variables from scene 3
+extern float scene3_fanRotation;
+extern float scene3_fanSpeed;
+
 // Globals (assumed to be declared and initialized elsewhere)
 extern GLUquadricObj* quadric;
 
@@ -429,10 +433,13 @@ void update_scene_7(void)
 
     simulate(0.01f);
     
-    // Start fade out when approaching next scene
-    if (ELLAPSED_TIME > START_TIME_SCENE_EIGHT - 1.0f && !isFadingOut) {
-        startFadeOut(0.02f);
+    // Update ceiling fan rotation
+    scene3_fanRotation += scene3_fanSpeed * 0.016f; // Assuming ~60 FPS (16ms per frame)
+    if (scene3_fanRotation >= 360.0f) {
+        scene3_fanRotation -= 360.0f;
     }
+    
+    // Fade out removed - only fade in at scene start
 }
 
 void uninitialize_scene_7(void)

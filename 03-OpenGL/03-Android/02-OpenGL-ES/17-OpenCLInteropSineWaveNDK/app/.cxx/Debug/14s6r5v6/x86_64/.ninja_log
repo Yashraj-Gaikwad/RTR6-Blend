@@ -1,0 +1,5 @@
+# ninja log v5
+0	604	7853627949114289	CMakeFiles/native-lib.dir/GLESNativeLib.cpp.o	548c974b2b10328d
+611	740	7853627950403069	D:/Yash/AMC/RTR/00-Tutorials/01-OpenGL/03-Android/03-MyDemos/07-NDK/app/build/intermediates/cxx/Debug/14s6r5v6/obj/x86_64/libnative-lib.so	2302790865be406f
+1	12	0	clean	4c81dbd2bb396505
+0	10	0	clean	4c81dbd2bb396505

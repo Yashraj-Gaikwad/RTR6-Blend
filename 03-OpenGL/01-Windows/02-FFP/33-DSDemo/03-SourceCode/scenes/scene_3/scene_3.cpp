@@ -56,6 +56,10 @@ float scene3_lookAtZ = 0.0f;
 float scene3_yaw = 0.0f;
 float scene3_pitch = 0.0f;
 
+// Ceiling fan animation
+float scene3_fanRotation = 0.0f;
+float scene3_fanSpeed = 10.0f; // degrees per second (reduced for more realistic speed)
+
 extern GLUquadricObj *quadric; // Declare a global quadric
 
 struct Vec3 {
@@ -105,6 +109,9 @@ void drawToyCar();
 void drawSteelBar(float x, float y, float z,
 float length, float radius,
 int slices, int stacks);
+void drawToyBox();
+void drawScatteredToys();
+void drawMotherFeedingChild();
 
 
 // Texture IDs (placeholders)
@@ -322,6 +329,13 @@ void display_scene_3(void)
     drawToyCar();
 
     drawKidsCeilingFan();
+    
+    // Draw mother feeding child scene
+    //drawMotherFeedingChild();
+    
+    // Draw toy box and scattered toys
+    //drawToyBox();
+    //drawScatteredToys();
 
     //drawKidsDigitalClockUpdated();
 
@@ -344,7 +358,7 @@ void display_scene_3(void)
         // Rotate cloth around axis (angle in degrees)
         glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
 
-        glScalef(1.0, 0.3, 0.6);
+        glScalef(0.5, 0.3, 0.6);
 
         // Enable texturing before drawing cloth
         glEnable(GL_TEXTURE_2D);
@@ -984,37 +998,106 @@ void drawKidsCeilingFan() {
 
     glPushMatrix();
         // Position to ceiling center (adjust height as per your scene)
-        glTranslatef(0.0f, 4.7f, -2.0f);  
+        glTranslatef(0.0f, 4.7f, 0.0f);  
 
-        // Draw fan motor (small cylinder)
-        glColor3f(0.2f, 0.2f, 0.7f); // Blueish fan body
-        glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 30.0f);
-        glRotatef(-90, 1, 0, 0);  // Align cylinder vertically
-        gluCylinder(quadric, 0.2f, 0.2f, 0.5f, 20, 5);
+        // Draw ceiling mount rod
+        glPushMatrix();
+            glColor3f(0.3f, 0.3f, 0.3f); // Dark gray rod
+            glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 60.0f);
+            glRotatef(-90, 1, 0, 0);
+            gluCylinder(quadric, 0.08f, 0.08f, 0.3f, 16, 4);
+        glPopMatrix();
 
-        // Draw top disk for motor cap
-        gluDisk(quadric, 0.0, 0.2f, 20, 1);
+        // Draw fan motor housing (larger, more detailed)
+        glPushMatrix();
+            glTranslatef(0.0f, -0.25f, 0.0f);
+            glColor3f(0.25f, 0.25f, 0.75f); // Brighter blue fan body
+            glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 40.0f);
+            glRotatef(-90, 1, 0, 0);
+            
+            // Main motor cylinder
+            gluCylinder(quadric, 0.25f, 0.25f, 0.4f, 24, 5);
+            
+            // Top cap
+            gluDisk(quadric, 0.0, 0.25f, 24, 1);
+            
+            // Bottom cap
+            glTranslatef(0.0f, 0.0f, 0.4f);
+            gluDisk(quadric, 0.0, 0.25f, 24, 1);
+        glPopMatrix();
 
-        glRotatef(90, 1, 0, 0);  // Reset rotation
+        // Apply rotation animation to fan blades
+        glRotatef(scene3_fanRotation, 0, 1, 0);
 
         // Draw fan blades - 4 blades evenly spaced around center
         for (int i = 0; i < 4; i++) {
             glPushMatrix();
                 glRotatef(i * 90.0f, 0, 1, 0); // Rotate blade around y-axis
-                glTranslatef(0.5f, 0.0f, 0.0f); // Position blade out from center
-                glScalef(5, 5, 5);
-
-                glColor3f(0.7f, 0.7f, 0.9f); // Light blue blades
+                glTranslatef(0.4f, -0.3f, 0.0f); // Position blade out from center
+                
+                // Draw blade with gradient effect and better shape
+                glColor3f(0.8f, 0.8f, 0.95f); // Light blue-white blades
+                glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 25.0f);
+                
+                // Main blade surface (top)
                 glBegin(GL_QUADS);
-                    // Flat blade, thin rectangle
                     glNormal3f(0.0f, 1.0f, 0.0f);
-                    glVertex3f(-0.1f, 0.0f, -0.05f);
-                    glVertex3f(0.1f, 0.0f, -0.05f);
-                    glVertex3f(0.1f, 0.0f, 0.05f);
-                    glVertex3f(-0.1f, 0.0f, 0.05f);
+                    glVertex3f(-0.15f, 0.0f, -0.15f);  // Inner edge
+                    glVertex3f(0.65f, 0.0f, -0.12f);   // Outer edge (tapered)
+                    glVertex3f(0.65f, 0.0f, 0.12f);    // Outer edge
+                    glVertex3f(-0.15f, 0.0f, 0.15f);   // Inner edge
                 glEnd();
+                
+                // Blade bottom surface
+                glBegin(GL_QUADS);
+                    glNormal3f(0.0f, -1.0f, 0.0f);
+                    glVertex3f(-0.15f, -0.02f, 0.15f);
+                    glVertex3f(0.65f, -0.02f, 0.12f);
+                    glVertex3f(0.65f, -0.02f, -0.12f);
+                    glVertex3f(-0.15f, -0.02f, -0.15f);
+                glEnd();
+                
+                // Blade edges for thickness
+                glColor3f(0.7f, 0.7f, 0.85f); // Slightly darker edge
+                
+                // Front edge
+                glBegin(GL_QUADS);
+                    glNormal3f(0.0f, 0.0f, 1.0f);
+                    glVertex3f(-0.15f, 0.0f, 0.15f);
+                    glVertex3f(0.65f, 0.0f, 0.12f);
+                    glVertex3f(0.65f, -0.02f, 0.12f);
+                    glVertex3f(-0.15f, -0.02f, 0.15f);
+                glEnd();
+                
+                // Back edge
+                glBegin(GL_QUADS);
+                    glNormal3f(0.0f, 0.0f, -1.0f);
+                    glVertex3f(0.65f, 0.0f, -0.12f);
+                    glVertex3f(-0.15f, 0.0f, -0.15f);
+                    glVertex3f(-0.15f, -0.02f, -0.15f);
+                    glVertex3f(0.65f, -0.02f, -0.12f);
+                glEnd();
+                
+                // Outer curved edge
+                glBegin(GL_QUADS);
+                    glNormal3f(1.0f, 0.0f, 0.0f);
+                    glVertex3f(0.65f, 0.0f, -0.12f);
+                    glVertex3f(0.65f, 0.0f, 0.12f);
+                    glVertex3f(0.65f, -0.02f, 0.12f);
+                    glVertex3f(0.65f, -0.02f, -0.12f);
+                glEnd();
+                
             glPopMatrix();
         }
+        
+        // Draw center hub/cap that connects blades
+        glPushMatrix();
+            glTranslatef(0.0f, -0.32f, 0.0f);
+            glColor3f(0.3f, 0.3f, 0.8f); // Darker blue center cap
+            glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 50.0f);
+            gluSphere(quadric, 0.18f, 20, 20);
+        glPopMatrix();
+        
     glPopMatrix();
 }
 
@@ -1143,10 +1226,13 @@ void update_scene_3(void)
     // Update fade effect
     updateFadeEffect();
     
-    // Start fade out when approaching next scene
-    if (ELLAPSED_TIME > START_TIME_SCENE_FOUR - 1.0f && !isFadingOut && !fadeOutComplete) {
-        startFadeOut(0.02f);
+    // Update ceiling fan rotation
+    scene3_fanRotation += scene3_fanSpeed * 0.016f; // Assuming ~60 FPS (16ms per frame)
+    if (scene3_fanRotation >= 360.0f) {
+        scene3_fanRotation -= 360.0f;
     }
+    
+    // Fade out removed - only fade in at scene start
 }
 
 void uninitialize_scene_3(void)
@@ -1224,4 +1310,673 @@ void uninitialize_scene_3(void)
         glDeleteLists(scene3FontBase, 96);
         scene3FontBase = 0;
     }
+}
+
+// --- Toy Box System Implementation for Scene 3 ---
+
+void drawToyBox() {
+    glPushMatrix();
+    
+    // Position toy box next to the bookshelf/cupboard
+    glTranslatef(3.0f, 0.0f, 2.5f); // Next to cupboard at (4.5, 1.0, 2.5)
+    
+    glEnable(GL_COLOR_MATERIAL);
+    
+    // --- Draw toy box body ---
+    glColor3f(0.6f, 0.4f, 0.2f); // Brown wood color
+    
+    float boxWidth = 1.2f;
+    float boxHeight = 0.8f;
+    float boxDepth = 1.0f;
+    
+    // Front face
+    glBegin(GL_QUADS);
+        glNormal3f(0.0f, 0.0f, 1.0f);
+        glVertex3f(-boxWidth/2, 0.0f, boxDepth/2);
+        glVertex3f(boxWidth/2, 0.0f, boxDepth/2);
+        glVertex3f(boxWidth/2, boxHeight, boxDepth/2);
+        glVertex3f(-boxWidth/2, boxHeight, boxDepth/2);
+    glEnd();
+    
+    // Back face
+    glBegin(GL_QUADS);
+        glNormal3f(0.0f, 0.0f, -1.0f);
+        glVertex3f(boxWidth/2, 0.0f, -boxDepth/2);
+        glVertex3f(-boxWidth/2, 0.0f, -boxDepth/2);
+        glVertex3f(-boxWidth/2, boxHeight, -boxDepth/2);
+        glVertex3f(boxWidth/2, boxHeight, -boxDepth/2);
+    glEnd();
+    
+    // Left face
+    glBegin(GL_QUADS);
+        glNormal3f(-1.0f, 0.0f, 0.0f);
+        glVertex3f(-boxWidth/2, 0.0f, -boxDepth/2);
+        glVertex3f(-boxWidth/2, 0.0f, boxDepth/2);
+        glVertex3f(-boxWidth/2, boxHeight, boxDepth/2);
+        glVertex3f(-boxWidth/2, boxHeight, -boxDepth/2);
+    glEnd();
+    
+    // Right face
+    glBegin(GL_QUADS);
+        glNormal3f(1.0f, 0.0f, 0.0f);
+        glVertex3f(boxWidth/2, 0.0f, boxDepth/2);
+        glVertex3f(boxWidth/2, 0.0f, -boxDepth/2);
+        glVertex3f(boxWidth/2, boxHeight, -boxDepth/2);
+        glVertex3f(boxWidth/2, boxHeight, boxDepth/2);
+    glEnd();
+    
+    // Bottom face
+    glBegin(GL_QUADS);
+        glNormal3f(0.0f, -1.0f, 0.0f);
+        glVertex3f(-boxWidth/2, 0.0f, -boxDepth/2);
+        glVertex3f(boxWidth/2, 0.0f, -boxDepth/2);
+        glVertex3f(boxWidth/2, 0.0f, boxDepth/2);
+        glVertex3f(-boxWidth/2, 0.0f, boxDepth/2);
+    glEnd();
+    
+    // --- Draw toy box lid (slightly open) ---
+    glPushMatrix();
+        glTranslatef(0.0f, boxHeight, -boxDepth/2); // Hinge at back
+        glRotatef(-30.0f, 1.0f, 0.0f, 0.0f); // Rotate lid open
+        
+        glColor3f(0.5f, 0.35f, 0.15f); // Slightly darker for lid
+        
+        // Lid top
+        glBegin(GL_QUADS);
+            glNormal3f(0.0f, 1.0f, 0.0f);
+            glVertex3f(-boxWidth/2, 0.0f, 0.0f);
+            glVertex3f(boxWidth/2, 0.0f, 0.0f);
+            glVertex3f(boxWidth/2, 0.0f, boxDepth);
+            glVertex3f(-boxWidth/2, 0.0f, boxDepth);
+        glEnd();
+        
+        // Lid rim (thickness)
+        glBegin(GL_QUADS);
+            glNormal3f(0.0f, 0.0f, 1.0f);
+            glVertex3f(-boxWidth/2, 0.0f, boxDepth);
+            glVertex3f(boxWidth/2, 0.0f, boxDepth);
+            glVertex3f(boxWidth/2, -0.1f, boxDepth);
+            glVertex3f(-boxWidth/2, -0.1f, boxDepth);
+        glEnd();
+        
+    glPopMatrix();
+    
+    glDisable(GL_COLOR_MATERIAL);
+    glColor3f(1.0f, 1.0f, 1.0f); // Reset to white to not affect other objects
+    glPopMatrix();
+}
+
+void drawScatteredToys() {
+    glEnable(GL_COLOR_MATERIAL);
+    
+    // Define toy positions relative to toy box area
+    // Mix of blocks and balls scattered around the toy box
+    
+    struct ToyData {
+        float x, y, z;
+        float size;
+        int type; // 0 = cube, 1 = sphere
+        float r, g, b;
+    };
+    
+    // Scattered toys array (positioned around toy box at 3.0, 0, 2.5 - next to cupboard)
+    ToyData toys[] = {
+        // Cubes (blocks)
+        {3.5f, 0.15f, 2.5f, 0.3f, 0, 1.0f, 0.2f, 0.2f}, // Red block
+        {2.7f, 0.15f, 3.0f, 0.3f, 0, 0.2f, 0.3f, 1.0f}, // Blue block
+        {3.7f, 0.15f, 1.7f, 0.25f, 0, 0.2f, 1.0f, 0.2f}, // Green block
+        {2.5f, 0.15f, 2.3f, 0.28f, 0, 1.0f, 1.0f, 0.2f}, // Yellow block
+        {3.2f, 0.15f, 2.7f, 0.32f, 0, 1.0f, 0.5f, 0.0f}, // Orange block
+        
+        // Stacked blocks
+        {3.6f, 0.45f, 2.5f, 0.3f, 0, 0.8f, 0.2f, 0.8f}, // Purple block (on top)
+        
+        // Balls (spheres)
+        {3.0f, 0.2f, 2.7f, 0.2f, 1, 1.0f, 0.8f, 0.0f}, // Orange ball
+        {2.3f, 0.18f, 1.9f, 0.18f, 1, 0.3f, 0.9f, 0.3f}, // Lime green ball
+        {3.8f, 0.22f, 2.0f, 0.22f, 1, 1.0f, 0.3f, 0.7f}, // Pink ball
+        {2.8f, 0.16f, 2.9f, 0.16f, 1, 0.2f, 0.7f, 1.0f}, // Cyan ball
+        {3.3f, 0.2f, 1.9f, 0.2f, 1, 0.9f, 0.1f, 0.1f}, // Bright red ball
+        
+        // More scattered toys
+        {2.4f, 0.12f, 2.6f, 0.24f, 0, 0.5f, 0.0f, 0.5f}, // Dark purple block
+        {3.9f, 0.15f, 2.6f, 0.3f, 0, 0.0f, 0.8f, 0.8f}, // Turquoise block
+    };
+    
+    int numToys = sizeof(toys) / sizeof(ToyData);
+    
+    for (int i = 0; i < numToys; i++) {
+        glPushMatrix();
+        
+        glTranslatef(toys[i].x, toys[i].y, toys[i].z);
+        glColor3f(toys[i].r, toys[i].g, toys[i].b);
+        
+        if (toys[i].type == 0) {
+            // Draw cube block
+            float halfSize = toys[i].size / 2.0f;
+            
+            glBegin(GL_QUADS);
+            // Front
+            glNormal3f(0.0f, 0.0f, 1.0f);
+            glVertex3f(-halfSize, -halfSize, halfSize);
+            glVertex3f(halfSize, -halfSize, halfSize);
+            glVertex3f(halfSize, halfSize, halfSize);
+            glVertex3f(-halfSize, halfSize, halfSize);
+            
+            // Back
+            glNormal3f(0.0f, 0.0f, -1.0f);
+            glVertex3f(halfSize, -halfSize, -halfSize);
+            glVertex3f(-halfSize, -halfSize, -halfSize);
+            glVertex3f(-halfSize, halfSize, -halfSize);
+            glVertex3f(halfSize, halfSize, -halfSize);
+            
+            // Left
+            glNormal3f(-1.0f, 0.0f, 0.0f);
+            glVertex3f(-halfSize, -halfSize, -halfSize);
+            glVertex3f(-halfSize, -halfSize, halfSize);
+            glVertex3f(-halfSize, halfSize, halfSize);
+            glVertex3f(-halfSize, halfSize, -halfSize);
+            
+            // Right
+            glNormal3f(1.0f, 0.0f, 0.0f);
+            glVertex3f(halfSize, -halfSize, halfSize);
+            glVertex3f(halfSize, -halfSize, -halfSize);
+            glVertex3f(halfSize, halfSize, -halfSize);
+            glVertex3f(halfSize, halfSize, halfSize);
+            
+            // Top
+            glNormal3f(0.0f, 1.0f, 0.0f);
+            glVertex3f(-halfSize, halfSize, halfSize);
+            glVertex3f(halfSize, halfSize, halfSize);
+            glVertex3f(halfSize, halfSize, -halfSize);
+            glVertex3f(-halfSize, halfSize, -halfSize);
+            
+            // Bottom
+            glNormal3f(0.0f, -1.0f, 0.0f);
+            glVertex3f(-halfSize, -halfSize, -halfSize);
+            glVertex3f(halfSize, -halfSize, -halfSize);
+            glVertex3f(halfSize, -halfSize, halfSize);
+            glVertex3f(-halfSize, -halfSize, halfSize);
+            glEnd();
+            
+        } else {
+            // Draw sphere ball
+            gluSphere(quadric, toys[i].size, 16, 16);
+        }
+        
+        glPopMatrix();
+    }
+    
+    glDisable(GL_COLOR_MATERIAL);
+    glColor3f(1.0f, 1.0f, 1.0f); // Reset to white to not affect other objects
+}
+
+// Draw enhanced mother feeding child scene
+void drawMotherFeedingChild()
+{
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LIGHTING_BIT);
+    
+    glEnable(GL_COLOR_MATERIAL);
+    glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+    glEnable(GL_LIGHTING);
+    
+    // Set material properties for better appearance
+    GLfloat matSpecular[] = {0.3f, 0.3f, 0.3f, 1.0f};
+    GLfloat matShininess = 20.0f;
+    glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, matSpecular);
+    glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, matShininess);
+    
+    // Position near the bed/desk area
+    glPushMatrix();
+    glTranslatef(-3.0f, 0.0f, -2.0f); // Position in room
+    
+    // === SMALL TABLE FOR BOWL ===
+    glColor3f(0.7f, 0.5f, 0.3f); // Light wood color
+    glPushMatrix();
+    glTranslatef(0.6f, 0.5f, 0.3f);
+    // Table top
+    glBegin(GL_QUADS);
+    glNormal3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(-0.25f, 0.5f, -0.25f);
+    glVertex3f(0.25f, 0.5f, -0.25f);
+    glVertex3f(0.25f, 0.5f, 0.25f);
+    glVertex3f(-0.25f, 0.5f, 0.25f);
+    glEnd();
+    // Table legs (4 corners)
+    for (int i = 0; i < 4; i++) {
+        float x = (i % 2 == 0) ? -0.2f : 0.2f;
+        float z = (i < 2) ? -0.2f : 0.2f;
+        glPushMatrix();
+        glTranslatef(x, 0.0f, z);
+        GLUquadric* leg = gluNewQuadric();
+        gluCylinder(leg, 0.03f, 0.03f, 0.5f, 8, 1);
+        gluDeleteQuadric(leg);
+        glPopMatrix();
+    }
+    glPopMatrix();
+    
+    // === MOTHER ===
+    // Chair for mother
+    glColor3f(0.6f, 0.4f, 0.2f); // Brown chair
+    glPushMatrix();
+    glTranslatef(0.0f, 0.5f, 0.0f);
+    // Seat (cube using quads)
+    glBegin(GL_QUADS);
+    // Top
+    glNormal3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(-0.4f, 0.05f, -0.4f);
+    glVertex3f(0.4f, 0.05f, -0.4f);
+    glVertex3f(0.4f, 0.05f, 0.4f);
+    glVertex3f(-0.4f, 0.05f, 0.4f);
+    // Bottom
+    glNormal3f(0.0f, -1.0f, 0.0f);
+    glVertex3f(-0.4f, -0.05f, 0.4f);
+    glVertex3f(0.4f, -0.05f, 0.4f);
+    glVertex3f(0.4f, -0.05f, -0.4f);
+    glVertex3f(-0.4f, -0.05f, -0.4f);
+    // Sides
+    glNormal3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(-0.4f, -0.05f, 0.4f);
+    glVertex3f(-0.4f, 0.05f, 0.4f);
+    glVertex3f(0.4f, 0.05f, 0.4f);
+    glVertex3f(0.4f, -0.05f, 0.4f);
+    glNormal3f(0.0f, 0.0f, -1.0f);
+    glVertex3f(0.4f, -0.05f, -0.4f);
+    glVertex3f(0.4f, 0.05f, -0.4f);
+    glVertex3f(-0.4f, 0.05f, -0.4f);
+    glVertex3f(-0.4f, -0.05f, -0.4f);
+    glNormal3f(-1.0f, 0.0f, 0.0f);
+    glVertex3f(-0.4f, -0.05f, -0.4f);
+    glVertex3f(-0.4f, 0.05f, -0.4f);
+    glVertex3f(-0.4f, 0.05f, 0.4f);
+    glVertex3f(-0.4f, -0.05f, 0.4f);
+    glNormal3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(0.4f, -0.05f, 0.4f);
+    glVertex3f(0.4f, 0.05f, 0.4f);
+    glVertex3f(0.4f, 0.05f, -0.4f);
+    glVertex3f(0.4f, -0.05f, -0.4f);
+    glEnd();
+    glPopMatrix();
+    
+    // Chair back
+    glPushMatrix();
+    glTranslatef(0.0f, 1.0f, -0.35f);
+    glBegin(GL_QUADS);
+    glNormal3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(-0.4f, -0.5f, 0.05f);
+    glVertex3f(0.4f, -0.5f, 0.05f);
+    glVertex3f(0.4f, 0.5f, 0.05f);
+    glVertex3f(-0.4f, 0.5f, 0.05f);
+    glNormal3f(0.0f, 0.0f, -1.0f);
+    glVertex3f(0.4f, -0.5f, -0.05f);
+    glVertex3f(-0.4f, -0.5f, -0.05f);
+    glVertex3f(-0.4f, 0.5f, -0.05f);
+    glVertex3f(0.4f, 0.5f, -0.05f);
+    glEnd();
+    glPopMatrix();
+    
+    // Chair legs (4 corners)
+    glColor3f(0.5f, 0.35f, 0.15f); // Darker brown for legs
+    for (int i = 0; i < 4; i++) {
+        float x = (i % 2 == 0) ? -0.35f : 0.35f;
+        float z = (i < 2) ? -0.35f : 0.35f;
+        glPushMatrix();
+        glTranslatef(x, 0.0f, z);
+        GLUquadric* chairLeg = gluNewQuadric();
+        gluCylinder(chairLeg, 0.04f, 0.04f, 0.5f, 8, 1);
+        gluDeleteQuadric(chairLeg);
+        glPopMatrix();
+    }
+    
+    // Mother's body (sitting)
+    glColor3f(0.9f, 0.7f, 0.6f); // Skin tone
+    
+    // Torso
+    glPushMatrix();
+    glTranslatef(0.0f, 1.2f, 0.0f);
+    glScalef(0.6f, 0.8f, 0.4f);
+    GLUquadric* torso = gluNewQuadric();
+    gluSphere(torso, 0.5f, 12, 12);
+    gluDeleteQuadric(torso);
+    glPopMatrix();
+    
+    // Neck
+    glPushMatrix();
+    glTranslatef(0.0f, 1.65f, 0.0f);
+    GLUquadric* neck = gluNewQuadric();
+    gluCylinder(neck, 0.1f, 0.12f, 0.25f, 10, 1);
+    gluDeleteQuadric(neck);
+    glPopMatrix();
+    
+    // Head
+    glPushMatrix();
+    glTranslatef(0.0f, 2.0f, 0.0f);
+    GLUquadric* head = gluNewQuadric();
+    gluSphere(head, 0.25f, 16, 16);
+    gluDeleteQuadric(head);
+    glPopMatrix();
+    
+    // Hair (dark brown)
+    glColor3f(0.3f, 0.2f, 0.1f);
+    glPushMatrix();
+    glTranslatef(0.0f, 2.1f, 0.0f);
+    glScalef(1.1f, 0.8f, 1.1f);
+    GLUquadric* hair = gluNewQuadric();
+    gluSphere(hair, 0.25f, 12, 12);
+    gluDeleteQuadric(hair);
+    glPopMatrix();
+    
+    // Nose
+    glColor3f(0.85f, 0.65f, 0.55f);
+    glPushMatrix();
+    glTranslatef(0.0f, 2.0f, 0.26f);
+    GLUquadric* nose = gluNewQuadric();
+    gluSphere(nose, 0.04f, 8, 8);
+    gluDeleteQuadric(nose);
+    glPopMatrix();
+    
+    // Eyes
+    glColor3f(0.0f, 0.0f, 0.0f);
+    glPushMatrix();
+    glTranslatef(-0.08f, 2.05f, 0.22f);
+    GLUquadric* eye1 = gluNewQuadric();
+    gluSphere(eye1, 0.03f, 8, 8);
+    gluDeleteQuadric(eye1);
+    glPopMatrix();
+    
+    glPushMatrix();
+    glTranslatef(0.08f, 2.05f, 0.22f);
+    GLUquadric* eye2 = gluNewQuadric();
+    gluSphere(eye2, 0.03f, 8, 8);
+    gluDeleteQuadric(eye2);
+    glPopMatrix();
+    
+    // Eyebrows
+    glColor3f(0.2f, 0.15f, 0.1f);
+    glLineWidth(2.0f);
+    glBegin(GL_LINES);
+    glVertex3f(-0.12f, 2.12f, 0.23f);
+    glVertex3f(-0.04f, 2.14f, 0.23f);
+    glVertex3f(0.04f, 2.14f, 0.23f);
+    glVertex3f(0.12f, 2.12f, 0.23f);
+    glEnd();
+    glLineWidth(1.0f);
+    
+    // Rosy cheeks
+    glColor3f(0.95f, 0.6f, 0.6f);
+    glPushMatrix();
+    glTranslatef(-0.15f, 1.95f, 0.22f);
+    GLUquadric* cheek1 = gluNewQuadric();
+    gluSphere(cheek1, 0.05f, 8, 8);
+    gluDeleteQuadric(cheek1);
+    glPopMatrix();
+    
+    glPushMatrix();
+    glTranslatef(0.15f, 1.95f, 0.22f);
+    GLUquadric* cheek2 = gluNewQuadric();
+    gluSphere(cheek2, 0.05f, 8, 8);
+    gluDeleteQuadric(cheek2);
+    glPopMatrix();
+    
+    // Smile
+    glColor3f(0.8f, 0.3f, 0.3f);
+    glPushMatrix();
+    glTranslatef(0.0f, 1.92f, 0.24f);
+    glScalef(0.18f, 0.06f, 0.05f);
+    GLUquadric* smile = gluNewQuadric();
+    gluSphere(smile, 0.1f, 8, 8);
+    gluDeleteQuadric(smile);
+    glPopMatrix();
+    
+    // Dress/clothing (light blue)
+    glColor3f(0.6f, 0.8f, 0.9f);
+    glPushMatrix();
+    glTranslatef(0.0f, 1.2f, 0.0f);
+    glScalef(0.65f, 0.85f, 0.45f);
+    GLUquadric* dress = gluNewQuadric();
+    gluSphere(dress, 0.5f, 12, 12);
+    gluDeleteQuadric(dress);
+    glPopMatrix();
+    
+    // Left arm (holding child)
+    glColor3f(0.9f, 0.7f, 0.6f);
+    glPushMatrix();
+    glTranslatef(-0.4f, 1.4f, 0.2f);
+    glRotatef(-45.0f, 0.0f, 0.0f, 1.0f);
+    glRotatef(30.0f, 1.0f, 0.0f, 0.0f);
+    GLUquadric* leftArm = gluNewQuadric();
+    gluCylinder(leftArm, 0.08f, 0.06f, 0.5f, 8, 1);
+    gluDeleteQuadric(leftArm);
+    glPopMatrix();
+    
+    // Right arm (holding spoon)
+    glPushMatrix();
+    glTranslatef(0.4f, 1.4f, 0.3f);
+    glRotatef(45.0f, 0.0f, 0.0f, 1.0f);
+    glRotatef(-60.0f, 1.0f, 0.0f, 0.0f);
+    GLUquadric* rightArm = gluNewQuadric();
+    gluCylinder(rightArm, 0.08f, 0.06f, 0.5f, 8, 1);
+    gluDeleteQuadric(rightArm);
+    
+    // Hand with spoon
+    glTranslatef(0.0f, 0.0f, 0.5f);
+    GLUquadric* hand = gluNewQuadric();
+    gluSphere(hand, 0.07f, 8, 8);
+    gluDeleteQuadric(hand);
+    
+    // Spoon
+    glColor3f(0.8f, 0.8f, 0.8f); // Silver
+    glPushMatrix();
+    glTranslatef(0.0f, 0.0f, 0.1f);
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+    GLUquadric* spoonHandle = gluNewQuadric();
+    gluCylinder(spoonHandle, 0.02f, 0.02f, 0.3f, 6, 1);
+    gluDeleteQuadric(spoonHandle);
+    
+    // Spoon bowl
+    glTranslatef(0.0f, 0.0f, 0.3f);
+    glScalef(1.5f, 1.0f, 0.5f);
+    GLUquadric* spoonBowl = gluNewQuadric();
+    gluSphere(spoonBowl, 0.06f, 8, 8);
+    gluDeleteQuadric(spoonBowl);
+    glPopMatrix();
+    
+    glPopMatrix(); // End right arm
+    
+    // === CHILD ===
+    glPushMatrix();
+    glTranslatef(-0.3f, 1.3f, 0.4f); // On mother's lap
+    
+    // Child's body (smaller)
+    glColor3f(0.95f, 0.75f, 0.65f); // Lighter skin tone
+    glPushMatrix();
+    glScalef(0.4f, 0.5f, 0.3f);
+    GLUquadric* childBody = gluNewQuadric();
+    gluSphere(childBody, 0.3f, 10, 10);
+    gluDeleteQuadric(childBody);
+    glPopMatrix();
+    
+    // Child's head
+    glPushMatrix();
+    glTranslatef(0.0f, 0.35f, 0.0f);
+    GLUquadric* childHead = gluNewQuadric();
+    gluSphere(childHead, 0.15f, 10, 10);
+    gluDeleteQuadric(childHead);
+    glPopMatrix();
+    
+    // Child's hair (light brown)
+    glColor3f(0.5f, 0.4f, 0.3f);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.4f, 0.0f);
+    glScalef(1.1f, 0.7f, 1.1f);
+    GLUquadric* childHair = gluNewQuadric();
+    gluSphere(childHair, 0.15f, 10, 10);
+    gluDeleteQuadric(childHair);
+    glPopMatrix();
+    
+    // Child's eyes (closed/happy)
+    glColor3f(0.0f, 0.0f, 0.0f);
+    glPushMatrix();
+    glTranslatef(-0.05f, 0.37f, 0.13f);
+    glScalef(1.5f, 0.3f, 1.0f);
+    GLUquadric* childEye1 = gluNewQuadric();
+    gluSphere(childEye1, 0.015f, 4, 4);
+    gluDeleteQuadric(childEye1);
+    glPopMatrix();
+    
+    glPushMatrix();
+    glTranslatef(0.05f, 0.37f, 0.13f);
+    glScalef(1.5f, 0.3f, 1.0f);
+    GLUquadric* childEye2 = gluNewQuadric();
+    gluSphere(childEye2, 0.015f, 4, 4);
+    gluDeleteQuadric(childEye2);
+    glPopMatrix();
+    
+    // Child's mouth (open for food)
+    glColor3f(0.9f, 0.4f, 0.4f);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.32f, 0.14f);
+    GLUquadric* childMouth = gluNewQuadric();
+    gluSphere(childMouth, 0.03f, 6, 6);
+    gluDeleteQuadric(childMouth);
+    glPopMatrix();
+    
+    // Child's clothing (yellow)
+    glColor3f(1.0f, 0.9f, 0.3f);
+    glPushMatrix();
+    glScalef(0.42f, 0.52f, 0.32f);
+    GLUquadric* childClothes = gluNewQuadric();
+    gluSphere(childClothes, 0.3f, 10, 10);
+    gluDeleteQuadric(childClothes);
+    glPopMatrix();
+    
+    // Bib (white with pattern)
+    glColor3f(0.95f, 0.95f, 1.0f); // Light blue-white
+    glPushMatrix();
+    glTranslatef(0.0f, 0.15f, 0.15f);
+    glScalef(0.35f, 0.4f, 0.1f);
+    GLUquadric* bib = gluNewQuadric();
+    gluSphere(bib, 0.3f, 10, 10);
+    gluDeleteQuadric(bib);
+    glPopMatrix();
+    
+    // Bib pattern (small dots)
+    glColor3f(1.0f, 0.7f, 0.8f); // Pink dots
+    for (int i = 0; i < 3; i++) {
+        glPushMatrix();
+        glTranslatef(-0.04f + i * 0.04f, 0.12f + (i % 2) * 0.03f, 0.16f);
+        GLUquadric* dot = gluNewQuadric();
+        gluSphere(dot, 0.01f, 6, 6);
+        gluDeleteQuadric(dot);
+        glPopMatrix();
+    }
+    
+    // Child's arms (small)
+    glColor3f(0.95f, 0.75f, 0.65f);
+    // Left arm
+    glPushMatrix();
+    glTranslatef(-0.12f, 0.1f, 0.0f);
+    glRotatef(-30.0f, 0.0f, 0.0f, 1.0f);
+    GLUquadric* childArmL = gluNewQuadric();
+    gluCylinder(childArmL, 0.04f, 0.03f, 0.2f, 6, 1);
+    gluDeleteQuadric(childArmL);
+    glPopMatrix();
+    
+    // Right arm
+    glPushMatrix();
+    glTranslatef(0.12f, 0.1f, 0.0f);
+    glRotatef(30.0f, 0.0f, 0.0f, 1.0f);
+    GLUquadric* childArmR = gluNewQuadric();
+    gluCylinder(childArmR, 0.04f, 0.03f, 0.2f, 6, 1);
+    gluDeleteQuadric(childArmR);
+    glPopMatrix();
+    
+    // Child's legs (dangling)
+    // Left leg
+    glPushMatrix();
+    glTranslatef(-0.08f, -0.15f, 0.0f);
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+    GLUquadric* childLegL = gluNewQuadric();
+    gluCylinder(childLegL, 0.04f, 0.03f, 0.25f, 6, 1);
+    gluDeleteQuadric(childLegL);
+    // Left shoe
+    glTranslatef(0.0f, 0.0f, 0.25f);
+    glColor3f(0.8f, 0.2f, 0.2f); // Red shoe
+    GLUquadric* shoeL = gluNewQuadric();
+    gluSphere(shoeL, 0.05f, 8, 8);
+    gluDeleteQuadric(shoeL);
+    glPopMatrix();
+    
+    // Right leg
+    glColor3f(0.95f, 0.75f, 0.65f);
+    glPushMatrix();
+    glTranslatef(0.08f, -0.15f, 0.0f);
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+    GLUquadric* childLegR = gluNewQuadric();
+    gluCylinder(childLegR, 0.04f, 0.03f, 0.25f, 6, 1);
+    gluDeleteQuadric(childLegR);
+    // Right shoe
+    glTranslatef(0.0f, 0.0f, 0.25f);
+    glColor3f(0.8f, 0.2f, 0.2f); // Red shoe
+    GLUquadric* shoeR = gluNewQuadric();
+    gluSphere(shoeR, 0.05f, 8, 8);
+    gluDeleteQuadric(shoeR);
+    glPopMatrix();
+    
+    glPopMatrix(); // End child
+    
+    // === FOOD BOWL ===
+    glPushMatrix();
+    glTranslatef(0.6f, 1.0f, 0.3f); // On small table/surface
+    
+    // Bowl base/bottom
+    glColor3f(0.85f, 0.85f, 0.9f); // Slightly darker white
+    GLUquadric* bowlBase = gluNewQuadric();
+    gluQuadricNormals(bowlBase, GLU_SMOOTH);
+    glPushMatrix();
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+    gluDisk(bowlBase, 0.0f, 0.1f, 12, 1);
+    glPopMatrix();
+    gluDeleteQuadric(bowlBase);
+    
+    // Bowl
+    glColor3f(0.9f, 0.9f, 0.95f); // White bowl
+    GLUquadric* bowl = gluNewQuadric();
+    gluQuadricNormals(bowl, GLU_SMOOTH);
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+    gluCylinder(bowl, 0.15f, 0.1f, 0.12f, 16, 1);
+    gluDeleteQuadric(bowl);
+    
+    // Food in bowl (orange - like porridge)
+    glColor3f(0.9f, 0.7f, 0.4f);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.0f, 0.1f);
+    glScalef(1.0f, 1.0f, 0.3f);
+    GLUquadric* food = gluNewQuadric();
+    gluSphere(food, 0.12f, 12, 12);
+    gluDeleteQuadric(food);
+    glPopMatrix();
+    
+    glPopMatrix(); // End bowl
+    
+    // === NAPKIN ON TABLE ===
+    glColor3f(0.95f, 0.95f, 0.98f); // White napkin
+    glPushMatrix();
+    glTranslatef(0.3f, 1.01f, 0.4f);
+    glRotatef(-15.0f, 0.0f, 1.0f, 0.0f);
+    glBegin(GL_QUADS);
+    glNormal3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(-0.1f, 0.0f, -0.1f);
+    glVertex3f(0.1f, 0.0f, -0.1f);
+    glVertex3f(0.1f, 0.0f, 0.1f);
+    glVertex3f(-0.1f, 0.0f, 0.1f);
+    glEnd();
+    glPopMatrix();
+    
+    glPopMatrix(); // End scene position
+    
+    glDisable(GL_COLOR_MATERIAL);
+    glColor3f(1.0f, 1.0f, 1.0f);
+    
+    glPopAttrib();
 }

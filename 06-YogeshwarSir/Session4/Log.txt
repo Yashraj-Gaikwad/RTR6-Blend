@@ -8,4 +8,8 @@ GLSL Version : 4.60 - Build 32.0.101.6733
 Number of Extensions = 247 
 ****************** 
 Starfield initialized with 500 stars
-Error: Could not open Suzanne.obj file
+Mesh file loaded successfully
+Mesh parsing completed successfully
+Vertex indices size: 2901
+initialize():completed successfully
+Program Exited Successfully 

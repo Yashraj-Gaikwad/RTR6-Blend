@@ -174,7 +174,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
     hwnd = CreateWindowEx(
         WS_EX_APPWINDOW,
         szAppName,
-        TEXT("Chandomama Chandomama Bhaglas Ka"),
+        TEXT("Chandoba Chandoba Bhaglas Ka"),
         WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN | WS_CLIPSIBLINGS | WS_VISIBLE,
         (GetSystemMetrics(SM_CXSCREEN) / 2) - (WIN_WIDTH / 2),
         (GetSystemMetrics(SM_CYSCREEN) / 2) - (WIN_HEIGHT / 2),
@@ -662,6 +662,7 @@ void update(void)
     // code
     
     // 
+    /*
     if (ELLAPSED_TIME > START_TIME_OPENING && ELLAPSED_TIME < START_TIME_SCENE_ONE)
     {
         selectedScene = SCENE_ONE;
@@ -692,15 +693,15 @@ void update(void)
     }
     else if (ELLAPSED_TIME > START_TIME_SCENE_SEVEN && ELLAPSED_TIME < START_TIME_SCENE_EIGHT)
     {
-        selectedScene = SCENE_FIVE;
+        selectedScene = SCENE_NINE;
     }
     else if (ELLAPSED_TIME > START_TIME_SCENE_EIGHT && ELLAPSED_TIME < START_TIME_SCENE_NINE)
     {
-       // selectedScene = SCENE_EIGHT;
+       selectedScene = SCENE_FIVE;
     }
     else if (ELLAPSED_TIME > START_TIME_SCENE_NINE && ELLAPSED_TIME < START_TIME_SCENE_TEN)
     {
-        //selectedScene = SCENE_NINE;
+        //selectedScene = SCENE_TEN;
     }
     else if (ELLAPSED_TIME > START_TIME_SCENE_TEN && ELLAPSED_TIME < START_TIME_END_CREDITS)
     {
@@ -712,12 +713,18 @@ void update(void)
     }
     // */
 
-    // Track scene transitions to start end credits when scene becomes active
+    // Track scene transitions to reset fade effects when scene becomes active
     static int previousScene = -1;
     if (selectedScene != previousScene) {
+        // Reset and start fade in for the new scene
+        initFadeEffect();
+        startFadeIn(0.02f);
+        
+        // Special handling for end credits
         if (selectedScene == SCENE_END_CREDITS) {
             start_end_credits();
         }
+        
         previousScene = selectedScene;
     }
 
@@ -757,10 +764,10 @@ void update(void)
             update_scene_8();
             break;
         case SCENE_NINE:
-            //update_scene_9();
+            update_scene_9();
             break;
         case SCENE_TEN:
-            //update_scene_10();
+            update_scene_10();
             break;
         default:
             break;

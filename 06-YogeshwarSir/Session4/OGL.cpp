@@ -1008,8 +1008,8 @@ void load_mesh(void)
     int nr_pos_cords=0, nr_tex_cords = 0, nr_normal_cords = 0, nr_faces = 0;
     int i, vi;
 
-    //gp_mesh_file = fopen("Suzanne/Suzanne/Suzanne.obj", "r");
-	gp_mesh_file = fopen("Car.obj", "r");
+    gp_mesh_file = fopen("Suzanne/Suzanne/Suzanne.obj", "r");
+	//gp_mesh_file = fopen("Car.obj", "r");
     if(gp_mesh_file == NULL)
     {
         fprintf(gpFile, "Error: Could not open Suzanne.obj file\n");

@@ -1,0 +1,1 @@
+D:\Yash\AMC\RTR6-Blend\03-OpenGL\03-Android\02-OpenGL-ES\17-OpenCLInteropSineWaveNDK\app\build\intermediates\cxx\RelWithDebInfo\1g2v4o4f\obj\arm64-v8a

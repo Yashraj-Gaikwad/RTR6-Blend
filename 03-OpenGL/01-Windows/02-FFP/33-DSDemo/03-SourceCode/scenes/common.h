@@ -45,10 +45,10 @@ extern float ELLAPSED_TIME;
 #define START_TIME_SCENE_FIVE 135.0f
 #define START_TIME_SCENE_SIX 155.0f
 #define START_TIME_SCENE_SEVEN 175.0f
-#define START_TIME_SCENE_EIGHT 225.0f
-#define START_TIME_SCENE_NINE 245.0f
-#define START_TIME_SCENE_TEN 265.0f
-#define START_TIME_END_CREDITS 285.0f
+#define START_TIME_SCENE_EIGHT 205.0f
+#define START_TIME_SCENE_NINE 255.0f
+#define START_TIME_SCENE_TEN 275.0f
+#define START_TIME_END_CREDITS 295.0f
 
 extern FILE *gpFile;
 // global function declaration
@@ -88,8 +88,8 @@ extern GLuint g_skybox_texture_bottom;
 extern float grassAnimationAngle;
 
 #define MAX_RAINDROPS 1000
-#define NUM_GRASS_BLADES 10000
-#define NUM_FLOWERS 1000
+#define NUM_GRASS_BLADES 20000
+#define NUM_FLOWERS 4000
 
 typedef struct RainDrop {
     float x;
@@ -109,6 +109,7 @@ typedef struct {
 typedef struct {
     float x, z;
     float swayOffset;
+    int colorType;       // 0-4 for different flower colors
 } Flower;
 
 extern RainDrop rainDrops[MAX_RAINDROPS];

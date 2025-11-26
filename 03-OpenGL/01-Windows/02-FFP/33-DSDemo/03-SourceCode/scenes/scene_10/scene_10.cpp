@@ -1,19 +1,5 @@
 /*
-     6. Chandoba Disappears (Gadap Jhala)
-- Description: The moon suddenly vanishes from the sky.
-- Elements:  
-  - The moon fades out or quickly moves off-screen.
-  - The stars remain, perhaps with a subtle change in lighting.
-- Purpose: Visualizes the lyric “Disata disata gadap jhala” (Suddenly vanished from sight).
-
-7. Chandoba Returns
-- Description: The moon reappears, completing the cycle.
-- Elements:  
-  - The moon re-enters the scene, possibly from the opposite side.
-  - Maybe a happy, glowing effect as it returns.
-- Purpose: Represents the moon coming back as in the song’s hopeful ending.
-
-
+empty
 */
 
 
@@ -142,10 +128,7 @@ void update_scene_10(void)
     // Update fade effect
     updateFadeEffect();
     
-    // Start fade out when approaching next scene
-    if (ELLAPSED_TIME > START_TIME_END_CREDITS - 1.0f && !isFadingOut) {
-        startFadeOut(0.02f);
-    }
+    // Fade out removed - only fade in at scene start
 }
 
 void uninitialize_scene_10(void)
