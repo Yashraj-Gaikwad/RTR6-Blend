@@ -36,6 +36,22 @@
 #define GESTURE_DOUBLE_TAP 2
 #define GESTURE_LONG_PRESS 3
 #define GESTURE_SCROLL 4
+#define GESTURE_SWIPE_RIGHT 5  // Cycle wave patterns
+#define GESTURE_SWIPE_LEFT 6   // Decrease frequency
+#define GESTURE_SWIPE_UP 7     // Increase amplitude
+#define GESTURE_SWIPE_DOWN 8   // Decrease amplitude
+
+// Wave pattern constants
+#define WAVE_PATTERN_SINE 0
+#define WAVE_PATTERN_RIPPLE 1
+#define WAVE_PATTERN_SPIRAL 2
+#define WAVE_PATTERN_LISSAJOUS 3
+#define NUM_WAVE_PATTERNS 4
+
+int currentWavePattern = WAVE_PATTERN_SINE;
+const char* wavePatternNames[NUM_WAVE_PATTERNS] = {
+    "Sine", "Ripple", "Spiral", "Lissajous"
+};
 
 // Color cycling
 #define NUM_COLORS 8
@@ -74,11 +90,19 @@ vmath::mat4 perspectiveProjectionMatrix;
 unsigned int gMeshWidth = 64;
 unsigned int gMeshHeight = 64;
 float animationTime = 0.0f;
-bool bOnGPU = false;
+bool bOnGPU = true;
+float waveFrequency = 4.0f;
+float waveAmplitude = 0.5f;
 
 // Color variables
 float waveColor[3] = {1.0f, 0.5f, 0.0f};  // Orange
 float bgColor[3] = {0.0f, 0.0f, 0.0f};    // Black
+
+// FPS tracking
+float fps = 0.0f;
+int frameCount = 0;
+float lastFpsUpdateTime = 0.0f;
+float currentTime = 0.0f;
 
 // CPU position array
 float *position = nullptr;
@@ -403,9 +427,9 @@ bool initialize(void) {
     }
     LOGI("OpenCL command queue created");
     
-    // OpenCL Kernel Source Code
+    // OpenCL Kernel Source Code with multiple wave patterns
     const char* oclKernelSourceCode = 
-        "__kernel void sineWaveKernel(__global float4 *pos, unsigned int width, unsigned int height, float time)\n"
+        "__kernel void sineWaveKernel(__global float4 *pos, unsigned int width, unsigned int height, float time, int pattern, float freq, float amp)\n"
         "{\n"
         "    unsigned int i = get_global_id(0);\n"
         "    unsigned int j = get_global_id(1);\n"
@@ -416,8 +440,25 @@ bool initialize(void) {
         "    u = u * 2.0f - 1.0f;\n"
         "    v = v * 2.0f - 1.0f;\n"
         "    \n"
-        "    float frequency = 4.0f;\n"
-        "    float w = sin(u * frequency + time) * cos(v * frequency + time) * 0.5f;\n"
+        "    float w = 0.0f;\n"
+        "    \n"
+        "    // Calculate wave based on pattern\n"
+        "    if (pattern == 0) {\n"
+        "        // Sine wave\n"
+        "        w = sin(u * freq + time) * cos(v * freq + time) * amp;\n"
+        "    } else if (pattern == 1) {\n"
+        "        // Ripple effect (circular waves from center)\n"
+        "        float dist = sqrt(u * u + v * v);\n"
+        "        w = sin(dist * freq - time) * amp;\n"
+        "    } else if (pattern == 2) {\n"
+        "        // Spiral pattern\n"
+        "        float angle = atan2(v, u);\n"
+        "        float dist = sqrt(u * u + v * v);\n"
+        "        w = sin(angle * 3.0f + dist * freq - time) * amp;\n"
+        "    } else if (pattern == 3) {\n"
+        "        // Lissajous curves\n"
+        "        w = sin(u * freq + time) * cos(v * freq * 1.5f + time) * amp;\n"
+        "    }\n"
         "    \n"
         "    pos[j * width + i] = (float4)(u, w, v, 1.0f);\n"
         "}\n";
@@ -604,7 +645,6 @@ void display(void) {
         LOGI("Performing deferred buffer reinitialization in render thread...");
         reinitializeBuffers();
         needsBufferReinit = false;
-        LOGI("Buffer reinitialization complete, resuming render...");
     }
     
     // Clear buffers
@@ -637,6 +677,9 @@ void display(void) {
         oclResult = p_clSetKernelArg(oclKernel, 1, sizeof(unsigned int), &gMeshWidth);
         oclResult = p_clSetKernelArg(oclKernel, 2, sizeof(unsigned int), &gMeshHeight);
         oclResult = p_clSetKernelArg(oclKernel, 3, sizeof(float), &animationTime);
+        oclResult = p_clSetKernelArg(oclKernel, 4, sizeof(int), &currentWavePattern);
+        oclResult = p_clSetKernelArg(oclKernel, 5, sizeof(float), &waveFrequency);
+        oclResult = p_clSetKernelArg(oclKernel, 6, sizeof(float), &waveAmplitude);
         
         // Acquire OpenGL buffer for OpenCL
         oclResult = p_clEnqueueAcquireGLObjects(oclCommandQueue, 1, &oclGraphicsResource, 0, nullptr, nullptr);
@@ -691,6 +734,24 @@ void display(void) {
 
 void update(void) {
     animationTime += 0.01f;
+    
+    // Update FPS counter
+    frameCount++;
+    currentTime += 0.016f; // Approximate 60 FPS
+    
+    if (currentTime - lastFpsUpdateTime >= 1.0f) {
+        fps = frameCount / (currentTime - lastFpsUpdateTime);
+        frameCount = 0;
+        lastFpsUpdateTime = currentTime;
+        
+        // Log stats every second
+        LOGI("=== STATS === Mode: %s | Mesh: %ux%u | FPS: %.1f | Color: RGB(%.1f,%.1f,%.1f) | Freq: %.1f | Amp: %.2f",
+             bOnGPU ? "GPU" : "CPU",
+             gMeshWidth, gMeshHeight,
+             fps,
+             waveColor[0], waveColor[1], waveColor[2],
+             waveFrequency, waveAmplitude);
+    }
 }
 
 void sineWave(unsigned int mesh_width, unsigned int mesh_height, float time) {
@@ -702,8 +763,41 @@ void sineWave(unsigned int mesh_width, unsigned int mesh_height, float time) {
             u = u * 2.0f - 1.0f;
             v = v * 2.0f - 1.0f;
             
-            float frequency = 4.0f;
-            float w = sinf(u * frequency + time) * cosf(v * frequency + time) * 0.5f;
+            float w = 0.0f;
+            
+            // Calculate wave height based on current pattern
+            switch(currentWavePattern) {
+                case WAVE_PATTERN_SINE:
+                    // Standard sine wave
+                    w = sinf(u * waveFrequency + time) * cosf(v * waveFrequency + time) * waveAmplitude;
+                    break;
+                    
+                case WAVE_PATTERN_RIPPLE:
+                    // Ripple effect (circular waves from center)
+                    {
+                        float dist = sqrtf(u * u + v * v);
+                        w = sinf(dist * waveFrequency - time) * waveAmplitude;
+                    }
+                    break;
+                    
+                case WAVE_PATTERN_SPIRAL:
+                    // Spiral pattern
+                    {
+                        float angle = atan2f(v, u);
+                        float dist = sqrtf(u * u + v * v);
+                        w = sinf(angle * 3.0f + dist * waveFrequency - time) * waveAmplitude;
+                    }
+                    break;
+                    
+                case WAVE_PATTERN_LISSAJOUS:
+                    // Lissajous curves
+                    w = sinf(u * waveFrequency + time) * cosf(v * waveFrequency * 1.5f + time) * waveAmplitude;
+                    break;
+                    
+                default:
+                    w = 0.0f;
+                    break;
+            }
             
             // Calculate linear index
             unsigned int index = (i * gMeshHeight + j) * MESH_DEPTH;
@@ -756,13 +850,41 @@ void handleGesture(int gestureType) {
         case GESTURE_LONG_PRESS:
             // Toggle CPU/GPU mode
             bOnGPU = !bOnGPU;
-            LOGI("Mode switched to: %s", bOnGPU ? "GPU (OpenCL)" : "CPU");
+            needsBufferReinit = true;  // Reinitialize buffers when switching modes
+            LOGI("Mode switched to: %s (pending buffer reinit)", bOnGPU ? "GPU (OpenCL)" : "CPU");
             break;
             
         case GESTURE_SCROLL:
             // Exit app
             LOGI("Exiting application...");
-            exit(0);
+            //exit(0);
+            break;
+            
+        case GESTURE_SWIPE_RIGHT:
+            // Cycle wave patterns
+            currentWavePattern = (currentWavePattern + 1) % NUM_WAVE_PATTERNS;
+            LOGI("Wave pattern changed to: %s", wavePatternNames[currentWavePattern]);
+            break;
+            
+        case GESTURE_SWIPE_LEFT:
+            // Decrease frequency
+            waveFrequency -= 0.5f;
+            if (waveFrequency < 0.5f) waveFrequency = 0.5f;
+            LOGI("Frequency decreased to: %.1f", waveFrequency);
+            break;
+            
+        case GESTURE_SWIPE_UP:
+            // Increase amplitude
+            waveAmplitude += 0.1f;
+            if (waveAmplitude > 1.0f) waveAmplitude = 1.0f;
+            LOGI("Amplitude increased to: %.2f", waveAmplitude);
+            break;
+            
+        case GESTURE_SWIPE_DOWN:
+            // Decrease amplitude
+            waveAmplitude -= 0.1f;
+            if (waveAmplitude < 0.1f) waveAmplitude = 0.1f;
+            LOGI("Amplitude decreased to: %.2f", waveAmplitude);
             break;
             
         default:
@@ -774,27 +896,35 @@ void handleGesture(int gestureType) {
 void reinitializeBuffers(void) {
     LOGI("reinitializeBuffers() starting... (GPU mode: %s)", bOnGPU ? "YES" : "NO");
     
-    // Step 1: Release old OpenCL graphics resource ONLY if in GPU mode
-    if (oclGraphicsResource != nullptr && bOnGPU) {
+    // Step 1: Release old OpenCL graphics resource if it exists
+    // (we need to release it before deleting the OpenGL buffer, regardless of current mode)
+    if (oclGraphicsResource != nullptr) {
         LOGI("Releasing old OpenCL graphics resource...");
         p_clReleaseMemObject(oclGraphicsResource);
         oclGraphicsResource = nullptr;
     }
     
-    // Step 2: Finish OpenCL operations if in GPU mode
-    if (oclAvailable && bOnGPU && oclCommandQueue != nullptr) {
-        LOGI("Finishing OpenCL operations...");
+    // Step 2: Finish all OpenCL operations before modifying OpenGL buffer
+    if (oclAvailable && oclCommandQueue != nullptr) {
+        LOGI("Calling clFinish() to wait for OpenCL operations...");
         p_clFinish(oclCommandQueue);
+        LOGI("clFinish() completed");
     }
     
-    // Step 3: Delete old GPU buffer (no need for glFinish before delete)
+    // Step 3: Finish all OpenGL operations
+    LOGI("Calling glFinish() to wait for OpenGL operations...");
+    glFinish();
+    LOGI("glFinish() completed");
+    
+    // Step 4: Delete old GPU buffer
     if (vbo_position_gpu) {
         LOGI("Deleting old VBO...");
         glDeleteBuffers(1, &vbo_position_gpu);
         vbo_position_gpu = 0;
+        LOGI("Old VBO deleted");
     }
     
-    // Step 4: Reallocate position array
+    // Step 5: Reallocate position array
     unsigned int totalSize = gMeshWidth * gMeshHeight * MESH_DEPTH;
     if (position != nullptr) {
         delete[] position;
@@ -806,34 +936,49 @@ void reinitializeBuffers(void) {
     }
     LOGI("Reallocated position array: %u x %u x %u = %u floats", gMeshWidth, gMeshHeight, MESH_DEPTH, totalSize);
     
-    // Step 5: Create new GPU buffer
+    // Step 6: Create new GPU buffer
     LOGI("Creating new VBO...");
     glGenBuffers(1, &vbo_position_gpu);
     glBindBuffer(GL_ARRAY_BUFFER, vbo_position_gpu);
     unsigned int meshArraySize = gMeshWidth * gMeshHeight * MESH_DEPTH;
     glBufferData(GL_ARRAY_BUFFER, meshArraySize * sizeof(float), nullptr, GL_DYNAMIC_DRAW);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
-    LOGI("New VBO created (handle: %u)", vbo_position_gpu);
+    LOGI("New VBO created");
     
-    // Step 6: Re-register OpenCL graphics resource only if OpenCL is available and in GPU mode
+    // Step 7: Ensure OpenGL buffer is fully created before OpenCL registration
+    LOGI("Calling glFinish() to ensure buffer is ready...");
+    glFinish();
+    LOGI("glFinish() completed, buffer ready for OpenCL");
+    
+    // Step 8: Re-register OpenCL graphics resource only if OpenCL is available and in GPU mode
     if (oclAvailable && bOnGPU) {
-        LOGI("Registering buffer with OpenCL...");
+        LOGI("Attempting to register buffer with OpenCL...");
         
+        // Verify VBO is valid
         if (vbo_position_gpu == 0) {
             LOGE("ERROR: VBO is invalid (0)!");
             return;
         }
         
+        // Ensure OpenCL command queue is empty before creating new graphics resource
+        if (oclCommandQueue != nullptr) {
+            LOGI("Calling clFinish() before buffer registration...");
+            p_clFinish(oclCommandQueue);
+            LOGI("clFinish() completed");
+        }
+        
+        LOGI("Creating OpenCL graphics resource from VBO %u...", vbo_position_gpu);
         oclGraphicsResource = p_clCreateFromGLBuffer(oclContext, CL_MEM_READ_WRITE, vbo_position_gpu, &oclResult);
         
         if(oclResult != CL_SUCCESS) {
             LOGE("clCreateFromGLBuffer() failed: %d (VBO: %u)", oclResult, vbo_position_gpu);
             oclGraphicsResource = nullptr;
         } else {
-            LOGI("OpenCL-OpenGL interop re-initialized (VBO: %u)", vbo_position_gpu);
+            LOGI("OpenCL-OpenGL interop re-initialized for new mesh size (VBO: %u)", vbo_position_gpu);
         }
     } else {
-        LOGI("CPU mode - skipping OpenCL registration");
+        LOGI("Using CPU mode for mesh resize (OpenCL available: %s, GPU mode: %s)", 
+             oclAvailable ? "YES" : "NO", bOnGPU ? "YES" : "NO");
     }
     
     LOGI("reinitializeBuffers() completed");
@@ -921,4 +1066,35 @@ extern "C" JNIEXPORT void JNICALL
 Java_com_amc_window_GLESView_nativeOnGesture(JNIEnv* env, jobject /* this */, jint gestureType) {
     LOGI("Gesture detected: %d", gestureType);
     handleGesture(gestureType);
+}
+
+// ==================== JNI Stats Getters ====================
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_amc_window_GLESView_nativeGetStats(JNIEnv* env, jobject /* this */) {
+    char statsBuffer[512];
+    snprintf(statsBuffer, sizeof(statsBuffer),
+        "Mode: %s | Mesh: %ux%u | FPS: %.1f\nColor: %s | Pattern: %s\nFreq: %.1f | Amp: %.2f",
+        bOnGPU ? "GPU (OpenCL)" : "CPU",
+        gMeshWidth, gMeshHeight,
+        fps,
+        colorNames[currentColorIndex],
+        wavePatternNames[currentWavePattern],
+        waveFrequency, waveAmplitude);
+    
+    return env->NewStringUTF(statsBuffer);
+}
+
+extern "C" JNIEXPORT jfloat JNICALL
+Java_com_amc_window_GLESView_nativeGetFPS(JNIEnv* env, jobject /* this */) {
+    return fps;
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_amc_window_GLESView_nativeGetMode(JNIEnv* env, jobject /* this */) {
+    return env->NewStringUTF(bOnGPU ? "GPU (OpenCL)" : "CPU");
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_amc_window_GLESView_nativeGetMeshSize(JNIEnv* env, jobject /* this */) {
+    return gMeshWidth;
 }

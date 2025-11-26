@@ -28,6 +28,10 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, G
     private static final int GESTURE_DOUBLE_TAP = 2;
     private static final int GESTURE_LONG_PRESS = 3;
     private static final int GESTURE_SCROLL = 4;
+    private static final int GESTURE_SWIPE_RIGHT = 5;
+    private static final int GESTURE_SWIPE_LEFT = 6;
+    private static final int GESTURE_SWIPE_UP = 7;
+    private static final int GESTURE_SWIPE_DOWN = 8;
 
     // Native method declarations
     private native void nativeInit();
@@ -35,6 +39,12 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, G
     private native void nativeRender();
     private native void nativeCleanup();
     private native void nativeOnGesture(int gestureType);
+    
+    // Stats getters
+    public native String nativeGetStats();
+    public native float nativeGetFPS();
+    public native String nativeGetMode();
+    public native int nativeGetMeshSize();
 
     public GLESView(Context context) {
         super(context);
@@ -96,9 +106,14 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, G
 
     @Override
     public boolean onScroll(MotionEvent e1, MotionEvent e2, float distanceX, float distanceY) {
-        // Scroll gesture - exit app
-        nativeOnGesture(GESTURE_SCROLL);
-        return true;
+        // Only exit on vertical scroll (large distanceY)
+        // Horizontal scrolls are swipes for wave pattern cycling
+        if (Math.abs(distanceY) > Math.abs(distanceX) && Math.abs(distanceY) > 100) {
+            // Scroll gesture - exit app
+            nativeOnGesture(GESTURE_SCROLL);
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -109,7 +124,33 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, G
 
     @Override
     public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
-        return true;
+        final int SWIPE_THRESHOLD = 500;
+        
+        // Detect swipe direction based on velocity
+        if (Math.abs(velocityX) > Math.abs(velocityY)) {
+            // Horizontal swipe
+            if (velocityX > SWIPE_THRESHOLD) {
+                // Right swipe - cycle wave patterns
+                nativeOnGesture(GESTURE_SWIPE_RIGHT);
+                return true;
+            } else if (velocityX < -SWIPE_THRESHOLD) {
+                // Left swipe - decrease frequency
+                nativeOnGesture(GESTURE_SWIPE_LEFT);
+                return true;
+            }
+        } else {
+            // Vertical swipe
+            if (velocityY > SWIPE_THRESHOLD) {
+                // Down swipe - decrease amplitude
+                nativeOnGesture(GESTURE_SWIPE_DOWN);
+                return true;
+            } else if (velocityY < -SWIPE_THRESHOLD) {
+                // Up swipe - increase amplitude
+                nativeOnGesture(GESTURE_SWIPE_UP);
+                return true;
+            }
+        }
+        return false;
     }
 
     // ==================== GestureDetector.OnDoubleTapListener ====================

@@ -661,30 +661,11 @@ int initialize(void)
     // step 6
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-     // Color
-    // // step 1 : this array is in cpu memory and to put this in gpu memory create buffer in gpu memory
-    // glGenBuffers(1, &vbo_color_cpu); // 1st para - how many array, 2nd para - vbo - vertex buffer object (ID of buffer in gpu)
-
-    // // step 2
-    // glBindBuffer(GL_ARRAY_BUFFER, vbo_color_cpu);
-
-    // // step 3
-    // glBufferData(GL_ARRAY_BUFFER, sizeof(triangle_color), triangle_color, GL_STATIC_DRAW); 
-
-    // // step 4
-    // glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 3, GL_FLOAT, GL_FALSE, 0, NULL);
-
-    // // step 5
-    // glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR);
-
-    // // step 6
-    // glBindBuffer(GL_ARRAY_BUFFER, 0);
-
     glBindVertexArray(0);
 
     //  From here onwards OpenGL code starts
     // tell openGL to choose the color to clear the screen
-    glClearDepth(1.0f);      // depth buffer madhe jaa and saglya value change karayche 1 la
+    glClearDepth(1.0f);    
     glEnable(GL_DEPTH_TEST); // depth test enable
     glDepthFunc(GL_LEQUAL);  
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
