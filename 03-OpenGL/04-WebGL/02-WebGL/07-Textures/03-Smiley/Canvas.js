@@ -12,7 +12,7 @@ var requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAni
 const MyAttributes =
 {
     AMC_ATTRIBUTE_POSITION:0, 
-    AMC_ATTRIBUTE_COLOR:1,
+    AMC_ATTRIBUTE_TEXTURE:1,
 };
 
 // var = automatic type inference
@@ -20,12 +20,19 @@ var shaderProgramObject = null;
 
 // undefined, delayed declarative statement
 var mvpUniform;
+var textureSamplerUniform;
 
 var vao = null;
 var vbo = null;
-var vbo_rectangle_color = null;
+var vbo_cube_texture = null;
 
 var perspectiveProjectionMatrix;
+
+var texture_smiley = null;
+
+// Rotation angles
+var angleCube = 0.0;
+
 
 function main()
 {
@@ -193,19 +200,22 @@ function initialize()
     var vertexShaderSourceCode = 
     (
     "#version 300 es \n"+
-    "precision highp float; \n" +
+    "in vec4 aPosition; \n"+
+        "in vec2 aTexCoord; \n"+
+        
+        "uniform mat4 uMVPMatrix; \n"+
 
-    "in vec4 vPosition; \n"+ 
-    "in vec4 aColor; \n"+
-    "uniform mat4 uMVPMatrix; \n"+ 
-    
-    "out vec4 fs_in_color; \n"+
+        "out vec2 TexCoord; \n"+
+        
+        "void main(void)\n"+
+        
+        "{\n"+
+            
+            "TexCoord = aTexCoord; \n"+
 
-    "void main(void) \n"+ 
-    "{ \n"+ 
-        "gl_Position = uMVPMatrix * vPosition; \n"+ 
-        "fs_in_color = aColor; \n"+
-    "} \n"
+            "gl_Position = uMVPMatrix * aPosition; \n"+
+        
+        "}\n"
     );
     
     var vertexShaderObject = gl.createShader(gl.VERTEX_SHADER);
@@ -232,17 +242,22 @@ function initialize()
     
     // Fragment Shader
     var fragmentShaderSourceCode = 
-    (
-    "#version 300 es \n"+
-    "precision highp float; \n" +
-    
-    "in vec4 fs_in_color; \n"+
-    "out vec4 FragColor; \n"+ 
-    
-    "void main(void) \n"+ 
-    "{ \n"+ 
-        "FragColor = fs_in_color; \n"+
-    "} \n"
+    (   
+        "#version 300 es \n" +
+        "precision highp float; \n" +
+    "in vec2 TexCoord; \n" +
+
+        "out vec4 FragColor; \n" +
+        
+        "uniform highp sampler2D uTextureSampler; \n" +
+
+        "void main(void) \n" +
+
+        "{ \n" +
+
+            "FragColor = texture(uTextureSampler, TexCoord); // Sample the texture \n" +
+
+        "} \n"
     );
     
     var fragmentShaderObject = gl.createShader(gl.FRAGMENT_SHADER);
@@ -276,7 +291,7 @@ function initialize()
     
     // Bind Shader
     gl.bindAttribLocation(shaderProgramObject, MyAttributes.AMC_ATTRIBUTE_POSITION, "vPosition");
-    gl.bindAttribLocation(shaderProgramObject, MyAttributes.AMC_ATTRIBUTE_COLOR, "aColor"); // New: Bind color attribute
+    gl.bindAttribLocation(shaderProgramObject, MyAttributes.AMC_ATTRIBUTE_TEXTURE, "aTexCoord");
 
     // Link Shader
     gl.linkProgram(shaderProgramObject);
@@ -301,22 +316,23 @@ function initialize()
     // 0th index of uniform position in gpu
     // attributes = data does not change on runtime
     mvpMatrixUniform = gl.getUniformLocation(shaderProgramObject, "uMVPMatrix");
-    
+    textureSamplerUniform = gl.getUniformLocation(shaderProgramObject, "uTextureSampler");
+
     var rectangle_position = new Float32Array ([
                                                 -1.0, 1.0, 0.0,
-										        1.0, 1.0, 0.0,
-										        1.0, -1.0, 0.0,
-										        -1.0, -1.0, 0.0
+                                                1.0, 1.0, 0.0,
+                                                1.0, -1.0, 0.0,
+                                                -1.0, -1.0, 0.0
                                                 ]);
-    
-    var rectangle_colors = new Float32Array ([
-        0.0, 0.0, 1.0,  // Blue for vertex 1
-        0.0, 0.0, 1.0,  // Blue for vertex 2
-        0.0, 0.0, 1.0,  // Blue for vertex 3
-        0.0, 0.0, 1.0   // Blue for vertex 4
-    ]);
-	
 
+                                                
+    var rectangle_texture = new Float32Array ([
+                                        1.0, 1.0,
+                                    0.0, 1.0,
+                                    0.0, 0.0,
+                                    1.0, 0.0, 
+                                ]);
+    
     vao = gl.createVertexArray();
 
     gl.bindVertexArray(vao);
@@ -333,15 +349,16 @@ function initialize()
 
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
 
-    vbo_rectangle_color = gl.createBuffer();
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo_rectangle_color);
+    vbo_cube_texture = gl.createBuffer();
 
-    gl.bufferData(gl.ARRAY_BUFFER, rectangle_colors, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo_cube_texture);
 
-    gl.vertexAttribPointer(MyAttributes.AMC_ATTRIBUTE_COLOR, 3, gl.FLOAT, false, 0, 0);
+    gl.bufferData(gl.ARRAY_BUFFER, rectangle_texture, gl.STATIC_DRAW);
 
-    gl.enableVertexAttribArray(MyAttributes.AMC_ATTRIBUTE_COLOR);
+    gl.vertexAttribPointer(MyAttributes.AMC_ATTRIBUTE_TEXTURE, 2, gl.FLOAT, false, 0, 0);
+
+    gl.enableVertexAttribArray(MyAttributes.AMC_ATTRIBUTE_TEXTURE);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
 
@@ -356,8 +373,41 @@ function initialize()
     perspectiveProjectionMatrix = mat4.create();
     mat4.identity(perspectiveProjectionMatrix);
 
+    // Load Stone Texture
+    texture_kundali = loadGLTexture("smiley.png");
+    
     gl.clearColor(0.0, 0.0, 0.0, 1.0);
 
+}
+
+function loadGLTexture(imageFileName)
+{
+    // code
+
+    var tex = gl.createTexture();
+    
+    var image = new Image();
+    
+    image.src = imageFileName;
+    
+    // lambda or closure or unnamed functions
+    image.onload = function() 
+    {
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+
+        gl.generateMipmap(gl.TEXTURE_2D);
+
+        gl.bindTexture(gl.TEXTURE_2D, null);
+    };
+
+    return tex;
 }
 
 function resize()
@@ -383,7 +433,6 @@ function resize()
     gl.viewportHeight = canvas.height;
 
     gl.viewport(0, 0, gl.viewportWidth, gl.viewportHeight);
-
 }
 
 function display()
@@ -396,21 +445,31 @@ function display()
     // transformations
     var modelViewMatrix = mat4.create();
     var translationMatrix = mat4.create();
+    var rotationMatrix = mat4.create();
 
     // sourceMatrix, targetMatrix, changes
     mat4.translate(translationMatrix, translationMatrix, [0.0, 0.0, -4.0]);
 
+    mat4.multiply(modelViewMatrix, translationMatrix, rotationMatrix);
+
     // multiplication order is important
-    mat4.multiply(modelViewMatrix, perspectiveProjectionMatrix, translationMatrix);
+    mat4.multiply(modelViewMatrix, perspectiveProjectionMatrix, modelViewMatrix);
     
     gl.uniformMatrix4fv(mvpMatrixUniform, false, modelViewMatrix);
 
+    // Bind texture
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture_kundali);
+    gl.uniform1i(textureSamplerUniform, 0);
+    
     // Bind the VAO before drawing
     gl.bindVertexArray(vao);
     
     // Draw the vertex arrays
     gl.drawArrays(gl.TRIANGLE_FAN, 0, 4);	// 4 vertices
-    
+
+    gl.bindTexture(gl.TEXTURE_2D, null);
+
     // Unbind VAO
     gl.bindVertexArray(null);
 
@@ -427,7 +486,7 @@ function display()
 function update()
 {
     // code
-
+    
 }
 
 function uninitialize()
@@ -446,7 +505,13 @@ function uninitialize()
         gl.deleteBuffer(vbo);
         vbo = null;
     }
-        
+    
+    if(vbo_cube_texture)
+    {
+        gl.deleteBuffer(vbo_cube_texture);
+        vbo_cube_texture = null;
+    }
+    
     // free vao
     if(vao)
     {

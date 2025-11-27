@@ -12,18 +12,21 @@ var requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAni
 const MyAttributes =
 {
     AMC_ATTRIBUTE_POSITION:0, 
-    AMC_ATTRIBUTE_COLOR:1,
+    AMC_ATTRIBUTE_TEXTURE:1,
 };
 
 // var = automatic type inference
 var shaderProgramObject = null;
 
 // undefined, delayed declarative statement
-var mvpUniform;
+var mvpMatrixUniform;
+var textureSamplerUniform;
 
 var vao = null;
 var vbo = null;
-var vbo_pyramid_color = null;
+var vbo_pyramid_texture = null;
+
+var texture_stone = null;
 
 // Rotation angles
 var anglePyramid = 0.0;
@@ -197,21 +200,21 @@ function initialize()
     (
     "#version 300 es \n"+
     "in vec4 aPosition; \n"+
-	"in vec4 aColor; \n"+
-	
-	"uniform mat4 uMVPMatrix; \n"+
-	
-	"out vec4 fs_in_color; \n"+
-	
-	"void main(void)\n"+
-	
-	"{\n"+
-	
-		"gl_Position = uMVPMatrix * aPosition; \n"+
-		
-		"fs_in_color = aColor; \n"+
-	
-	"}\n"
+        "in vec2 aTexCoord; \n"+
+        
+        "uniform mat4 uMVPMatrix; \n"+
+
+        "out vec2 TexCoord; \n"+
+        
+        "void main(void)\n"+
+        
+        "{\n"+
+            
+            "TexCoord = aTexCoord; \n"+
+
+            "gl_Position = uMVPMatrix * aPosition; \n"+
+        
+        "}\n"
     );
     
     var vertexShaderObject = gl.createShader(gl.VERTEX_SHADER);
@@ -241,15 +244,17 @@ function initialize()
     (   
         "#version 300 es \n" +
         "precision highp float; \n" +
-        "in vec4 fs_in_color; \n"+
-	
-        "out vec4 Fragcolor; \n"+
+    "in vec2 TexCoord; \n" +
+
+        "out vec4 FragColor; \n" +
         
+        "uniform highp sampler2D uTextureSampler; \n" +
+
         "void main(void) \n" +
 
         "{ \n" +
 
-            "Fragcolor = fs_in_color; \n" +
+            "FragColor = texture(uTextureSampler, TexCoord); // Sample the texture \n" +
 
         "} \n"
     );
@@ -285,7 +290,7 @@ function initialize()
     
     // Bind Shader
     gl.bindAttribLocation(shaderProgramObject, MyAttributes.AMC_ATTRIBUTE_POSITION, "aPosition");
-    gl.bindAttribLocation(shaderProgramObject, MyAttributes.AMC_ATTRIBUTE_COLOR, "aColor");
+    gl.bindAttribLocation(shaderProgramObject, MyAttributes.AMC_ATTRIBUTE_TEXTURE, "aTexCoord");
 	
     // Link Shader
     gl.linkProgram(shaderProgramObject);
@@ -310,7 +315,8 @@ function initialize()
     // 0th index of uniform position in gpu
     // attributes = data does not change on runtime
     mvpMatrixUniform = gl.getUniformLocation(shaderProgramObject, "uMVPMatrix");
-    
+    textureSamplerUniform = gl.getUniformLocation(shaderProgramObject, "uTextureSampler");
+
     var pyramid_position = new Float32Array ([
                                                 // Front Face
 										0.0, 1.0, 0.0,	
@@ -333,39 +339,26 @@ function initialize()
 										-1.0, -1.0, 1.0
                                     ]);
     
-    var pyramid_color = new Float32Array ([
-                                                // Apex 
-												1.0, 0.0, 0.0, 
-												// Left Bottom 
-												0.0, 1.0, 0.0, 
-												// Right Bottom 
-												0.0, 0.0, 1.0, 
+    var pyramid_texture_coordinates = new Float32Array ([
+                                                // Front Face (mapped to full texture)
+        0.5, 1.0, // Top vertex (center-top of texture)
+        0.0, 0.0, // Bottom-left (bottom-left of texture)
+        1.0, 0.0, // Bottom-right (bottom-right of texture)
 
-                                                // Right Face 
-                                                // Apex 
-												1.0, 0.0, 0.0, 
-                                                // Left Bottom 
-												0.0, 0.0, 1.0, 
-                                                // Right Bottom 
-												0.0, 1.0, 0.0, 
+        // Right Face
+        0.5, 1.0, // Top
+        0.0, 0.0, // Bottom-left
+        1.0, 0.0, // Bottom-right
 
-                                                    // Back Face 
-                                                    // Apex 
-												1.0, 0.0, 0.0, 
-    // Left Face 
-												0.0, 1.0, 0.0, 
-    // Right Face 
-												0.0, 0.0, 1.0, 
+        // Back Face
+        0.5, 1.0, // Top
+        0.0, 0.0, // Bottom-left
+        1.0, 0.0, // Bottom-right
 
-    // Left Face 
-    // Apex 
-												1.0, 0.0, 0.0, 
-    // Left Bottom 
-												0.0, 0.0, 1.0, 
-    // Right Bottom 
-												0.0, 1.0, 0.0, 
-	
-
+        // Left Face
+        0.5, 1.0, // Top
+        0.0, 0.0, // Bottom-left
+        1.0, 0.0, // Bottom-right
                                     ]);
     
     vao = gl.createVertexArray();
@@ -384,15 +377,15 @@ function initialize()
 
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
     
-    vbo_color = gl.createBuffer();
+    vbo_pyramid_texture = gl.createBuffer();
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo_color);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo_pyramid_texture);
 
-    gl.bufferData(gl.ARRAY_BUFFER, pyramid_color, gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, pyramid_texture_coordinates, gl.STATIC_DRAW);
 
-    gl.vertexAttribPointer(MyAttributes.AMC_ATTRIBUTE_COLOR, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(MyAttributes.AMC_ATTRIBUTE_TEXTURE, 2, gl.FLOAT, false, 0, 0);
 
-    gl.enableVertexAttribArray(MyAttributes.AMC_ATTRIBUTE_COLOR);
+    gl.enableVertexAttribArray(MyAttributes.AMC_ATTRIBUTE_TEXTURE);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
 
@@ -402,7 +395,10 @@ function initialize()
     gl.clearDepth(1.0);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
-
+    
+    // Load Stone Texture
+    texture_stone = loadGLTexture("stone.png");
+        
     // gl_matrix_min.js use
     perspectiveProjectionMatrix = mat4.create();
     mat4.identity(perspectiveProjectionMatrix);
@@ -417,12 +413,12 @@ function loadGLTexture(imageFileName)
 
     var tex = gl.createTexture();
     
-    var tex.image = new Image();
+    var image = new Image();
     
-    tex.image.src = imageFileName;
+    image.src = imageFileName;
     
     // lambda or closure or unnamed functions
-    tex.image.onload = function() 
+    image.onload = function() 
     {
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
         
@@ -431,7 +427,7 @@ function loadGLTexture(imageFileName)
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
 
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tex.image);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
 
         gl.generateMipmap(gl.TEXTURE_2D);
 
@@ -491,12 +487,19 @@ function display()
     
     gl.uniformMatrix4fv(mvpMatrixUniform, false, modelViewMatrix);
 
+    // Bind texture
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture_stone);
+    gl.uniform1i(textureSamplerUniform, 0);
+        
     // Bind the VAO before drawing
     gl.bindVertexArray(vao);
     
     // Draw the vertex arrays
     gl.drawArrays(gl.TRIANGLES, 0, 12);
     
+    gl.bindTexture(gl.TEXTURE_2D, null);
+
     // Unbind VAO
     gl.bindVertexArray(null);
 
@@ -537,17 +540,17 @@ function uninitialize()
         vbo = null;
     }
     
-    // free vbo_position
-    if(vbo_pyramid_color)
+    // free vbo_pyramid_texture
+    if(vbo_pyramid_texture)
     {
-        gl.deleteBuffer(vbo_pyramid_color);
-        vbo_pyramid_color = null;
+        gl.deleteBuffer(vbo_pyramid_texture);
+        vbo_pyramid_texture = null;
     }
 
     // free vao
     if(vao)
     {
-        gl.deleteVertexArrays(1, vao, 0);
+        gl.deleteVertexArray(vao);
         vao = null;
     }
         
@@ -557,7 +560,7 @@ function uninitialize()
     {
         gl.useProgram(shaderProgramObject);
             
-        var shaderObjects = gl.glGetAttachedShaders();
+        var shaderObjects = gl.getAttachedShaders(shaderProgramObject);
                                 
         // loop for shaders, detach, delete
         for(let i = 0; i < shaderObjects.length; i++)

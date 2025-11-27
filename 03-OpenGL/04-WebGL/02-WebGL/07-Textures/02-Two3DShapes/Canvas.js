@@ -12,7 +12,7 @@ var requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAni
 const MyAttributes =
 {
     AMC_ATTRIBUTE_POSITION:0, 
-    AMC_ATTRIBUTE_COLOR:1
+    AMC_ATTRIBUTE_TEXTURE:1,
 };
 
 // var = automatic type inference
@@ -20,14 +20,18 @@ var shaderProgramObject = null;
 
 // undefined, delayed declarative statement
 var mvpUniform;
+var textureSamplerUniform;
 
-var vao_triangle = null;
-var vbo_triangle = null;
-var vbo_triangle_color = null;
+var vao_pyramid = null;
+var vbo_pyramid = null;
+var vbo_pyramid_texture = null;
 
-var vao_rectangle = null;
-var vbo_rectangle = null;
-var vbo_rectangle_color = null;
+var vao_cube = null;
+var vbo_cube = null;
+var vbo_cube_texture = null;
+
+var texture_kundali = null;
+var texture_stone = null;
 
 // Rotation angles
 var angleTriangle = 0.0;
@@ -191,6 +195,37 @@ function toggleFullScreen()
 
 }
 
+function loadGLTexture(imageFileName)
+{
+    // code
+
+    var tex = gl.createTexture();
+    
+    var image = new Image();
+    
+    image.src = imageFileName;
+    
+    // lambda or closure or unnamed functions
+    image.onload = function() 
+    {
+        // my program is working without fliping the image
+        //gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+
+        gl.generateMipmap(gl.TEXTURE_2D);
+
+        gl.bindTexture(gl.TEXTURE_2D, null);
+    };
+
+    return tex;
+}
+
 // Stub Functions
 function initialize()
 {
@@ -201,15 +236,22 @@ function initialize()
     var vertexShaderSourceCode = 
     (
     "#version 300 es \n"+
-    "in vec4 aPosition; \n"+ 
-        "uniform mat4 uMVPMatrix; \n"+ 
-        "in vec4 aColor; \n"+ 
-        "out vec4 vColor; \n"+ 
-        "void main(void) \n"+ 
-        "{ \n"+ 
-            "gl_Position = uMVPMatrix * aPosition; \n"+ 
-            "vColor = aColor; \n"+ 
-        "} \n"
+    "in vec4 aPosition; \n"+
+        "in vec2 aTexCoord; \n"+
+        
+        "uniform mat4 uMVPMatrix; \n"+
+
+        "out vec2 TexCoord; \n"+
+        
+        "void main(void)\n"+
+        
+        "{\n"+
+            
+            "TexCoord = aTexCoord; \n"+
+
+            "gl_Position = uMVPMatrix * aPosition; \n"+
+        
+        "}\n"
     );
     
     var vertexShaderObject = gl.createShader(gl.VERTEX_SHADER);
@@ -236,14 +278,21 @@ function initialize()
     
     // Fragment Shader
     var fragmentShaderSourceCode = 
-    (
-    "#version 300 es \n"+
-    "precision highp float; \n" +
-    "in vec4 vColor; \n" +
-        "out vec4 Fragcolor; \n" +
+    (   
+        "#version 300 es \n" +
+        "precision highp float; \n" +
+    "in vec2 TexCoord; \n" +
+
+        "out vec4 FragColor; \n" +
+        
+        "uniform highp sampler2D uTextureSampler; \n" +
+
         "void main(void) \n" +
-        "{ \n" + 
-            "Fragcolor = vColor; \n" +
+
+        "{ \n" +
+
+            "FragColor = texture(uTextureSampler, TexCoord); // Sample the texture \n" +
+
         "} \n"
     );
     
@@ -278,6 +327,7 @@ function initialize()
     
     // Bind Shader
     gl.bindAttribLocation(shaderProgramObject, MyAttributes.AMC_ATTRIBUTE_POSITION, "vPosition");
+    gl.bindAttribLocation(shaderProgramObject, MyAttributes.AMC_ATTRIBUTE_TEXTURE, "aTexCoord");
 
     // Link Shader
     gl.linkProgram(shaderProgramObject);
@@ -325,48 +375,35 @@ function initialize()
 										-1.0, -1.0, 1.0
                                     ]);                                            
     
-    var pyramid_color = new Float32Array ([
-                                        // Front Face 
-                                        // Apex 
-                                        1.0, 0.0, 0.0, 
-                                        // Left Bottom 
-                                        0.0, 1.0, 0.0, 
-                                        // Right Bottom 
-                                        0.0, 0.0, 1.0, 
+    var pyramid_texture_coordinates = new Float32Array ([
+                                                // Front Face (mapped to full texture)
+        0.5, 1.0, // Top vertex (center-top of texture)
+        0.0, 0.0, // Bottom-left (bottom-left of texture)
+        1.0, 0.0, // Bottom-right (bottom-right of texture)
 
-    // Right Face 
-    // Apex 
-    1.0, 0.0, 0.0, 
-    // Left Bottom 
-    0.0, 0.0, 1.0, 
-    // Right Bottom 
-    0.0, 1.0, 0.0, 
+        // Right Face
+        0.5, 1.0, // Top
+        0.0, 0.0, // Bottom-left
+        1.0, 0.0, // Bottom-right
 
-    // Back Face 
-    // Apex 
-    1.0, 0.0, 0.0, 
-    // Left Face 
-    0.0, 1.0, 0.0, 
-    // Right Face 
-    0.0, 0.0, 1.0, 
+        // Back Face
+        0.5, 1.0, // Top
+        0.0, 0.0, // Bottom-left
+        1.0, 0.0, // Bottom-right
 
-    // Left Face 
-    // Apex 
-    1.0, 0.0, 0.0, 
-    // Left Bottom 
-    0.0, 0.0, 1.0, 
-    // Right Bottom 
-    0.0, 1.0, 0.0, 
-	
-                                    ]);                                            
+        // Left Face
+        0.5, 1.0, // Top
+        0.0, 0.0, // Bottom-left
+        1.0, 0.0, // Bottom-right
+                                    ]);
     
-    vao_triangle = gl.createVertexArray();
+    vao_pyramid = gl.createVertexArray();
 
-    gl.bindVertexArray(vao_triangle);
+    gl.bindVertexArray(vao_pyramid);
 
-    vbo_triangle = gl.createBuffer();
+    vbo_pyramid = gl.createBuffer();
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo_triangle);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo_pyramid);
 
     gl.bufferData(gl.ARRAY_BUFFER, pyramid_position, gl.STATIC_DRAW);
 
@@ -377,15 +414,15 @@ function initialize()
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
 
 
-    vbo_triangle_color = gl.createBuffer();
+    vbo_pyramid_texture = gl.createBuffer();
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo_triangle_color);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo_pyramid_texture);
 
-    gl.bufferData(gl.ARRAY_BUFFER, pyramid_color, gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, pyramid_texture_coordinates, gl.STATIC_DRAW);
 
-    gl.vertexAttribPointer(MyAttributes.AMC_ATTRIBUTE_COLOR, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(MyAttributes.AMC_ATTRIBUTE_TEXTURE, 2, gl.FLOAT, false, 0, 0);
 
-    gl.enableVertexAttribArray(MyAttributes.AMC_ATTRIBUTE_COLOR);
+    gl.enableVertexAttribArray(MyAttributes.AMC_ATTRIBUTE_TEXTURE);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
 
@@ -431,52 +468,53 @@ function initialize()
 
                                                 ]);
     
-    var rectangle_color = new Float32Array ([
-                                        // front
-	1.0, 0.0, 0.0, // top-right of front
-	1.0, 0.0, 0.0, // top-left of front
-	1.0, 0.0, 0.0, // bottom-left of front
-	1.0, 0.0, 0.0, // bottom-right of front
+    var rectangle_texture = new Float32Array ([
+                                        // Front Face red
+		// Front Face
+        1.0, 0.0,   // top-right
+        0.0, 0.0,   // top-left
+        0.0, 1.0,   // bottom-left
+        1.0, 1.0,   // bottom-right
 
-	// right
-	0.0, 0.0, 1.0, // top-right of right
-	0.0, 0.0, 1.0, // top-left of right
-	0.0, 0.0, 1.0, // bottom-left of right
-	0.0, 0.0, 1.0, // bottom-right of right
+        // Right Face
+        1.0, 0.0,   // top-right
+        0.0, 0.0,   // top-left
+        0.0, 1.0,   // bottom-left
+        1.0, 1.0,   // bottom-right
 
-	// back
-	1.0, 1.0, 0.0, // top-right of back
-	1.0, 1.0, 0.0, // top-left of back
-	1.0, 1.0, 0.0, // bottom-left of back
-	1.0, 1.0, 0.0, // bottom-right of back
+        // Back Face
+        1.0, 0.0,   // top-right
+        0.0, 0.0,   // top-left
+        0.0, 1.0,   // bottom-left
+        1.0, 1.0,   // bottom-right
 
-	// left
-	1.0, 0.0, 1.0, // top-right of left
-	1.0, 0.0, 1.0, // top-left of left
-	1.0, 0.0, 1.0, // bottom-left of left
-	1.0, 0.0, 1.0, // bottom-right of left
+        // Left Face
+        1.0, 0.0,   // top-right
+        0.0, 0.0,   // top-left
+        0.0, 1.0,   // bottom-left
+        1.0, 1.0,   // bottom-right
 
-	// top
-	0.0, 1.0, 0.0, // top-right of top
-	0.0, 1.0, 0.0, // top-left of top
-	0.0, 1.0, 0.0, // bottom-left of top
-	0.0, 1.0, 0.0, // bottom-right of top
+        // Top Face
+        1.0, 0.0,   // top-right
+        0.0, 0.0,   // top-left
+        0.0, 1.0,   // bottom-left
+        1.0, 1.0,   // bottom-right
 
-	// bottom
-	1.0, 0.5, 0.0, // top-right of bottom
-	1.0, 0.5, 0.0, // top-left of bottom
-	1.0, 0.5, 0.0, // bottom-left of bottom
-	1.0, 0.5, 0.0, // bottom-right of bottom
+        // Bottom Face
+        1.0, 0.0,   // top-right
+        0.0, 0.0,   // top-left
+        0.0, 1.0,   // bottom-left
+        1.0, 1.0    // bottom-right
                                                 ]);
     
     
-    vao_rectangle = gl.createVertexArray();
+    vao_cube = gl.createVertexArray();
 
-    gl.bindVertexArray(vao_rectangle);
+    gl.bindVertexArray(vao_cube);
 
-    vbo_rectangle = gl.createBuffer();
+    vbo_cube = gl.createBuffer();
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo_rectangle);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo_cube);
 
     gl.bufferData(gl.ARRAY_BUFFER, rectangle_position, gl.STATIC_DRAW);
 
@@ -487,15 +525,15 @@ function initialize()
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
 
 
-    vbo_rectangle_color = gl.createBuffer();
+    vbo_cube_texture = gl.createBuffer();
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo_rectangle_color);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo_cube_texture);
 
-    gl.bufferData(gl.ARRAY_BUFFER, rectangle_color, gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, rectangle_texture, gl.STATIC_DRAW);
 
-    gl.vertexAttribPointer(MyAttributes.AMC_ATTRIBUTE_COLOR, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(MyAttributes.AMC_ATTRIBUTE_TEXTURE, 2, gl.FLOAT, false, 0, 0);
 
-    gl.enableVertexAttribArray(MyAttributes.AMC_ATTRIBUTE_COLOR);
+    gl.enableVertexAttribArray(MyAttributes.AMC_ATTRIBUTE_TEXTURE);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
 
@@ -510,6 +548,10 @@ function initialize()
     // gl_matrix_min.js use
     perspectiveProjectionMatrix = mat4.create();
     mat4.identity(perspectiveProjectionMatrix);
+
+    // Load Stone Texture
+    texture_kundali = loadGLTexture("kundali.png");
+    texture_stone = loadGLTexture("stone.png");
 
     gl.clearColor(0.0, 0.0, 0.0, 1.0);
 
@@ -565,17 +607,24 @@ function display()
     
     gl.uniformMatrix4fv(mvpMatrixUniform, false, modelViewMatrix);
 
+    // Bind texture
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture_stone);
+    gl.uniform1i(textureSamplerUniform, 0);
+    
     // Bind the VAO before drawing
-    gl.bindVertexArray(vao_triangle);
+    gl.bindVertexArray(vao_pyramid);
     
     // Draw the vertex arrays
     gl.drawArrays(gl.TRIANGLES, 0, 12);
     
+    gl.bindTexture(gl.TEXTURE_2D, null);
+
     // Unbind VAO
     gl.bindVertexArray(null);
 
     // Bind the VAO before drawing
-    gl.bindVertexArray(vao_rectangle);
+    gl.bindVertexArray(vao_cube);
 
     modelViewMatrix = mat4.create();
     translationMatrix = mat4.create();
@@ -595,6 +644,11 @@ function display()
     
     gl.uniformMatrix4fv(mvpMatrixUniform, false, modelViewMatrix);
     
+    // Bind texture
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture_kundali);
+    gl.uniform1i(textureSamplerUniform, 0);
+
     gl.drawArrays(gl.TRIANGLE_FAN, 0, 4);	// 4 vertices
     gl.drawArrays(gl.TRIANGLE_FAN, 4, 4);
     gl.drawArrays(gl.TRIANGLE_FAN, 8, 4);
@@ -602,6 +656,7 @@ function display()
     gl.drawArrays(gl.TRIANGLE_FAN, 16, 4);
     gl.drawArrays(gl.TRIANGLE_FAN, 20, 4);
 
+    gl.bindTexture(gl.TEXTURE_2D, null);
 
     // Unbind VAO
     gl.bindVertexArray(null);
@@ -643,44 +698,44 @@ function uninitialize()
     }
 
     // free vbo_position
-    if(vbo_triangle)
+    if(vbo_pyramid)
     {
-        gl.deleteBuffer(vbo_triangle);
-        vbo_triangle = null;
+        gl.deleteBuffer(vbo_pyramid);
+        vbo_pyramid = null;
     }
      
     // free vbo_position
-    if(vbo_triangle_color)
+    if(vbo_pyramid_texture)
     {
-        gl.deleteBuffer(vbo_triangle_color);
-        vbo_triangle_color = null;
+        gl.deleteBuffer(vbo_pyramid_texture);
+        vbo_pyramid_texture = null;
     }
 
-    // free vao_triangle
-    if(vao_triangle)
+    // free vao_pyramid
+    if(vao_pyramid)
     {
-        gl.deleteVertexArrays(1, vao_triangle, 0);
-        vao_triangle = null;
+        gl.deleteVertexArrays(1, vao_pyramid, 0);
+        vao_pyramid = null;
     }
 
-    // free vbo_rectangle
-    if(vbo_rectangle)
+    // free vbo_cube
+    if(vbo_cube)
     {
-        gl.deleteBuffer(vbo_rectangle);
-        vbo_rectangle = null;
+        gl.deleteBuffer(vbo_cube);
+        vbo_cube = null;
     }
     
-    if(vbo_rectangle_color)
+    if(vbo_cube_texture)
     {
-        gl.deleteBuffer(vbo_rectangle_color);
-        vbo_rectangle_color = null;
+        gl.deleteBuffer(vbo_cube_texture);
+        vbo_cube_texture = null;
     }
     
-    // free vao_rectangle
-    if(vao_rectangle)
+    // free vao_cube
+    if(vao_cube)
     {
-        gl.deleteVertexArrays(1, vao_rectangle, 0);
-        vao_rectangle = null;
+        gl.deleteVertexArrays(1, vao_cube, 0);
+        vao_cube = null;
     }
         
     // Detach and Delete shaderProgramObject and shaderobjects
