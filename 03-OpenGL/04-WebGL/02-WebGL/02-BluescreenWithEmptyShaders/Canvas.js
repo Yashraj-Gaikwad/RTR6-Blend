@@ -179,11 +179,6 @@ function initialize()
 {
     // code
 
-    // set viewport width and viewport height
-    // Hard coded adjustment not done before
-    gl.viewportWidth = canvas.width;
-    gl.viewportHeight = canvas.height;
-
     // Vertex Shader
     // webgl 2.0 = es 3.0
     var vertexShaderSourceCode = 
@@ -301,7 +296,12 @@ function resize()
         canvas.height = canvas_origin_height;
     }
 
-    gl.viewport(0, 0, canvas.width, canvas.height);
+    // set viewport width and viewport height
+    // Hard coded adjustment not done before
+    gl.viewportWidth = canvas.width;
+    gl.viewportHeight = canvas.height;
+
+    gl.viewport(0, 0, gl.viewportWidth, gl.viewportHeight);
 }
 
 function display()

@@ -191,22 +191,17 @@ function initialize()
 {
     // code
 
-    // set viewport width and viewport height
-    // Hard coded adjustment not done before
-    gl.viewportWidth = canvas.width;
-    gl.viewportHeight = canvas.height;
-
     // Vertex Shader
     // webgl 2.0 = es 3.0
     var vertexShaderSourceCode = 
     (
     "#version 300 es \n"+
-    "in vec4 vPosition; \n"+ 
-    "uniform mat4 uMVPMatrix; \n"+ 
-    "void main(void) \n"+ 
-    "{ \n"+ 
-        "gl_Position = uMVPMatrix * vPosition; \n"+ 
-    "} \n"
+    "in vec4 aPosition; \n"+ 
+        "uniform mat4 uMVPMatrix; \n"+ 
+        "void main(void) \n"+ 
+        "{ \n"+ 
+            "gl_Position = uMVPMatrix * aPosition; \n"+ 
+        "} \n"
     );
     
     var vertexShaderObject = gl.createShader(gl.VERTEX_SHADER);
@@ -236,11 +231,11 @@ function initialize()
     (
     "#version 300 es \n"+
     "precision highp float; \n" +
-    "out vec4 FragColor; \n"+ 
-    "void main(void) \n"+ 
-    "{ \n"+ 
-        "FragColor = vec4(1.0, 1.0, 1.0, 1.0); \n"+ 
-    "} \n"
+        "out vec4 Fragcolor; \n" +
+        "void main(void) \n" +
+        "{ \n" + 
+            "Fragcolor = vec4(1.0f, 1.0f, 1.0f, 1.0f); \n" +
+        "} \n"
     );
     
     var fragmentShaderObject = gl.createShader(gl.FRAGMENT_SHADER);
@@ -386,7 +381,12 @@ function resize()
     // set perspective
     mat4.perspective(perspectiveProjectionMatrix,  45.0, (parseFloat(canvas.width) / parseFloat(canvas.height)), 0.1, 100.0);
 
-    gl.viewport(0, 0, canvas.width, canvas.height);
+        // set viewport width and viewport height
+    // Hard coded adjustment not done before
+    gl.viewportWidth = canvas.width;
+    gl.viewportHeight = canvas.height;
+
+    gl.viewport(0, 0, gl.viewportWidth, gl.viewportHeight);
 }
 
 function display()
@@ -405,6 +405,8 @@ function display()
     mat4.translate(translationMatrix, translationMatrix, [0.0, 0.0, -4.0]);
 
     mat4.rotate(rotationMatrix, rotationMatrix, angleCube, [1.0, 0.0, 0.0]);
+    mat4.rotate(rotationMatrix, rotationMatrix, angleCube, [0.0, 1.0, 0.0]);
+    mat4.rotate(rotationMatrix, rotationMatrix, angleCube, [0.0, 0.0, 1.0]);
     
     mat4.multiply(modelViewMatrix, translationMatrix, rotationMatrix);
 
@@ -418,7 +420,12 @@ function display()
     
     // Draw the vertex arrays
     gl.drawArrays(gl.TRIANGLE_FAN, 0, 4);	// 4 vertices
-    
+    gl.drawArrays(gl.TRIANGLE_FAN, 4, 4);
+    gl.drawArrays(gl.TRIANGLE_FAN, 8, 4);
+    gl.drawArrays(gl.TRIANGLE_FAN, 12, 4);
+    gl.drawArrays(gl.TRIANGLE_FAN, 16, 4);
+    gl.drawArrays(gl.TRIANGLE_FAN, 20, 4);
+
     // Unbind VAO
     gl.bindVertexArray(null);
 
@@ -435,7 +442,7 @@ function display()
 function update()
 {
     // code
-    angleCube = angleCube - 0.1;
+    angleCube = angleCube + 0.01;
 	if(angleCube <= -360.0)
 	{
 		angleCube += 360.0;

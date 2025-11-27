@@ -168,11 +168,6 @@ function initialize()
 {
     // code
 
-    // set viewport width and viewport height
-    // Hard coded adjustment not done before
-    gl.viewportWidth = canvas.width;
-    gl.viewportHeight = canvas.height;
-
     gl.clearColor(0.0, 0.0, 1.0, 1.0);
 
 }
@@ -191,7 +186,12 @@ function resize()
         canvas.height = canvas_origin_height;
     }
     
-    gl.viewport(0, 0, canvas.width, canvas.height);
+    // set viewport width and viewport height
+    // Hard coded adjustment not done before
+    gl.viewportWidth = canvas.width;
+    gl.viewportHeight = canvas.height;
+
+    gl.viewport(0, 0, gl.viewportWidth, gl.viewportHeight);
 }
 
 function display()

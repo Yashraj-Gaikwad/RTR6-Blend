@@ -194,11 +194,6 @@ function initialize()
 {
     // code
 
-    // set viewport width and viewport height
-    // Hard coded adjustment not done before
-    gl.viewportWidth = canvas.width;
-    gl.viewportHeight = canvas.height;
-
     // Vertex Shader
     // webgl 2.0 = es 3.0
     var vertexShaderSourceCode = 
@@ -302,12 +297,27 @@ function initialize()
     // attributes = data does not change on runtime
     mvpMatrixUniform = gl.getUniformLocation(shaderProgramObject, "uMVPMatrix");
     
-    var triangle_position = new Float32Array ([
-                                                0.0, 1.0, 0.0,
-                                                1.0, -1.0, 0.0,
-                                                -1.0, -1.0, 0.0
-                                                ]);
-                                                
+    var pyramid_position = new Float32Array ([
+                                                // Front Face
+										0.0, 1.0, 0.0,	
+										-1.0, -1.0, 1.0,
+										1.0, -1.0, 1.0,
+										
+										// Right Face
+										0.0, 1.0, 0.0,
+										1.0, -1.0, 1.0,
+										1.0, -1.0, -1.0,
+										
+										// Back Face
+										0.0, 1.0, 0.0,
+										1.0, -1.0, -1.0,
+										-1.0, -1.0, -1.0,
+										
+										// Left Face
+										0.0, 1.0, 0.0,
+										-1.0, -1.0, -1.0,
+										-1.0, -1.0, 1.0
+                                    ]);                                            
     
     vao_triangle = gl.createVertexArray();
 
@@ -317,7 +327,7 @@ function initialize()
 
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo_triangle);
 
-    gl.bufferData(gl.ARRAY_BUFFER, triangle_position, gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, pyramid_position, gl.STATIC_DRAW);
 
     gl.vertexAttribPointer(MyAttributes.AMC_ATTRIBUTE_POSITION, 3, gl.FLOAT, false, 0, 0);
 
@@ -328,10 +338,42 @@ function initialize()
     gl.bindVertexArray(null);
     
     var rectangle_position = new Float32Array ([
-                                                -1.0, 1.0, 0.0,
-										        1.0, 1.0, 0.0,
-										        1.0, -1.0, 0.0,
-										        -1.0, -1.0, 0.0
+                                                // Front Face										
+										1.0, 1.0, 1.0,
+										-1.0, 1.0, 1.0,
+										-1.0, -1.0, 1.0,
+										1.0, -1.0, 1.0,
+										
+										// Right Face										
+										1.0, 1.0, -1.0,
+										1.0, 1.0, 1.0,
+										1.0, -1.0, 1.0,
+										1.0, -1.0, -1.0,
+										
+										// Back Face										
+										-1.0, 1.0, -1.0,
+										1.0, 1.0, -1.0,
+										1.0, -1.0, -1.0,
+										-1.0, -1.0, -1.0,
+										
+										// Left Face										
+										-1.0, 1.0, 1.0,
+										-1.0, 1.0, -1.0,
+										-1.0, -1.0, -1.0,
+										-1.0, -1.0, 1.0,
+										
+										// Top Face										
+										1.0, 1.0, -1.0,
+										-1.0, 1.0, -1.0,
+										-1.0, 1.0, 1.0,
+										1.0, 1.0, 1.0,
+										
+										// Bottom Face										
+										1.0, -1.0, -1.0,
+										-1.0, -1.0, -1.0,
+										-1.0, -1.0, 1.0,
+										1.0, -1.0, 1.0,
+
                                                 ]);
                                                     
     
@@ -383,7 +425,13 @@ function resize()
     // set perspective
     mat4.perspective(perspectiveProjectionMatrix,  45.0, (parseFloat(canvas.width) / parseFloat(canvas.height)), 0.1, 100.0);
 
-    gl.viewport(0, 0, canvas.width, canvas.height);
+        // set viewport width and viewport height
+    // Hard coded adjustment not done before
+    gl.viewportWidth = canvas.width;
+    gl.viewportHeight = canvas.height;
+
+    gl.viewport(0, 0, gl.viewportWidth, gl.viewportHeight);
+
 }
 
 function display()
@@ -399,7 +447,7 @@ function display()
     var rotationMatrix = mat4.create();
     
     // sourceMatrix, targetMatrix, changes
-    mat4.translate(translationMatrix, translationMatrix, [-1.5, 0.0, -4.0]);
+    mat4.translate(translationMatrix, translationMatrix, [-1.5, 0.0, -5.0]);
 
     mat4.rotate(rotationMatrix, rotationMatrix, angleTriangle, [0.0, 1.0, 0.0]);
 
@@ -414,7 +462,7 @@ function display()
     gl.bindVertexArray(vao_triangle);
     
     // Draw the vertex arrays
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.drawArrays(gl.TRIANGLES, 0, 12);
     
     // Unbind VAO
     gl.bindVertexArray(null);
@@ -427,9 +475,11 @@ function display()
     rotationMatrix = mat4.create();
     
     // sourceMatrix, targetMatrix, changes
-    mat4.translate(translationMatrix, translationMatrix, [1.5, 0.0, -4.0]);
+    mat4.translate(translationMatrix, translationMatrix, [1.5, 0.0, -5.0]);
 
     mat4.rotate(rotationMatrix, rotationMatrix, angleRectangle, [1.0, 0.0, 0.0]);
+    mat4.rotate(rotationMatrix, rotationMatrix, angleRectangle, [0.0, 1.0, 0.0]);
+    mat4.rotate(rotationMatrix, rotationMatrix, angleRectangle, [0.0, 0.0, 1.0]);
 
     mat4.multiply(modelViewMatrix, translationMatrix, rotationMatrix);
 
@@ -439,6 +489,12 @@ function display()
     gl.uniformMatrix4fv(mvpMatrixUniform, false, modelViewMatrix);
     
     gl.drawArrays(gl.TRIANGLE_FAN, 0, 4);	// 4 vertices
+    gl.drawArrays(gl.TRIANGLE_FAN, 4, 4);
+    gl.drawArrays(gl.TRIANGLE_FAN, 8, 4);
+    gl.drawArrays(gl.TRIANGLE_FAN, 12, 4);
+    gl.drawArrays(gl.TRIANGLE_FAN, 16, 4);
+    gl.drawArrays(gl.TRIANGLE_FAN, 20, 4);
+
 
     // Unbind VAO
     gl.bindVertexArray(null);
@@ -456,13 +512,13 @@ function display()
 function update()
 {
     // code
-    angleTriangle = angleTriangle + 0.1;
+    angleTriangle = angleTriangle + 0.01;
 	if(angleTriangle >= 360.0)
 	{
 		angleTriangle -= 360.0;
 	}
 
-    angleRectangle = angleRectangle + 0.1;
+    angleRectangle = angleRectangle + 0.01;
 	if(angleRectangle >= 360.0)
 	{
 		angleRectangle -= 360.0;

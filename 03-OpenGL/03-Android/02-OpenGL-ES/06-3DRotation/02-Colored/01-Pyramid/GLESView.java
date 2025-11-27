@@ -366,7 +366,7 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
 
 };
 	
-        final float pyramid_color[] = new float [] {
+    final float pyramid_color[] = new float [] {
 										// Front Face 
     // Apex 
     1.0f, 0.0f, 0.0f, 
