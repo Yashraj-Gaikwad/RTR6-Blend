@@ -714,7 +714,7 @@ function uninitialize()
     // free vao_pyramid
     if(vao_pyramid)
     {
-        gl.deleteVertexArrays(1, vao_pyramid, 0);
+        gl.deleteVertexArray(vao_pyramid);
         vao_pyramid = null;
     }
 
@@ -734,7 +734,7 @@ function uninitialize()
     // free vao_cube
     if(vao_cube)
     {
-        gl.deleteVertexArrays(1, vao_cube, 0);
+        gl.deleteVertexArray(vao_cube);
         vao_cube = null;
     }
         
@@ -744,7 +744,7 @@ function uninitialize()
     {
         gl.useProgram(shaderProgramObject);
             
-        var shaderObjects = gl.glGetAttachedShaders();
+        var shaderObjects = gl.getAttachedShaders(shaderProgramObject);
                                 
         // loop for shaders, detach, delete
         for(let i = 0; i < shaderObjects.length; i++)

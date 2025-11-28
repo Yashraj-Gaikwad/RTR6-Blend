@@ -517,7 +517,7 @@ function uninitialize()
     // free vao
     if(vao)
     {
-        gl.deleteVertexArrays(1, vao, 0);
+        gl.deleteVertexArray(vao);
         vao = null;
     }
         
@@ -527,7 +527,7 @@ function uninitialize()
     {
         gl.useProgram(shaderProgramObject);
             
-        var shaderObjects = gl.glGetAttachedShaders();
+        var shaderObjects = gl.getAttachedShaders(shaderProgramObject);
                                 
         // loop for shaders, detach, delete
         for(let i = 0; i < shaderObjects.length; i++)

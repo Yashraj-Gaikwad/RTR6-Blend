@@ -324,10 +324,10 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         "precision highp float; \n" +
         "out vec4 Fragcolor; \n" +
         
-        "in vec3 out_phong_ads_light; \n" +
+        "in vec3 out_diffusedLight; \n" +
         "void main(void) \n" +
         "{ \n" + 
-            "Fragcolor = vec4(out_phong_ads_light, 1.0f); \n" +
+            "FragColor = vec4(out_diffusedLight, 1.0); \n" +
         "} \n"
         );
 

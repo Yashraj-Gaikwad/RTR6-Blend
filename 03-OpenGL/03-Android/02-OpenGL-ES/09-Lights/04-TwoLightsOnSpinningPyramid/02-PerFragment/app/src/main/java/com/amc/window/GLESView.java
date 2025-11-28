@@ -238,28 +238,56 @@ public class GLESView extends GLSurfaceView implements GLSurfaceView.Renderer, O
         "uniform mat4 uVMatrix; \n"+
         "uniform mat4 uPMatrix; \n"+
         
-        "uniform vec4 uLightPosition[2]; \n"+
-        "uniform highp int uLightKeyPressed; \n"+
-
-        "out vec3 out_transformedNormal; \n"+
-        "out vec3 out_lightDirection[2]; \n"+
-        "out vec3 out_viewerVector; \n"+
-
-        "void main(void)\n"+
+        "uniform vec3 uLA[2]; \n"+
+    "uniform vec3 uLD[2]; \n"+
+    "uniform vec3 uLS[2]; \n"+
+    "uniform vec4 uLightPosition[2]; \n"+
+    
+    "uniform vec3 uKA; \n"+
+    "uniform vec3 uKD; \n"+
+    "uniform vec3 uKS; \n"+
+    "uniform float uMaterialShininess; \n"+
+    
+    "uniform int uLightKeyPressed; \n"+
+    
+    "out vec3 out_phong_ads_light; \n"+
+    
+    "void main(void)\n"+
+    "{\n"+
+        "gl_Position = uPMatrix * uVMatrix * uMMatrix * aPosition; \n"+
+        
+        "if (uLightKeyPressed == 1)\n"+
         "{\n"+
-            "gl_Position = uPMatrix * uVMatrix * uMMatrix * aPosition; \n"+
+            "vec4 eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"+
+            "mat3 normalMatrix = mat3(uVMatrix * uMMatrix); \n"+
+            "vec3 transformedNormal = normalize(normalMatrix * aNormal); \n"+
+            "vec3 viewerVector = normalize(-eyeCoordinates.xyz); \n"+
             
-            "if (uLightKeyPressed == 1)\n"+
-            "{"+
-                "vec4 eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"+
-                "mat3 normalMatrix = mat3(uVMatrix * uMMatrix); \n"+
+            "vec3 lightDirection[2]; \n"+
+            "vec3 ambientLight[2]; \n"+
+            "vec3 diffuseLight[2]; \n"+
+            "vec3 reflectionVector[2]; \n"+
+            "vec3 specularLight[2]; \n"+
+            
+            "out_phong_ads_light = vec3(0.0, 0.0, 0.0); \n"+
+            
+            "for(int i = 0; i < 2; i++) \n"+
+            "{\n"+
+                "lightDirection[i] = normalize(vec3(uLightPosition[i] - eyeCoordinates)); \n"+
+                "ambientLight[i] = uLA[i] * uKA; \n"+
+                "diffuseLight[i] = uLD[i] * uKD * max(dot(lightDirection[i], transformedNormal), 0.0); \n"+
+                "reflectionVector[i] = reflect(-lightDirection[i], transformedNormal); \n"+
+                "specularLight[i] = uLS[i] * uKS * pow(max(dot(reflectionVector[i], viewerVector), 0.0), uMaterialShininess); \n"+
                 
-                "out_transformedNormal = (normalMatrix * aNormal); \n"+
-                "out_lightDirection[0] = (vec3(uLightPosition[0] - eyeCoordinates)); \n"+
-                "out_lightDirection[1] = (vec3(uLightPosition[1] - eyeCoordinates)); \n"+
-                "out_viewerVector = (-eyeCoordinates.xyz); \n"+
-            "}"+
-        "}\n"
+                "out_phong_ads_light = out_phong_ads_light + ambientLight[i] + diffuseLight[i] + specularLight[i]; \n"+
+            "}\n"+
+        "}\n"+
+        
+        "else\n"+
+        "{\n"+
+            "out_phong_ads_light = vec3(1.0, 1.0, 1.0); \n"+
+        "}\n"+
+    "}\n"
         );
             
         // 2. create shader object
