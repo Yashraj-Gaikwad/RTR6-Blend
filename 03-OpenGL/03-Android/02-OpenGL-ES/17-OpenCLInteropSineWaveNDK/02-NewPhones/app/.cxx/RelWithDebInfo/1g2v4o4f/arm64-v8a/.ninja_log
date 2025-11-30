@@ -1,0 +1,24 @@
+# ninja log v5
+24	8278	7861178622392369	CMakeFiles/native-lib.dir/GLESNativeLib.cpp.o	4fbc6dfac935a47b
+8279	8995	7861178629560057	D:/Yash/AMC/RTR6-Blend/03-OpenGL/03-Android/02-OpenGL-ES/17-OpenCLInteropSineWaveNDK/02-NewPhones/app/build/intermediates/cxx/RelWithDebInfo/1g2v4o4f/obj/arm64-v8a/libnative-lib.so	21fb3d8c585abcfa
+1	24	0	clean	4c81dbd2bb396505
+2	1418	7861182651393804	build.ninja	d563571b10eb2ded
+9	14652	7861182833119594	CMakeFiles/native-lib.dir/GLESNativeLib.cpp.o	4fbc6dfac935a47b
+14745	15411	7861182840646878	D:/Yash/AMC/RTR6-Blend/03-OpenGL/03-Android/02-OpenGL-ES/17-OpenCLInteropSineWaveNDK/02-NewPhones/app/build/intermediates/cxx/RelWithDebInfo/1g2v4o4f/obj/arm64-v8a/libnative-lib.so	2e19d07c65cd4315
+1	65	0	clean	4c81dbd2bb396505
+27	6799	7861187521238664	CMakeFiles/native-lib.dir/GLESNativeLib.cpp.o	4fbc6dfac935a47b
+6801	7267	7861187526506849	D:/Yash/AMC/RTR6-Blend/03-OpenGL/03-Android/02-OpenGL-ES/17-OpenCLInteropSineWaveNDK/02-NewPhones/app/build/intermediates/cxx/RelWithDebInfo/1g2v4o4f/obj/arm64-v8a/libnative-lib.so	2e19d07c65cd4315
+1	87	0	clean	4c81dbd2bb396505
+23	4387	7861189458114473	CMakeFiles/native-lib.dir/GLESNativeLib.cpp.o	4fbc6dfac935a47b
+4392	4872	7861189463206185	D:/Yash/AMC/RTR6-Blend/03-OpenGL/03-Android/02-OpenGL-ES/17-OpenCLInteropSineWaveNDK/02-NewPhones/app/build/intermediates/cxx/RelWithDebInfo/1g2v4o4f/obj/arm64-v8a/libnative-lib.so	2e19d07c65cd4315
+1	140	0	clean	4c81dbd2bb396505
+52	6808	7861193523987061	CMakeFiles/native-lib.dir/GLESNativeLib.cpp.o	4fbc6dfac935a47b
+6814	7494	7861193532583900	D:/Yash/AMC/RTR6-Blend/03-OpenGL/03-Android/02-OpenGL-ES/17-OpenCLInteropSineWaveNDK/02-NewPhones/app/build/intermediates/cxx/RelWithDebInfo/1g2v4o4f/obj/arm64-v8a/libnative-lib.so	2e19d07c65cd4315
+1	107	0	clean	4c81dbd2bb396505
+24	6342	7861196006972472	CMakeFiles/native-lib.dir/GLESNativeLib.cpp.o	4fbc6dfac935a47b
+6349	6861	7861196012303759	D:/Yash/AMC/RTR6-Blend/03-OpenGL/03-Android/02-OpenGL-ES/17-OpenCLInteropSineWaveNDK/02-NewPhones/app/build/intermediates/cxx/RelWithDebInfo/1g2v4o4f/obj/arm64-v8a/libnative-lib.so	2e19d07c65cd4315
+1	44	0	clean	4c81dbd2bb396505
+1	39	0	clean	4c81dbd2bb396505
+1	63	0	clean	4c81dbd2bb396505
+0	7	0	clean	4c81dbd2bb396505
+0	19	0	clean	4c81dbd2bb396505

@@ -1,0 +1,20 @@
+# ninja log v5
+0	967	7862041766720104	CMakeFiles/native-lib.dir/GLESNativeLib.cpp.o	9fe4f67ed6a9769b
+975	1183	7862041769143428	D:/Yash/AMC/RTR6-Blend/03-OpenGL/03-Android/02-OpenGL-ES/17-OpenCLInteropSineWaveNDK/01-MyPhone/app/build/intermediates/cxx/Debug/14s6r5v6/obj/arm64-v8a/libnative-lib.so	20a286fb0aec7ce9
+0	13	0	clean	4c81dbd2bb396505
+10	1587	7862058059713218	CMakeFiles/native-lib.dir/GLESNativeLib.cpp.o	9fe4f67ed6a9769b
+1588	1749	7862058061530246	D:/Yash/AMC/RTR6-Blend/03-OpenGL/03-Android/02-OpenGL-ES/17-OpenCLInteropSineWaveNDK/01-MyPhone/app/build/intermediates/cxx/Debug/14s6r5v6/obj/arm64-v8a/libnative-lib.so	20a286fb0aec7ce9
+1	11	0	clean	4c81dbd2bb396505
+4	1026	7862060190039305	CMakeFiles/native-lib.dir/GLESNativeLib.cpp.o	9fe4f67ed6a9769b
+1030	1132	7862060191310897	D:/Yash/AMC/RTR6-Blend/03-OpenGL/03-Android/02-OpenGL-ES/17-OpenCLInteropSineWaveNDK/01-MyPhone/app/build/intermediates/cxx/Debug/14s6r5v6/obj/arm64-v8a/libnative-lib.so	20a286fb0aec7ce9
+0	10	0	clean	4c81dbd2bb396505
+0	9	0	clean	4c81dbd2bb396505
+7	968	7862064596816566	CMakeFiles/native-lib.dir/GLESNativeLib.cpp.o	9fe4f67ed6a9769b
+968	1069	7862064598024723	D:/Yash/AMC/RTR6-Blend/03-OpenGL/03-Android/02-OpenGL-ES/17-OpenCLInteropSineWaveNDK/01-MyPhone/app/build/intermediates/cxx/Debug/14s6r5v6/obj/arm64-v8a/libnative-lib.so	20a286fb0aec7ce9
+1	25	0	clean	4c81dbd2bb396505
+9	1012	7862066430466190	CMakeFiles/native-lib.dir/GLESNativeLib.cpp.o	9fe4f67ed6a9769b
+1013	1152	7862066432110548	D:/Yash/AMC/RTR6-Blend/03-OpenGL/03-Android/02-OpenGL-ES/17-OpenCLInteropSineWaveNDK/01-MyPhone/app/build/intermediates/cxx/Debug/14s6r5v6/obj/arm64-v8a/libnative-lib.so	20a286fb0aec7ce9
+0	9	0	clean	4c81dbd2bb396505
+5	978	7862068207433797	CMakeFiles/native-lib.dir/GLESNativeLib.cpp.o	9fe4f67ed6a9769b
+979	1093	7862068208767695	D:/Yash/AMC/RTR6-Blend/03-OpenGL/03-Android/02-OpenGL-ES/17-OpenCLInteropSineWaveNDK/01-MyPhone/app/build/intermediates/cxx/Debug/14s6r5v6/obj/arm64-v8a/libnative-lib.so	20a286fb0aec7ce9
+1	20	0	clean	4c81dbd2bb396505
