@@ -466,7 +466,7 @@ function uninitialize()
     // free vao_triangle
     if(vao_triangle)
     {
-        gl.deleteVertexArrays(vao_triangle);
+        gl.deleteVertexArray(vao_triangle);
         vao_triangle = null;
     }
 
@@ -480,7 +480,7 @@ function uninitialize()
     // free vao_rectangle
     if(vao_rectangle)
     {
-        gl.deleteVertexArrays(vao_rectangle);
+        gl.deleteVertexArray(vao_rectangle);
         vao_rectangle = null;
     }
         
