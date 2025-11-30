@@ -453,7 +453,7 @@ function uninitialize()
     // free vao
     if(vao)
     {
-        gl.deleteVertexArrays(vao);
+        gl.deleteVertexArray(vao);
         vao = null;
     }
         
