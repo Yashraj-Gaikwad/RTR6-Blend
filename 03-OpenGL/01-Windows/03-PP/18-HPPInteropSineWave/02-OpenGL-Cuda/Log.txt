@@ -55,9 +55,4 @@ cudaGraphicsGLRegisterBuffer() failed after resize: OS call failed or operation 
 Mesh size increased to: 1024 x 1024
 Reallocated position array: 1024 x 1024 x 4 = 4194304 floats
 cudaGraphicsGLRegisterBuffer() failed after resize: OS call failed or operation not supported on this OS 
-Color: RED
-Color: GREEN
-Color: BLUE
-Color: CYAN
-Color: MAGENTA
 cudaGraphicsMapResources() failed 

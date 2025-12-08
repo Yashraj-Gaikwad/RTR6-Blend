@@ -9,20 +9,38 @@ Number of Extensions = 247
 initialize():completed successfully
 Mesh size increased to: 128 x 128
 Position array reallocated for mesh size: 128 x 128
-Mesh size increased to: 192 x 192
-Position array reallocated for mesh size: 192 x 192
 Mesh size increased to: 256 x 256
 Position array reallocated for mesh size: 256 x 256
-Mesh size increased to: 320 x 320
-Position array reallocated for mesh size: 320 x 320
-Mesh size increased to: 384 x 384
-Position array reallocated for mesh size: 384 x 384
-Mesh size increased to: 448 x 448
-Position array reallocated for mesh size: 448 x 448
-Mesh size decreased to: 384 x 384
-Position array reallocated for mesh size: 384 x 384
-Wave color: RED
-Wave color: GREEN
-Wave color: BLUE
-Wave color: CYAN
+Mesh size increased to: 512 x 512
+Position array reallocated for mesh size: 512 x 512
+Mesh size increased to: 1024 x 1024
+Position array reallocated for mesh size: 1024 x 1024
+Mesh size decreased to: 512 x 512
+Position array reallocated for mesh size: 512 x 512
+Mesh size decreased to: 256 x 256
+Position array reallocated for mesh size: 256 x 256
+Mesh size decreased to: 128 x 128
+Position array reallocated for mesh size: 128 x 128
+Mesh size decreased to: 64 x 64
+Position array reallocated for mesh size: 64 x 64
+Mesh size increased to: 128 x 128
+Position array reallocated for mesh size: 128 x 128
+Mesh size increased to: 256 x 256
+Position array reallocated for mesh size: 256 x 256
+Mesh size increased to: 512 x 512
+Position array reallocated for mesh size: 512 x 512
+Mesh size decreased to: 256 x 256
+Position array reallocated for mesh size: 256 x 256
+Mesh size decreased to: 128 x 128
+Position array reallocated for mesh size: 128 x 128
+Mesh size decreased to: 64 x 64
+Position array reallocated for mesh size: 64 x 64
+Mesh size increased to: 128 x 128
+Position array reallocated for mesh size: 128 x 128
+Mesh size increased to: 256 x 256
+Position array reallocated for mesh size: 256 x 256
+Mesh size increased to: 512 x 512
+Position array reallocated for mesh size: 512 x 512
+Mesh size increased to: 1024 x 1024
+Position array reallocated for mesh size: 1024 x 1024
 Program Exited Successfully 

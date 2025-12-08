@@ -21,11 +21,6 @@ OpenCL-OpenGL interop re-initialized successfully for new mesh size.
 Mesh size increased to: 320 x 320
 Reallocated position array: 320 x 320 x 4 = 409600 floats
 OpenCL-OpenGL interop re-initialized successfully for new mesh size.
-Color: RED
-Color: GREEN
-Color: BLUE
-Color: CYAN
-Color: MAGENTA
 Mesh size increased to: 384 x 384
 Reallocated position array: 384 x 384 x 4 = 589824 floats
 OpenCL-OpenGL interop re-initialized successfully for new mesh size.

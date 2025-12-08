@@ -78,6 +78,10 @@ const unsigned int MIN_MESH_SIZE = 64;
 const unsigned int MAX_MESH_SIZE = 1024;
 const unsigned int MESH_SIZE_STEP = 64;  // Increment/decrement by 64
 
+const unsigned int MeshSizes[] = {64, 128, 256, 512, 1024};
+const unsigned int NUM_MESH_SIZES = sizeof(MeshSizes) / sizeof(MeshSizes[0]);
+unsigned int gMeshSizeIndex = 0;
+
 // Macro for calculating total array size
 #define MESH_ARRAY_SIZE (gMeshWidth * gMeshHeight * gMeshDepth)
 
@@ -259,24 +263,22 @@ LRESULT CALLBACK WndProc(HWND ghwnd, UINT message, WPARAM wParam, LPARAM lParam)
         
         // Mesh size controls
         case VK_UP:        
-            if (gMeshWidth < MAX_MESH_SIZE && gMeshHeight < MAX_MESH_SIZE)
+            if (gMeshSizeIndex + 1 < NUM_MESH_SIZES)
             {
-                gMeshWidth += MESH_SIZE_STEP;
-                gMeshHeight += MESH_SIZE_STEP;
-                if (gMeshWidth > MAX_MESH_SIZE) gMeshWidth = MAX_MESH_SIZE;
-                if (gMeshHeight > MAX_MESH_SIZE) gMeshHeight = MAX_MESH_SIZE;
+                gMeshSizeIndex++;
+                gMeshWidth  = MeshSizes[gMeshSizeIndex];
+                gMeshHeight = MeshSizes[gMeshSizeIndex];
                 fprintf(gpFile, "Mesh size increased to: %u x %u\n", gMeshWidth, gMeshHeight);
                 reallocateMeshArray();
             }
             break;
 
         case VK_DOWN:
-            if (gMeshWidth > MIN_MESH_SIZE && gMeshHeight > MIN_MESH_SIZE)
+            if (gMeshSizeIndex > 0)
             {
-                gMeshWidth -= MESH_SIZE_STEP;
-                gMeshHeight -= MESH_SIZE_STEP;
-                if (gMeshWidth < MIN_MESH_SIZE) gMeshWidth = MIN_MESH_SIZE;
-                if (gMeshHeight < MIN_MESH_SIZE) gMeshHeight = MIN_MESH_SIZE;
+                gMeshSizeIndex--;
+                gMeshWidth  = MeshSizes[gMeshSizeIndex];
+                gMeshHeight = MeshSizes[gMeshSizeIndex];
                 fprintf(gpFile, "Mesh size decreased to: %u x %u\n", gMeshWidth, gMeshHeight);
                 reallocateMeshArray();
             }
