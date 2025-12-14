@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIconFile</key>
+    <string>MyApp.icns</string>
+    <key>CFBundleExecutable</key>
+    <string>OGL</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.amc.openglapp</string>
+    <key>CFBundleName</key>
+    <string>YAG OpenGL</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleSignature</key>
+    <string>OGL1</string>
+    <key>CFBundleVersion</key>
+    <string>1.0</string>
+</dict>
+</plist>

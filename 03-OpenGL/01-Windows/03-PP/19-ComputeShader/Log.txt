@@ -20,43 +20,4 @@ SSBO reallocated with size: 1048576 bytes
 Mesh size increased to: 320 x 320
 Position array reallocated for mesh size: 320 x 320
 SSBO reallocated with size: 1638400 bytes
-Mesh size increased to: 384 x 384
-Position array reallocated for mesh size: 384 x 384
-SSBO reallocated with size: 2359296 bytes
-Mesh size increased to: 448 x 448
-Position array reallocated for mesh size: 448 x 448
-SSBO reallocated with size: 3211264 bytes
-Mesh size increased to: 512 x 512
-Position array reallocated for mesh size: 512 x 512
-SSBO reallocated with size: 4194304 bytes
-Mesh size increased to: 576 x 576
-Position array reallocated for mesh size: 576 x 576
-SSBO reallocated with size: 5308416 bytes
-Mode switched to: CPU
-Mesh size increased to: 640 x 640
-Position array reallocated for mesh size: 640 x 640
-SSBO reallocated with size: 6553600 bytes
-Mesh size increased to: 704 x 704
-Position array reallocated for mesh size: 704 x 704
-SSBO reallocated with size: 7929856 bytes
-Wave color: RED
-Wave color: GREEN
-Wave color: BLUE
-Wave color: CYAN
-Mesh size increased to: 768 x 768
-Position array reallocated for mesh size: 768 x 768
-SSBO reallocated with size: 9437184 bytes
-Mesh size increased to: 832 x 832
-Position array reallocated for mesh size: 832 x 832
-SSBO reallocated with size: 11075584 bytes
-Mesh size increased to: 896 x 896
-Position array reallocated for mesh size: 896 x 896
-SSBO reallocated with size: 12845056 bytes
-Mesh size increased to: 960 x 960
-Position array reallocated for mesh size: 960 x 960
-SSBO reallocated with size: 14745600 bytes
-Mesh size increased to: 1024 x 1024
-Position array reallocated for mesh size: 1024 x 1024
-SSBO reallocated with size: 16777216 bytes
-Mode switched to: GPU (Compute Shader)
 Program Exited Successfully 
