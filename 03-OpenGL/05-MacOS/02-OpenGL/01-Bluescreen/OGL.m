@@ -141,6 +141,13 @@ int main(int argc, char *argv[])
     
 }
 
+-(BOOL)windowShouldClose:(NSWindow *)aWindow
+{
+    [glview uninitialise];
+
+    return YES;
+}
+
 // Called when window is about to close - terminates entire app
 -(void)windowWillClose:(NSNotification *)notification  // Single window app, so quit app
 {
@@ -201,7 +208,7 @@ int main(int argc, char *argv[])
             CGDisplayIDToOpenGLDisplayMask(kCGDirectMainDisplay),   // Get current monitor id from attached current gpu 
             NSOpenGLPFANoRecovery,  // Dont give software context
             // Commented for macOS VM, remove on actual macOS
-            //NSOpenGLPFAAccelerated, // Hardware acceleration
+            NSOpenGLPFAAccelerated, // Hardware acceleration
             NSOpenGLPFAColorSize,  // Color buffer size
             24,
             NSOpenGLPFADepthSize,  // Depth buffer size
