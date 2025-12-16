@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Yashraj OpenGL Triangle
+Exec=./OGL
+Icon=glxgears
+Type=Application
+Categories=Graphics;Development;
+StartupWMClass=Yashraj-Gaikwad-XWindow
+Terminal=false
+StartupNotify=true

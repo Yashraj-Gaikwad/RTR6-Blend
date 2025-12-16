@@ -1,0 +1,12 @@
+Program Started Successfully 
+Number of FBConfigs = 12
+Received OpenGL Context 4.6 
+OpenGL Information 
+****************** 
+OpenGL Vendor : Intel 
+OpenGL Renderer : Mesa Intel(R) Iris(R) Xe Graphics (TGL GT2) 
+OpenGL Version : 4.6 (Core Profile) Mesa 25.0.7-2 
+GLSL Version : 4.60 
+Number of Extensions = 232 
+****************** 
+Program Exited Successfully 
