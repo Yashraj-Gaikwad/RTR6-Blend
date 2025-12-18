@@ -98,6 +98,37 @@ void update(void);           // Placeholder for animation or game logic that upd
 
 void printGLInfo(void);
 
+void setNetWmIcon(Display *display, Window win);
+
+// Helper: Set _NET_WM_ICON for modern WMs (GNOME, etc.)
+void setNetWmIcon(Display *display, Window win)
+{
+    // Simple 16x16 solid magenta icon (ARGB)
+    const int width  = 16;
+    const int height = 16;
+    const unsigned long pixel = 0xFFFF00FF; // AARRGGBB (opaque magenta)
+
+    const int num_pixels = width * height;
+    static unsigned long icon_data[2 + 16 * 16]; // 2 for width/height + pixels
+
+    icon_data[0] = width;
+    icon_data[1] = height;
+    for (int i = 0; i < num_pixels; ++i)
+        icon_data[2 + i] = pixel;
+
+    Atom net_wm_icon = XInternAtom(display, "_NET_WM_ICON", False);
+    Atom cardinal     = XInternAtom(display, "CARDINAL", False);
+
+    XChangeProperty(display,
+                    win,
+                    net_wm_icon,
+                    cardinal,
+                    32,                 // 32-bit per element
+                    PropModeReplace,
+                    (unsigned char*)icon_data,
+                    2 + num_pixels);    // number of 32-bit values
+}
+
 // ======================================================================================================
 // main() Function - The Entry Point of the Application
 // ======================================================================================================
@@ -280,6 +311,9 @@ int main(void)
         gIconPixmap = iconPixmap;
     }
     
+    // Set _NET_WM_ICON (modern EWMH – for GNOME, etc.)
+    //setNetWmIcon(gpDisplay, window);
+    
     // 9. Map (Show) the Window
     XMapWindow(gpDisplay, window); // Makes the created window visible on the screen.
 
@@ -408,7 +442,7 @@ int initialize(void)
     GLint attribs[] =
     {
         GLX_CONTEXT_MAJOR_VERSION_ARB, 4,   // major
-        GLX_CONTEXT_MINOR_VERSION_ARB, 6,   // minor
+        GLX_CONTEXT_MINOR_VERSION_ARB, 5,   // minor
         GLX_CONTEXT_PROFILE_MASK_ARB, GLX_CONTEXT_CORE_PROFILE_BIT_ARB, // core profile
         None
     };
@@ -455,7 +489,7 @@ int initialize(void)
 	// 1. Write shader source code
 	// positions,vertex, normal, texcoord
 	const GLchar *vertexShaderSourceCode = 
-	"#version 460 core\n " \
+	"#version 450 core\n " \
 	
 	"in vec4 aPosition; \n"\
 	"in vec4 aColor; \n"\
@@ -516,7 +550,7 @@ int initialize(void)
 	// 1. write shader source code
 	// lighting, textures, colors
 	const GLchar* fragmentShaderSourceCode = 
-	"#version 460 core \n" \
+	"#version 450 core \n" \
 	
 	"in vec4 fs_in_color; \n"\
 	
