@@ -46,10 +46,10 @@ char LogFileName[] = "Log.txt"; // The name of the file used for logging message
 FILE *gpFile = NULL;            // File pointer to the log file.
 Bool bActiveWindow = False;     // Flag indicating if the window currently has keyboard/mouse focus.
 
-// Declare your XPM data (from converted Icon.xpm file)
+// Declare your XPM data 
 extern const char * const icon_xpm[];  // Matches your XPM's "static const char * const"
 
-// Add global Pixmap cleanup variable
+// Add global Pixmap variable
 Pixmap gIconPixmap = 0; 
 
 // OpenGL related global variables
@@ -271,15 +271,15 @@ int main(void)
     // Set Icon
     Pixmap iconPixmap;
     if (XpmCreatePixmapFromData(gpDisplay, window, (char**)icon_xpm, 
-                                &iconPixmap, NULL, NULL) == XpmSuccess) {
+                                &iconPixmap, NULL, NULL) == XpmSuccess) 
+    {
         XWMHints wmHints;
         wmHints.flags = IconPixmapHint;
         wmHints.icon_pixmap = iconPixmap;
         XSetWMHints(gpDisplay, window, &wmHints);
+        gIconPixmap = iconPixmap;
     }
     
-    gIconPixmap = iconPixmap;
-
     // 9. Map (Show) the Window
     XMapWindow(gpDisplay, window); // Makes the created window visible on the screen.
 
@@ -957,6 +957,11 @@ void uninitialize(void)
         XFreeColormap(gpDisplay, colormap); // Free the colormap resource.
     }
 
+    if (gIconPixmap) {
+        XFreePixmap(gpDisplay, gIconPixmap);
+        gIconPixmap = 0;
+    }
+
     // Close X Display Connection
     if (gpDisplay) // Check if the display connection is open.
     {
@@ -964,8 +969,4 @@ void uninitialize(void)
         gpDisplay = NULL;
     }
 
-    if (gIconPixmap) {
-        XFreePixmap(gpDisplay, gIconPixmap);
-        gIconPixmap = 0;
-    }
 }

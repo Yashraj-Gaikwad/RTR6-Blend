@@ -1,9 +1,9 @@
 [Desktop Entry]
 Name=Yashraj OpenGL Triangle
 Exec=/home/yashraj-gaikwad/Yash/AMC/RTR6-Blend/03-OpenGL/02-Linux/03-PP/20-Icon/01-XPM/OGL
-Icon=Icon
+Icon=/home/yashraj-gaikwad/Yash/AMC/RTR6-Blend/03-OpenGL/02-Linux/03-PP/20-Icon/01-XPM/Icon.png
 Type=Application
-Categories=Graphics;Development;
+Categories=Graphics;
 StartupWMClass=Yashraj-Gaikwad-XWindow
 Terminal=false
 StartupNotify=true
