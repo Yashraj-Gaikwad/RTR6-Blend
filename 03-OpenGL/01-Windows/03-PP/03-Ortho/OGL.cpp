@@ -548,9 +548,6 @@ int initialize(void)
 										50.0f, -50.0f, 0.0f,
 										-50.0f, -50.0f, 0.0f};
 	
-	//const GLfloat triangle_color[];
-	//const GLfloat triangle_normals[];
-	//const GLfloat triangle_texcoords[];
 	
 	// gl begins
 	// 1 step
