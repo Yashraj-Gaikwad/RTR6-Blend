@@ -925,19 +925,6 @@ void display(void)
 	// Create view matrix - simple translation for viewport approach
 	mat4 viewMatrix = vmath::translate(0.0f, 0.0f, -2.0f);
 
-    if(keyPressed == 1) // Rotate around X axis
-    {
-        angleRad = angleForXRotation * M_PI / 180.0f;
-    }
-    else if(keyPressed == 2) // Rotate around Y axis
-    {
-        angleRad = angleForYRotation * M_PI / 180.0f;
-    }
-    else if(keyPressed == 3) // Rotate around Z axis
-    {
-        angleRad = angleForZRotation * M_PI / 180.0f;
-    }
-
     // Set light uniforms (same for all spheres)
     if(bLight == TRUE)
     {
@@ -1007,6 +994,8 @@ void update(void)
 	// Update only the active rotation based on keyPressed
 	if(keyPressed == 1) // X rotation
 	{
+        angleRad = angleForXRotation * M_PI / 180.0f;
+
         lightPosition[0] = 0.0f;
         lightPosition[1] = radius * cos(angleRad); // Y
         lightPosition[2] = radius * sin(angleRad); // Z
@@ -1020,6 +1009,8 @@ void update(void)
 	}
 	else if(keyPressed == 2) // Y rotation
 	{
+        angleRad = angleForYRotation * M_PI / 180.0f;
+
         lightPosition[0] = radius * sin(angleRad); // X
         lightPosition[1] = 0.0f;
         lightPosition[2] = radius * cos(angleRad); // Z
@@ -1033,6 +1024,8 @@ void update(void)
 	}
 	else if(keyPressed == 3) // Z rotation
 	{
+        angleRad = angleForZRotation * M_PI / 180.0f;
+
         lightPosition[0] = radius * cos(angleRad); // X
         lightPosition[1] = radius * sin(angleRad); // Y
         lightPosition[2] = 0.0f;
