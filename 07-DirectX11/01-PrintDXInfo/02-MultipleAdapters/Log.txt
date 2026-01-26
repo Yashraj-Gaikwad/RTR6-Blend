@@ -6,23 +6,6 @@ Program Started Successfully
 
 ADAPTER [0]
 ------------------------------------------------------------
-  GPU Name           : Intel(R) UHD Graphics
-  Vendor ID          : 0x8086
-  Device ID          : 0xa78b
-  Subsystem ID       : 0x3d0617aa
-  Revision           : 4
-
-  --- VRAM Details ---
-  Dedicated Video Memory  : 134217728 Bytes
-  Dedicated Video Memory  : 1 GB
-  Dedicated System Memory : 0 Bytes
-  Dedicated System Memory : 0 GB
-  Shared System Memory    : 12731740160 Bytes
-  Shared System Memory    : 12 GB
-------------------------------------------------------------
-
-ADAPTER [1]
-------------------------------------------------------------
   GPU Name           : NVIDIA GeForce RTX 4050 Laptop GPU
   Vendor ID          : 0x10de
   Device ID          : 0x28e1
@@ -34,11 +17,11 @@ ADAPTER [1]
   Dedicated Video Memory  : 6 GB
   Dedicated System Memory : 0 Bytes
   Dedicated System Memory : 0 GB
-  Shared System Memory    : 12731740160 Bytes
+  Shared System Memory    : 12767391744 Bytes
   Shared System Memory    : 12 GB
 ------------------------------------------------------------
 
-ADAPTER [2]
+ADAPTER [1]
 ------------------------------------------------------------
   GPU Name           : Microsoft Basic Render Driver
   Vendor ID          : 0x1414
@@ -51,7 +34,7 @@ ADAPTER [2]
   Dedicated Video Memory  : 0 GB
   Dedicated System Memory : 0 Bytes
   Dedicated System Memory : 0 GB
-  Shared System Memory    : 12731740160 Bytes
+  Shared System Memory    : 12767391744 Bytes
   Shared System Memory    : 12 GB
 ------------------------------------------------------------
 

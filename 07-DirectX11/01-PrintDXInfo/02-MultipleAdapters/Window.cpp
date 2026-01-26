@@ -290,7 +290,7 @@ void printDXInfo(void)
     if(FAILED(hr))
     {
         printf("CreateDXGIFactory() Failed For %d \n", hr);
-        return;
+        goto cleanup;
     }
 
     fprintf(gpFile, "\n============================================================\n");
@@ -337,11 +337,20 @@ void printDXInfo(void)
 
     fprintf(gpFile, "\n============================================================\n\n");
 
+cleanup:
+    if(pIDXGIAdapter)
+    {
+        pIDXGIAdapter -> Release();
+        pIDXGIAdapter = NULL;
+    }
+
     if(pIDXGIFactory)
     {
         pIDXGIFactory -> Release();
         pIDXGIFactory = NULL;
     }
+
+    return;
 }
 
 void resize(int width, int height)
