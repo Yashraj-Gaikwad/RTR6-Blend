@@ -67,8 +67,6 @@ float anglePyramid = 0.0f;
 
 // Texture related global variables
 GLuint texture_stone;
-GLuint texture_kundali;
-
 	
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -885,12 +883,6 @@ void uninitialize(void)
         toggleFullscreen();
         gbFullScreen = FALSE;
     }
-	
-	if(texture_kundali)
-	{
-		glDeleteTextures(1, &texture_kundali);
-		texture_kundali = 0;
-	}
 	
 	if(texture_stone)
 	{

@@ -969,26 +969,14 @@ void display(void)
     if(keyPressed == 1) // Rotate around X axis
     {
         angleRad = angleForXRotation * M_PI / 180.0f;
-        lightPosition[0] = 0.0f;
-        lightPosition[1] = radius * cos(angleRad); // Y
-        lightPosition[2] = radius * sin(angleRad); // Z
-        lightPosition[3] = 1.0f;
     }
     else if(keyPressed == 2) // Rotate around Y axis
     {
         angleRad = angleForYRotation * M_PI / 180.0f;
-        lightPosition[0] = radius * sin(angleRad); // X
-        lightPosition[1] = 0.0f;
-        lightPosition[2] = radius * cos(angleRad); // Z
-        lightPosition[3] = 1.0f;
     }
     else if(keyPressed == 3) // Rotate around Z axis
     {
         angleRad = angleForZRotation * M_PI / 180.0f;
-        lightPosition[0] = radius * cos(angleRad); // X
-        lightPosition[1] = radius * sin(angleRad); // Y
-        lightPosition[2] = 0.0f;
-        lightPosition[3] = 1.0f;
     }
 
     // Set light uniforms (same for all spheres)
@@ -1063,6 +1051,11 @@ void update(void)
     // Update only the active rotation based on keyPressed
 	if(keyPressed == 1) // X rotation
 	{
+        lightPosition[0] = 0.0f;
+        lightPosition[1] = radius * cos(angleRad); // Y
+        lightPosition[2] = radius * sin(angleRad); // Z
+        lightPosition[3] = 1.0f;
+
 		angleForXRotation += 1.1f;
 		if(angleForXRotation >= 360.0f)
 		{
@@ -1071,6 +1064,11 @@ void update(void)
 	}
 	else if(keyPressed == 2) // Y rotation
 	{
+        lightPosition[0] = radius * sin(angleRad); // X
+        lightPosition[1] = 0.0f;
+        lightPosition[2] = radius * cos(angleRad); // Z
+        lightPosition[3] = 1.0f;
+
 		angleForYRotation += 1.1f;
 		if(angleForYRotation >= 360.0f)
 		{
@@ -1082,6 +1080,11 @@ void update(void)
 		angleForZRotation += 1.1f;
 		if(angleForZRotation >= 360.0f)
 		{
+            lightPosition[0] = radius * cos(angleRad); // X
+            lightPosition[1] = radius * sin(angleRad); // Y
+            lightPosition[2] = 0.0f;
+            lightPosition[3] = 1.0f;
+        
 			angleForZRotation -= 360.0f;
 		}
 	}   
