@@ -723,7 +723,6 @@ void LoadGLTexture(void)
 
 }
 
-
 void printGLInfo(void)
 {
 	// variable declarations

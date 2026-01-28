@@ -71,8 +71,7 @@ mat4 perspectiveProjectionMatrix;
 
 // Rotation angles
 GLfloat CubeAngle = 0.0f;
-
-float anglePyramid = 0.0f;
+GLfloat anglePyramid = 0.0f;
 
 // Texture related global variables
 GLuint texture_stone;

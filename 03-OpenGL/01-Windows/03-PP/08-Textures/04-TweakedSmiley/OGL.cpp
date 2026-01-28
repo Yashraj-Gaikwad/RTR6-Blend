@@ -749,7 +749,6 @@ BOOL LoadGLTexture(GLuint *texture, TCHAR imageResourceId[])
 	return bResult;
 }
 
-
 void printGLInfo(void)
 {
 	// variable declarations
@@ -942,7 +941,7 @@ void display(void)
 	glDrawArrays(GL_TRIANGLE_FAN, 0, 4);	// 4 vertices
 
     // Unbind texture
-    glBindTexture(GL_TEXTURE_2D, texture_smiley);
+    glBindTexture(GL_TEXTURE_2D, 0);
 	
 	// Unload
 	// Un-use shaderProgramObject
