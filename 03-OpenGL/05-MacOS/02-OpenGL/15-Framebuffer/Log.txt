@@ -1,0 +1,11 @@
+Program Started Successfully! 
+OpenGL Information
+******************
+Vendor: Apple Inc.
+Renderer: Apple Software Renderer
+Version: 4.1 APPLE-21.0.19
+GLSL Version: 4.10
+******************
+FBO creation successful
+initialize_sphere Successful
+Program Exited Successfully! 

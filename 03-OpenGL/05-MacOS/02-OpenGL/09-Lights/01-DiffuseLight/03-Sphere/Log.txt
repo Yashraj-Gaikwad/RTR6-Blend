@@ -1,0 +1,10 @@
+Program Started Successfully! 
+OpenGL Information
+******************
+Vendor: Apple Inc.
+Renderer: Apple Software Renderer
+Version: 4.1 APPLE-21.0.19
+GLSL: 4.10
+******************
+Sphere generated: vertices=382, elements=2127
+Program Exited Successfully! 

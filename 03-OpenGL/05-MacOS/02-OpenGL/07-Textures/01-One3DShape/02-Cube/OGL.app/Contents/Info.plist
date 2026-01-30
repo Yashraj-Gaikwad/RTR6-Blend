@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+    "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- XML declaration + DTD for plist validation -->
+<plist version="1.0">
+<dict>
+    <!-- ICON: Loads MyApp.icns from Contents/Resources/ -->
+    <key>CFBundleIconFile</key>
+    <string>MyApp.icns</string>
+</dict>
+</plist>
+
