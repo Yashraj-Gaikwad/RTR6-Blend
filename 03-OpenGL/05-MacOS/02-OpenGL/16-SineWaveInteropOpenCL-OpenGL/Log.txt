@@ -1,0 +1,81 @@
+Program Started Successfully! 
+=== Initialize Started ===
+OpenGL Information
+******************
+Vendor: Apple Inc.
+Renderer: Apple Software Renderer
+Version: 4.1 APPLE-21.0.19
+GLSL: 4.10
+******************
+Starting OpenCL initialization...
+Getting platform IDs...
+Platform ID obtained successfully
+Querying GPU devices...
+No GPU devices found (error: -1, count: 0). Trying CPU devices...
+Found 1 CPU device(s)
+Selected device: 0xffffffff (GPU: NO)
+Creating OpenCL context...
+CPU device detected - using regular OpenCL context (no GL interop)
+OpenCL context created successfully
+Creating OpenCL command queue...
+OpenCL command queue created successfully
+Creating OpenCL kernel program...
+Calling clCreateProgramWithSource...
+Program created successfully
+Building OpenCL program...
+Program built successfully
+Creating OpenCL kernel...
+Kernel created successfully
+Getting shader uniforms...
+mvpMatrixUniform: 1, colorUniform: 0
+Allocating position array...
+Allocated position array: 64 x 64 x 4 = 16384 floats
+Creating VAO and VBOs...
+CPU buffer created: 1
+GPU buffer created: 2
+Setting OpenGL state...
+Creating OpenCL graphics resource from GL buffer...
+CPU device - skipping OpenCL graphics resource creation (no GL interop)
+Initializing projection matrix...
+Calling resize...
+=== Initialize Completed Successfully ===
+Mesh size increased to: 128 x 128
+Reinitializing buffers for new mesh size...
+Reallocated position array: 128 x 128 x 4 = 65536 floats
+CPU buffer recreated: 1
+GPU buffer recreated: 2
+Mesh size increased to: 192 x 192
+Reinitializing buffers for new mesh size...
+Reallocated position array: 192 x 192 x 4 = 147456 floats
+CPU buffer recreated: 1
+GPU buffer recreated: 2
+Mesh size increased to: 256 x 256
+Reinitializing buffers for new mesh size...
+Reallocated position array: 256 x 256 x 4 = 262144 floats
+CPU buffer recreated: 1
+GPU buffer recreated: 2
+Mesh size increased to: 320 x 320
+Reinitializing buffers for new mesh size...
+Reallocated position array: 320 x 320 x 4 = 409600 floats
+CPU buffer recreated: 1
+GPU buffer recreated: 2
+Mesh size increased to: 384 x 384
+Reinitializing buffers for new mesh size...
+Reallocated position array: 384 x 384 x 4 = 589824 floats
+CPU buffer recreated: 1
+GPU buffer recreated: 2
+Color: GREEN
+Color: BLUE
+Color: CYAN
+Color: MAGENTA
+Color: RED
+Color: BLUE
+Color: GREEN
+Color: MAGENTA
+Color: GREEN
+Color: BLUE
+Color: MAGENTA
+Color: CYAN
+Color: MAGENTA
+Mode: GPU (OpenCL)
+Program Exited Successfully! 
