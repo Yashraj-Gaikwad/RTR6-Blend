@@ -944,7 +944,6 @@ int main(int argc, char *argv[])
     }
 }
 
-
 -(void)uninitialize
 {
     // code
@@ -1024,7 +1023,6 @@ int main(int argc, char *argv[])
     
     
 }
-
 
 // Destructor
 -(void)dealloc

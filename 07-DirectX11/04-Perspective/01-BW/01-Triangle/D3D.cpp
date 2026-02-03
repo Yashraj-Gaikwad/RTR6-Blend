@@ -589,7 +589,7 @@ HRESULT initialize(void)
     }
     
     // Define triangle vertex positions (3 vertices, 3 floats each for X,Y,Z)
-    // Arranged in counter-clockwise order when viewed from front
+    // Arranged in clockwise order when viewed from front
     const float triangle_position[] = {
         0.0f, 1.0f, 0.0f,      // Top vertex
         1.0f, -1.0f, 0.0f,     // Bottom-right vertex

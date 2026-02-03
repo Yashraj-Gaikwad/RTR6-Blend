@@ -775,7 +775,6 @@ int main(int argc, char *argv[])
     
 }
 
-
 // update() is in NSOpenGLView
 -(void)myUpdate
 {
