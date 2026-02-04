@@ -1063,7 +1063,6 @@ int main(int argc, char *argv[])
     glUseProgram(0);
 }
 
-
 // update() is in NSOpenGLView
 -(void)myUpdate
 {

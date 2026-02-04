@@ -48,7 +48,6 @@ float anglePyramid = 0.0f;
 // Texture related global variables
 GLuint texture_smiley;
 
-
 // Callback Function
 CVReturn myDisplayLinkCallback(CVDisplayLinkRef, const CVTimeStamp*, const CVTimeStamp*, CVOptionFlags, CVOptionFlags*, void*);    // C API
 
@@ -914,7 +913,6 @@ int main(int argc, char *argv[])
     // Un-use shaderProgramObject
     glUseProgram(0);
 }
-
 
 // update() is in NSOpenGLView
 -(void)myUpdate

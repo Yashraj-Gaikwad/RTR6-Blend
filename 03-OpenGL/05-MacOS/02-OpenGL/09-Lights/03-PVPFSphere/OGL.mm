@@ -859,7 +859,7 @@ int main(int argc, char *argv[])
     // provide vertex position, color, normal, texcoord, ...etc
     // no glbegin, glend, glvertex3f,
     SphereGenerator *sphereGen = [[SphereGenerator alloc] init];
-    [sphereGen makeSphere:1.0f slices:30 stacks:30];
+    [sphereGen makeSphere:1.0f slices:25 stacks:25];
     gNumVertices = [sphereGen getNumberOfSphereVertices];
     gNumElements = [sphereGen getNumberOfSphereElements];
     fprintf(gpFile, "Sphere generated: vertices=%u, elements=%u\n", gNumVertices, gNumElements);

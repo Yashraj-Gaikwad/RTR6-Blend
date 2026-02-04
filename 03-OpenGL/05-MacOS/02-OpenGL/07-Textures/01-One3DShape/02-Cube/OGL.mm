@@ -742,8 +742,6 @@ int main(int argc, char *argv[])
             1.0f, 1.0f,
             0.0f, 1.0f
         };
-
-
         
         // gl begins
         // 1 step
@@ -997,7 +995,6 @@ int main(int argc, char *argv[])
     glUseProgram(0);
 }
 
-
 // update() is in NSOpenGLView
 -(void)myUpdate
 {
@@ -1081,7 +1078,6 @@ int main(int argc, char *argv[])
     
     
 }
-
 
 // Destructor
 -(void)dealloc
