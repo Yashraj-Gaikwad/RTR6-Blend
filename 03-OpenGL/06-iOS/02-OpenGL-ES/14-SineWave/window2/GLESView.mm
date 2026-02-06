@@ -9,6 +9,7 @@
 #import <OpenGLES/ES3/gl.h>
 #import <OpenGLES/ES3/glext.h>
 #import <QuartzCore/CADisplayLink.h>    // CA - CoreAnimation
+#import <Accelerate/Accelerate.h>       // Accelerate framework for optimized math
 
 #import "GLESView.h"
 #import "vmath.h"
@@ -52,10 +53,10 @@ using namespace vmath;
     // Sine Wave Related variables
     unsigned int gMeshWidth;
     unsigned int gMeshHeight;
-    const unsigned int gMeshDepth;
-    const unsigned int MIN_MESH_SIZE;
-    const unsigned int MAX_MESH_SIZE;
-    const unsigned int MESH_SIZE_STEP;
+    unsigned int gMeshDepth;
+    unsigned int MIN_MESH_SIZE;
+    unsigned int MAX_MESH_SIZE;
+    unsigned int MESH_SIZE_STEP;
     
     float animationTime;
     BOOL bOnGPU;
@@ -67,6 +68,12 @@ using namespace vmath;
     // Wave color and background color
     float waveColor[3];
     float bgColor[3];
+    
+    // Mesh size control
+    unsigned int gMeshSizeIndex;
+    
+    // Color cycling
+    unsigned int colorIndex;
 
 }
 
@@ -310,12 +317,127 @@ using namespace vmath;
 
 -(void)onSingleTap:(UITapGestureRecognizer *)gestureRecognizer
 {
-    // code
+    // Cycle through colors
+    switch(colorIndex)
+    {
+        case 0:  // Red
+            waveColor[0] = 1.0f; waveColor[1] = 0.0f; waveColor[2] = 0.0f;
+            break;
+        case 1:  // Green
+            waveColor[0] = 0.0f; waveColor[1] = 1.0f; waveColor[2] = 0.0f;
+            break;
+        case 2:  // Blue
+            waveColor[0] = 0.0f; waveColor[1] = 0.0f; waveColor[2] = 1.0f;
+            break;
+        case 3:  // Yellow
+            waveColor[0] = 1.0f; waveColor[1] = 1.0f; waveColor[2] = 0.0f;
+            break;
+        case 4:  // Cyan
+            waveColor[0] = 0.0f; waveColor[1] = 1.0f; waveColor[2] = 1.0f;
+            break;
+        case 5:  // Magenta
+            waveColor[0] = 1.0f; waveColor[1] = 0.0f; waveColor[2] = 1.0f;
+            break;
+        case 6:  // White
+            waveColor[0] = 1.0f; waveColor[1] = 1.0f; waveColor[2] = 1.0f;
+            break;
+        case 7:  // Orange (default)
+            waveColor[0] = 1.0f; waveColor[1] = 0.5f; waveColor[2] = 0.0f;
+            break;
+        default:
+            colorIndex = 0;
+            waveColor[0] = 1.0f; waveColor[1] = 0.0f; waveColor[2] = 0.0f;
+            break;
+    }
+    colorIndex = (colorIndex + 1) % 8;
 }
 
 -(void)onDoubleTap:(UITapGestureRecognizer *)gestureRecognizer
 {
-    // code
+    // Cycle mesh size
+    const unsigned int MeshSizes[] = {64, 128, 256, 512, 1024};
+    const unsigned int NUM_MESH_SIZES = 5;
+    
+    gMeshSizeIndex = (gMeshSizeIndex + 1) % NUM_MESH_SIZES;
+    gMeshWidth = MeshSizes[gMeshSizeIndex];
+    gMeshHeight = MeshSizes[gMeshSizeIndex];
+    
+    // Ensure rendering is complete before modifying buffers
+    glFinish();
+    
+    // Delete old VBOs and VAO
+    if(vbo_position)
+    {
+        glDeleteBuffers(1, &vbo_position);
+        vbo_position = 0;
+    }
+    
+    if(vbo_color)
+    {
+        glDeleteBuffers(1, &vbo_color);
+        vbo_color = 0;
+    }
+    
+    if(vao)
+    {
+        glDeleteVertexArrays(1, &vao);
+        vao = 0;
+    }
+    
+    // Reallocate position and color arrays
+    if(position != NULL)
+    {
+        free(position);
+        position = NULL;
+    }
+    
+    if(colors != NULL)
+    {
+        free(colors);
+        colors = NULL;
+    }
+    
+    unsigned int totalSize = gMeshWidth * gMeshHeight * 4;
+    position = (float *)malloc(totalSize * sizeof(float));
+    colors = (float *)malloc(totalSize * sizeof(float));
+    
+    if (position == NULL || colors == NULL)
+    {
+        printf("Failed to reallocate position/color arrays\n");
+        return;
+    }
+    
+    // Initialize position array
+    for(unsigned int i = 0; i < totalSize; i++)
+    {
+        position[i] = 0.0f;
+        colors[i] = waveColor[i % 3];
+    }
+    
+    // Recreate VAO and VBOs
+    glGenVertexArrays(1, &vao);
+    glBindVertexArray(vao);
+    
+    // Position VBO
+    glGenBuffers(1, &vbo_position);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_position);
+    unsigned int meshArraySize = gMeshWidth * gMeshHeight * 4;
+    glBufferData(GL_ARRAY_BUFFER, meshArraySize * sizeof(float), position, GL_DYNAMIC_DRAW);
+    glVertexAttribPointer(AMC_ATTRIBUTE_POSITION, 4, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    
+    // Color VBO
+    glGenBuffers(1, &vbo_color);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_color);
+    glBufferData(GL_ARRAY_BUFFER, meshArraySize * sizeof(float), colors, GL_DYNAMIC_DRAW);
+    glVertexAttribPointer(AMC_ATTRIBUTE_COLOR, 4, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_COLOR);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    
+    glBindVertexArray(0);
+    
+    printf("Mesh size changed to: %u x %u\n", gMeshWidth, gMeshHeight);
 }
 
 -(void)onSwipe:(UISwipeGestureRecognizer *)gestureRecognizer
@@ -345,12 +467,18 @@ using namespace vmath;
     // Initialize sine wave variables
     gMeshWidth = 64;
     gMeshHeight = 64;
+    gMeshDepth = 4;
+    MIN_MESH_SIZE = 64;
+    MAX_MESH_SIZE = 1024;
+    MESH_SIZE_STEP = 64;
+    gMeshSizeIndex = 0;
     animationTime = 0.0f;
     bOnGPU = FALSE;
     
     // Initialize colors
     waveColor[0] = 1.0f; waveColor[1] = 0.5f; waveColor[2] = 0.0f;  // Orange
     bgColor[0] = 0.0f; bgColor[1] = 0.0f; bgColor[2] = 0.0f;        // Black
+    colorIndex = 0;
     
     // Allocate position and color arrays
     unsigned int totalSize = gMeshWidth * gMeshHeight * 4;
@@ -381,6 +509,7 @@ using namespace vmath;
     "void main(void)\n"\
     "{\n"\
     "gl_Position = uMVPMatrix * aPosition; \n"\
+    "gl_PointSize = 1.0; \n"\
     "out_color = aColor; \n"\
     "}\n";
             
@@ -631,7 +760,7 @@ using namespace vmath;
     // Bind the VAO before drawing
     glBindVertexArray(vao);
     
-    // Draw the vertex arrays as line strip for wave visualization
+    // Draw the vertex arrays as points for wave visualization
     glDrawArrays(GL_POINTS, 0, gMeshWidth * gMeshHeight);
     
     // Unload
@@ -641,40 +770,69 @@ using namespace vmath;
 -(void) myUpdate
 {
     // Update animation time
-    animationTime += 1.016f;  // Approximately 60 FPS
-    if (animationTime > 360.0f)
-    {
-        animationTime -= 360.0f;
-    }
+    animationTime += 0.01f;
     
-    // Compute sine wave on CPU
+    // Compute sine wave on CPU using Accelerate framework
     if (!bOnGPU)
     {
-        unsigned int idx = 0;
-        for (unsigned int j = 0; j < gMeshHeight; j++)
+        float frequency = 4.0f;
+        
+        // Use Accelerate framework for optimized calculations
+        for (unsigned int i = 0; i < gMeshWidth; i++)
         {
-            for (unsigned int i = 0; i < gMeshWidth; i++)
+            float u = (float)i / (float)gMeshWidth;
+            u = u * 2.0f - 1.0f;
+            
+            // Create arrays for vectorized operations
+            float *v_array = (float *)malloc(gMeshHeight * sizeof(float));
+            float *w_array = (float *)malloc(gMeshHeight * sizeof(float));
+            float *sin_u = (float *)malloc(gMeshHeight * sizeof(float));
+            float *cos_v = (float *)malloc(gMeshHeight * sizeof(float));
+            
+            // Generate v values
+            for (unsigned int j = 0; j < gMeshHeight; j++)
             {
-                float u = (float)i / (float)gMeshWidth;
-                float v = (float)j / (float)gMeshHeight;
-                u = u * 2.0f - 1.0f;
-                v = v * 2.0f - 1.0f;
-                
-                float frequency = 4.0f;
-                float w = sinf(u * frequency + animationTime * 0.01f) * cosf(v * frequency + animationTime * 0.01f) * 0.5f;
-                
-                position[idx * 4 + 0] = u;
-                position[idx * 4 + 1] = w;
-                position[idx * 4 + 2] = v;
-                position[idx * 4 + 3] = 1.0f;
-                
-                idx++;
+                v_array[j] = (float)j / (float)gMeshHeight;
+                v_array[j] = v_array[j] * 2.0f - 1.0f;
             }
+            
+            // Vectorized sin calculation for u * frequency + animationTime
+            float u_phase = u * frequency + animationTime;
+            vDSP_vfill(&u_phase, sin_u, 1, gMeshHeight);
+            
+            // Vectorized cos calculation for v * frequency + animationTime
+            vDSP_vmul(v_array, 1, &frequency, 0, cos_v, 1, gMeshHeight);
+            vDSP_vsadd(cos_v, 1, &animationTime, cos_v, 1, gMeshHeight);
+            
+            // Calculate sin and cos
+            vvsinf(sin_u, sin_u, (int *)&gMeshHeight);
+            vvcosf(cos_v, cos_v, (int *)&gMeshHeight);
+            
+            // Multiply sin_u * cos_v * 0.5
+            vDSP_vmul(sin_u, 1, cos_v, 1, w_array, 1, gMeshHeight);
+            float scale = 0.5f;
+            vDSP_vsmul(w_array, 1, &scale, w_array, 1, gMeshHeight);
+            
+            // Store results in position array
+            for (unsigned int j = 0; j < gMeshHeight; j++)
+            {
+                unsigned int index = (i * gMeshHeight + j) * gMeshDepth;
+                position[index + 0] = u;           // X
+                position[index + 1] = w_array[j];  // Y (height)
+                position[index + 2] = v_array[j];  // Z
+                position[index + 3] = 1.0f;        // W (homogeneous coordinate)
+            }
+            
+            // Free temporary arrays
+            free(v_array);
+            free(w_array);
+            free(sin_u);
+            free(cos_v);
         }
         
         // Update VBO with new position data
         glBindBuffer(GL_COPY_WRITE_BUFFER, vbo_position);
-        glBufferSubData(GL_COPY_WRITE_BUFFER, 0, gMeshWidth * gMeshHeight * 4 * sizeof(float), position);
+        glBufferSubData(GL_COPY_WRITE_BUFFER, 0, gMeshWidth * gMeshHeight * gMeshDepth * sizeof(float), position);
         glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
     }
 }

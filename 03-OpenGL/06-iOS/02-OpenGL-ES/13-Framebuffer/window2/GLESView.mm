@@ -1,6 +1,6 @@
 //
-//  MyView.m
-//  window2
+//  OGL.mm
+//  Ported from macOS OpenGL Framebuffer to iOS OpenGL ES
 //
 //  Created by Yashraj Gaikwad on 22/12/25.
 //
@@ -12,30 +12,14 @@
 
 #import "GLESView.h"
 #import "vmath.h"
+#import "Sphere.h"
 
 // Namespaces
 using namespace vmath;
 
-// Light structure
-struct Light
-{
-    vmath::vec4 ambient;
-    vmath::vec4 diffused;
-    vmath::vec4 specular;
-    vmath::vec4 position;
-};
-
-// Sphere material properties
-GLfloat materialAmbient_sphere[] = {0.0f, 0.0f, 0.0f, 1.0f};
-GLfloat materialDiffuse_sphere[] = {1.0f, 1.0f, 1.0f, 1.0f};
-GLfloat materialSpecular_sphere[] = {1.0f, 1.0f, 1.0f, 1.0f};
-GLfloat materialShininess_sphere = 50.0f;
-
-// Sphere vertex data arrays
-float sphere_vertices[1146];
-float sphere_normals[1146];
-float sphere_textures[764];
-unsigned short sphere_elements[2280];
+// Constants
+#define FBO_WIDTH 512
+#define FBO_HEIGHT 512
 
 @implementation GLESView
 {
@@ -53,87 +37,98 @@ unsigned short sphere_elements[2280];
 
     enum
     {
-        AMC_ATTRIBUTE_POSITION = 0
+        AMC_ATTRIBUTE_POSITION = 0,
+        AMC_ATTRIBUTE_COLOR,
+        AMC_ATTRIBUTE_TEXCOORD,
+        AMC_ATTRIBUTE_NORMAL
     };
     
-    GLuint vao;
-    GLuint vbo_position;
-
-    GLuint mvpMatrixUniform;    // mvp = model view position
-
-    mat4 perspectiveProjectionMatrix;
-    
-    // FBO variables
-    GLuint FBO;
-    GLuint RBO;
-    GLuint fboTexture;
-    int fboResult;
-    
-    // Sphere shader and uniforms
-    GLuint shaderProgramObject_pf_sphere;
-    GLuint modelMatrixUniform_pf_sphere;
-    GLuint viewMatrixUniform_pf_sphere;
-    GLuint projectionMatrixUniform_pf_sphere;
-    GLuint textureSamplerUniform;
-    
-    // Sphere VAO and VBO
     GLuint gVao_sphere;
     GLuint gVbo_sphere_position;
     GLuint gVbo_sphere_normal;
     GLuint gVbo_sphere_element;
-    
-    unsigned int gNumVertices;
-    unsigned int gNumElements;
-    
-    mat4 perspectiveProjectionMatrix_sphere;
-    
-    // Cube VAO and VBO
-    GLuint vao_cube;
-    GLuint vbo_position_cube;
-    GLuint vbo_texture_cube;
-    
-    // Lighting uniforms
+
     GLuint modelMatrixUniform;
     GLuint viewMatrixUniform;
     GLuint projectionMatrixUniform;
-    GLuint lightKeyPressedUniform;
     
-    // Lights 0 - Red
+    // Lights 0
     GLuint laUniform0;
     GLuint ldUniform0;
     GLuint lsUniform0;
     GLuint lightPositionUniform0;
     
-    // Lights 1 - Green
+    // Lights 1
     GLuint laUniform1;
     GLuint ldUniform1;
     GLuint lsUniform1;
     GLuint lightPositionUniform1;
     
-    // Lights 2 - Blue
+    // Lights 2
     GLuint laUniform2;
     GLuint ldUniform2;
     GLuint lsUniform2;
     GLuint lightPositionUniform2;
     
-    // Material uniforms
     GLuint kaUniform;
     GLuint kdUniform;
     GLuint ksUniform;
     GLuint materialShininessUniform;
     
-    // Light state
-    BOOL bLight;
+    GLuint lightKeyPressedUniform;
+
+    mat4 perspectiveProjectionMatrix;
     
-    // Light angles for animation
+    // Lights 0 - Red light
+    GLfloat lightAmbient0[4];
+    GLfloat lightDiffuse0[4];
+    GLfloat lightSpecular0[4];
+    GLfloat lightPosition0[4];
+    
+    // Lights 1 - Green light
+    GLfloat lightAmbient1[4];
+    GLfloat lightDiffuse1[4];
+    GLfloat lightSpecular1[4];
+    GLfloat lightPosition1[4];
+    
+    // Lights 2 - Blue light
+    GLfloat lightAmbient2[4];
+    GLfloat lightDiffuse2[4];
+    GLfloat lightSpecular2[4];
+    GLfloat lightPosition2[4];
+    
+    GLfloat materialAmbient[4];
+    GLfloat materialDiffuse[4];
+    GLfloat materialSpecular[4];
+    GLfloat materialShininess;
+    
+    // Light angles for movement
     GLfloat lightAngle0;
     GLfloat lightAngle1;
     GLfloat lightAngle2;
     
-    // Cube rotation
-    GLfloat angleCube;
+    BOOL bLight;
+    
+    float sphere_vertices[1146];
+    float sphere_normals[1146];
+    float sphere_textures[764];
+    unsigned short sphere_elements[2280];
+    
+    unsigned int gNumVertices;
+    unsigned int gNumElements;
+    
+    // Cube variables for displaying FBO texture
+    GLuint vao_cube;
+    GLuint vbo_position_cube;
+    GLuint vbo_texture_cube;
+    GLuint mvpMatrixUniform;
+    GLuint textureSamplerUniform;
     
     // Sphere shader for FBO rendering
+    GLuint shaderProgramObject_pf_sphere;
+    GLuint modelMatrixUniform_pf_sphere;
+    GLuint viewMatrixUniform_pf_sphere;
+    GLuint projectionMatrixUniform_pf_sphere;
     GLuint laUniform_pf_sphere[3];
     GLuint ldUniform_pf_sphere[3];
     GLuint lsUniform_pf_sphere[3];
@@ -144,13 +139,78 @@ unsigned short sphere_elements[2280];
     GLuint materialShininessUniform_pf_sphere;
     GLuint LKeyPressUniform_sphere;
     
-    // Light array for sphere
-    struct Light light_sphere[3];
+    // FBO variables
+    GLuint FBO;
+    GLuint RBO;
+    GLuint fboTexture;
+    
+    // Rotation angles
+    GLfloat angleCube;
+    GLfloat Angle;
+    
+    mat4 perspectiveProjectionMatrix_sphere;
+    
+    // Material for sphere
+    GLfloat materialAmbient_sphere[4];
+    GLfloat materialDiffuse_sphere[4];
+    GLfloat materialSpecular_sphere[4];
+    GLfloat materialShininess_sphere;
+    
     BOOL bLight_sphere;
     
-    // Animation angle
-    GLfloat Angle;
+    // Light struct for sphere
+    struct Light {
+        vmath::vec4 ambient;
+        vmath::vec4 diffused;
+        vmath::vec4 specular;
+        vmath::vec4 position;
+    } light_sphere[3];
+    
+    int fboResult;
 
+}
+
+// FBO helper method
+-(BOOL)createAndPrepareFboForDrawing:(unsigned int)textureWidth :(unsigned int)textureHeight
+{
+    GLint maxRenderBufferSize;
+    glGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &maxRenderBufferSize);
+    
+    if(maxRenderBufferSize <= textureWidth || maxRenderBufferSize <= textureHeight)
+    {
+        printf("Max Render Buffer Size is less than texture size\n");
+        return FALSE;
+    }
+    
+    glGenFramebuffers(1, &FBO);
+    glBindFramebuffer(GL_FRAMEBUFFER, FBO);
+    
+    glGenRenderbuffers(1, &RBO);
+    glBindRenderbuffer(GL_RENDERBUFFER, RBO);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT16, textureWidth, textureHeight);
+    
+    glGenTextures(1, &fboTexture);
+    glBindTexture(GL_TEXTURE_2D, fboTexture);
+    
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, textureWidth, textureHeight, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, NULL);
+    glGenerateMipmap(GL_TEXTURE_2D);
+    
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, fboTexture, 0);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, RBO);
+    
+    if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+    {
+        printf("Frame Buffer Object Incomplete\n");
+        return FALSE;
+    }
+    
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    return TRUE;
 }
 
 // Nib = Next step interface builder
@@ -231,18 +291,6 @@ unsigned short sphere_elements[2280];
     frameRateRange.preferred = 60.0f;
     isDisplayLink = NO;
     
-    // Create FBO and initialize
-    if([self createAndPrepareFboForDrawing:512 :512] == YES)
-    {
-        printf("FBO creation successful\n");
-        fboResult = 0;
-    }
-    else
-    {
-        printf("FBO creation failed\n");
-        fboResult = -1;
-    }
-    
     // call our stub initiliaze
     int result = [self initialize];
     if(result != 0)
@@ -305,10 +353,16 @@ unsigned short sphere_elements[2280];
     // code
     [super layoutSubviews];
     
+    // Bind framebuffer first
+    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+    
     // create color renderBuffer
     glBindRenderbuffer(GL_RENDERBUFFER, colorRenderbuffer);
     
     [eaglContext renderbufferStorage:GL_RENDERBUFFER fromDrawable:(CAEAGLLayer *)[self layer]];
+    
+    // Attach color renderbuffer to framebuffer
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, colorRenderbuffer);
     
     // Set Depth Render Buffer
     GLint width;
@@ -349,23 +403,13 @@ unsigned short sphere_elements[2280];
     // code
     [EAGLContext setCurrentContext:eaglContext];
     
-    // Draw to FBO if available
-    if(FBO)
-    {
-        glBindFramebuffer(GL_FRAMEBUFFER, FBO);
-    }
-    else
-    {
-        // bind with default framebuffer
-        glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
-    }
+    // bind with framebuffer
+    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
     
     [self myUpdate];
     
     [self display];
     
-    // Present to screen framebuffer
-    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
     glBindRenderbuffer(GL_RENDERBUFFER, colorRenderbuffer);
     [eaglContext presentRenderbuffer:colorRenderbuffer];
     
@@ -415,14 +459,14 @@ unsigned short sphere_elements[2280];
 
 -(void)onSingleTap:(UITapGestureRecognizer *)gestureRecognizer
 {
-    // Toggle lighting on/off
-    if (bLight == NO)
+    // Toggle light on/off for sphere
+    if (bLight_sphere == FALSE)
     {
-        bLight = YES;
+        bLight_sphere = TRUE;
     }
     else
     {
-        bLight = NO;
+        bLight_sphere = FALSE;
     }
 }
 
@@ -455,16 +499,16 @@ unsigned short sphere_elements[2280];
     
     [self printGLESInfo];
     
-    // Vertex Shader with Phong Lighting
+    // Vertex Shader
     // 1. Write shader source code
     const GLchar *vertexShaderSourceCode =
     "#version 300 es\n" \
     "in vec4 aPosition; \n"\
     "in vec3 aNormal; \n"\
     
-    "uniform mat4 uModelMatrix; \n"\
-    "uniform mat4 uViewMatrix; \n"\
-    "uniform mat4 uProjectionMatrix; \n"\
+    "uniform mat4 uMMatrix; \n"\
+    "uniform mat4 uVMatrix; \n"\
+    "uniform mat4 uPMatrix; \n"\
     
     "uniform vec4 uLightPosition0; \n"\
     "uniform vec4 uLightPosition1; \n"\
@@ -479,22 +523,23 @@ unsigned short sphere_elements[2280];
     
     "void main(void)\n"\
     "{\n"\
-    "    gl_Position = uProjectionMatrix * uViewMatrix * uModelMatrix * aPosition; \n"\
+    "    gl_Position = uPMatrix * uVMatrix * uMMatrix * aPosition; \n"\
     
     "    if (uLightKeyPressed == 1)\n"\
     "    {\n"\
-    "        vec4 eyeCoordinates = uViewMatrix * uModelMatrix * aPosition; \n"\
+    "        vec4 eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"\
     
-    "        mat3 normalMatrix = mat3(uViewMatrix * uModelMatrix); \n"\
+    "        mat3 normalMatrix = mat3(uVMatrix * uMMatrix); \n"\
     
-    "        out_transformedNormal = normalize(normalMatrix * aNormal); \n"\
+    "        out_transformedNormal = (normalMatrix * aNormal); \n"\
     
-    "        out_lightDirection0 = normalize(vec3(uLightPosition0 - eyeCoordinates)); \n"\
-    "        out_lightDirection1 = normalize(vec3(uLightPosition1 - eyeCoordinates)); \n"\
-    "        out_lightDirection2 = normalize(vec3(uLightPosition2 - eyeCoordinates)); \n"\
+    "        out_lightDirection0 = vec3(uLightPosition0 - eyeCoordinates); \n"\
+    "        out_lightDirection1 = vec3(uLightPosition1 - eyeCoordinates); \n"\
+    "        out_lightDirection2 = vec3(uLightPosition2 - eyeCoordinates); \n"\
     
-    "        out_viewerVector = normalize(-eyeCoordinates.xyz); \n"\
+    "        out_viewerVector = (-eyeCoordinates.xyz); \n"\
     "    }\n"\
+    
     "}\n";
             
     // 2. create shader object
@@ -532,7 +577,7 @@ unsigned short sphere_elements[2280];
         return -1;
     }
     
-    // Fragment Shader with Phong ADS Lighting
+    // Fragment Shader
     
     // re initialize
     status = 0;
@@ -543,14 +588,24 @@ unsigned short sphere_elements[2280];
     const GLchar* fragmentShaderSourceCode =
     "#version 300 es\n" \
     "precision highp float;\n" \
+    "precision highp int;\n" \
+    "out vec4 FragColor; \n"\
     
-    "out vec4 FragColor;\n" \
+    "uniform vec3 uLA0; \n"\
+    "uniform vec3 uLD0; \n"\
+    "uniform vec3 uLS0; \n"\
     
-    "uniform vec3 uLA0, uLD0, uLS0; \n"\
-    "uniform vec3 uLA1, uLD1, uLS1; \n"\
-    "uniform vec3 uLA2, uLD2, uLS2; \n"\
+    "uniform vec3 uLA1; \n"\
+    "uniform vec3 uLD1; \n"\
+    "uniform vec3 uLS1; \n"\
     
-    "uniform vec3 uKA, uKD, uKS; \n"\
+    "uniform vec3 uLA2; \n"\
+    "uniform vec3 uLD2; \n"\
+    "uniform vec3 uLS2; \n"\
+    
+    "uniform vec3 uKA; \n"\
+    "uniform vec3 uKD; \n"\
+    "uniform vec3 uKS; \n"\
     "uniform float uMaterialShininess; \n"\
     
     "uniform int uLightKeyPressed; \n"\
@@ -561,10 +616,10 @@ unsigned short sphere_elements[2280];
     "in vec3 out_lightDirection2; \n"\
     "in vec3 out_viewerVector; \n"\
     
-    "void main(void)\n" \
-    "{\n" \
+    "void main(void) \n" \
+    "{ \n" \
     
-    "    vec3 phong_ads_light = vec3(0.0, 0.0, 0.0); \n"\
+    "    vec3 phong_ads_light; \n"\
     
     "    if (uLightKeyPressed == 1)\n"\
     "    {\n"\
@@ -575,28 +630,23 @@ unsigned short sphere_elements[2280];
     "        vec3 normalized_viewerVector = normalize(out_viewerVector); \n"\
     
     "        vec3 ambientLight = (uLA0 * uKA) + (uLA1 * uKA) + (uLA2 * uKA); \n"\
-    
-    "        vec3 diffuseLight = (uLD0 * uKD * max(dot(normalized_lightDirection0, normalized_transformedNormal), 0.0)) + \n"\
-    "                             (uLD1 * uKD * max(dot(normalized_lightDirection1, normalized_transformedNormal), 0.0)) + \n"\
-    "                             (uLD2 * uKD * max(dot(normalized_lightDirection2, normalized_transformedNormal), 0.0)); \n"\
-    
+    "        vec3 diffuseLight = (uLD0 * uKD * max(dot(normalized_lightDirection0, normalized_transformedNormal), 0.0)) + (uLD1 * uKD * max(dot(normalized_lightDirection1, normalized_transformedNormal), 0.0)) + (uLD2 * uKD * max(dot(normalized_lightDirection2, normalized_transformedNormal), 0.0)); \n"\
     "        vec3 reflectionVector0 = reflect(-normalized_lightDirection0, normalized_transformedNormal); \n"\
     "        vec3 reflectionVector1 = reflect(-normalized_lightDirection1, normalized_transformedNormal); \n"\
     "        vec3 reflectionVector2 = reflect(-normalized_lightDirection2, normalized_transformedNormal); \n"\
     
-    "        vec3 specularLight = (uLS0 * uKS * pow(max(dot(reflectionVector0, normalized_viewerVector), 0.0), uMaterialShininess)) + \n"\
-    "                              (uLS1 * uKS * pow(max(dot(reflectionVector1, normalized_viewerVector), 0.0), uMaterialShininess)) + \n"\
-    "                              (uLS2 * uKS * pow(max(dot(reflectionVector2, normalized_viewerVector), 0.0), uMaterialShininess)); \n"\
+    "        vec3 specularLight = (uLS0 * uKS * pow(max(dot(reflectionVector0, normalized_viewerVector), 0.0), uMaterialShininess)) + (uLS1 * uKS * pow(max(dot(reflectionVector1, normalized_viewerVector), 0.0), uMaterialShininess)) + (uLS2 * uKS * pow(max(dot(reflectionVector2, normalized_viewerVector), 0.0), uMaterialShininess)); \n"\
     
     "        phong_ads_light = ambientLight + diffuseLight + specularLight; \n"\
     
-    "        FragColor = vec4(phong_ads_light, 1.0); \n"\
+    "        FragColor = vec4(phong_ads_light, 1.0f); \n"\
     "    }\n"\
     "    else\n"\
     "    {\n"\
     "        FragColor = vec4(1.0, 1.0, 1.0, 1.0); \n"\
     "    }\n"\
-    "}\n";
+    
+    "} \n";
 
     // 2. create shader object
     GLuint fragmentShaderObject = glCreateShader(GL_FRAGMENT_SHADER);
@@ -643,7 +693,7 @@ unsigned short sphere_elements[2280];
     glAttachShader(shaderProgramObject, fragmentShaderObject);
     
     glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
-    glBindAttribLocation(shaderProgramObject, 1, "aNormal");
+    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_NORMAL, "aNormal");
     
     // 3. Link shader objects to shaderProgramObject
     glLinkProgram(shaderProgramObject);
@@ -681,110 +731,327 @@ unsigned short sphere_elements[2280];
     }
     
     // Get the required uniformed location from shader
-    modelMatrixUniform = glGetUniformLocation(shaderProgramObject, "uModelMatrix");
-    viewMatrixUniform = glGetUniformLocation(shaderProgramObject, "uViewMatrix");
-    projectionMatrixUniform = glGetUniformLocation(shaderProgramObject, "uProjectionMatrix");
+    modelMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMMatrix");
+    viewMatrixUniform = glGetUniformLocation(shaderProgramObject, "uVMatrix");
+    projectionMatrixUniform = glGetUniformLocation(shaderProgramObject, "uPMatrix");
     
-    lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject, "uLightKeyPressed");
-    
-    // Lights 0 - Red
+    // Lights 0
     laUniform0 = glGetUniformLocation(shaderProgramObject, "uLA0");
     ldUniform0 = glGetUniformLocation(shaderProgramObject, "uLD0");
     lsUniform0 = glGetUniformLocation(shaderProgramObject, "uLS0");
     lightPositionUniform0 = glGetUniformLocation(shaderProgramObject, "uLightPosition0");
     
-    // Lights 1 - Green
+    // Lights 1
     laUniform1 = glGetUniformLocation(shaderProgramObject, "uLA1");
     ldUniform1 = glGetUniformLocation(shaderProgramObject, "uLD1");
     lsUniform1 = glGetUniformLocation(shaderProgramObject, "uLS1");
     lightPositionUniform1 = glGetUniformLocation(shaderProgramObject, "uLightPosition1");
     
-    // Lights 2 - Blue
+    // Lights 2
     laUniform2 = glGetUniformLocation(shaderProgramObject, "uLA2");
     ldUniform2 = glGetUniformLocation(shaderProgramObject, "uLD2");
     lsUniform2 = glGetUniformLocation(shaderProgramObject, "uLS2");
     lightPositionUniform2 = glGetUniformLocation(shaderProgramObject, "uLightPosition2");
     
-    // Material properties
     kaUniform = glGetUniformLocation(shaderProgramObject, "uKA");
     kdUniform = glGetUniformLocation(shaderProgramObject, "uKD");
     ksUniform = glGetUniformLocation(shaderProgramObject, "uKS");
     materialShininessUniform = glGetUniformLocation(shaderProgramObject, "uMaterialShininess");
     
-    // Initialize light state
-    bLight = NO;
+    lightKeyPressedUniform = glGetUniformLocation(shaderProgramObject, "uLightKeyPressed");
+    
+    // Initialize lighting data - Light 0 (Red light)
+    lightAmbient0[0] = 0.0f; lightAmbient0[1] = 0.0f; lightAmbient0[2] = 0.0f; lightAmbient0[3] = 1.0f;
+    lightDiffuse0[0] = 1.0f; lightDiffuse0[1] = 0.0f; lightDiffuse0[2] = 0.0f; lightDiffuse0[3] = 1.0f;
+    lightSpecular0[0] = 1.0f; lightSpecular0[1] = 0.0f; lightSpecular0[2] = 0.0f; lightSpecular0[3] = 1.0f;
+    lightPosition0[0] = 0.0f; lightPosition0[1] = 0.0f; lightPosition0[2] = 0.0f; lightPosition0[3] = 1.0f;
+    
+    // Initialize lighting data - Light 1 (Green light)
+    lightAmbient1[0] = 0.0f; lightAmbient1[1] = 0.0f; lightAmbient1[2] = 0.0f; lightAmbient1[3] = 1.0f;
+    lightDiffuse1[0] = 0.0f; lightDiffuse1[1] = 1.0f; lightDiffuse1[2] = 0.0f; lightDiffuse1[3] = 1.0f;
+    lightSpecular1[0] = 0.0f; lightSpecular1[1] = 1.0f; lightSpecular1[2] = 0.0f; lightSpecular1[3] = 1.0f;
+    lightPosition1[0] = 0.0f; lightPosition1[1] = 0.0f; lightPosition1[2] = 0.0f; lightPosition1[3] = 1.0f;
+    
+    // Initialize lighting data - Light 2 (Blue light)
+    lightAmbient2[0] = 0.0f; lightAmbient2[1] = 0.0f; lightAmbient2[2] = 0.0f; lightAmbient2[3] = 1.0f;
+    lightDiffuse2[0] = 0.0f; lightDiffuse2[1] = 0.0f; lightDiffuse2[2] = 1.0f; lightDiffuse2[3] = 1.0f;
+    lightSpecular2[0] = 0.0f; lightSpecular2[1] = 0.0f; lightSpecular2[2] = 1.0f; lightSpecular2[3] = 1.0f;
+    lightPosition2[0] = 0.0f; lightPosition2[1] = 0.0f; lightPosition2[2] = 0.0f; lightPosition2[3] = 1.0f;
+    
+    // Initialize material data
+    materialAmbient[0] = 0.0f; materialAmbient[1] = 0.0f; materialAmbient[2] = 0.0f; materialAmbient[3] = 1.0f;
+    materialDiffuse[0] = 1.0f; materialDiffuse[1] = 1.0f; materialDiffuse[2] = 1.0f; materialDiffuse[3] = 1.0f;
+    materialSpecular[0] = 1.0f; materialSpecular[1] = 1.0f; materialSpecular[2] = 1.0f; materialSpecular[3] = 1.0f;
+    materialShininess = 50.0f;
+    
+    // Initialize light angles for movement
     lightAngle0 = 0.0f;
     lightAngle1 = 0.0f;
     lightAngle2 = 0.0f;
-    angleCube = 0.0f;
-            
-            // provide vertex position, color, normal, texcoord, ...etc
-            // no glbegin, glend, glvertex3f,
-    const GLfloat triangle_position[] = {0.0f, 1.0f, 0.0f,
-                                            1.0f, -1.0f, 0.0f,
-                                            -1.0f, -1.0f, 0.0f};
-        
-            
-            // gl begins
-            // 1 step
-            // vertex array object for arrays of vertex attributes
-            // vao can be created anywhere in gpu memory
-            glGenVertexArrays(1, &vao);
-            
-            // 2 step
-            glBindVertexArray(vao);
-            
-            // 3 step
-            // position
-            // create a buffer in gpu memory for my array
-            glGenBuffers(1, &vbo_position);
-            
-            // array specific buffer
-            // data will go in buffer
-            // Bind the buffer
-            glBindBuffer(GL_ARRAY_BUFFER, vbo_position);
-
-            // Upload data to the bound buffer
-            glBufferData(GL_ARRAY_BUFFER,                   // Target
-                         sizeof(triangle_position),         // Size of data array in bytes
-                         triangle_position,                 // Pointer to the data array
-                         GL_STATIC_DRAW);                   // Usage hint
-
-            // 4 step
-            // how to use the buffer data
-            glVertexAttribPointer(AMC_ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, 0, NULL);
-            
-            // 5 step
-            // Enable binding point
-            glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
-            
-            // 6 step
-            // unbind
-            glBindBuffer(GL_ARRAY_BUFFER, 0);
-            
-            // vao related step
-            glBindVertexArray(0);
-        
     
-    // Depth Related Code
+    bLight = FALSE;
+    
+    // --- CUBE VERTEX DATA WITH TEXTURE COORDINATES ---
+    const GLfloat cube_position[] = {
+        // Front Face
+        -1.0f, 1.0f, 1.0f,   // top-left
+        -1.0f, -1.0f, 1.0f,  // bottom-left
+        1.0f, -1.0f, 1.0f,   // bottom-right
+        1.0f, -1.0f, 1.0f,   // bottom-right
+        1.0f, 1.0f, 1.0f,    // top-right
+        -1.0f, 1.0f, 1.0f,   // top-left
+
+        // Right Face
+        1.0f, 1.0f, 1.0f,    // top-left
+        1.0f, -1.0f, 1.0f,   // bottom-left
+        1.0f, -1.0f, -1.0f,  // bottom-right
+        1.0f, -1.0f, -1.0f,  // bottom-right
+        1.0f, 1.0f, -1.0f,   // top-right
+        1.0f, 1.0f, 1.0f,    // top-left
+
+        // Back Face
+        1.0f, 1.0f, -1.0f,   // top-left
+        1.0f, -1.0f, -1.0f,  // bottom-left
+        -1.0f, -1.0f, -1.0f, // bottom-right
+        -1.0f, -1.0f, -1.0f, // bottom-right
+        -1.0f, 1.0f, -1.0f,  // top-right
+        1.0f, 1.0f, -1.0f,   // top-left
+
+        // Left Face
+        -1.0f, 1.0f, -1.0f,  // top-left
+        -1.0f, -1.0f, -1.0f, // bottom-left
+        -1.0f, -1.0f, 1.0f,  // bottom-right
+        -1.0f, -1.0f, 1.0f,  // bottom-right
+        -1.0f, 1.0f, 1.0f,   // top-right
+        -1.0f, 1.0f, -1.0f,  // top-left
+
+        // Top Face
+        -1.0f, 1.0f, -1.0f,  // top-left
+        -1.0f, 1.0f, 1.0f,   // bottom-left
+        1.0f, 1.0f, 1.0f,    // bottom-right
+        1.0f, 1.0f, 1.0f,    // bottom-right
+        1.0f, 1.0f, -1.0f,   // top-right
+        -1.0f, 1.0f, -1.0f,  // top-left
+
+        // Bottom Face
+        -1.0f, -1.0f, 1.0f,  // top-left
+        -1.0f, -1.0f, -1.0f, // bottom-left
+        1.0f, -1.0f, -1.0f,  // bottom-right
+        1.0f, -1.0f, -1.0f,  // bottom-right
+        1.0f, -1.0f, 1.0f,   // top-right
+        -1.0f, -1.0f, 1.0f   // top-left
+    };
+
+    const GLfloat cube_texture_coordinates[] = {
+        // Front Face
+        0.0f, 1.0f,
+        0.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 1.0f,
+        0.0f, 1.0f,
+
+        // Right Face
+        0.0f, 1.0f,
+        0.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 1.0f,
+        0.0f, 1.0f,
+
+        // Back Face
+        0.0f, 1.0f,
+        0.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 1.0f,
+        0.0f, 1.0f,
+
+        // Left Face
+        0.0f, 1.0f,
+        0.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 1.0f,
+        0.0f, 1.0f,
+
+        // Top Face
+        0.0f, 1.0f,
+        0.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 1.0f,
+        0.0f, 1.0f,
+
+        // Bottom Face
+        0.0f, 1.0f,
+        0.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 1.0f,
+        0.0f, 1.0f
+    };
+
+    // Cube VAO setup
+    glGenVertexArrays(1, &vao_cube);
+    glBindVertexArray(vao_cube);
+
+    glGenBuffers(1, &vbo_position_cube);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_position_cube);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(cube_position), cube_position, GL_STATIC_DRAW);
+    glVertexAttribPointer(AMC_ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+    glGenBuffers(1, &vbo_texture_cube);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_texture_cube);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(cube_texture_coordinates), cube_texture_coordinates, GL_STATIC_DRAW);
+    glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+    glBindVertexArray(0);
+
+    // Create a simple shader for the cube (texture display)
+    const GLchar *cubeVertexShaderSourceCode =
+    "#version 300 es\n" \
+    "in vec4 aPosition; \n"\
+    "in vec2 aTexCoord; \n"\
+    "uniform mat4 uMVPMatrix; \n"\
+    "out vec2 TexCoord; \n"\
+    "void main(void)\n"\
+    "{\n"\
+        "TexCoord = aTexCoord; \n"\
+        "gl_Position = uMVPMatrix * aPosition; \n"\
+    "}\n";
+
+    GLuint cubeVertexShaderObject = glCreateShader(GL_VERTEX_SHADER);
+    glShaderSource(cubeVertexShaderObject, 1, (const GLchar **)&cubeVertexShaderSourceCode, NULL);
+    glCompileShader(cubeVertexShaderObject);
+
+    status = 0;
+    infoLogLength = 0;
+    szInfoLog = NULL;
+    glGetShaderiv(cubeVertexShaderObject, GL_COMPILE_STATUS, &status);
+    if(status == GL_FALSE)
+    {
+        glGetShaderiv(cubeVertexShaderObject, GL_INFO_LOG_LENGTH, &infoLogLength);
+        if(infoLogLength > 0)
+        {
+            szInfoLog = (GLchar*)malloc(infoLogLength * sizeof(GLchar));
+            if(szInfoLog != NULL)
+            {
+                glGetShaderInfoLog(cubeVertexShaderObject, infoLogLength, NULL, szInfoLog);
+                printf("Cube Vertex Shader Compilation Log = %s \n", szInfoLog);
+                free(szInfoLog);
+                szInfoLog = NULL;
+            }
+        }
+        [self uninitialize];
+        return -1;
+    }
+
+    const GLchar* cubeFragmentShaderSourceCode =
+    "#version 300 es \n" \
+    "precision highp float;\n" \
+    "precision highp int;\n" \
+    "in vec2 TexCoord; \n"\
+    "out vec4 FragColor; \n"\
+    "uniform sampler2D uTextureSampler; \n"\
+    "void main(void) \n" \
+    "{ \n" \
+        "FragColor = texture(uTextureSampler, TexCoord); \n" \
+    "} \n" ;
+
+    GLuint cubeFragmentShaderObject = glCreateShader(GL_FRAGMENT_SHADER);
+    glShaderSource(cubeFragmentShaderObject, 1, (const GLchar**)&cubeFragmentShaderSourceCode, NULL);
+    glCompileShader(cubeFragmentShaderObject);
+
+    status = 0;
+    infoLogLength = 0;
+    szInfoLog = NULL;
+    glGetShaderiv(cubeFragmentShaderObject, GL_COMPILE_STATUS, &status);
+    if(status == GL_FALSE)
+    {
+        glGetShaderiv(cubeFragmentShaderObject, GL_INFO_LOG_LENGTH, &infoLogLength);
+        if(infoLogLength > 0)
+        {
+            szInfoLog = (GLchar*)malloc(infoLogLength * sizeof(GLchar));
+            if(szInfoLog != NULL)
+            {
+                glGetShaderInfoLog(cubeFragmentShaderObject, infoLogLength, NULL, szInfoLog);
+                printf("Cube Fragment Shader Compilation Log = %s \n", szInfoLog);
+                free(szInfoLog);
+                szInfoLog = NULL;
+            }
+        }
+        [self uninitialize];
+        return -1;
+    }
+
+    shaderProgramObject = glCreateProgram();
+    glAttachShader(shaderProgramObject, cubeVertexShaderObject);
+    glAttachShader(shaderProgramObject, cubeFragmentShaderObject);
+    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject, AMC_ATTRIBUTE_TEXCOORD, "aTexCoord");
+    glLinkProgram(shaderProgramObject);
+
+    status = 0;
+    infoLogLength = 0;
+    szInfoLog = NULL;
+    glGetProgramiv(shaderProgramObject, GL_LINK_STATUS, &status);
+    if(status == GL_FALSE)
+    {
+        glGetProgramiv(shaderProgramObject, GL_INFO_LOG_LENGTH, &infoLogLength);
+        if(infoLogLength > 0)
+        {
+            szInfoLog = (GLchar*)malloc(infoLogLength * sizeof(GLchar));
+            if(szInfoLog != NULL)
+            {
+                glGetProgramInfoLog(shaderProgramObject, infoLogLength, NULL, szInfoLog);
+                printf("Cube Shader Program Link Log = %s \n", szInfoLog);
+                free(szInfoLog);
+                szInfoLog = NULL;
+            }
+        }
+        [self uninitialize];
+        return -1;
+    }
+
+    mvpMatrixUniform = glGetUniformLocation(shaderProgramObject, "uMVPMatrix");
+    textureSamplerUniform = glGetUniformLocation(shaderProgramObject, "uTextureSampler");
+
     glClearDepthf(1.0f);
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
-    
-    // OpenGL code starts
-    // Tell opengl to choose the color to clear the screen
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-    
-    // glLoadIdentity in resize
-    perspectiveProjectionMatrix = mat4::identity();
-        
-    CGRect viewRect = [self bounds];
-        int width = (int)viewRect.size.width;
-        int height = (int)viewRect.size.height;
+    glEnable(GL_TEXTURE_2D);
 
-        // warmup resize
-        [self resize:width :height];
-        
+    perspectiveProjectionMatrix = mat4::identity();
+
+    CGRect viewRect = [self bounds];
+    int width = (int)viewRect.size.width;
+    int height = (int)viewRect.size.height;
+    [self resize:width :height];
+
+    // Create FBO and initialize sphere
+    if([self createAndPrepareFboForDrawing:FBO_WIDTH :FBO_HEIGHT] == TRUE)
+    {
+        printf("FBO creation successful\n");
+        fboResult = [self initialize_sphere];
+        if(fboResult != 0)
+        {
+            printf("initialize_sphere Failed\n");
+            return(-1);
+        }else{
+            printf("initialize_sphere Successful\n");
+        }
+    }
+    else{
+        printf("FBO creation failed\n");
+        return(-2);
+    }
+
     return 0;
 }
 
@@ -827,90 +1094,162 @@ unsigned short sphere_elements[2280];
 
 -(void) display
 {
-    // code
-    // Clear opengl buffers
+    // Render sphere to FBO texture
+    [self display_sphere];
+    
+    // Clear main framebuffer first
+    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    
+    CGRect viewRect = [self bounds];
+    int width = (int)viewRect.size.width;
+    int height = (int)viewRect.size.height;
+    [self resize:width :height];
+    
+    // Bind back to main framebuffer for cube rendering
+    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
     
     glUseProgram(shaderProgramObject);
     
-    // Set up matrices
-    mat4 viewMatrix = mat4::identity();
-    mat4 modelMatrix = mat4::identity();
+    vmath::mat4 modelViewMatrix = vmath::mat4::identity();
+    vmath::mat4 translationMatrix = vmath::mat4::identity();
+    vmath::mat4 rotationMatrix = vmath::mat4::identity();
+    vmath::mat4 rotationMatrixX = vmath::mat4::identity();
+    vmath::mat4 rotationMatrixY = vmath::mat4::identity();
+    vmath::mat4 rotationMatrixZ = vmath::mat4::identity();
     
-    // Update light positions with animation
-    lightAngle0 += 0.5f;
-    lightAngle1 += 0.5f;
-    lightAngle2 += 0.5f;
+    modelViewMatrix = vmath::mat4::identity();
+    translationMatrix = vmath::mat4::identity();
+    rotationMatrix = vmath::mat4::identity();
+    rotationMatrixX = vmath::rotate(angleCube, 1.0f, 0.0f, 0.0f);
+    rotationMatrixY = vmath::rotate(angleCube, 0.0f, 1.0f, 0.0f);
+    rotationMatrixZ = vmath::rotate(angleCube, 0.0f, 0.0f, 1.0f);
+    rotationMatrix = rotationMatrixX * rotationMatrixY * rotationMatrixZ;
+    translationMatrix = vmath::translate(0.0f, 0.0f, -6.0f);
+    vmath::mat4 scaleMatrix = vmath::mat4::identity();
+    scaleMatrix = vmath::scale(0.75f, 0.75f, 0.75f);
+    modelViewMatrix = translationMatrix * scaleMatrix * rotationMatrix;
+    vmath::mat4 modelViewPorjectionMatrix = vmath::mat4::identity();
+    modelViewPorjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
     
-    // Set light uniforms
-    glUniform1i(lightKeyPressedUniform, bLight ? 1 : 0);
+    glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewPorjectionMatrix);
     
-    // Light 0 - Red light
-    vec4 lightPosition0 = vec4(2.0f * sin(vmath::radians(lightAngle0)), 2.0f, 2.0f * cos(vmath::radians(lightAngle0)), 1.0f);
-    glUniform4fv(lightPositionUniform0, 1, lightPosition0);
-    glUniform3f(laUniform0, 0.0f, 0.0f, 0.0f);
-    glUniform3f(ldUniform0, 1.0f, 0.0f, 0.0f);
-    glUniform3f(lsUniform0, 1.0f, 0.0f, 0.0f);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, fboTexture);
+    glUniform1i(textureSamplerUniform, 0);
     
-    // Light 1 - Green light
-    vec4 lightPosition1 = vec4(2.0f * sin(vmath::radians(lightAngle1 + 120.0f)), 2.0f, 2.0f * cos(vmath::radians(lightAngle1 + 120.0f)), 1.0f);
-    glUniform4fv(lightPositionUniform1, 1, lightPosition1);
-    glUniform3f(laUniform1, 0.0f, 0.0f, 0.0f);
-    glUniform3f(ldUniform1, 0.0f, 1.0f, 0.0f);
-    glUniform3f(lsUniform1, 0.0f, 1.0f, 0.0f);
+    glBindVertexArray(vao_cube);
     
-    // Light 2 - Blue light
-    vec4 lightPosition2 = vec4(2.0f * sin(vmath::radians(lightAngle2 + 240.0f)), 2.0f, 2.0f * cos(vmath::radians(lightAngle2 + 240.0f)), 1.0f);
-    glUniform4fv(lightPositionUniform2, 1, lightPosition2);
-    glUniform3f(laUniform2, 0.0f, 0.0f, 0.0f);
-    glUniform3f(ldUniform2, 0.0f, 0.0f, 1.0f);
-    glUniform3f(lsUniform2, 0.0f, 0.0f, 1.0f);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    glDrawArrays(GL_TRIANGLES, 6, 6);
+    glDrawArrays(GL_TRIANGLES, 12, 6);
+    glDrawArrays(GL_TRIANGLES, 18, 6);
+    glDrawArrays(GL_TRIANGLES, 24, 6);
+    glDrawArrays(GL_TRIANGLES, 30, 6);
     
-    // Material properties
-    glUniform3f(kaUniform, 0.0f, 0.0f, 0.0f);
-    glUniform3f(kdUniform, 1.0f, 1.0f, 1.0f);
-    glUniform3f(ksUniform, 1.0f, 1.0f, 1.0f);
-    glUniform1f(materialShininessUniform, 50.0f);
-    
-    // Set view and projection matrices
-    glUniformMatrix4fv(viewMatrixUniform, 1, GL_FALSE, viewMatrix);
-    glUniformMatrix4fv(projectionMatrixUniform, 1, GL_FALSE, perspectiveProjectionMatrix);
-    
-    // Draw cube with rotation
-    angleCube += 0.5f;
-    modelMatrix = vmath::rotate(angleCube, 1.0f, 1.0f, 1.0f);
-    modelMatrix = modelMatrix * vmath::translate(-1.5f, 0.0f, -4.0f);
-    glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, modelMatrix);
-    
-    // Bind cube VAO and draw
-    glBindVertexArray(vao);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    
-    // Draw sphere with different position
-    modelMatrix = vmath::rotate(angleCube, 1.0f, 1.0f, 1.0f);
-    modelMatrix = modelMatrix * vmath::translate(1.5f, 0.0f, -4.0f);
-    glUniformMatrix4fv(modelMatrixUniform, 1, GL_FALSE, modelMatrix);
-    
-    // For now, draw the same triangle at different position
-    // In full implementation, this would draw the sphere
-    glBindVertexArray(vao);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    
-    // Unload
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glBindVertexArray(0);
     glUseProgram(0);
 }
 
--(void) myUpdate
+-(void)display_sphere
 {
-    // code
+    if(FBO)
+    {
+        glBindFramebuffer(GL_FRAMEBUFFER, FBO);
+    }
+    
+    [self resize_sphere:FBO_WIDTH :FBO_HEIGHT];
+    
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    
+    glUseProgram(shaderProgramObject_pf_sphere);
+    
+    float theta = (Angle * (M_PI / 180.0f));
+    float x = 5.0f + 5.0f * sinf(theta);
+    float z = 0.0f + 5.0f * cosf(theta);
+    light_sphere[0].position = vmath::vec4(x, 0.0f, z, 1.0f);
+    
+    float z1 = 5.0f + 5.0f * sinf(theta);
+    float y = 0.0f + 5.0f * cosf(theta);
+    light_sphere[1].position = vmath::vec4(0.0f, y, z1, 1.0f);
+    
+    float y1 = 5.0f + 5.0f * sinf(theta);
+    float x1 = 0.0f + 5.0f * cosf(theta);
+    light_sphere[2].position = vmath::vec4(x1, y1, 0.0f, 1.0f);
+    
+    vmath::mat4 modelMatrix = vmath::mat4::identity();
+    vmath::mat4 ViewMatrix = vmath::mat4::identity();
+    vmath::mat4 translationMatrix = vmath::mat4::identity();
+    
+    translationMatrix = vmath::translate(0.0f, 0.0f, -2.0f);
+    modelMatrix = translationMatrix;
+    
+    glUniformMatrix4fv(modelMatrixUniform_pf_sphere, 1, GL_FALSE, modelMatrix);
+    glUniformMatrix4fv(viewMatrixUniform_pf_sphere, 1, GL_FALSE, ViewMatrix);
+    glUniformMatrix4fv(projectionMatrixUniform_pf_sphere, 1, GL_FALSE, perspectiveProjectionMatrix_sphere);
+    
+    // Always set light and material uniforms
+    glUniform3fv(laUniform_pf_sphere[0], 1, light_sphere[0].ambient);
+    glUniform3fv(ldUniform_pf_sphere[0], 1, light_sphere[0].diffused);
+    glUniform3fv(lsUniform_pf_sphere[0], 1, light_sphere[0].specular);
+    glUniform4fv(lightPositionUniform_sphere[0], 1, light_sphere[0].position);
+    
+    glUniform3fv(laUniform_pf_sphere[1], 1, light_sphere[1].ambient);
+    glUniform3fv(ldUniform_pf_sphere[1], 1, light_sphere[1].diffused);
+    glUniform3fv(lsUniform_pf_sphere[1], 1, light_sphere[1].specular);
+    glUniform4fv(lightPositionUniform_sphere[1], 1, light_sphere[1].position);
+    
+    glUniform3fv(laUniform_pf_sphere[2], 1, light_sphere[2].ambient);
+    glUniform3fv(ldUniform_pf_sphere[2], 1, light_sphere[2].diffused);
+    glUniform3fv(lsUniform_pf_sphere[2], 1, light_sphere[2].specular);
+    glUniform4fv(lightPositionUniform_sphere[2], 1, light_sphere[2].position);
+    
+    glUniform3fv(kaUniform_pf_sphere, 1, materialAmbient_sphere);
+    glUniform3fv(kdUniform_pf_sphere, 1, materialDiffuse_sphere);
+    glUniform3fv(ksUniform_pf_sphere, 1, materialSpecular_sphere);
+    glUniform1f(materialShininessUniform_pf_sphere, materialShininess_sphere);
+    
+    // Set light key based on toggle
+    glUniform1i(LKeyPressUniform_sphere, bLight_sphere ? 1 : 0);
+        
+    glBindVertexArray(gVao_sphere);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
+    glDrawElements(GL_TRIANGLES, gNumElements, GL_UNSIGNED_SHORT, 0);
+    
+    glBindVertexArray(0);
+    glUseProgram(0);
+    
+    if(FBO)
+    {
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    }
+}
+
+-(void)myUpdate
+{
     angleCube += 1.05f;
     if (angleCube >= 360.0f) {
         angleCube -= 360.0f;
     }
-    Angle += 0.5f;
+    
+    Angle += 1.05f;
     if (Angle >= 360.0f) {
         Angle -= 360.0f;
     }
+}
+
+-(void)resize_sphere:(int)width :(int)height
+{
+    if (height <= 0)
+    {
+        height = 1;
+    }
+    
+    glViewport(0, 0, (GLsizei)width, (GLsizei)height);
+    perspectiveProjectionMatrix_sphere = vmath::perspective(45.0f, (GLfloat)width / (GLfloat)height, 0.1f, 100.0f);
 }
 
 -(int)initialize_sphere
@@ -918,37 +1257,36 @@ unsigned short sphere_elements[2280];
     GLint status = 0;
     GLint infoLogLength = 0;
     GLchar *szInfoLog = NULL;
-    
     const GLchar *vertexShaderSourceCode_pf =
-        "#version 300 es\n"
+        "#version 300 es\n"\
         
-        "in vec4 aPosition;\n"
-        "in vec3 aNormal;\n"
+        "in vec4 aPosition;\n"\
+        "in vec3 aNormal;\n"\
         
-        "uniform mat4 uModelMatrix;\n"
-        "uniform mat4 uViewMatrix;\n"
-        "uniform mat4 uProjectionMatrix;\n"
-        "uniform vec4 uLightPosition[3];\n"
-        "uniform int uLKeyIsPressed;\n"
+        "uniform mat4 uModelMatrix;\n"\
+        "uniform mat4 uViewMatrix;\n"\
+        "uniform mat4 uProjectionMatrix;\n"\
+        "uniform vec4 uLightPosition[3];\n"\
+        "uniform int uLKeyIsPressed;\n"\
         
-        "out vec3 out_transformedNormals;\n"
-        "out vec3 out_lightDirection[3];\n"
-        "out vec3 out_viewerVector;\n"
+        "out vec3 out_transformedNormals;\n"\
+        "out vec3 out_lightDirection[3];\n"\
+        "out vec3 out_viewerVector;\n"\
         
-        "void main(void)\n"
-        "{\n"
-            "gl_Position=uProjectionMatrix*uViewMatrix*uModelMatrix*aPosition;\n"
-            "if(uLKeyIsPressed == 1)\n"
-            "{\n"
-                "vec4 eyeCoordinate = uViewMatrix * uModelMatrix * aPosition;\n"
-                "mat3 normalMatrix = mat3(uViewMatrix * uModelMatrix);\n"
-                "out_transformedNormals = normalMatrix * aNormal;\n"
-                "for(int i = 0; i < 3; i++)\n"
-                "{\n"
-                    "out_lightDirection[i] = normalize(vec3(uLightPosition[i] - eyeCoordinate));\n"
-                "}\n"
-                    "out_viewerVector = -eyeCoordinate.xyz;\n"
-            "}\n"
+        "void main(void)\n"\
+        "{\n"\
+            "gl_Position=uProjectionMatrix*uViewMatrix*uModelMatrix*aPosition;\n"\
+            "if(uLKeyIsPressed == 1)\n"\
+            "{\n"\
+                "vec4 eyeCoordinate = uViewMatrix * uModelMatrix * aPosition;\n"\
+                "mat3 normalMatrix = mat3(uViewMatrix * uModelMatrix);\n"\
+                "out_transformedNormals = normalize(normalMatrix * aNormal);\n"\
+                "for(int i = 0; i < 3; i++)\n"\
+                "{\n"\
+                    "out_lightDirection[i] = normalize(vec3(uLightPosition[i] - eyeCoordinate));\n"\
+                "}\n"\
+                "out_viewerVector = normalize(-eyeCoordinate.xyz);\n"\
+            "}\n"\
         "}\n";
     
     GLuint vertexShaderObject_pf = glCreateShader(GL_VERTEX_SHADER);
@@ -980,56 +1318,58 @@ unsigned short sphere_elements[2280];
     }
     
     const GLchar *fragmentShaderSourceCode_pf =
-        "#version 300 es\n"
+        "#version 300 es\n"\
+        "precision highp float;\n"\
+        "precision highp int;\n"\
         
-        "in vec3 out_transformedNormals;\n"
-        "in vec3 out_lightDirection[3];\n"
-        "in vec3 out_viewerVector;\n"
+        "in vec3 out_transformedNormals;\n"\
+        "in vec3 out_lightDirection[3];\n"\
+        "in vec3 out_viewerVector;\n"\
         
-        "uniform vec3 uLa[3];\n"
-        "uniform vec3 uLd[3];\n"
-        "uniform vec3 uLs[3];\n"
-        "uniform vec3 uKa;\n"
-        "uniform vec3 uKd;\n"
-        "uniform vec3 uKs;\n"
-        "uniform float uMaterialShininess;\n"
-        "uniform int uLKeyIsPressed;\n"
+        "uniform vec3 uLa[3];\n"\
+        "uniform vec3 uLd[3];\n"\
+        "uniform vec3 uLs[3];\n"\
+        "uniform vec3 uKa;\n"\
+        "uniform vec3 uKd;\n"\
+        "uniform vec3 uKs;\n"\
+        "uniform float uMaterialShininess;\n"\
+        "uniform int uLKeyIsPressed;\n"\
         
-        "out vec4 FragColor;\n"
+        "out vec4 FragColor;\n"\
         
-        "void main(void)\n"
-        "{\n"
-            "vec3 phong_ADS_Light = vec3(0.0f, 0.0f, 0.0f);\n"
-            "if(uLKeyIsPressed == 1)\n"
-            "{\n"
-                "vec3 normalizedTransformedNormals = normalize(out_transformedNormals);\n"
-                "vec3 normalizedLightDirection[3];\n"
-                "for(int i = 0; i < 3; i++)\n"
-                "{\n"
-                "normalizedLightDirection[i] = normalize(out_lightDirection[i]);\n"
-                "}\n"
+        "void main(void)\n"\
+        "{\n"\
+            "vec3 phong_ADS_Light = vec3(0.0f, 0.0f, 0.0f);\n"\
+            "if(uLKeyIsPressed == 1)\n"\
+            "{\n"\
+                "vec3 normalizedTransformedNormals = normalize(out_transformedNormals);\n"\
+                "vec3 normalizedLightDirection[3];\n"\
+                "for(int i = 0; i < 3; i++)\n"\
+                "{\n"\
+                "normalizedLightDirection[i] = normalize(out_lightDirection[i]);\n"\
+                "}\n"\
             
-                "vec3 normalizedViewerVector = normalize(out_viewerVector);\n"
-                "vec3 ambientLight[3];\n"
-                "vec3 lightDirection[3];\n"
-                "vec3 diffuseLight[3];\n"
-                "vec3 reflectionVector[3];\n"
-                "vec3 specularLight[3];\n"
+                "vec3 normalizedViewerVector = normalize(out_viewerVector);\n"\
+                "vec3 ambientLight[3];\n"\
+                "vec3 lightDirection[3];\n"\
+                "vec3 diffuseLight[3];\n"\
+                "vec3 reflectionVector[3];\n"\
+                "vec3 specularLight[3];\n"\
                 
-                "for(int i = 0;i<3;i++)\n"
-                "{\n"
-                    "ambientLight[i] = uLa[i] * uKa;\n"
-                    "diffuseLight[i] = uLd[i] * uKd * max(dot(normalizedLightDirection[i], normalizedTransformedNormals), 0.0);\n"
-                    "reflectionVector[i] = reflect(-normalizedLightDirection[i], normalizedTransformedNormals);\n"
-                    "specularLight[i] = uLs[i] * uKs * pow(max(dot(reflectionVector[i], normalizedViewerVector), 0.0f), uMaterialShininess);\n"
-                    "phong_ADS_Light =  phong_ADS_Light + ambientLight[i] + diffuseLight[i] + specularLight[i];\n"
-                "}\n"
-            "}\n"
-            "else\n"
-            "{\n"
-                "phong_ADS_Light = vec3(1.0f, 1.0f, 1.0f);\n"
-            "}\n"
-            "FragColor=vec4(phong_ADS_Light, 1.0f);\n"
+                "for(int i = 0;i<3;i++)\n"\
+                "{\n"\
+                    "ambientLight[i] = uLa[i] * uKa;\n"\
+                    "diffuseLight[i] = uLd[i] * uKd * max(dot(normalizedLightDirection[i], normalizedTransformedNormals), 0.0);\n"\
+                    "reflectionVector[i] = reflect(-normalizedLightDirection[i], normalizedTransformedNormals);\n"\
+                    "specularLight[i] = uLs[i] * uKs * pow(max(dot(reflectionVector[i], normalizedViewerVector), 0.0f), uMaterialShininess);\n"\
+                    "phong_ADS_Light =  phong_ADS_Light + ambientLight[i] + diffuseLight[i] + specularLight[i];\n"\
+                "}\n"\
+            "}\n"\
+            "else\n"\
+            "{\n"\
+                "phong_ADS_Light = vec3(1.0f, 1.0f, 1.0f);\n"\
+            "}\n"\
+            "FragColor=vec4(phong_ADS_Light, 1.0f);\n"\
         "}\n";
     
     GLuint fragmentShaderObject_pf = glCreateShader(GL_FRAGMENT_SHADER);
@@ -1063,8 +1403,8 @@ unsigned short sphere_elements[2280];
     glAttachShader(shaderProgramObject_pf_sphere, vertexShaderObject_pf);
     glAttachShader(shaderProgramObject_pf_sphere, fragmentShaderObject_pf);
     
-    glBindAttribLocation(shaderProgramObject_pf_sphere, 0, "aPosition");
-    glBindAttribLocation(shaderProgramObject_pf_sphere, 1, "aNormal");
+    glBindAttribLocation(shaderProgramObject_pf_sphere, AMC_ATTRIBUTE_POSITION, "aPosition");
+    glBindAttribLocation(shaderProgramObject_pf_sphere, AMC_ATTRIBUTE_NORMAL, "aNormal");
     glLinkProgram(shaderProgramObject_pf_sphere);
     
     status = 0;
@@ -1115,10 +1455,12 @@ unsigned short sphere_elements[2280];
     
     LKeyPressUniform_sphere = glGetUniformLocation(shaderProgramObject_pf_sphere, "uLKeyIsPressed");
     
-    // Generate sphere geometry - using simple sphere data
-    // In full implementation, would use SphereGenerator class
-    gNumVertices = 0;
-    gNumElements = 0;
+    SphereGenerator *sphereGen = [[SphereGenerator alloc] init];
+    [sphereGen makeSphere:0.5f slices:30 stacks:30];
+    gNumVertices = [sphereGen getNumberOfSphereVertices];
+    gNumElements = [sphereGen getNumberOfSphereElements];
+    [sphereGen getSphereVertexData:sphere_vertices normals:sphere_normals textures:sphere_textures elements:sphere_elements];
+    [sphereGen release];
     
     glGenVertexArrays(1, &gVao_sphere);
     glBindVertexArray(gVao_sphere);
@@ -1126,15 +1468,15 @@ unsigned short sphere_elements[2280];
     glGenBuffers(1, &gVbo_sphere_position);
     glBindBuffer(GL_ARRAY_BUFFER, gVbo_sphere_position);
     glBufferData(GL_ARRAY_BUFFER, sizeof(sphere_vertices), sphere_vertices, GL_STATIC_DRAW);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, NULL);
-    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(AMC_ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_POSITION);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     
     glGenBuffers(1, &gVbo_sphere_normal);
     glBindBuffer(GL_ARRAY_BUFFER, gVbo_sphere_normal);
     glBufferData(GL_ARRAY_BUFFER, sizeof(sphere_normals), sphere_normals, GL_STATIC_DRAW);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 0, NULL);
-    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(AMC_ATTRIBUTE_NORMAL, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+    glEnableVertexAttribArray(AMC_ATTRIBUTE_NORMAL);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     
     glGenBuffers(1, &gVbo_sphere_element);
@@ -1144,114 +1486,140 @@ unsigned short sphere_elements[2280];
     
     glBindVertexArray(0);
     
-    // Initialize light properties
-    light_sphere[0].ambient = vmath::vec4(0.0f, 0.0f, 0.0f, 1.0f);
+    glClearDepthf(1.0f);
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    
+    perspectiveProjectionMatrix_sphere = vmath::mat4::identity();
+    
+    bLight_sphere = FALSE;
+    
+    // Initialize material properties with some ambient
+    materialAmbient_sphere[0] = 0.2f;
+    materialAmbient_sphere[1] = 0.2f;
+    materialAmbient_sphere[2] = 0.2f;
+    materialAmbient_sphere[3] = 1.0f;
+    
+    materialDiffuse_sphere[0] = 0.8f;
+    materialDiffuse_sphere[1] = 0.8f;
+    materialDiffuse_sphere[2] = 0.8f;
+    materialDiffuse_sphere[3] = 1.0f;
+    
+    materialSpecular_sphere[0] = 1.0f;
+    materialSpecular_sphere[1] = 1.0f;
+    materialSpecular_sphere[2] = 1.0f;
+    materialSpecular_sphere[3] = 1.0f;
+    
+    materialShininess_sphere = 50.0f;
+    
+    light_sphere[0].ambient = vmath::vec4(0.2f, 0.2f, 0.2f, 1.0f);
     light_sphere[0].diffused = vmath::vec4(1.0f, 0.0f, 0.0f, 1.0f);
     light_sphere[0].specular = vmath::vec4(1.0f, 0.0f, 0.0f, 1.0f);
     
-    light_sphere[1].ambient = vmath::vec4(0.0f, 0.0f, 0.0f, 1.0f);
+    light_sphere[1].ambient = vmath::vec4(0.2f, 0.2f, 0.2f, 1.0f);
     light_sphere[1].diffused = vmath::vec4(0.0f, 0.0f, 1.0f, 1.0f);
     light_sphere[1].specular = vmath::vec4(0.0f, 0.0f, 1.0f, 1.0f);
     
-    light_sphere[2].ambient = vmath::vec4(0.0f, 0.0f, 0.0f, 1.0f);
+    light_sphere[2].ambient = vmath::vec4(0.2f, 0.2f, 0.2f, 1.0f);
     light_sphere[2].diffused = vmath::vec4(0.0f, 1.0f, 0.0f, 1.0f);
     light_sphere[2].specular = vmath::vec4(0.0f, 1.0f, 0.0f, 1.0f);
     
-    bLight_sphere = NO;
-    perspectiveProjectionMatrix_sphere = vmath::mat4::identity();
-    
-    [self resize_sphere:512 :512];
+    [self resize_sphere:FBO_WIDTH :FBO_HEIGHT];
     return (0);
 }
 
--(void)resize_sphere:(int)width :(int)height
+-(void)uninitialize
 {
-    if (height <= 0)
+    if(depthRenderbuffer)
     {
-        height = 1;
+        glDeleteRenderbuffers(1, &depthRenderbuffer);
+        depthRenderbuffer = 0;
     }
     
-    glViewport(0, 0, (GLsizei)width, (GLsizei)height);
-    perspectiveProjectionMatrix_sphere = vmath::perspective(45.0f, (GLfloat)width / (GLfloat)height, 0.1f, 100.0f);
-}
-
--(void)display_sphere
-{
-    if(FBO)
+    if(colorRenderbuffer)
     {
-        glBindFramebuffer(GL_FRAMEBUFFER, FBO);
+        glDeleteRenderbuffers(1, &colorRenderbuffer);
+        colorRenderbuffer = 0;
     }
     
-    [self resize_sphere:512 :512];
-    
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    
-    glUseProgram(shaderProgramObject_pf_sphere);
-    
-    float theta = (Angle * (M_PI / 180.0f));
-    float x = 5.0f + 5.0f * sin(theta);
-    float z = 0.0f + 5.0f * cos(theta);
-    light_sphere[0].position = vmath::vec4(x, 0.0f, z, 1.0f);
-    
-    float z1 = 5.0f + 5.0f * sin(theta);
-    float y = 0.0f + 5.0f * cos(theta);
-    light_sphere[1].position = vmath::vec4(0.0f, y, z1, 1.0f);
-    
-    float y1 = 5.0f + 5.0f * sin(theta);
-    float x1 = 0.0f + 5.0f * cos(theta);
-    light_sphere[2].position = vmath::vec4(x1, y1, 0.0f, 1.0f);
-    
-    vmath::mat4 modelMatrix = vmath::mat4::identity();
-    vmath::mat4 ViewMatrix = vmath::mat4::identity();
-    vmath::mat4 translationMatrix = vmath::mat4::identity();
-    
-    translationMatrix = vmath::translate(0.0f, 0.0f, -2.0f);
-    modelMatrix = translationMatrix;
-    
-    glUniformMatrix4fv(modelMatrixUniform_pf_sphere, 1, GL_FALSE, modelMatrix);
-    glUniformMatrix4fv(viewMatrixUniform_pf_sphere, 1, GL_FALSE, ViewMatrix);
-    glUniformMatrix4fv(projectionMatrixUniform_pf_sphere, 1, GL_FALSE, perspectiveProjectionMatrix_sphere);
-    
-    if (bLight_sphere)
+    if(framebuffer)
     {
-        glUniform3fv(laUniform_pf_sphere[0], 1, light_sphere[0].ambient);
-        glUniform3fv(ldUniform_pf_sphere[0], 1, light_sphere[0].diffused);
-        glUniform3fv(lsUniform_pf_sphere[0], 1, light_sphere[0].specular);
-        glUniform4fv(lightPositionUniform_sphere[0], 1, light_sphere[0].position);
-        
-        glUniform3fv(laUniform_pf_sphere[1], 1, light_sphere[1].ambient);
-        glUniform3fv(ldUniform_pf_sphere[1], 1, light_sphere[1].diffused);
-        glUniform3fv(lsUniform_pf_sphere[1], 1, light_sphere[1].specular);
-        glUniform4fv(lightPositionUniform_sphere[1], 1, light_sphere[1].position);
-        
-        glUniform3fv(laUniform_pf_sphere[2], 1, light_sphere[2].ambient);
-        glUniform3fv(ldUniform_pf_sphere[2], 1, light_sphere[2].diffused);
-        glUniform3fv(lsUniform_pf_sphere[2], 1, light_sphere[2].specular);
-        glUniform4fv(lightPositionUniform_sphere[2], 1, light_sphere[2].position);
-        
-        glUniform3fv(kaUniform_pf_sphere, 1, materialAmbient_sphere);
-        glUniform3fv(kdUniform_pf_sphere, 1, materialDiffuse_sphere);
-        glUniform3fv(ksUniform_pf_sphere, 1, materialSpecular_sphere);
-        
-        glUniform1f(materialShininessUniform_pf_sphere, materialShininess_sphere);
-        glUniform1i(LKeyPressUniform_sphere, 1);
-    }
-    else
-    {
-        glUniform1i(LKeyPressUniform_sphere, 0);
+        glDeleteFramebuffers(1, &framebuffer);
+        framebuffer = 0;
     }
     
-    glBindVertexArray(gVao_sphere);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gVbo_sphere_element);
-    glDrawElements(GL_TRIANGLES, gNumElements, GL_UNSIGNED_SHORT, 0);
+    if(fboResult == 0)
+    {
+        [self uninitialize_sphere];
+    }
     
-    glBindVertexArray(0);
-    glUseProgram(0);
+    if(RBO)
+    {
+        glDeleteRenderbuffers(1, &RBO);
+        RBO = 0;
+    }
     
     if(FBO)
     {
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glDeleteFramebuffers(1, &FBO);
+        FBO = 0;
+    }
+    
+    if(fboTexture)
+    {
+        glDeleteTextures(1, &fboTexture);
+        fboTexture = 0;
+    }
+    
+    if(vbo_texture_cube)
+    {
+        glDeleteBuffers(1, &vbo_texture_cube);
+        vbo_texture_cube = 0;
+    }
+    
+    if(vbo_position_cube)
+    {
+        glDeleteBuffers(1, &vbo_position_cube);
+        vbo_position_cube = 0;
+    }
+    
+    if(vao_cube)
+    {
+        glDeleteVertexArrays(1, &vao_cube);
+        vao_cube = 0;
+    }
+    
+    if(shaderProgramObject)
+    {
+        glUseProgram(shaderProgramObject);
+        
+        GLint numShaders = 0;
+        glGetProgramiv(shaderProgramObject, GL_ATTACHED_SHADERS, &numShaders);
+        
+        if(numShaders > 0)
+        {
+            GLuint *pShaders = (GLuint*)malloc(numShaders * sizeof(GLuint));
+            
+            if(pShaders != NULL)
+            {
+                glGetAttachedShaders(shaderProgramObject, numShaders, NULL, pShaders);
+                
+                for(GLint i = 0; i < numShaders; i++)
+                {
+                    glDetachShader(shaderProgramObject, pShaders[i]);
+                    glDeleteShader(pShaders[i]);
+                    pShaders[i] = 0;
+                }
+            }
+            
+            free(pShaders);
+            pShaders = 0;
+        }
+        
+        glUseProgram(0);
+        glDeleteProgram(shaderProgramObject);
+        shaderProgramObject = 0;
     }
 }
 
@@ -1305,159 +1673,6 @@ unsigned short sphere_elements[2280];
         glUseProgram(0);
         glDeleteProgram(shaderProgramObject_pf_sphere);
         shaderProgramObject_pf_sphere = 0;
-    }
-}
-
--(BOOL)createAndPrepareFboForDrawing:(unsigned int)textureWidth :(unsigned int)textureHeight
-{
-    GLint maxRenderBufferSize;
-    
-    glGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &maxRenderBufferSize);
-    
-    if(maxRenderBufferSize <= textureWidth || maxRenderBufferSize <= textureHeight)
-    {
-        printf("Max Render Buffer Size is less than texture size\n");
-        return NO;
-    }
-    
-    glGenFramebuffers(1, &FBO);
-    glBindFramebuffer(GL_FRAMEBUFFER, FBO);
-    
-    glGenRenderbuffers(1, &RBO);
-    glBindRenderbuffer(GL_RENDERBUFFER, RBO);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT16, textureWidth, textureHeight);
-    
-    glGenTextures(1, &fboTexture);
-    glBindTexture(GL_TEXTURE_2D, fboTexture);
-    
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, textureWidth, textureHeight, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, NULL);
-    glGenerateMipmap(GL_TEXTURE_2D);
-    
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, fboTexture, 0);
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, RBO);
-    
-    if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
-    {
-        printf("Frame Buffer Object Incomplete\n");
-        return NO;
-    }
-    
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    
-    return YES;
-}
-
--(void)uninitialize
-{
-    // code
-    
-    // Release FBO resources
-    if(fboResult == 0)
-    {
-        [self uninitialize_sphere];
-    }
-    
-    if(RBO)
-    {
-        glDeleteRenderbuffers(1, &RBO);
-        RBO = 0;
-    }
-    
-    if(FBO)
-    {
-        glDeleteFramebuffers(1, &FBO);
-        FBO = 0;
-    }
-    
-    if(fboTexture)
-    {
-        glDeleteTextures(1, &fboTexture);
-        fboTexture = 0;
-    }
-    
-    // free vbo_position
-            if(vbo_position)
-            {
-                glDeleteBuffers(1, &vbo_position);
-                vbo_position = 0;
-            }
-            
-            // free vao
-            if(vao)
-            {
-                glDeleteVertexArrays(1, &vao);
-                vao = 0;
-            }
-        
-    // Detach and Delete shaderProgramObject and shaderobjects
-    
-    // Generic for all shaders any no. and type
-    if(shaderProgramObject)
-    {
-        glUseProgram(shaderProgramObject);
-        
-        GLint numShaders = 0;
-        
-        // Get number of shaders
-        glGetProgramiv(shaderProgramObject, GL_ATTACHED_SHADERS, &numShaders);
-        
-        if(numShaders > 0)
-        {
-            // create an array to hold shader objects
-            GLuint *pShaders = (GLuint*)malloc(numShaders * sizeof(GLuint));
-            
-            if(pShaders != NULL)
-            {
-                // get shader objects
-                glGetAttachedShaders(shaderProgramObject, numShaders, NULL, pShaders);
-                
-                // loop for shaders, detach, delete
-                for(GLint i = 0; i < numShaders; i++)
-                {
-                    glDetachShader(shaderProgramObject, pShaders[i]);
-                    glDeleteShader(pShaders[i]);
-                    pShaders[i] = 0;
-                }
-            }
-            
-            // free
-            free(pShaders);
-            pShaders = 0;
-        }
-        
-        // delete
-        glUseProgram(0);
-        glDeleteProgram(shaderProgramObject);
-        shaderProgramObject = 0;
-    }
-    
-    if(depthRenderbuffer)
-    {
-        glDeleteRenderbuffers(1, &depthRenderbuffer);
-        depthRenderbuffer = 0;
-    }
-    
-    if(colorRenderbuffer)
-    {
-        glDeleteRenderbuffers(1, &colorRenderbuffer);
-        colorRenderbuffer = 0;
-    }
-    
-    if(framebuffer)
-    {
-        glDeleteFramebuffers(1, &framebuffer);
-        framebuffer = 0;
-    }
-
-    if([EAGLContext currentContext] == eaglContext)
-    {
-        [EAGLContext setCurrentContext:nil];
-        eaglContext = nil;
     }
 }
 
