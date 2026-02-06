@@ -171,8 +171,7 @@ function keyDown(event)
             console.log("Lighting Mode: Per-Vertex Light");
             break;
         
-        // F, f - Enable per-fragment light only (Note: F also toggles fullscreen)
-        // Using different key for per-fragment: P for per-fragment
+        // P, p - Enable per-fragment light only
         case 80:
         case 112:
             bPerVertexLight = false;

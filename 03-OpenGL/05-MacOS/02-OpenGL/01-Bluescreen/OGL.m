@@ -26,6 +26,7 @@ CVReturn myDisplayLinkCallback(CVDisplayLinkRef, const CVTimeStamp*, const CVTim
 
 // Forward declaration of custom GLView class that inherits from NSOpenGLView
 @interface GLView : NSOpenGLView
+-(void)uninitialize;
 @end
 
 // Main entry point function - equivalent to WinMain in Windows
@@ -143,9 +144,8 @@ int main(int argc, char *argv[])
 
 -(BOOL)windowShouldClose:(NSWindow *)aWindow
 {
-    [glview uninitialise];
-
-    return YES;
+    [glview uninitialize];
+    return (YES);
 }
 
 // Called when window is about to close - terminates entire app
@@ -208,7 +208,7 @@ int main(int argc, char *argv[])
             CGDisplayIDToOpenGLDisplayMask(kCGDirectMainDisplay),   // Get current monitor id from attached current gpu 
             NSOpenGLPFANoRecovery,  // Dont give software context
             // Commented for macOS VM, remove on actual macOS
-            NSOpenGLPFAAccelerated, // Hardware acceleration
+            //NSOpenGLPFAAccelerated, // Hardware acceleration
             NSOpenGLPFAColorSize,  // Color buffer size
             24,
             NSOpenGLPFADepthSize,  // Depth buffer size
@@ -500,8 +500,7 @@ int main(int argc, char *argv[])
 -(void)uninitialize
 {
     // code
-    // Detach and Delete shaderProgramObject and shaderobjects
-
+    
 }
 
 

@@ -3,7 +3,7 @@ OpenGL Information
 ****************** 
 OpenGL Vendor : NVIDIA Corporation 
 OpenGL Renderer : NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2 
-OpenGL Version : 4.6.0 NVIDIA 581.08 
+OpenGL Version : 4.6.0 NVIDIA 581.86 
 GLSL Version : 4.60 NVIDIA 
 Number of Extensions = 404 
 ****************** 
@@ -36,6 +36,7 @@ OpenCL-OpenGL interop re-initialized successfully for new mesh size.
 Mesh size increased to: 640 x 640
 Reallocated position array: 640 x 640 x 4 = 1638400 floats
 OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Color: CYAN
 Mesh size increased to: 704 x 704
 Reallocated position array: 704 x 704 x 4 = 1982464 floats
 OpenCL-OpenGL interop re-initialized successfully for new mesh size.
@@ -54,4 +55,45 @@ OpenCL-OpenGL interop re-initialized successfully for new mesh size.
 Mesh size increased to: 1024 x 1024
 Reallocated position array: 1024 x 1024 x 4 = 4194304 floats
 OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size decreased to: 960 x 960
+Reallocated position array: 960 x 960 x 4 = 3686400 floats
+OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size decreased to: 896 x 896
+Reallocated position array: 896 x 896 x 4 = 3211264 floats
+OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size decreased to: 832 x 832
+Reallocated position array: 832 x 832 x 4 = 2768896 floats
+OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size decreased to: 768 x 768
+Reallocated position array: 768 x 768 x 4 = 2359296 floats
+OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size decreased to: 704 x 704
+Reallocated position array: 704 x 704 x 4 = 1982464 floats
+OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size decreased to: 640 x 640
+Reallocated position array: 640 x 640 x 4 = 1638400 floats
+OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size increased to: 704 x 704
+Reallocated position array: 704 x 704 x 4 = 1982464 floats
+OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size increased to: 768 x 768
+Reallocated position array: 768 x 768 x 4 = 2359296 floats
+OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size increased to: 832 x 832
+Reallocated position array: 832 x 832 x 4 = 2768896 floats
+OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size increased to: 896 x 896
+Reallocated position array: 896 x 896 x 4 = 3211264 floats
+OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size increased to: 960 x 960
+Reallocated position array: 960 x 960 x 4 = 3686400 floats
+OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Mesh size increased to: 1024 x 1024
+Reallocated position array: 1024 x 1024 x 4 = 4194304 floats
+OpenCL-OpenGL interop re-initialized successfully for new mesh size.
+Color: RED
+Color: GREEN
+Color: BLUE
+Color: CYAN
+Color: MAGENTA
 Program Exited Successfully 

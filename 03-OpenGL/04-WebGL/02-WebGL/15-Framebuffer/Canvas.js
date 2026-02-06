@@ -737,7 +737,7 @@ function display()
     
     // Restore viewport and clear color for cube rendering
     gl.viewport(0, 0, gl.viewportWidth, gl.viewportHeight);
-    gl.clearColor(1.0, 1.0, 1.0, 1.0);
+    gl.clearColor(0.2, 0.2, 0.2, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     
     // Render cube with FBO texture
