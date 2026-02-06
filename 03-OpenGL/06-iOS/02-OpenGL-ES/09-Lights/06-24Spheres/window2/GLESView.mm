@@ -750,7 +750,7 @@ using namespace vmath;
     
     // OpenGL code starts
     // Tell opengl to choose the color to clear the screen
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
     
     // glLoadIdentity in resize
     perspectiveProjectionMatrix = mat4::identity();
