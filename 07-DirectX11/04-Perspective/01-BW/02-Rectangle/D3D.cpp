@@ -592,8 +592,8 @@ HRESULT initialize(void)
     // Arranged in clockwise order when viewed from front
     const float rectangle_position[] = {    -1.0f, 1.0f, 0.0f,
                                             1.0f, 1.0f, 0.0f,
-                                            1.0f, -1.0f, 0.0f,
-                                            -1.0f, -1.0f, 0.0f};
+                                            -1.0f, -1.0f, 0.0f,
+                                            1.0f, -1.0f, 0.0f};
         
     // Create vertex buffer descriptor
     D3D11_BUFFER_DESC D3D11BufferDesc;
