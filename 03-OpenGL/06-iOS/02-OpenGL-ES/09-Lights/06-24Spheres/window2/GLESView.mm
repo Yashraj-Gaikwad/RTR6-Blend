@@ -628,7 +628,7 @@ using namespace vmath;
     lightAmbient[0] = 0.0f; lightAmbient[1] = 0.0f; lightAmbient[2] = 0.0f; lightAmbient[3] = 1.0f;
     lightDiffuse[0] = 1.0f; lightDiffuse[1] = 1.0f; lightDiffuse[2] = 1.0f; lightDiffuse[3] = 1.0f;
     lightSpecular[0] = 1.0f; lightSpecular[1] = 1.0f; lightSpecular[2] = 1.0f; lightSpecular[3] = 1.0f;
-    lightPosition[0] = 100.0f; lightPosition[1] = 100.0f; lightPosition[2] = 100.0f; lightPosition[3] = 1.0f;
+    lightPosition[0] = 0.0f; lightPosition[1] = 0.0f; lightPosition[2] = 100.0f; lightPosition[3] = 1.0f;
     
     materialAmbient[0] = 0.0f; materialAmbient[1] = 0.0f; materialAmbient[2] = 0.0f; materialAmbient[3] = 1.0f;
     materialDiffuse[0] = 1.0f; materialDiffuse[1] = 1.0f; materialDiffuse[2] = 1.0f; materialDiffuse[3] = 1.0f;
