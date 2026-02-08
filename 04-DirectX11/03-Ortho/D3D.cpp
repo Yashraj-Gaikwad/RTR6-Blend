@@ -794,6 +794,7 @@ HRESULT resize(int width, int height)
     if(width <= height)
     {
         ratio = (float)height / (float)width;
+        // OffCenterLH, RH, LH, RH - OffCenter - Custom Matrix not inbuit matrix  
         orthoProjectionMatrix = XMMatrixOrthographicOffCenterLH(-100.0f, 100.0f, -100.0f * ratio, 100.0f * ratio, -100.0f, 100.0f);
     }
     else
@@ -824,9 +825,6 @@ void display(void)
     XMMATRIX viewMatrix = XMMatrixIdentity();  // World-to-camera transformation
     XMMATRIX wvpMatrix = XMMatrixIdentity();  // Combined transformation
     
-    // Translate triangle 4 units away from camera
-    worldMatrix = XMMatrixTranslation(0.0f, 0.0f, 4.0f);
-
     // Combine transformations: World * View * Projection
     wvpMatrix = worldMatrix * viewMatrix * orthoProjectionMatrix;
 
