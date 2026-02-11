@@ -1,0 +1,6 @@
+#include "D3D.h"
+
+YAG_ICON ICON Icon.ico
+
+
+

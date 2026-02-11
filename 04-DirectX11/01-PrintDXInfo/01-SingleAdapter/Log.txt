@@ -13,7 +13,7 @@ ADAPTER [0]
   Dedicated Video Memory  : 6 GB
   Dedicated System Memory : 0 Bytes
   Dedicated System Memory : 0 GB
-  Shared System Memory    : 12767391744 Bytes
+  Shared System Memory    : 12731740160 Bytes
   Shared System Memory    : 12 GB
 ------------------------------------------------------------
 initialize():completed successfully
