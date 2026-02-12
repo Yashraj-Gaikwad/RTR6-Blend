@@ -35,6 +35,7 @@ IDXGISwapChain* gpIDXGISwapChain = NULL;  // Manages front/back buffers
 ID3D11Device* gpID3D11Device = NULL;  // GPU device for resource creation
 ID3D11DeviceContext* gpID3D11DeviceContext = NULL;  // GPU command queue
 ID3D11RenderTargetView* gpID3D11RenderTargetView = NULL;  // Render target
+ID3D11DepthStencilView *gpID3D11DepthStencilView = NULL;
 
 // Shader objects
 ID3D11VertexShader *gpID3D11VertexShader = NULL;  // Vertex shader
@@ -42,8 +43,12 @@ ID3D11PixelShader *gpID3D11PixelShader = NULL;  // Pixel/fragment shader
 
 // GPU buffers
 ID3D11Buffer *gpID3D11Buffer_positionBuffer = NULL;  // Vertex position data
+ID3D11Buffer *gpID3D11Buffer_colorBuffer = NULL;  // Vertex color data
 ID3D11Buffer *gpID3D11Buffer_constantBuffer = NULL;  // Constant buffer (uniforms)
 ID3D11InputLayout *gpID3D11InputLayout = NULL;  // Vertex input layout
+
+// Rasterizer state
+ID3D11RasterizerState *gpID3D11RasterizerState = NULL;  // Rasterizer state
 
 // Constant buffer structure matching shader cbuffer
 struct cbuffer
@@ -72,7 +77,7 @@ BOOL gbEscKeyPressed = FALSE;  // ESC key pressed flag
 HRESULT hr = S_OK;  // HRESULT for error checking
 
 // Rotation angles
-float angleRectangle = 0.0f;
+float angleCube = 0.0f;
 
 // Main entry point for Windows application
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
@@ -437,18 +442,28 @@ HRESULT initialize(void)
     // print DX Info
 	printDXInfo();
     
+    // In DirectX there are no in and out variables like opengl, in variables are parameters and out is return value
+    // Vertex Shader Output is in struct of pos,col,tex,normal,etc
     // Define vertex shader source code
     // Applies world-view-projection transformation to vertex positions
     const char* vertexShaderSourceCode = 
     "cbuffer ConstBuffer\n"\
     "{\n"\
     "    float4x4 worldViewProjectionMatrix;\n"\
+    "}\n"\
+    
+    "struct Vertex_Output\n"\
+    "{\n"\
+    "    float4 Position : SV_POSITION;\n"\
+    "    float4 Color : COLOR;\n"\
     "};\n"\
     
-    "float4 main(float4 pos : POSITION) : SV_POSITION\n"\
+    "Vertex_Output main(float4 pos : POSITION, float4 color : COLOR)\n"\
     "{\n"\
-    "    float4 position = mul(worldViewProjectionMatrix, pos);\n"\
-    "    return position;\n"\
+    "    Vertex_Output vertex_output;\n"\
+    "    vertex_output.Position = mul(worldViewProjectionMatrix, pos);\n"\
+    "    vertex_output.Color = color;\n"\
+    "    return vertex_output;\n"\
     "}\n";
 
     // Shader compilation blobs (binary large objects)
@@ -492,12 +507,20 @@ HRESULT initialize(void)
     // Set vertex shader in pipeline
     gpID3D11DeviceContext->VSSetShader(gpID3D11VertexShader, NULL, 0);
 
+    // Vertex Shader Output is in color float 4 and never a struct like vertex shader
     // Define pixel/fragment shader source code
     // Returns white color for all pixels
     const char* pixelShaderSourceCode = 
-    "float4 main(void) : SV_TARGET\n"\
+    "struct Vertex_Output\n"\
     "{\n"\
-    "    return float4(1.0f, 1.0f, 1.0f, 1.0f);\n"\
+    "    float4 Position : SV_POSITION;\n"\
+    "    float4 Color : COLOR;\n"\
+    "};\n"\
+    
+    "float4 main(Vertex_Output input) : SV_TARGET\n"\
+    "{\n"\
+    "    float4 color = input.Color;\n"\
+    "    return color;\n"\
     "}\n";
 
     // Shader compilation blobs (binary large objects)
@@ -542,21 +565,31 @@ HRESULT initialize(void)
     gpID3D11DeviceContext->PSSetShader(gpID3D11PixelShader, NULL, 0);
 
     // Define input layout (how vertex data is structured)
-    D3D11_INPUT_ELEMENT_DESC D3D11InputElementDescLayout;
-    ZeroMemory(&D3D11InputElementDescLayout, sizeof(D3D11_INPUT_ELEMENT_DESC));
+    D3D11_INPUT_ELEMENT_DESC D3D11InputElementDescLayout[2];
+    ZeroMemory((void*)D3D11InputElementDescLayout, sizeof(D3D11_INPUT_ELEMENT_DESC)*_ARRAYSIZE(D3D11InputElementDescLayout));
 
-    D3D11InputElementDescLayout.SemanticName = "POSITION";  // Matches shader input
-    D3D11InputElementDescLayout.SemanticIndex = 0;  // First POSITION element
-    D3D11InputElementDescLayout.Format = DXGI_FORMAT_R32G32B32_FLOAT;  // 3 floats
-    D3D11InputElementDescLayout.InputSlot = 0;  // Vertex buffer slot
-    D3D11InputElementDescLayout.AlignedByteOffset = 0;  // Start of vertex data
-    D3D11InputElementDescLayout.InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;  // Per-vertex data
-    D3D11InputElementDescLayout.InstanceDataStepRate = 0;  // Not used for instancing
+    // Position
+    D3D11InputElementDescLayout[0].SemanticName = "POSITION";  // Matches shader input
+    D3D11InputElementDescLayout[0].SemanticIndex = 0;  // First POSITION element
+    D3D11InputElementDescLayout[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;  // 3 floats
+    D3D11InputElementDescLayout[0].InputSlot = 0;  // Vertex buffer slot
+    D3D11InputElementDescLayout[0].AlignedByteOffset = 0;  // Start of vertex data
+    D3D11InputElementDescLayout[0].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;  // Per-vertex data
+    D3D11InputElementDescLayout[0].InstanceDataStepRate = 0;  // Not used for instancing
+
+    // Color
+    D3D11InputElementDescLayout[1].SemanticName = "COLOR";  // Matches shader input
+    D3D11InputElementDescLayout[1].SemanticIndex = 0;  // First COLOR element
+    D3D11InputElementDescLayout[1].Format = DXGI_FORMAT_R32G32B32_FLOAT;  // 4 floats
+    D3D11InputElementDescLayout[1].InputSlot = 1;  // Vertex buffer slot
+    D3D11InputElementDescLayout[1].AlignedByteOffset = 0;  // Start of vertex data
+    D3D11InputElementDescLayout[1].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;  // Per-vertex data
+    D3D11InputElementDescLayout[1].InstanceDataStepRate = 0;  // Not used for instancing
 
     // Create input layout object
     hr = gpID3D11Device->CreateInputLayout(
-        &D3D11InputElementDescLayout,
-        1,
+        D3D11InputElementDescLayout,
+        _ARRAYSIZE(D3D11InputElementDescLayout),
         pID3DBlob_VertexShaderCode->GetBufferPointer(),
         pID3DBlob_VertexShaderCode->GetBufferSize(),
         &gpID3D11InputLayout
@@ -595,27 +628,109 @@ HRESULT initialize(void)
     
     // Define triangle vertex positions (3 vertices, 3 floats each for X,Y,Z)
     // Arranged in clockwise order when viewed from front
-    const float rectangle_position[] = {    -1.0f, 1.0f, 0.0f,
-                                            1.0f, 1.0f, 0.0f,
-                                            -1.0f, -1.0f, 0.0f,
-                                            1.0f, -1.0f, 0.0f};
-        
+    const float cubeVertices[] = {
+        -1.0f, 1.0f, 1.0f,
+        1.0f, 1.0f, 1.0f,
+        -1.0f, 1.0f, -1.0f,
+        -1.0f, 1.0f, -1.0f,
+        1.0f, 1.0f, 1.0f,
+        1.0f, 1.0f, -1.0f,
+
+        1.0f, -1.0f, -1.0f,
+        1.0f, -1.0f, 1.0f,
+        -1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+        1.0f, -1.0f, 1.0f,
+        -1.0f, -1.0f, 1.0f,
+
+        -1.0f, 1.0f, -1.0f,
+        1.0f, 1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+        1.0f, 1.0f, -1.0f,
+        1.0f, -1.0f, -1.0f,
+
+        1.0f, -1.0f, 1.0f,
+        1.0f, 1.0f, 1.0f,
+        -1.0f, -1.0f, 1.0f,
+        -1.0f, -1.0f, 1.0f,
+        1.0f, 1.0f, 1.0f,
+        -1.0f, 1.0f, 1.0f,
+
+        -1.0f, 1.0f, 1.0f,
+        -1.0f, 1.0f, -1.0f,
+        -1.0f, -1.0f, 1.0f,
+        -1.0f, -1.0f, 1.0f,
+        -1.0f, 1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+
+        1.0f, -1.0f, -1.0f,
+        1.0f, 1.0f, -1.0f,
+        1.0f, -1.0f, 1.0f,
+        1.0f, -1.0f, 1.0f,
+        1.0f, 1.0f, -1.0f,
+        1.0f, 1.0f, 1.0f,
+    };
+
+    const float cubeColors[] = {
+        1.0f, 0.0f, 0.0f,
+        1.0f, 0.0f, 0.0f,
+        1.0f, 0.0f, 0.0f,
+        1.0f, 0.0f, 0.0f,
+        1.0f, 0.0f, 0.0f,
+        1.0f, 0.0f, 0.0f,
+
+        0.0f, 1.0f, 0.0f,
+        0.0f, 1.0f, 0.0f,
+        0.0f, 1.0f, 0.0f,
+        0.0f, 1.0f, 0.0f,
+        0.0f, 1.0f, 0.0f,
+        0.0f, 1.0f, 0.0f,
+
+        0.0f, 0.0f, 1.0f,
+        0.0f, 0.0f, 1.0f,
+        0.0f, 0.0f, 1.0f,
+        0.0f, 0.0f, 1.0f,
+        0.0f, 0.0f, 1.0f,
+        0.0f, 0.0f, 1.0f,
+
+        0.0f, 1.0f, 1.0f,
+        0.0f, 1.0f, 1.0f,
+        0.0f, 1.0f, 1.0f,
+        0.0f, 1.0f, 1.0f,
+        0.0f, 1.0f, 1.0f,
+        0.0f, 1.0f, 1.0f,
+
+        1.0f, 0.0f, 1.0f,
+        1.0f, 0.0f, 1.0f,
+        1.0f, 0.0f, 1.0f,
+        1.0f, 0.0f, 1.0f,
+        1.0f, 0.0f, 1.0f,
+        1.0f, 0.0f, 1.0f,
+
+        1.0f, 1.0f, 0.0f,
+        1.0f, 1.0f, 0.0f,
+        1.0f, 1.0f, 0.0f,
+        1.0f, 1.0f, 0.0f,
+        1.0f, 1.0f, 0.0f,
+        1.0f, 1.0f, 0.0f
+    };
+
+    // Position Buffer
     // Create vertex buffer descriptor
-    D3D11_BUFFER_DESC D3D11BufferDesc;
-    ZeroMemory(&D3D11BufferDesc, sizeof(D3D11_BUFFER_DESC));
-    D3D11BufferDesc.Usage = D3D11_USAGE_DEFAULT;  // GPU read-only, CPU write-once
-    D3D11BufferDesc.ByteWidth = sizeof(float)*_ARRAYSIZE(rectangle_position);
-    D3D11BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;  // Use as vertex buffer
-    D3D11BufferDesc.CPUAccessFlags = 0;  // No CPU access after creation
-    D3D11BufferDesc.MiscFlags = 0;
+    D3D11_BUFFER_DESC D3D11BufferDesc_Position;
+    ZeroMemory(&D3D11BufferDesc_Position, sizeof(D3D11_BUFFER_DESC));
+    D3D11BufferDesc_Position.Usage = D3D11_USAGE_DEFAULT;  // GPU read-only, CPU write-once
+    D3D11BufferDesc_Position.ByteWidth = sizeof(float)*_ARRAYSIZE(cubeVertices);
+    D3D11BufferDesc_Position.BindFlags = D3D11_BIND_VERTEX_BUFFER;  // Use as vertex buffer
     
     // Initialize buffer with vertex data
-    D3D11_SUBRESOURCE_DATA D3D11SubresourceData;
-    ZeroMemory(&D3D11SubresourceData, sizeof(D3D11_SUBRESOURCE_DATA));
-    D3D11SubresourceData.pSysMem = rectangle_position;  // Pointer to vertex data
+    D3D11_SUBRESOURCE_DATA D3D11SubresourceData_Position;
+    ZeroMemory(&D3D11SubresourceData_Position, sizeof(D3D11_SUBRESOURCE_DATA));
+    D3D11SubresourceData_Position.pSysMem = cubeVertices;  // Pointer to vertex data
     
     // Create GPU vertex buffer
-    hr = gpID3D11Device -> CreateBuffer(&D3D11BufferDesc, &D3D11SubresourceData, &gpID3D11Buffer_positionBuffer);
+    hr = gpID3D11Device -> CreateBuffer(&D3D11BufferDesc_Position, &D3D11SubresourceData_Position, &gpID3D11Buffer_positionBuffer);
     if(FAILED(hr))
     {
         fopen_s(&gpFile, LogFileName, "a+");
@@ -625,14 +740,38 @@ HRESULT initialize(void)
         return hr;
     }
 
+    // Color Buffer
+    // Create vertex buffer descriptor
+    D3D11_BUFFER_DESC D3D11BufferDesc_Color;
+    ZeroMemory(&D3D11BufferDesc_Color, sizeof(D3D11_BUFFER_DESC));
+    D3D11BufferDesc_Color.Usage = D3D11_USAGE_DEFAULT;  // GPU read-only, CPU write-once
+    D3D11BufferDesc_Color.ByteWidth = sizeof(float)*_ARRAYSIZE(cubeColors);
+    D3D11BufferDesc_Color.BindFlags = D3D11_BIND_VERTEX_BUFFER;  // Use as vertex buffer
+
+    // Initialize buffer with vertex data
+    D3D11_SUBRESOURCE_DATA D3D11SubresourceData_Color;
+    ZeroMemory(&D3D11SubresourceData_Color, sizeof(D3D11_SUBRESOURCE_DATA));
+    D3D11SubresourceData_Color.pSysMem = cubeColors;  // Pointer to vertex data
+    
+    // Create GPU vertex buffer
+    hr = gpID3D11Device -> CreateBuffer(&D3D11BufferDesc_Color, &D3D11SubresourceData_Color, &gpID3D11Buffer_colorBuffer);
+    if(FAILED(hr))
+    {
+        fopen_s(&gpFile, LogFileName, "a+");
+        fprintf(gpFile, "ID3D11Device::CreateBuffer(): Failed For Color Buffer\n");
+        fclose(gpFile);
+        gpFile = NULL;
+        return hr;
+    }
+
     // Create constant buffer descriptor (for shader uniforms)
-    ZeroMemory((void*)&D3D11BufferDesc, sizeof(D3D11BufferDesc));
-    D3D11BufferDesc.Usage = D3D11_USAGE_DEFAULT;  // GPU read-only
-    D3D11BufferDesc.ByteWidth = sizeof(cbuffer);  // Size of constant buffer struct
-    D3D11BufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;  // Use as constant buffer
+    ZeroMemory((void*)&D3D11BufferDesc_Position, sizeof(D3D11BufferDesc_Position));
+    D3D11BufferDesc_Position.Usage = D3D11_USAGE_DEFAULT;  // GPU read-only
+    D3D11BufferDesc_Position.ByteWidth = sizeof(cbuffer);  // Size of constant buffer struct
+    D3D11BufferDesc_Position.BindFlags = D3D11_BIND_CONSTANT_BUFFER;  // Use as constant buffer
 
     // Create GPU constant buffer
-    hr = gpID3D11Device->CreateBuffer(&D3D11BufferDesc, NULL, &gpID3D11Buffer_constantBuffer);
+    hr = gpID3D11Device->CreateBuffer(&D3D11BufferDesc_Position, NULL, &gpID3D11Buffer_constantBuffer);
     if(FAILED(hr))
     {
         fopen_s(&gpFile, LogFileName, "a+");
@@ -645,6 +784,33 @@ HRESULT initialize(void)
     // Bind constant buffer to vertex shader slot 0
     gpID3D11DeviceContext->VSSetConstantBuffers(0, 1, &gpID3D11Buffer_constantBuffer);
 
+    // Set Rasterizer state to disable backface culling
+    D3D11_RASTERIZER_DESC d3d11RasterizerDesc;
+    ZeroMemory(&d3d11RasterizerDesc, sizeof(D3D11_RASTERIZER_DESC));
+    d3d11RasterizerDesc.AntialiasedLineEnable = FALSE;
+    d3d11RasterizerDesc.CullMode = D3D11_CULL_NONE;
+    d3d11RasterizerDesc.FillMode = D3D11_FILL_SOLID;
+    d3d11RasterizerDesc.DepthBias = FALSE;  // eg. render the shadow before the ground
+    d3d11RasterizerDesc.DepthBiasClamp = 0.0f;  // animation of shadow
+    d3d11RasterizerDesc.DepthClipEnable = TRUE;
+    d3d11RasterizerDesc.FrontCounterClockwise = FALSE;  // because direct3d is clockwise
+    d3d11RasterizerDesc.MultisampleEnable = FALSE;
+    d3d11RasterizerDesc.ScissorEnable = FALSE;
+    d3d11RasterizerDesc.SlopeScaledDepthBias = 0.0f;
+
+    hr = gpID3D11Device -> CreateRasterizerState(&d3d11RasterizerDesc, &gpID3D11RasterizerState);
+    if(FAILED(hr))
+    {
+        fopen_s(&gpFile, LogFileName, "a+");
+        fprintf(gpFile, "ID3D11Device::CreateRasterizerState(): Failed\n");
+        fclose(gpFile);
+        gpFile = NULL;
+        return hr;
+    }
+    
+    // set above rasterizer state to pipeline
+    gpID3D11DeviceContext -> RSSetState(gpID3D11RasterizerState);
+    
     // Initialize projection matrix
     perspectiveProjectionMatrix = XMMatrixIdentity();
 
@@ -751,6 +917,63 @@ HRESULT resize(int width, int height)
         gpID3D11RenderTargetView = NULL;
     }
 
+    if(gpID3D11DepthStencilView)
+    {
+        gpID3D11DepthStencilView->Release();
+        gpID3D11DepthStencilView = NULL;
+    }
+
+    D3D11_TEXTURE2D_DESC textureDescriptor = {};
+    ZeroMemory((void *)&textureDescriptor, sizeof(D3D11_TEXTURE2D_DESC));
+
+    textureDescriptor.Width = width;
+    textureDescriptor.Height = height;
+
+    // As we are using it for depth, so there is no texture data, hence using 1.
+    textureDescriptor.ArraySize = 1;
+
+    // As we are using it for depth, hence using 1.
+    textureDescriptor.MipLevels = 1;
+
+    // Try between 1 to 4
+    textureDescriptor.SampleDesc.Count = 1;
+
+    // As we have SampleDesc.Count = 4. If its 1, then use 0.
+    textureDescriptor.SampleDesc.Quality = 0;
+
+    textureDescriptor.Format = DXGI_FORMAT_D32_FLOAT;
+    textureDescriptor.Usage = D3D11_USAGE_DEFAULT;
+    textureDescriptor.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+    textureDescriptor.CPUAccessFlags = 0;
+    textureDescriptor.MiscFlags = 0;
+
+    ID3D11Texture2D *depthTextureBuffer = NULL;
+    hr =  gpID3D11Device->CreateTexture2D(&textureDescriptor, NULL, &depthTextureBuffer);
+
+    if(FAILED(hr))
+    {
+        gpFile = fopen(LogFileName, "a+");
+        fprintf(gpFile, "CreateTexture2D(): Failed\n");
+        fclose(gpFile);
+        return hr;
+    }
+
+    D3D11_DEPTH_STENCIL_VIEW_DESC depthStencilViewDescriptor = {};
+    ZeroMemory((void *)&depthStencilViewDescriptor, sizeof(D3D11_DEPTH_STENCIL_VIEW_DESC));
+
+    depthStencilViewDescriptor.Format = DXGI_FORMAT_D32_FLOAT;
+    depthStencilViewDescriptor.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2DMS;
+
+    hr = gpID3D11Device->CreateDepthStencilView(depthTextureBuffer, &depthStencilViewDescriptor, &gpID3D11DepthStencilView);
+
+    if(FAILED(hr))
+    {
+        gpFile = fopen(LogFileName, "a+");
+        fprintf(gpFile, "CreateDepthStencilView(): Failed\n");
+        fclose(gpFile);
+        return hr;
+    }
+
     // Resize swap chain buffers to new dimensions
     gpIDXGISwapChain -> ResizeBuffers(1, width, height, DXGI_FORMAT_R8G8B8A8_UNORM, 0);
     
@@ -778,7 +1001,7 @@ HRESULT resize(int width, int height)
     pID3D11Texture2D_backBuffer = NULL;
 
     // Set render target for output merger stage
-    gpID3D11DeviceContext -> OMSetRenderTargets(1, &gpID3D11RenderTargetView, NULL);
+    gpID3D11DeviceContext -> OMSetRenderTargets(1, &gpID3D11RenderTargetView, gpID3D11DepthStencilView);
     
     // Configure viewport (maps normalized device coordinates to screen)
     D3D11_VIEWPORT d3d11Viewport;
@@ -810,27 +1033,40 @@ void display(void)
 {
     // Clear render target to background color
     gpID3D11DeviceContext -> ClearRenderTargetView(gpID3D11RenderTargetView, (FLOAT*)clearColor);
+    gpID3D11DeviceContext->ClearDepthStencilView(gpID3D11DepthStencilView, D3D11_CLEAR_DEPTH, 1.0f, 0);
 
-    // Set vertex buffer for input assembler
+    // Set vertex buffer for input assembler for position
     UINT stride = sizeof(float) * 3;  // 3 floats per vertex (X,Y,Z)
     UINT offset = 0;  // Start at beginning of buffer
     gpID3D11DeviceContext -> IASetVertexBuffers(0, 1, &gpID3D11Buffer_positionBuffer, &stride, &offset);
 
+    // Set vertex buffer for input assembler for color
+    stride = sizeof(float) * 3;  // 3 floats per vertex (R,G,B)
+    offset = 0;  // Start at beginning of buffer
+    gpID3D11DeviceContext -> IASetVertexBuffers(1, 1, &gpID3D11Buffer_colorBuffer, &stride, &offset);
+
     // Set primitive topology (how vertices are connected)
-    gpID3D11DeviceContext -> IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+    gpID3D11DeviceContext -> IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
     // Build transformation matrices
     XMMATRIX worldMatrix = XMMatrixIdentity();  // Object-to-world transformation
     XMMATRIX viewMatrix = XMMatrixIdentity();  // World-to-camera transformation
     XMMATRIX wvpMatrix = XMMatrixIdentity();  // Combined transformation
     XMMATRIX rotateMatrix = XMMatrixIdentity();  // Combined transformation
+    XMMATRIX rotateMatrixX = XMMatrixIdentity();  // Combined transformation
+    XMMATRIX rotateMatrixY = XMMatrixIdentity();  // Combined transformation
+    XMMATRIX rotateMatrixZ = XMMatrixIdentity();  // Combined transformation
 
-    float angleInRadians = XMConvertToRadians(angleRectangle);
+    float angleInRadians = XMConvertToRadians(angleCube);
 
-    rotateMatrix = XMMatrixRotationX(angleInRadians);
+    rotateMatrixX = XMMatrixRotationX(angleInRadians);
+    rotateMatrixY = XMMatrixRotationY(angleInRadians);
+    rotateMatrixZ = XMMatrixRotationZ(angleInRadians);
     
+    rotateMatrix = rotateMatrixX * rotateMatrixY * rotateMatrixZ;
+
     // Translate triangle 4 units away from camera
-    worldMatrix = XMMatrixTranslation(0.0f, 0.0f, 4.0f);
+    worldMatrix = XMMatrixTranslation(0.0f, 0.0f, 6.0f);
 
     worldMatrix = rotateMatrix * worldMatrix;
 
@@ -846,7 +1082,12 @@ void display(void)
     gpID3D11DeviceContext -> UpdateSubresource(gpID3D11Buffer_constantBuffer, 0, NULL, &constBuffer, 0, 0);
 
     // Draw 3 vertices as triangle
-    gpID3D11DeviceContext -> Draw(4, 0);
+    gpID3D11DeviceContext -> Draw(6, 0);
+    gpID3D11DeviceContext -> Draw(6, 6);
+    gpID3D11DeviceContext -> Draw(6, 12);
+    gpID3D11DeviceContext -> Draw(6, 18);
+    gpID3D11DeviceContext -> Draw(6, 24);
+    gpID3D11DeviceContext -> Draw(6, 30);
 
     // Present rendered frame to screen
     gpIDXGISwapChain -> Present(0, 0);
@@ -854,16 +1095,23 @@ void display(void)
 
 void update(void)
 {
-	angleRectangle = angleRectangle - 0.3f;
-	if(angleRectangle <= -360.0f)
+	angleCube = angleCube - 0.3f;
+	if(angleCube <= -360.0f)
 	{
-		angleRectangle += 360.0f;
+		angleCube += 360.0f;
 	}
 }
 
 // Cleanup and release all DirectX resources
 void uninitialize(void)
 {
+    // Release rasterizer state
+    if(gpID3D11RasterizerState)
+    {
+        gpID3D11RasterizerState -> Release();
+        gpID3D11RasterizerState = NULL;
+    }
+    
     // Release constant buffer
     if(gpID3D11Buffer_constantBuffer)
     {
@@ -872,12 +1120,25 @@ void uninitialize(void)
     }
 
     // Release vertex position buffer
+    if(gpID3D11Buffer_colorBuffer)
+    {
+        gpID3D11Buffer_colorBuffer -> Release();
+        gpID3D11Buffer_colorBuffer = NULL;
+    }
+
+    // Release vertex position buffer
     if(gpID3D11Buffer_positionBuffer)
     {
         gpID3D11Buffer_positionBuffer -> Release();
         gpID3D11Buffer_positionBuffer = NULL;
     }
-        
+    
+    if(gpID3D11DepthStencilView)
+    {
+        gpID3D11DepthStencilView->Release();
+        gpID3D11DepthStencilView = NULL;
+    }
+
     // Release render target view
     if(gpID3D11RenderTargetView)
     {

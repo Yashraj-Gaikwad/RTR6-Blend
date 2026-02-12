@@ -35,6 +35,7 @@ IDXGISwapChain* gpIDXGISwapChain = NULL;  // Manages front/back buffers
 ID3D11Device* gpID3D11Device = NULL;  // GPU device for resource creation
 ID3D11DeviceContext* gpID3D11DeviceContext = NULL;  // GPU command queue
 ID3D11RenderTargetView* gpID3D11RenderTargetView = NULL;  // Render target
+ID3D11DepthStencilView *gpID3D11DepthStencilView = NULL;
 
 // Shader objects
 ID3D11VertexShader *gpID3D11VertexShader = NULL;  // Vertex shader
@@ -73,8 +74,8 @@ BOOL gbEscKeyPressed = FALSE;  // ESC key pressed flag
 HRESULT hr = S_OK;  // HRESULT for error checking
 
 // Rotation angles
-float angleTriangle = 0.0f;
-float angleRectangle = 0.0f;
+float anglePyramid = 0.0f;
+float angleCube = 0.0f;
 
 // Main entry point for Windows application
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
@@ -597,23 +598,79 @@ HRESULT initialize(void)
     
     // Define triangle vertex positions (3 vertices, 3 floats each for X,Y,Z)
     // Arranged in clockwise order when viewed from front
-    const float triangle_position[] = {
-        0.0f, 1.0f, 0.0f,      // Top vertex
-        1.0f, -1.0f, 0.0f,     // Bottom-right vertex
-        -1.0f, -1.0f, 0.0f     // Bottom-left vertex
+    const float pyramidVertices[] = {
+        // Front face
+        0.0f, 1.0f, 0.0f,
+        1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+
+        // Right face
+        0.0f, 1.0f, 0.0f,
+        1.0f, -1.0f, 1.0f,
+        1.0f, -1.0f, -1.0f,
+
+        // Back face
+        0.0f, 1.0f, 0.0f,
+        -1.0f, -1.0f, 1.0f,
+        1.0f, -1.0f, 1.0f,
+
+        // Left face
+        0.0f, 1.0f, 0.0f,
+        -1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, 1.0f
     };
     
     // Define rectangle vertex positions (4 vertices, 3 floats each for X,Y,Z)
-    const float rectangle_position[] = {    -1.0f, 1.0f, 0.0f,
-                                            1.0f, 1.0f, 0.0f,
-                                            -1.0f, -1.0f, 0.0f,
-                                            1.0f, -1.0f, 0.0f};
-        
+    const float cubeVertices[] = {
+        -1.0f, 1.0f, 1.0f,
+        1.0f, 1.0f, 1.0f,
+        -1.0f, 1.0f, -1.0f,
+        -1.0f, 1.0f, -1.0f,
+        1.0f, 1.0f, 1.0f,
+        1.0f, 1.0f, -1.0f,
+
+        1.0f, -1.0f, -1.0f,
+        1.0f, -1.0f, 1.0f,
+        -1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+        1.0f, -1.0f, 1.0f,
+        -1.0f, -1.0f, 1.0f,
+
+        -1.0f, 1.0f, -1.0f,
+        1.0f, 1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+        1.0f, 1.0f, -1.0f,
+        1.0f, -1.0f, -1.0f,
+
+        1.0f, -1.0f, 1.0f,
+        1.0f, 1.0f, 1.0f,
+        -1.0f, -1.0f, 1.0f,
+        -1.0f, -1.0f, 1.0f,
+        1.0f, 1.0f, 1.0f,
+        -1.0f, 1.0f, 1.0f,
+
+        -1.0f, 1.0f, 1.0f,
+        -1.0f, 1.0f, -1.0f,
+        -1.0f, -1.0f, 1.0f,
+        -1.0f, -1.0f, 1.0f,
+        -1.0f, 1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+
+        1.0f, -1.0f, -1.0f,
+        1.0f, 1.0f, -1.0f,
+        1.0f, -1.0f, 1.0f,
+        1.0f, -1.0f, 1.0f,
+        1.0f, 1.0f, -1.0f,
+        1.0f, 1.0f, 1.0f,
+    };
+    
+    
     // Create vertex buffer descriptor for triangle
     D3D11_BUFFER_DESC D3D11BufferDesc;
     ZeroMemory(&D3D11BufferDesc, sizeof(D3D11_BUFFER_DESC));
     D3D11BufferDesc.Usage = D3D11_USAGE_DEFAULT;  // GPU read-only, CPU write-once
-    D3D11BufferDesc.ByteWidth = sizeof(float)*_ARRAYSIZE(triangle_position);
+    D3D11BufferDesc.ByteWidth = sizeof(float)*_ARRAYSIZE(pyramidVertices);
     D3D11BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;  // Use as vertex buffer
     D3D11BufferDesc.CPUAccessFlags = 0;  // No CPU access after creation
     D3D11BufferDesc.MiscFlags = 0;
@@ -621,7 +678,7 @@ HRESULT initialize(void)
     // Initialize buffer with triangle vertex data
     D3D11_SUBRESOURCE_DATA D3D11SubresourceData;
     ZeroMemory(&D3D11SubresourceData, sizeof(D3D11_SUBRESOURCE_DATA));
-    D3D11SubresourceData.pSysMem = triangle_position;  // Pointer to vertex data
+    D3D11SubresourceData.pSysMem = pyramidVertices;  // Pointer to vertex data
     
     // Create GPU vertex buffer for triangle
     hr = gpID3D11Device -> CreateBuffer(&D3D11BufferDesc, &D3D11SubresourceData, &gpID3D11Buffer_triangleBuffer);
@@ -637,14 +694,14 @@ HRESULT initialize(void)
     // Create vertex buffer descriptor for rectangle
     ZeroMemory(&D3D11BufferDesc, sizeof(D3D11_BUFFER_DESC));
     D3D11BufferDesc.Usage = D3D11_USAGE_DEFAULT;  // GPU read-only, CPU write-once
-    D3D11BufferDesc.ByteWidth = sizeof(float)*_ARRAYSIZE(rectangle_position);
+    D3D11BufferDesc.ByteWidth = sizeof(float)*_ARRAYSIZE(cubeVertices);
     D3D11BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;  // Use as vertex buffer
     D3D11BufferDesc.CPUAccessFlags = 0;  // No CPU access after creation
     D3D11BufferDesc.MiscFlags = 0;
     
     // Initialize buffer with rectangle vertex data
     ZeroMemory(&D3D11SubresourceData, sizeof(D3D11_SUBRESOURCE_DATA));
-    D3D11SubresourceData.pSysMem = rectangle_position;  // Pointer to vertex data
+    D3D11SubresourceData.pSysMem = cubeVertices;  // Pointer to vertex data
     
     // Create GPU vertex buffer for rectangle
     hr = gpID3D11Device -> CreateBuffer(&D3D11BufferDesc, &D3D11SubresourceData, &gpID3D11Buffer_rectangleBuffer);
@@ -783,6 +840,63 @@ HRESULT resize(int width, int height)
         gpID3D11RenderTargetView = NULL;
     }
 
+    if(gpID3D11DepthStencilView)
+    {
+        gpID3D11DepthStencilView->Release();
+        gpID3D11DepthStencilView = NULL;
+    }
+
+    D3D11_TEXTURE2D_DESC textureDescriptor = {};
+    ZeroMemory((void *)&textureDescriptor, sizeof(D3D11_TEXTURE2D_DESC));
+
+    textureDescriptor.Width = width;
+    textureDescriptor.Height = height;
+
+    // As we are using it for depth, so there is no texture data, hence using 1.
+    textureDescriptor.ArraySize = 1;
+
+    // As we are using it for depth, hence using 1.
+    textureDescriptor.MipLevels = 1;
+
+    // Try between 1 to 4
+    textureDescriptor.SampleDesc.Count = 1;
+
+    // As we have SampleDesc.Count = 4. If its 1, then use 0.
+    textureDescriptor.SampleDesc.Quality = 0;
+
+    textureDescriptor.Format = DXGI_FORMAT_D32_FLOAT;
+    textureDescriptor.Usage = D3D11_USAGE_DEFAULT;
+    textureDescriptor.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+    textureDescriptor.CPUAccessFlags = 0;
+    textureDescriptor.MiscFlags = 0;
+
+    ID3D11Texture2D *depthTextureBuffer = NULL;
+    hr =  gpID3D11Device->CreateTexture2D(&textureDescriptor, NULL, &depthTextureBuffer);
+
+    if(FAILED(hr))
+    {
+        gpFile = fopen(LogFileName, "a+");
+        fprintf(gpFile, "CreateTexture2D(): Failed\n");
+        fclose(gpFile);
+        return hr;
+    }
+
+    D3D11_DEPTH_STENCIL_VIEW_DESC depthStencilViewDescriptor = {};
+    ZeroMemory((void *)&depthStencilViewDescriptor, sizeof(D3D11_DEPTH_STENCIL_VIEW_DESC));
+
+    depthStencilViewDescriptor.Format = DXGI_FORMAT_D32_FLOAT;
+    depthStencilViewDescriptor.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2DMS;
+
+    hr = gpID3D11Device->CreateDepthStencilView(depthTextureBuffer, &depthStencilViewDescriptor, &gpID3D11DepthStencilView);
+
+    if(FAILED(hr))
+    {
+        gpFile = fopen(LogFileName, "a+");
+        fprintf(gpFile, "CreateDepthStencilView(): Failed\n");
+        fclose(gpFile);
+        return hr;
+    }
+
     // Resize swap chain buffers to new dimensions
     gpIDXGISwapChain -> ResizeBuffers(1, width, height, DXGI_FORMAT_R8G8B8A8_UNORM, 0);
     
@@ -810,7 +924,7 @@ HRESULT resize(int width, int height)
     pID3D11Texture2D_backBuffer = NULL;
 
     // Set render target for output merger stage
-    gpID3D11DeviceContext -> OMSetRenderTargets(1, &gpID3D11RenderTargetView, NULL);
+    gpID3D11DeviceContext -> OMSetRenderTargets(1, &gpID3D11RenderTargetView, gpID3D11DepthStencilView);
     
     // Configure viewport (maps normalized device coordinates to screen)
     D3D11_VIEWPORT d3d11Viewport;
@@ -842,6 +956,7 @@ void display(void)
 {
     // Clear render target to background color
     gpID3D11DeviceContext -> ClearRenderTargetView(gpID3D11RenderTargetView, (FLOAT*)clearColor);
+    gpID3D11DeviceContext->ClearDepthStencilView(gpID3D11DepthStencilView, D3D11_CLEAR_DEPTH, 1.0f, 0);
 
     // Set vertex buffer for input assembler
     UINT stride = sizeof(float) * 3;  // 3 floats per vertex (X,Y,Z)
@@ -853,13 +968,21 @@ void display(void)
     XMMATRIX wvpMatrix = XMMatrixIdentity();  // Combined transformation
     XMMATRIX rotateMatrix_Triangle = XMMatrixIdentity();  // Combined transformation
     XMMATRIX rotateMatrix_Rectangle = XMMatrixIdentity();  // Combined transformation
-    
-    float angleInRadians_Triangle = XMConvertToRadians(angleTriangle);
+    XMMATRIX rotateMatrixX = XMMatrixIdentity();  // Combined transformation
+    XMMATRIX rotateMatrixY = XMMatrixIdentity();  // Combined transformation
+    XMMATRIX rotateMatrixZ = XMMatrixIdentity();  // Combined transformation
+
+    float angleInRadians_Triangle = XMConvertToRadians(anglePyramid);
     rotateMatrix_Triangle = XMMatrixRotationY(angleInRadians_Triangle);
 
-    float angleInRadians_Rectangle = XMConvertToRadians(angleRectangle);
-    rotateMatrix_Rectangle = XMMatrixRotationX(angleInRadians_Rectangle);
+    float angleInRadians_Rectangle = XMConvertToRadians(angleCube);
     
+    rotateMatrixX = XMMatrixRotationX(angleInRadians_Rectangle);
+    rotateMatrixY = XMMatrixRotationY(angleInRadians_Rectangle);
+    rotateMatrixZ = XMMatrixRotationZ(angleInRadians_Rectangle);
+    
+    rotateMatrix_Rectangle = rotateMatrixX * rotateMatrixY * rotateMatrixZ;
+
     // Update constant buffer structure
     cbuffer constBuffer;
     ZeroMemory((void*)&constBuffer, sizeof(cbuffer));
@@ -874,11 +997,11 @@ void display(void)
     wvpMatrix = worldMatrix * viewMatrix * perspectiveProjectionMatrix;
     constBuffer.worldViewProjectionMatrix = wvpMatrix;
     gpID3D11DeviceContext -> UpdateSubresource(gpID3D11Buffer_constantBuffer, 0, NULL, &constBuffer, 0, 0);
-    gpID3D11DeviceContext -> Draw(3, 0);
+    gpID3D11DeviceContext -> Draw(12, 0);
 
     // Draw Rectangle
     gpID3D11DeviceContext -> IASetVertexBuffers(0, 1, &gpID3D11Buffer_rectangleBuffer, &stride, &offset);
-    gpID3D11DeviceContext -> IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+    gpID3D11DeviceContext -> IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     
     // Translate rectangle 4 units away from camera
     worldMatrix = XMMatrixTranslation(1.5f, 0.0f, 6.0f);
@@ -886,7 +1009,13 @@ void display(void)
     wvpMatrix = worldMatrix * viewMatrix * perspectiveProjectionMatrix;
     constBuffer.worldViewProjectionMatrix = wvpMatrix;
     gpID3D11DeviceContext -> UpdateSubresource(gpID3D11Buffer_constantBuffer, 0, NULL, &constBuffer, 0, 0);
-    gpID3D11DeviceContext -> Draw(4, 0);
+    gpID3D11DeviceContext->Draw(6, 0);
+    gpID3D11DeviceContext->Draw(6, 6);
+    gpID3D11DeviceContext->Draw(6, 12);
+    gpID3D11DeviceContext->Draw(6, 18);
+    gpID3D11DeviceContext->Draw(6, 24);
+    gpID3D11DeviceContext->Draw(6, 30);
+
 
     // Present rendered frame to screen
     gpIDXGISwapChain -> Present(0, 0);
@@ -894,16 +1023,16 @@ void display(void)
 
 void update(void)
 {
-	angleTriangle = angleTriangle + 0.2f;
-	if(angleTriangle >= 360.0f)
+	anglePyramid = anglePyramid + 0.2f;
+	if(anglePyramid >= 360.0f)
 	{
-		angleTriangle -= 360.0f;
+		anglePyramid -= 360.0f;
 	}
 	
-	angleRectangle = angleRectangle - 0.2f;
-	if(angleRectangle <= -360.0f)
+	angleCube = angleCube - 0.2f;
+	if(angleCube <= -360.0f)
 	{
-		angleRectangle += 360.0f;
+		angleCube += 360.0f;
 	}
 }
 
@@ -930,7 +1059,13 @@ void uninitialize(void)
         gpID3D11Buffer_rectangleBuffer -> Release();
         gpID3D11Buffer_rectangleBuffer = NULL;
     }
-        
+    
+    if(gpID3D11DepthStencilView != NULL)
+    {
+        gpID3D11DepthStencilView->Release();
+        gpID3D11DepthStencilView = NULL;
+    }
+
     // Release render target view
     if(gpID3D11RenderTargetView)
     {
