@@ -971,6 +971,7 @@ void display(void)
     XMMATRIX rotateMatrixX = XMMatrixIdentity();  // Combined transformation
     XMMATRIX rotateMatrixY = XMMatrixIdentity();  // Combined transformation
     XMMATRIX rotateMatrixZ = XMMatrixIdentity();  // Combined transformation
+    XMMATRIX scaleMatrix = XMMatrixIdentity();  // Combined transformation
 
     float angleInRadians_Triangle = XMConvertToRadians(anglePyramid);
     rotateMatrix_Triangle = XMMatrixRotationY(angleInRadians_Triangle);
@@ -983,6 +984,8 @@ void display(void)
     
     rotateMatrix_Rectangle = rotateMatrixX * rotateMatrixY * rotateMatrixZ;
 
+    scaleMatrix = XMMatrixScaling(0.7f, 0.7f, 0.7f);
+    
     // Update constant buffer structure
     cbuffer constBuffer;
     ZeroMemory((void*)&constBuffer, sizeof(cbuffer));
@@ -1005,7 +1008,7 @@ void display(void)
     
     // Translate rectangle 4 units away from camera
     worldMatrix = XMMatrixTranslation(1.5f, 0.0f, 6.0f);
-    worldMatrix = rotateMatrix_Rectangle * worldMatrix;
+    worldMatrix = rotateMatrix_Rectangle * scaleMatrix * worldMatrix;
     wvpMatrix = worldMatrix * viewMatrix * perspectiveProjectionMatrix;
     constBuffer.worldViewProjectionMatrix = wvpMatrix;
     gpID3D11DeviceContext -> UpdateSubresource(gpID3D11Buffer_constantBuffer, 0, NULL, &constBuffer, 0, 0);

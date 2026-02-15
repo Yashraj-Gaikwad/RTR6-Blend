@@ -77,7 +77,7 @@ BOOL gbEscKeyPressed = FALSE;  // ESC key pressed flag
 HRESULT hr = S_OK;  // HRESULT for error checking
 
 // Rotation angles
-float angleTriangle = 0.0f;
+float anglePyramid = 0.0f;
 
 // Main entry point for Windows application
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
@@ -881,32 +881,30 @@ HRESULT resize(int width, int height)
         gpID3D11DepthStencilView = NULL;
     }
 
-    D3D11_TEXTURE2D_DESC textureDescriptor = {};
-    ZeroMemory((void *)&textureDescriptor, sizeof(D3D11_TEXTURE2D_DESC));
+    D3D11_TEXTURE2D_DESC d3d11Texture2DDesc = {};
+    ZeroMemory((void *)&d3d11Texture2DDesc, sizeof(D3D11_TEXTURE2D_DESC));
 
-    textureDescriptor.Width = width;
-    textureDescriptor.Height = height;
+    d3d11Texture2DDesc.Width = width;
+    d3d11Texture2DDesc.Height = height;
 
     // As we are using it for depth, so there is no texture data, hence using 1.
-    textureDescriptor.ArraySize = 1;
+    d3d11Texture2DDesc.ArraySize = 1;
 
     // As we are using it for depth, hence using 1.
-    textureDescriptor.MipLevels = 1;
+    d3d11Texture2DDesc.MipLevels = 1;
 
     // Try between 1 to 4
-    textureDescriptor.SampleDesc.Count = 1;
+    d3d11Texture2DDesc.SampleDesc.Count = 1;
+    d3d11Texture2DDesc.SampleDesc.Quality = 0;
 
-    // As we have SampleDesc.Count = 4. If its 1, then use 0.
-    textureDescriptor.SampleDesc.Quality = 0;
+    d3d11Texture2DDesc.Format = DXGI_FORMAT_D32_FLOAT;
+    d3d11Texture2DDesc.Usage = D3D11_USAGE_DEFAULT;
+    d3d11Texture2DDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+    d3d11Texture2DDesc.CPUAccessFlags = 0;
+    d3d11Texture2DDesc.MiscFlags = 0;
 
-    textureDescriptor.Format = DXGI_FORMAT_D32_FLOAT;
-    textureDescriptor.Usage = D3D11_USAGE_DEFAULT;
-    textureDescriptor.BindFlags = D3D11_BIND_DEPTH_STENCIL;
-    textureDescriptor.CPUAccessFlags = 0;
-    textureDescriptor.MiscFlags = 0;
-
-    ID3D11Texture2D *depthTextureBuffer = NULL;
-    hr =  gpID3D11Device->CreateTexture2D(&textureDescriptor, NULL, &depthTextureBuffer);
+    ID3D11Texture2D *pID3D11Texture2D_depthStencilBuffer = NULL;
+    hr =  gpID3D11Device->CreateTexture2D(&d3d11Texture2DDesc, NULL, &pID3D11Texture2D_depthStencilBuffer);
 
     if(FAILED(hr))
     {
@@ -922,7 +920,7 @@ HRESULT resize(int width, int height)
     depthStencilViewDescriptor.Format = DXGI_FORMAT_D32_FLOAT;
     depthStencilViewDescriptor.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2DMS;
 
-    hr = gpID3D11Device->CreateDepthStencilView(depthTextureBuffer, &depthStencilViewDescriptor, &gpID3D11DepthStencilView);
+    hr = gpID3D11Device->CreateDepthStencilView(pID3D11Texture2D_depthStencilBuffer, &depthStencilViewDescriptor, &gpID3D11DepthStencilView);
 
     if(FAILED(hr))
     {
@@ -1015,7 +1013,7 @@ void display(void)
     // Translate triangle 4 units away from camera
     worldMatrix = XMMatrixTranslation(0.0f, 0.0f, 4.0f);
 
-    float angleInRadians = XMConvertToRadians(angleTriangle);
+    float angleInRadians = XMConvertToRadians(anglePyramid);
 
     rotateMatrix = XMMatrixRotationY(angleInRadians);
 
@@ -1041,10 +1039,10 @@ void display(void)
 
 void update(void)
 {
-	angleTriangle = angleTriangle + 0.1f;
-	if(angleTriangle >= 360.0f)
+	anglePyramid = anglePyramid + 0.1f;
+	if(anglePyramid >= 360.0f)
 	{
-		angleTriangle -= 360.0f;
+		anglePyramid -= 360.0f;
 	}
 }
 
