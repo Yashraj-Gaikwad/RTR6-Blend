@@ -1,5 +1,4 @@
 // DirectX11 Triangle Rendering Application
-#include <minwindef.h>
 #define UNICODE
 
 #include <windows.h>
@@ -54,7 +53,12 @@ ID3D11RasterizerState *gpID3D11RasterizerState = NULL;  // Rasterizer state
 // Constant buffer structure matching shader cbuffer
 struct cbuffer
 {
-    XMMATRIX worldViewProjectionMatrix;  // World-View-Projection matrix
+    XMMATRIX worldViewMatrix;
+    XMMATRIX projectionMatrix;
+    XMVECTOR ld;
+    XMVECTOR kd;
+    XMVECTOR lightPosition;
+    unsigned int isLightingEnabled;
 };
 
 // Transformation matrices
@@ -285,6 +289,12 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
                 gbFullScreen = FALSE;
             }
             break;
+
+        case 'L':
+        case 'l':
+            bLight = !bLight;
+            break;
+
         default:
             break;
         }
@@ -451,20 +461,39 @@ HRESULT initialize(void)
     const char* vertexShaderSourceCode = 
     "cbuffer ConstBuffer\n"\
     "{\n"\
-    "    float4x4 worldViewProjectionMatrix;\n"\
+    "   float4x4 worldViewMatrix;" \
+    "   float4x4 projectionMatrix;" \
+    "   float4 ld;" \
+    "   float4 kd;" \
+    "   float4 lightPosition;" \
+    "   uint isLightingEnabled;" \
     "}\n"\
     
     "struct Vertex_Output\n"\
     "{\n"\
-    "    float4 Position : SV_POSITION;\n"\
-    "    float4 Color : COLOR;\n"\
+    "    float4 position : SV_POSITION;\n"\
+    "    float4 diffuseLight : COLOR;\n"\
     "};\n"\
     
-    "Vertex_Output main(float4 pos : POSITION, float4 color : COLOR)\n"\
+    "Vertex_Output main(float4 pos : POSITION, float4 inNormal : NORMAL)\n"\
     "{\n"\
     "    Vertex_Output vertex_output;\n"\
-    "    vertex_output.Position = mul(worldViewProjectionMatrix, pos);\n"\
-    "    vertex_output.Color = color;\n"\
+    
+    "    if(isLightingEnabled == 1)" \
+    "   {" \
+    "       float4 eyeCoordinates = mul(worldViewMatrix, pos);" \
+    "       float3 tNormal = normalize(mul((float3x3)worldViewMatrix, (float3)inNormal));" \
+    "       float3 source = (float3)normalize(lightPosition - eyeCoordinates);" \
+    "       float sourceDotTNormal = dot(source, tNormal);" \
+    "       vertex_output.diffuseLight = ld * kd * saturate(sourceDotTNormal);" \
+    "   }" \
+    "   else" \
+    "   {" \
+    "       vertex_output.diffuseLight = float4(1.0, 1.0, 1.0, 1.0);" \
+    "   }" \
+
+    "   vertex_output.position = mul(worldViewMatrix, pos);" \
+    "   vertex_output.position = mul(projectionMatrix, vertex_output.position);" \
     "    return vertex_output;\n"\
     "}\n";
 
@@ -516,12 +545,12 @@ HRESULT initialize(void)
     "struct Vertex_Output\n"\
     "{\n"\
     "    float4 Position : SV_POSITION;\n"\
-    "    float4 Color : COLOR;\n"\
+    "    float4 diffuseLight : COLOR;\n"\
     "};\n"\
     
     "float4 main(Vertex_Output input) : SV_TARGET\n"\
     "{\n"\
-    "    float4 color = input.Color;\n"\
+    "    float4 color = input.diffuseLight;\n"\
     "    return color;\n"\
     "}\n";
 
@@ -579,10 +608,10 @@ HRESULT initialize(void)
     D3D11InputElementDescLayout[0].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;  // Per-vertex data
     D3D11InputElementDescLayout[0].InstanceDataStepRate = 0;  // Not used for instancing
 
-    // Color
-    D3D11InputElementDescLayout[1].SemanticName = "COLOR";  // Matches shader input
-    D3D11InputElementDescLayout[1].SemanticIndex = 0;  // First COLOR element
-    D3D11InputElementDescLayout[1].Format = DXGI_FORMAT_R32G32B32_FLOAT;  // 4 floats
+    // Normal
+    D3D11InputElementDescLayout[1].SemanticName = "NORMAL";  // Matches shader input
+    D3D11InputElementDescLayout[1].SemanticIndex = 0;  // First NORMAL element
+    D3D11InputElementDescLayout[1].Format = DXGI_FORMAT_R32G32B32_FLOAT;  // 3 floats
     D3D11InputElementDescLayout[1].InputSlot = 1;  // Vertex buffer slot
     D3D11InputElementDescLayout[1].AlignedByteOffset = 0;  // Start of vertex data
     D3D11InputElementDescLayout[1].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;  // Per-vertex data
@@ -652,26 +681,26 @@ HRESULT initialize(void)
         -1.0f, -1.0f, 1.0f
     };
 
-    const float pyramidColors[] = {
+    const float pyramidNormals[] = {
         // Front face
-		1.0f, 0.0f, 0.0f,
-		0.0f, 0.0f, 1.0f,
-		0.0f, 1.0f, 0.0f,
+        0.0f, 0.447214f, -0.894427f,
+		0.0f, 0.447214f, -0.894427f,
+		0.0f, 0.447214f, -0.894427f,
 
-        // Right face
-        1.0f, 0.0f, 0.0f,
-		0.0f, 1.0f, 0.0f,
-		0.0f, 0.0f, 1.0f,
+		// right
+		0.894427f, 0.447214f, 0.0f,
+		0.894427f, 0.447214f, 0.0f,
+		0.894427f, 0.447214f, 0.0f,
 
-        // Back face
-		1.0f, 0.0f, 0.0f,
-		0.0f, 0.0f, 1.0f,
-		0.0f, 1.0f, 0.0f,
+		// back
+		0.0f, 0.447214f, 0.894427f,
+		0.0f, 0.447214f, 0.894427f,
+		0.0f, 0.447214f, 0.894427f,
 
-        // Left face
-        1.0f, 0.0f, 0.0f,
-		0.0f, 1.0f, 0.0f,
-		0.0f, 0.0f, 1.0f,
+		// left
+		-0.894427f, 0.447214f, 0.0f,
+		-0.894427f, 0.447214f, 0.0f,
+		-0.894427f, 0.447214f, 0.0f
     };
 
     // Position Buffer
@@ -703,13 +732,13 @@ HRESULT initialize(void)
     D3D11_BUFFER_DESC D3D11BufferDesc_Color;
     ZeroMemory(&D3D11BufferDesc_Color, sizeof(D3D11_BUFFER_DESC));
     D3D11BufferDesc_Color.Usage = D3D11_USAGE_DEFAULT;  // GPU read-only, CPU write-once
-    D3D11BufferDesc_Color.ByteWidth = sizeof(float)*_ARRAYSIZE(pyramidColors);
+    D3D11BufferDesc_Color.ByteWidth = sizeof(float)*_ARRAYSIZE(pyramidNormals);
     D3D11BufferDesc_Color.BindFlags = D3D11_BIND_VERTEX_BUFFER;  // Use as vertex buffer
 
     // Initialize buffer with vertex data
     D3D11_SUBRESOURCE_DATA D3D11SubresourceData_Color;
     ZeroMemory(&D3D11SubresourceData_Color, sizeof(D3D11_SUBRESOURCE_DATA));
-    D3D11SubresourceData_Color.pSysMem = pyramidColors;  // Pointer to vertex data
+    D3D11SubresourceData_Color.pSysMem = pyramidNormals;  // Pointer to vertex data
     
     // Create GPU vertex buffer
     hr = gpID3D11Device -> CreateBuffer(&D3D11BufferDesc_Color, &D3D11SubresourceData_Color, &gpID3D11Buffer_colorBuffer);
@@ -1009,11 +1038,12 @@ void display(void)
     // Build transformation matrices
     XMMATRIX worldMatrix = XMMatrixIdentity();  // Object-to-world transformation
     XMMATRIX viewMatrix = XMMatrixIdentity();  // World-to-camera transformation
-    XMMATRIX wvpMatrix = XMMatrixIdentity();  // Combined transformation
+    XMMATRIX worldViewMatrix = XMMatrixIdentity();  // World-View transformation
+
     XMMATRIX rotateMatrix = XMMatrixIdentity();  // Combined transformation
 
     // Translate triangle 4 units away from camera
-    worldMatrix = XMMatrixTranslation(0.0f, 0.0f, 4.0f);
+    worldMatrix = XMMatrixTranslation(0.0f, 0.0f, 5.0f);
 
     float angleInRadians = XMConvertToRadians(anglePyramid);
 
@@ -1021,13 +1051,19 @@ void display(void)
 
     worldMatrix = rotateMatrix * worldMatrix;
 
-    // Combine transformations: World * View * Projection
-    wvpMatrix = worldMatrix * viewMatrix * perspectiveProjectionMatrix;
+    // Combine transformations: World * View
+    worldViewMatrix = worldMatrix * viewMatrix;
 
     // Update constant buffer with transformation matrix
     cbuffer constBuffer;
     ZeroMemory((void*)&constBuffer, sizeof(cbuffer));
-    constBuffer.worldViewProjectionMatrix = wvpMatrix;
+
+    constBuffer.worldViewMatrix = worldViewMatrix;
+    constBuffer.projectionMatrix = perspectiveProjectionMatrix;
+    constBuffer.ld = XMVectorSet(1.0f, 1.0f, 1.0f, 1.0f);
+    constBuffer.kd = XMVectorSet(0.5f, 0.5f, 0.5f, 0.5f);
+    constBuffer.lightPosition = XMVectorSet(0.0f, 0.0f, -2.0f, 1.0f);
+    constBuffer.isLightingEnabled = bLight ? 1 : 0;
 
     // Send constant buffer to GPU
     gpID3D11DeviceContext -> UpdateSubresource(gpID3D11Buffer_constantBuffer, 0, NULL, &constBuffer, 0, 0);

@@ -19,4 +19,8 @@ ADAPTER [0]
   Shared System Memory    : 12 GB
 ------------------------------------------------------------
 
+CreateTexture2D(): Failed
+resize(): Failed
+CreateTexture2D(): Failed
+resize(): Failed
 Program Exited Successfully 
