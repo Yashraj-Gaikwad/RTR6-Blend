@@ -40,7 +40,7 @@ using namespace vmath;
 
     GLuint mvpMatrixUniform;    // mvp = model view position
 
-    mat4 perspectiveProjectionMatrix;
+    mat4 orthographicProjectionMatrix;
 
 }
 
@@ -472,10 +472,9 @@ using namespace vmath;
             
             // provide vertex position, color, normal, texcoord, ...etc
             // no glbegin, glend, glvertex3f,
-    const GLfloat rectangle_position[] = {-1.0f, 1.0f, 0.0f,
-                                                1.0f, 1.0f, 0.0f,
-                                                1.0f, -1.0f, 0.0f,
-                                                -1.0f, -1.0f, 0.0f};
+    const GLfloat triangle_position[] = {0.0f, 50.0f, 0.0f,
+                                         50.0f, -50.0f, 0.0f,
+                                         -50.0f, -50.0f, 0.0f};
         
             
             // gl begins
@@ -499,8 +498,8 @@ using namespace vmath;
 
             // Upload data to the bound buffer
             glBufferData(GL_ARRAY_BUFFER,                   // Target
-                         sizeof(rectangle_position),         // Size of data array in bytes
-                         rectangle_position,                 // Pointer to the data array
+                         sizeof(triangle_position),         // Size of data array in bytes
+                         triangle_position,                 // Pointer to the data array
                          GL_STATIC_DRAW);                   // Usage hint
 
             // 4 step
@@ -529,7 +528,7 @@ using namespace vmath;
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     
     // glLoadIdentity in resize
-    perspectiveProjectionMatrix = mat4::identity();
+    orthographicProjectionMatrix = mat4::identity();
         
     CGRect viewRect = [self bounds];
         int width = (int)viewRect.size.width;
@@ -568,11 +567,30 @@ using namespace vmath;
         height = 1;
     }
     
-    // Projection transformation
-        perspectiveProjectionMatrix = vmath::perspective(45.0f,     // FOV-Y = field of view
-                                                        (GLfloat)width/ (GLfloat)height,     // aspect ration
-                                                        0.1f,    // near
-                                                        100.0f);    // far
+    // Do orthographic Projection
+    // when users resizes window to maintain aspect ratio
+    if(width <= height)
+    {
+        orthographicProjectionMatrix = vmath::ortho(-100.0f,     // left
+                100.0f,     // right
+                (-100.0f * ((GLfloat)height/(GLfloat)width)),    // bottom
+                (100.0f * ((GLfloat)height/(GLfloat)width)),    // top
+                -100.0f,    // near
+                100.0f);                // far
+        
+    }
+    
+    // width >= height
+    else
+    {
+        orthographicProjectionMatrix = vmath::ortho((-100.0f * ((GLfloat)width/(GLfloat)height)),     // left
+                (100.0f * ((GLfloat)width/(GLfloat)height)),     // right
+                -100.0f,    // bottom
+                100.0f,    // top
+                -100.0f,    // near
+                100.0f);    // far
+    }
+    
     // Set the viewport
     // viewport transformation
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
@@ -588,35 +606,22 @@ using namespace vmath;
     
     // Load
     // glloadidentity in display
-        // 1. Create the Model-View Matrix
-        mat4 modelViewMatrix = mat4::identity();
-        
-        // 2. Create the Translation Matrix
-        // The vmath::translate function creates a translation matrix
-        mat4 translateMatrix = vmath::translate(0.0f, 0.0f, -4.0f); // Translate on the Z-axis
-        
-        // NOTE: For multiple transformations, the multiplication order matters:
-        // modelViewMatrix = translate_matrix * rotate_matrix * scale_matrix;
-        
-        // 3. Apply the translation to the model-view matrix
-        // This updates the modelViewMatrix to include the translation
-        modelViewMatrix = modelViewMatrix * translateMatrix;
-        
-        mat4 modelViewProjectionMatrix = mat4::identity();
-        
-        // order is imp in matrix multiplication
-        // 4. Combine the Projection and Model-View matrices
-        modelViewProjectionMatrix = perspectiveProjectionMatrix * modelViewMatrix;
-        
-        // send this matrix to the vertex shader in uniform
-        glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
-        
-        // Bind the VAO before drawing
-        glBindVertexArray(vao);
-        
-        // Draw the vertex arrays
-    glDrawArrays(GL_TRIANGLE_FAN, 0, 4);    // 4 vertices
-        
+    mat4 modelViewMatrix = mat4::identity();
+    
+    mat4 modelViewProjectionMatrix = mat4::identity();
+    
+    // order is imp in matrix multiplication
+    modelViewProjectionMatrix = orthographicProjectionMatrix * modelViewMatrix;
+    
+    // send this matrix to the vertex shader in uniform
+    glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, modelViewProjectionMatrix);
+    
+    // Bind the VAO before drawing
+    glBindVertexArray(vao);
+    
+    // Draw the vertex arrays
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    
     
     // Unload
     // Un-use shaderProgramObject
