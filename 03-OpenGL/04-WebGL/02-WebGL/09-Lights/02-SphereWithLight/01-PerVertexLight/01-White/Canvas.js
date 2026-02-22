@@ -46,15 +46,15 @@ var materialShininessUniform = 0;
 var lightKeyPressedUniform = 0;
 
 // Light properties
-var lightAmbient = [0.0, 0.0, 0.0, 1.0]; // no ambient light (vec3)
-var lightDiffuse = [1.0, 1.0, 1.0, 1.0]; // white diffuse light (vec3)
-var lightSpecular = [1.0, 1.0, 1.0, 1.0]; // white specular light (vec3)
+var lightAmbient = [0.0, 0.0, 0.0]; // no ambient light (vec3)
+var lightDiffuse = [1.0, 1.0, 1.0]; // white diffuse light (vec3)
+var lightSpecular = [1.0, 1.0, 1.0]; // white specular light (vec3)
 var lightPosition = [100.0, 100.0, 100.0, 1.0]; // light position (vec4)
 
 // Material properties
-var materialAmbient = [0.0, 0.0, 0.0, 1.0]; // no ambient (vec3)
-var materialDiffuse = [1.0, 1.0, 1.0, 1.0]; // white material (vec3)
-var materialSpecular = [1.0, 1.0, 1.0, 1.0]; // white specular (vec3)
+var materialAmbient = [0.0, 0.0, 0.0]; // no ambient (vec3)
+var materialDiffuse = [1.0, 1.0, 1.0]; // white material (vec3)
+var materialSpecular = [1.0, 1.0, 1.0]; // white specular (vec3)
 var materialShininess = 50.0; // shininess factor
 
 var bLight = false;
@@ -270,12 +270,12 @@ function initialize()
             "vec3 transformedNormal = normalize(normalMatrix * aNormal); \n"+
             "vec3 lightDirection = normalize(vec3(uLightPosition - eyeCoordinates)); \n"+
             
-            "vec3 ambientLight = uLA * uKA; \n"+
-            "vec3 diffuseLight = uLD * uKD * max(dot(lightDirection, transformedNormal), 0.0); \n"+
-            "vec3 reflectionVector = reflect(-lightDirection, transformedNormal); \n"+
-            "vec3 viewerVector = normalize(-eyeCoordinates.xyz); \n"+
-            "vec3 specularLight = uLS * uKS * pow(max(dot(reflectionVector, viewerVector), 0.0), uMaterialShininess); \n"+
-            
+            "vec3 ambientLight = uLA.xyz * uKA.xyz; \n"+
+                "vec3 diffuseLight = uLD.xyz * uKD.xyz * max(dot(lightDirection, transformedNormal), 0.0); \n"+
+                "vec3 reflectionVector = reflect(-lightDirection, transformedNormal); \n"+
+                "vec3 viewerVector = normalize(-eyeCoordinates.xyz); \n"+
+                "vec3 specularLight = uLS.xyz * uKS.xyz * pow(max(dot(reflectionVector, viewerVector), 0.0), uMaterialShininess); \n"+
+
             "out_phong_ads_light = ambientLight + diffuseLight + specularLight; \n"+
         "}\n"+
         
@@ -397,7 +397,7 @@ function initialize()
     lightKeyPressedUniform = gl.getUniformLocation(shaderProgramObject, "uLightKeyPressed");
     
     sphere = new Mesh();
-	makeSphere(sphere, 1.0, 30, 30);
+	makeSphere(sphere, 1.0, 50, 50);
 	sphere.prepareToDraw();
 
     // Depth Initialization
@@ -470,15 +470,15 @@ function display()
     if(bLight == true)
     {
         // Set light properties
-        gl.uniform4fv(laUniform, lightAmbient);
-        gl.uniform4fv(ldUniform, lightDiffuse);
-        gl.uniform4fv(lsUniform, lightSpecular);
+        gl.uniform3fv(laUniform, lightAmbient);
+        gl.uniform3fv(ldUniform, lightDiffuse);
+        gl.uniform3fv(lsUniform, lightSpecular);
         gl.uniform4fv(lightPositionUniform, lightPosition);
         
         // Set material properties
-        gl.uniform4fv(kaUniform, materialAmbient);
-        gl.uniform4fv(kdUniform, materialDiffuse);
-        gl.uniform4fv(ksUniform, materialSpecular);
+        gl.uniform3fv(kaUniform, materialAmbient);
+        gl.uniform3fv(kdUniform, materialDiffuse);
+        gl.uniform3fv(ksUniform, materialSpecular);
         gl.uniform1f(materialShininessUniform, materialShininess);
         
         // Enable lighting
@@ -501,7 +501,6 @@ function display()
 
     // Un-use shaderProgramObject
     gl.useProgram(null);
-
 
     // update
     update();
