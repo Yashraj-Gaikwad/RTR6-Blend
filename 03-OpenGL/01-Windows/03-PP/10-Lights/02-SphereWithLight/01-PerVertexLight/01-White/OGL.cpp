@@ -550,7 +550,6 @@ int initialize(void)
     "in vec3 out_phong_ads_light; \n"\
 	
 	"void main(void) \n" \
-
 	"{ \n" \
 
 	    "Fragcolor = vec4(out_phong_ads_light, 1.0f); \n" \

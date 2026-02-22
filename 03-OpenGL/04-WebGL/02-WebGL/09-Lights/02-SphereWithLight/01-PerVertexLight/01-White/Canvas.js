@@ -238,13 +238,14 @@ function initialize()
     "#version 300 es \n"+
     "precision highp float; \n"+
     "precision highp int; \n"+
-    "in vec4 aPosition; \n"+ 
+    
+    "in vec4 aPosition; \n"+
     "in vec3 aNormal; \n"+
-    
-    "uniform mat4 uMMatrix; \n"+
-    "uniform mat4 uVMatrix; \n"+
-    "uniform mat4 uPMatrix; \n"+
-    
+	
+	"uniform mat4 uMMatrix; \n"+
+	"uniform mat4 uVMatrix; \n"+
+	"uniform mat4 uPMatrix; \n"+
+	
     "uniform vec3 uLA; \n"+
     "uniform vec3 uLD; \n"+
     "uniform vec3 uLS; \n"+
@@ -255,36 +256,38 @@ function initialize()
     "uniform float uMaterialShininess; \n"+
     
     "uniform vec4 uLightPosition; \n"+
-    "uniform highp int uLightKeyPressed; \n"+
-    
-    "out vec3 out_phong_ads_light; \n"+
-    
-    "void main(void)\n"+
-    "{\n"+
+	"uniform int uLightKeyPressed; \n"+
+	
+	"out vec3 out_phong_ads_light; \n"+
+	
+	"void main(void)\n"+
+	
+	"{\n"+
+	
         "gl_Position = uPMatrix * uVMatrix * uMMatrix * aPosition; \n"+
         
         "if (uLightKeyPressed == 1)\n"+
-        "{\n"+
+        "{"+
             "vec4 eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"+
             "mat3 normalMatrix = mat3(uVMatrix * uMMatrix); \n"+
             "vec3 transformedNormal = normalize(normalMatrix * aNormal); \n"+
             "vec3 lightDirection = normalize(vec3(uLightPosition - eyeCoordinates)); \n"+
             
-            "vec3 ambientLight = uLA.xyz * uKA.xyz; \n"+
-                "vec3 diffuseLight = uLD.xyz * uKD.xyz * max(dot(lightDirection, transformedNormal), 0.0); \n"+
-                "vec3 reflectionVector = reflect(-lightDirection, transformedNormal); \n"+
-                "vec3 viewerVector = normalize(-eyeCoordinates.xyz); \n"+
-                "vec3 specularLight = uLS.xyz * uKS.xyz * pow(max(dot(reflectionVector, viewerVector), 0.0), uMaterialShininess); \n"+
+            "vec3 ambientLight = uLA * uKA; \n"+
+            "vec3 diffuseLight = uLD * uKD * max(dot(lightDirection, transformedNormal), 0.0); \n"+
+            "vec3 reflectionVector = reflect(-lightDirection, transformedNormal); \n"+
+            "vec3 viewerVector = normalize(-eyeCoordinates.xyz); \n"+
+            "vec3 specularLight = uLS * uKS * pow(max(dot(reflectionVector, viewerVector), 0.0), uMaterialShininess); \n"+
 
             "out_phong_ads_light = ambientLight + diffuseLight + specularLight; \n"+
-        "}\n"+
+        "}"+
         
         "else\n"+
-        "{\n"+
+        "{"+
             "out_phong_ads_light = vec3(1.0, 1.0, 1.0); \n"+
-        "}\n"+
+        "}"+
         
-    "}\n"
+	"}\n"
     );
     
     var vertexShaderObject = gl.createShader(gl.VERTEX_SHADER);
@@ -314,8 +317,10 @@ function initialize()
     (
     "#version 300 es \n"+
     "precision highp float; \n"+
+    
     "out vec4 FragColor; \n"+ 
     "in vec3 out_phong_ads_light; \n"+
+    
     "void main(void) \n"+
     "{ \n"+ 
         "FragColor = vec4(out_phong_ads_light, 1.0); \n"+
@@ -397,7 +402,7 @@ function initialize()
     lightKeyPressedUniform = gl.getUniformLocation(shaderProgramObject, "uLightKeyPressed");
     
     sphere = new Mesh();
-	makeSphere(sphere, 1.0, 50, 50);
+	makeSphere(sphere, 2.0, 50, 50);
 	sphere.prepareToDraw();
 
     // Depth Initialization
@@ -455,7 +460,7 @@ function display()
     mat4.identity(modelMatrix);
     
     // 2. Create the Translation Matrix
-    mat4.translate(translationMatrix, translationMatrix, [0.0, 0.0, -4.5]);
+    mat4.translate(translationMatrix, translationMatrix, [0.0, 0.0, -6.5]);
     
     // 3. Apply the translation to the model matrix
     mat4.multiply(modelMatrix, translationMatrix, modelMatrix);
