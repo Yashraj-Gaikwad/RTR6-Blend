@@ -111,6 +111,7 @@ cl_command_queue clCommandQueue = NULL;
 cl_program clProgram = NULL;
 cl_kernel clKernel = NULL;
 BOOL bOnGPU = TRUE;
+BOOL bD3D11InteropSupported = FALSE;
 
 // OpenCL D3D11 extension function pointers
 static cl_mem (*clCreateFromD3D11BufferKHR_func)(cl_context, cl_mem_flags, ID3D11Buffer*, cl_int*) = NULL;
@@ -754,7 +755,7 @@ HRESULT initialize(void)
     D3D11BufferDesc.ByteWidth = gMeshWidth * gMeshHeight * gMeshDepth * sizeof(float);
     D3D11BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
     D3D11BufferDesc.CPUAccessFlags = 0;
-    D3D11BufferDesc.MiscFlags = 0;
+    D3D11BufferDesc.MiscFlags = D3D11_RESOURCE_MISC_SHARED;
 
     hr = gpID3D11Device->CreateBuffer(&D3D11BufferDesc, NULL, &gpID3D11Buffer_positionBuffer);
     if(FAILED(hr))
@@ -790,7 +791,6 @@ HRESULT initialize(void)
         gpFile = NULL;
         return hr;
     }
-
     // Bind constant buffer to vertex shader slot 0
     gpID3D11DeviceContext->VSSetConstantBuffers(0, 1, &gpID3D11Buffer_constantBuffer);
     gpID3D11DeviceContext->PSSetConstantBuffers(0, 1, &gpID3D11Buffer_constantBuffer);
@@ -806,7 +806,7 @@ HRESULT initialize(void)
         return E_FAIL;
     }
     
-    // Try each platform to find one that supports D3D11 interop
+    // Get all platforms
     cl_platform_id* platforms = (cl_platform_id*)malloc(numPlatforms * sizeof(cl_platform_id));
     clResult = clGetPlatformIDs(numPlatforms, platforms, NULL);
     if(clResult != CL_SUCCESS)
@@ -820,24 +820,135 @@ HRESULT initialize(void)
     
     clPlatform = NULL;
     clDevice = NULL;
+    BOOL bUseNVExtension = FALSE;
     
+    // Try each platform to find one that supports D3D11 interop
     for(cl_uint i = 0; i < numPlatforms; i++)
     {
-        cl_uint numDevices = 0;
-        clResult = clGetDeviceIDs(platforms[i], CL_DEVICE_TYPE_GPU, 0, NULL, &numDevices);
-        if(clResult != CL_SUCCESS || numDevices == 0)
-            continue;
+        gpFile = fopen(LogFileName, "a+");
+        fprintf(gpFile, "Checking OpenCL Platform %u for D3D11 interop support\n", i);
+        fclose(gpFile);
         
-        cl_device_id* devices = (cl_device_id*)malloc(numDevices * sizeof(cl_device_id));
-        clResult = clGetDeviceIDs(platforms[i], CL_DEVICE_TYPE_GPU, numDevices, devices, NULL);
-        if(clResult == CL_SUCCESS)
+        // Load clGetDeviceIDsFromD3D11KHR for this platform (Khronos standard)
+        typedef cl_int (CL_API_CALL *clGetDeviceIDsFromD3D11KHR_fn)(
+            cl_platform_id platform,
+            cl_uint d3d_device_source,
+            void* d3d_object,
+            cl_uint d3d_device_set,
+            cl_uint num_entries,
+            cl_device_id* devices,
+            cl_uint* num_devices);
+        
+        clGetDeviceIDsFromD3D11KHR_fn clGetDeviceIDsFromD3D11KHR_func = 
+            (clGetDeviceIDsFromD3D11KHR_fn)clGetExtensionFunctionAddressForPlatform(platforms[i], "clGetDeviceIDsFromD3D11KHR");
+        
+        gpFile = fopen(LogFileName, "a+");
+        fprintf(gpFile, "  clGetDeviceIDsFromD3D11KHR address: %p\n", (void*)clGetDeviceIDsFromD3D11KHR_func);
+        fclose(gpFile);
+        
+        if(clGetDeviceIDsFromD3D11KHR_func)
         {
-            clPlatform = platforms[i];
-            clDevice = devices[0];
-            free(devices);
-            break;
+            // Try to get D3D11 compatible device from this platform
+            cl_uint numDevices = 0;
+            clResult = clGetDeviceIDsFromD3D11KHR_func(
+                platforms[i],
+                0x4019,  // CL_D3D11_DEVICE_KHR
+                gpID3D11Device,
+                0x401B,  // CL_PREFERRED_DEVICES_FOR_D3D11_KHR
+                0,
+                NULL,
+                &numDevices);
+            
+            gpFile = fopen(LogFileName, "a+");
+            fprintf(gpFile, "  clGetDeviceIDsFromD3D11KHR query returned: %d, numDevices: %u\n", clResult, numDevices);
+            fclose(gpFile);
+            
+            if(clResult == CL_SUCCESS && numDevices > 0)
+            {
+                cl_device_id* devices = (cl_device_id*)malloc(numDevices * sizeof(cl_device_id));
+                clResult = clGetDeviceIDsFromD3D11KHR_func(
+                    platforms[i],
+                    0x4019,  // CL_D3D11_DEVICE_KHR
+                    gpID3D11Device,
+                    0x401B,  // CL_PREFERRED_DEVICES_FOR_D3D11_KHR
+                    numDevices,
+                    devices,
+                    NULL);
+                
+                if(clResult == CL_SUCCESS)
+                {
+                    clPlatform = platforms[i];
+                    clDevice = devices[0];
+                    bUseNVExtension = FALSE;
+                    free(devices);
+                    gpFile = fopen(LogFileName, "a+");
+                    fprintf(gpFile, "Found D3D11-compatible OpenCL device on platform %u (KHR)\n", i);
+                    fclose(gpFile);
+                    break;
+                }
+                free(devices);
+            }
         }
-        free(devices);
+        
+        // Try NVIDIA-specific extension as fallback
+        typedef cl_int (CL_API_CALL *clGetDeviceIDsFromD3D11NV_fn)(
+            cl_platform_id platform,
+            cl_uint d3d_device_source,
+            void* d3d_object,
+            cl_uint d3d_device_set,
+            cl_uint num_entries,
+            cl_device_id* devices,
+            cl_uint* num_devices);
+        
+        clGetDeviceIDsFromD3D11NV_fn clGetDeviceIDsFromD3D11NV_func = 
+            (clGetDeviceIDsFromD3D11NV_fn)clGetExtensionFunctionAddressForPlatform(platforms[i], "clGetDeviceIDsFromD3D11NV");
+        
+        gpFile = fopen(LogFileName, "a+");
+        fprintf(gpFile, "  clGetDeviceIDsFromD3D11NV address: %p\n", (void*)clGetDeviceIDsFromD3D11NV_func);
+        fclose(gpFile);
+        
+        if(clGetDeviceIDsFromD3D11NV_func)
+        {
+            cl_uint numDevices = 0;
+            clResult = clGetDeviceIDsFromD3D11NV_func(
+                platforms[i],
+                0x4019,  // CL_D3D11_DEVICE_NV
+                gpID3D11Device,
+                0x401B,  // CL_PREFERRED_DEVICES_FOR_D3D11_NV
+                0,
+                NULL,
+                &numDevices);
+            
+            gpFile = fopen(LogFileName, "a+");
+            fprintf(gpFile, "  clGetDeviceIDsFromD3D11NV query returned: %d, numDevices: %u\n", clResult, numDevices);
+            fclose(gpFile);
+            
+            if(clResult == CL_SUCCESS && numDevices > 0)
+            {
+                cl_device_id* devices = (cl_device_id*)malloc(numDevices * sizeof(cl_device_id));
+                clResult = clGetDeviceIDsFromD3D11NV_func(
+                    platforms[i],
+                    0x4019,  // CL_D3D11_DEVICE_NV
+                    gpID3D11Device,
+                    0x401B,  // CL_PREFERRED_DEVICES_FOR_D3D11_NV
+                    numDevices,
+                    devices,
+                    NULL);
+                
+                if(clResult == CL_SUCCESS)
+                {
+                    clPlatform = platforms[i];
+                    clDevice = devices[0];
+                    bUseNVExtension = TRUE;
+                    free(devices);
+                    gpFile = fopen(LogFileName, "a+");
+                    fprintf(gpFile, "Found D3D11-compatible OpenCL device on platform %u (NV)\n", i);
+                    fclose(gpFile);
+                    break;
+                }
+                free(devices);
+            }
+        }
     }
     
     free(platforms);
@@ -845,24 +956,60 @@ HRESULT initialize(void)
     if(!clPlatform || !clDevice)
     {
         gpFile = fopen(LogFileName, "a+");
-        fprintf(gpFile, "OpenCL Error: No compatible GPU devices found\n");
+        fprintf(gpFile, "OpenCL Error: No D3D11-compatible OpenCL device found\n");
         fclose(gpFile);
         return E_FAIL;
     }
     
-    cl_context_properties props[] = {
-        CL_CONTEXT_D3D11_DEVICE_KHR, (cl_context_properties)gpID3D11Device,
-        0
-    };
+    cl_context_properties props[6];
+    int propIndex = 0;
+    
+    props[propIndex++] = CL_CONTEXT_PLATFORM;
+    props[propIndex++] = (cl_context_properties)clPlatform;
+    
+    if(bUseNVExtension)
+    {
+        // Use NVIDIA-specific properties
+        props[propIndex++] = 0x401D;  // CL_CONTEXT_D3D11_DEVICE_NV
+        props[propIndex++] = (cl_context_properties)gpID3D11Device;
+    }
+    else
+    {
+        // Use Khronos standard properties
+        props[propIndex++] = 0x401D;  // CL_CONTEXT_D3D11_DEVICE_KHR
+        props[propIndex++] = (cl_context_properties)gpID3D11Device;
+        props[propIndex++] = 0x402D;  // CL_CONTEXT_D3D11_PREFER_SHARED_RESOURCES_KHR
+        props[propIndex++] = (cl_context_properties)CL_TRUE;
+    }
+    
+    props[propIndex] = 0;
+    
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "Creating OpenCL context with D3D11 device: %p\n", (void*)gpID3D11Device);
+    fprintf(gpFile, "OpenCL Platform: %p\n", (void*)clPlatform);
+    fprintf(gpFile, "OpenCL Device: %p\n", (void*)clDevice);
+    fprintf(gpFile, "Using %s extension\n", bUseNVExtension ? "NVIDIA (NV)" : "Khronos (KHR)");
+    fclose(gpFile);
     
     clContext = clCreateContext(props, 1, &clDevice, NULL, NULL, &clResult);
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "clCreateContext with D3D11 interop returned: %d\n", clResult);
+    fclose(gpFile);
+    
     if(clResult != CL_SUCCESS)
     {
         gpFile = fopen(LogFileName, "a+");
-        fprintf(gpFile, "OpenCL Error: Failed to create context\n");
+        fprintf(gpFile, "OpenCL Error: Failed to create context with D3D11 interop\n");
+        fprintf(gpFile, "  Error Code: %d\n", clResult);
+        fprintf(gpFile, "  D3D11 interop is mandatory - cannot continue\n");
         fclose(gpFile);
         return E_FAIL;
     }
+    
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "Successfully created context with D3D11 interop\n");
+    fclose(gpFile);
+    bD3D11InteropSupported = TRUE;
     
     clCommandQueue = clCreateCommandQueue(clContext, clDevice, 0, &clResult);
     if(clResult != CL_SUCCESS)
@@ -874,34 +1021,61 @@ HRESULT initialize(void)
     }
     
     // Load OpenCL D3D11 extension functions
-    clCreateFromD3D11BufferKHR_func = (decltype(clCreateFromD3D11BufferKHR_func))clGetExtensionFunctionAddressForPlatform(clPlatform, "clCreateFromD3D11BufferKHR");
-    clEnqueueAcquireD3D11ObjectsKHR_func = (decltype(clEnqueueAcquireD3D11ObjectsKHR_func))clGetExtensionFunctionAddressForPlatform(clPlatform, "clEnqueueAcquireD3D11ObjectsKHR");
-    clEnqueueReleaseD3D11ObjectsKHR_func = (decltype(clEnqueueReleaseD3D11ObjectsKHR_func))clGetExtensionFunctionAddressForPlatform(clPlatform, "clEnqueueReleaseD3D11ObjectsKHR");
-    
-    gpFile = fopen(LogFileName, "a+");
-    fprintf(gpFile, "OpenCL Extension Functions Loaded:\n");
-    fprintf(gpFile, "  clCreateFromD3D11BufferKHR: %p\n", (void*)clCreateFromD3D11BufferKHR_func);
-    fprintf(gpFile, "  clEnqueueAcquireD3D11ObjectsKHR: %p\n", (void*)clEnqueueAcquireD3D11ObjectsKHR_func);
-    fprintf(gpFile, "  clEnqueueReleaseD3D11ObjectsKHR: %p\n", (void*)clEnqueueReleaseD3D11ObjectsKHR_func);
-    fclose(gpFile);
-    
-    if(!clCreateFromD3D11BufferKHR_func || !clEnqueueAcquireD3D11ObjectsKHR_func || !clEnqueueReleaseD3D11ObjectsKHR_func)
+    if(bUseNVExtension)
     {
+        // Load NVIDIA-specific function names
+        clCreateFromD3D11BufferKHR_func = (decltype(clCreateFromD3D11BufferKHR_func))clGetExtensionFunctionAddressForPlatform(clPlatform, "clCreateFromD3D11BufferNV");
+        clEnqueueAcquireD3D11ObjectsKHR_func = (decltype(clEnqueueAcquireD3D11ObjectsKHR_func))clGetExtensionFunctionAddressForPlatform(clPlatform, "clEnqueueAcquireD3D11ObjectsNV");
+        clEnqueueReleaseD3D11ObjectsKHR_func = (decltype(clEnqueueReleaseD3D11ObjectsKHR_func))clGetExtensionFunctionAddressForPlatform(clPlatform, "clEnqueueReleaseD3D11ObjectsNV");
+        
         gpFile = fopen(LogFileName, "a+");
-        fprintf(gpFile, "OpenCL Error: Failed to load D3D11 interop extension functions\n");
+        fprintf(gpFile, "OpenCL Extension Functions Loaded (NV):\n");
+        fprintf(gpFile, "  clCreateFromD3D11BufferNV: %p\n", (void*)clCreateFromD3D11BufferKHR_func);
+        fprintf(gpFile, "  clEnqueueAcquireD3D11ObjectsNV: %p\n", (void*)clEnqueueAcquireD3D11ObjectsKHR_func);
+        fprintf(gpFile, "  clEnqueueReleaseD3D11ObjectsNV: %p\n", (void*)clEnqueueReleaseD3D11ObjectsKHR_func);
         fclose(gpFile);
-        return E_FAIL;
+    }
+    else
+    {
+        // Load Khronos standard function names
+        clCreateFromD3D11BufferKHR_func = (decltype(clCreateFromD3D11BufferKHR_func))clGetExtensionFunctionAddressForPlatform(clPlatform, "clCreateFromD3D11BufferKHR");
+        clEnqueueAcquireD3D11ObjectsKHR_func = (decltype(clEnqueueAcquireD3D11ObjectsKHR_func))clGetExtensionFunctionAddressForPlatform(clPlatform, "clEnqueueAcquireD3D11ObjectsKHR");
+        clEnqueueReleaseD3D11ObjectsKHR_func = (decltype(clEnqueueReleaseD3D11ObjectsKHR_func))clGetExtensionFunctionAddressForPlatform(clPlatform, "clEnqueueReleaseD3D11ObjectsKHR");
+        
+        gpFile = fopen(LogFileName, "a+");
+        fprintf(gpFile, "OpenCL Extension Functions Loaded (KHR):\n");
+        fprintf(gpFile, "  clCreateFromD3D11BufferKHR: %p\n", (void*)clCreateFromD3D11BufferKHR_func);
+        fprintf(gpFile, "  clEnqueueAcquireD3D11ObjectsKHR: %p\n", (void*)clEnqueueAcquireD3D11ObjectsKHR_func);
+        fprintf(gpFile, "  clEnqueueReleaseD3D11ObjectsKHR: %p\n", (void*)clEnqueueReleaseD3D11ObjectsKHR_func);
+        fclose(gpFile);
     }
     
-    clMemObject = clCreateFromD3D11BufferKHR_func(clContext, CL_MEM_READ_WRITE, gpID3D11Buffer_positionBuffer, &clResult);
-    if(clResult != CL_SUCCESS)
+    if(bD3D11InteropSupported)
+    {
+        if(!clCreateFromD3D11BufferKHR_func || !clEnqueueAcquireD3D11ObjectsKHR_func || !clEnqueueReleaseD3D11ObjectsKHR_func)
+        {
+            gpFile = fopen(LogFileName, "a+");
+            fprintf(gpFile, "OpenCL Error: Failed to load D3D11 interop extension functions\n");
+            fclose(gpFile);
+            return E_FAIL;
+        }
+        
+        clMemObject = clCreateFromD3D11BufferKHR_func(clContext, CL_MEM_READ_WRITE, gpID3D11Buffer_positionBuffer, &clResult);
+        if(clResult != CL_SUCCESS)
+        {
+            gpFile = fopen(LogFileName, "a+");
+            fprintf(gpFile, "OpenCL Error: Failed to create D3D11 buffer interop\n");
+            fprintf(gpFile, "  Error Code: %d\n", clResult);
+            fprintf(gpFile, "  clMemObject: %p\n", (void*)clMemObject);
+            fclose(gpFile);
+            return E_FAIL;
+        }
+    }
+    else
     {
         gpFile = fopen(LogFileName, "a+");
-        fprintf(gpFile, "OpenCL Error: Failed to create D3D11 buffer interop\n");
-        fprintf(gpFile, "  Error Code: %d\n", clResult);
-        fprintf(gpFile, "  clMemObject: %p\n", (void*)clMemObject);
+        fprintf(gpFile, "OpenCL D3D11 interop not supported - skipping D3D11 buffer creation\n");
         fclose(gpFile);
-        return E_FAIL;
     }
 
     // Compile OpenCL kernel from source file

@@ -11,7 +11,7 @@
 #pragma warning(disable:4838)
 
 #include "XNAMath/xnamath.h"
-#include "WICTextureLoader.h"
+#include "WICTextureLoader.h"       // Windows Image Component
 
 // DirectX11 headers for graphics rendering
 #include <d3d11.h>
@@ -26,6 +26,7 @@
 #pragma comment(lib, "dxgi.lib")    // Direct Graphics Interface
 #pragma comment(lib, "d3d11.lib")    // DirectX11 core
 #pragma comment(lib, "d3dcompiler.lib")  // Shader compiler
+#pragma comment(lib, "DirectXTK.lib")  // Shader compiler
 
 // Forward declarations
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
@@ -354,7 +355,7 @@ HRESULT initialize(void)
     // Forward declarations
     void printDXInfo(void);
     HRESULT resize(int, int);
-    HRESULT loadTexture(const wchar_t *fileName, ID3D11SamplerState **samplerState, ID3D11ShaderResourceView **shaderResourceView);
+    HRESULT loadD3DTexture(const wchar_t *, ID3D11SamplerState **, ID3D11ShaderResourceView **);
 
     // Local variables
     HRESULT hr = S_OK;
@@ -462,14 +463,14 @@ HRESULT initialize(void)
     "struct Vertex_Output\n"\
     "{\n"\
     "    float4 Position : SV_POSITION;\n"\
-    "    float4 TexCoord : TEXTURE_COORDINATES;\n"\
+    "    float2 TexCoord : TEXTURE_COORDINATES;\n"\
     "};\n"\
     
-    "Vertex_Output main(float4 pos : POSITION, float4 texCoord : TexCoord)\n"\
+    "Vertex_Output main(float4 pos : POSITION, float2 tex : TEXCOORD)\n"\
     "{\n"\
     "    Vertex_Output vertex_output;\n"\
     "    vertex_output.Position = mul(worldViewProjectionMatrix, pos);\n"\
-    "    vertex_output.TexCoord = texCoord;\n"\
+    "    vertex_output.TexCoord = tex;\n"\
     "    return vertex_output;\n"\
     "}\n";
 
@@ -521,13 +522,15 @@ HRESULT initialize(void)
     "struct Vertex_Output\n"\
     "{\n"\
     "    float4 Position : SV_POSITION;\n"\
-    "    float4 TexCoord : TEXTURE_COORDINATES;\n"\
+    "    float2 TexCoord : TEXTURE_COORDINATES;\n"\
     "};\n"\
+    
+    "texture2D myTexture2D;\n"\
+    "SamplerState mySamplerState;\n"\
     
     "float4 main(Vertex_Output input) : SV_TARGET\n"\
     "{\n"\
-    "    float4 texCoords = input.TexCoord;\n"\
-    "    float4 outColor = _texture2D.Sample(samplerState, texCoords);" \
+    "    float4 outColor = myTexture2D.Sample(mySamplerState, input.TexCoord);" \
     "    return outColor;\n"\
     "}\n";
 
@@ -586,11 +589,11 @@ HRESULT initialize(void)
     D3D11InputElementDescLayout[0].InstanceDataStepRate = 0;  // Not used for instancing
 
     // Color
-    D3D11InputElementDescLayout[1].SemanticName = "COLOR";  // Matches shader input
+    D3D11InputElementDescLayout[1].SemanticName = "TEXCOORD";  // Matches shader input
     D3D11InputElementDescLayout[1].SemanticIndex = 0;  // First COLOR element
-    D3D11InputElementDescLayout[1].Format = DXGI_FORMAT_R32G32B32_FLOAT;  // 4 floats
+    D3D11InputElementDescLayout[1].Format = DXGI_FORMAT_R32G32_FLOAT;  // 4 floats
     D3D11InputElementDescLayout[1].InputSlot = 1;  // Vertex buffer slot
-    D3D11InputElementDescLayout[1].AlignedByteOffset = 0;  // Start of vertex data
+    D3D11InputElementDescLayout[1].AlignedByteOffset = D3D11_APPEND_ALIGNED_ELEMENT;  // glPixelStorei()
     D3D11InputElementDescLayout[1].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;  // Per-vertex data
     D3D11InputElementDescLayout[1].InstanceDataStepRate = 0;  // Not used for instancing
 
@@ -718,7 +721,7 @@ HRESULT initialize(void)
     if(FAILED(hr))
     {
         fopen_s(&gpFile, LogFileName, "a+");
-        fprintf(gpFile, "ID3D11Device::CreateBuffer(): Failed For Color Buffer\n");
+        fprintf(gpFile, "ID3D11Device::CreateBuffer(): Failed For Texture Coordinate Buffer\n");
         fclose(gpFile);
         gpFile = NULL;
         return hr;
@@ -743,9 +746,6 @@ HRESULT initialize(void)
 
     // Bind constant buffer to vertex shader slot 0
     gpID3D11DeviceContext->VSSetConstantBuffers(0, 1, &gpID3D11Buffer_constantBuffer);
-
-    // Set Rasterizer state to disable backface culling
-    gpID3D11DeviceContext->RSSetState(gpID3D11RasterizerState);
 
     D3D11_RASTERIZER_DESC d3d11RasterizerDesc;
     ZeroMemory(&d3d11RasterizerDesc, sizeof(D3D11_RASTERIZER_DESC));
@@ -776,17 +776,35 @@ HRESULT initialize(void)
     // Initialize projection matrix
     perspectiveProjectionMatrix = XMMatrixIdentity();
 
-    hr = loadTexture(L"stone.bmp", &gpID3D11SamplerStatePyramidTexture,  &gpID3D11ShaderResourceViewPyramidTexture);
+    // Create shader resource view (SRV) - loadD3D Texture
+    hr = loadD3DTexture(L"stone.bmp", &gpID3D11SamplerStatePyramidTexture,  &gpID3D11ShaderResourceViewPyramidTexture);
     if(FAILED(hr))
     {
         fopen_s(&gpFile, LogFileName, "a+");
-        fprintf(gpFile, "loadTexture(): Failed For Stone Texture\n");
+        fprintf(gpFile, "loadD3DTexture(): Failed For Stone Texture\n");
         fclose(gpFile);
         gpFile = NULL;
         return hr;
     }
     
+    // create sampler state
+    D3D11_SAMPLER_DESC d3d11SamplerDesc;
+    ZeroMemory(&d3d11SamplerDesc, sizeof(D3D11_SAMPLER_DESC));
+    d3d11SamplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+    d3d11SamplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
+    d3d11SamplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
+    d3d11SamplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
     
+    hr = gpID3D11Device->CreateSamplerState(&d3d11SamplerDesc, &gpID3D11SamplerStatePyramidTexture);
+    if(FAILED(hr))
+    {
+        fopen_s(&gpFile, LogFileName, "a+");
+        fprintf(gpFile, "ID3D11Device::CreateSamplerState(): Failed\n");
+        fclose(gpFile);
+        gpFile = NULL;
+        return hr;
+    }
+
     // Set clear color to blue (RGBA)
     clearColor[0] = 0.0f;
     clearColor[1] = 0.0f;
@@ -806,9 +824,13 @@ HRESULT initialize(void)
 	return 0;
 }
 
-HRESULT loadTexture(const wchar_t *fileName, ID3D11SamplerState **samplerState, ID3D11ShaderResourceView **shaderResourceView)
+HRESULT loadD3DTexture(const wchar_t *textureFileName, ID3D11SamplerState **ppID3D11SamplerState, ID3D11ShaderResourceView **ppID3D11ShaderResourceView)
 {
-    HRESULT hr = DirectX::CreateWICTextureFromFile(gpID3D11Device, gpID3D11DeviceContext, fileName, NULL, shaderResourceView);
+    // variable 
+    HRESULT hr = S_OK;
+
+    // Create Texture and return SRV
+    hr = DirectX::CreateWICTextureFromFile(gpID3D11Device, gpID3D11DeviceContext, textureFileName, NULL, ppID3D11ShaderResourceView);
     if(FAILED(hr))
     {
         fopen_s(&gpFile, LogFileName, "a+");
@@ -817,24 +839,7 @@ HRESULT loadTexture(const wchar_t *fileName, ID3D11SamplerState **samplerState, 
         return hr;
     }
     
-    D3D11_SAMPLER_DESC samplerDescriptor = {};
-    ZeroMemory((void *)&samplerDescriptor, sizeof(D3D11_SAMPLER_DESC));
-
-    samplerDescriptor.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-    samplerDescriptor.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
-    samplerDescriptor.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
-    samplerDescriptor.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
-
-    hr = gpID3D11Device->CreateSamplerState(&samplerDescriptor, samplerState);
-    if(FAILED(hr))
-    {
-        fopen_s(&gpFile, LogFileName, "a+");
-        fprintf(gpFile, "CreateSamplerState(): Failed\n");
-        fclose(gpFile);
-        return hr;
-    }
-    
-    return S_OK;
+    return hr;
 }
 
 // Print DirectX adapter information to log file
@@ -1045,10 +1050,11 @@ void display(void)
     gpID3D11DeviceContext -> IASetVertexBuffers(0, 1, &gpID3D11Buffer_positionBuffer, &stride, &offset);
 
     // Set vertex buffer for input assembler for color
-    stride = sizeof(float) * 3;  // 3 floats per vertex (R,G,B)
+    stride = sizeof(float) * 2;  // 3 floats per vertex (R,G,B)
     offset = 0;  // Start at beginning of buffer
     gpID3D11DeviceContext -> IASetVertexBuffers(1, 1, &gpID3D11Buffer_textureBuffer, &stride, &offset);
 
+    // Bind SRV to Pipeline
     gpID3D11DeviceContext->PSSetShaderResources(0, 1, &gpID3D11ShaderResourceViewPyramidTexture);
     gpID3D11DeviceContext->PSSetSamplers(0, 1, &gpID3D11SamplerStatePyramidTexture);
 
