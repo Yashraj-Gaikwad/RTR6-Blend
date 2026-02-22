@@ -499,12 +499,7 @@ using namespace vmath;
     textureSamplerUniform = glGetUniformLocation(shaderProgramObject, "uTextureSampler");
             
             // provide vertex position, color, normal, texcoord, ...etc
-            // no glbegin, glend, glvertex3f,
-    const GLfloat rectangle_position[] = {-1.0f, 1.0f, 0.0f,
-                                                1.0f, 1.0f, 0.0f,
-                                                1.0f, -1.0f, 0.0f,
-                                                -1.0f, -1.0f, 0.0f};
-            
+            // no glbegin, glend, glvertex3f,        
             const GLfloat rectangle_texture_coordinates[] = {
                 1.0f, 1.0f,
                 0.0f, 1.0f,
@@ -533,9 +528,9 @@ using namespace vmath;
 
             // Upload data to the bound buffer
             glBufferData(GL_ARRAY_BUFFER,                   // Target
-                         sizeof(rectangle_position),         // Size of data array in bytes
-                         rectangle_position,                 // Pointer to the data array
-                         GL_STATIC_DRAW);                   // Usage hint
+				 sizeof(GLfloat) * 3 * 4,         // Size of data array in bytes 4 vertices * 3 components * sizeof(GLfloat)
+				 NULL,                 // Pointer to the data array
+				 GL_DYNAMIC_DRAW);                   // Usage hint
 
             // 4 step
             // how to use the buffer data

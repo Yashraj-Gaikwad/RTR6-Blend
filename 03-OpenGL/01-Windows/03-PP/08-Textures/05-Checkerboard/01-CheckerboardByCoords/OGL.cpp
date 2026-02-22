@@ -573,11 +573,6 @@ int initialize(void)
 	
 	// provide vertex position, color, normal, texcoord, ...etc
 	// no glbegin, glend, glvertex3f, 
-	final float rectangle_position[] = {-1.0f, 1.0f, 0.0f,
-										1.0f, 1.0f, 0.0f,
-										1.0f, -1.0f, 0.0f,
-										-1.0f, -1.0f, 0.0f};
-	
     const GLfloat rectangle_texture_coordinates[] = {                                            
         1.0f, 1.0f,
         0.0f, 1.0f,

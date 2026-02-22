@@ -517,13 +517,6 @@ using namespace vmath;
                                                 1.0f, 1.0f, 0.0f,
                                                 1.0f, -1.0f, 0.0f,
                                                 -1.0f, -1.0f, 0.0f};
-            
-            const GLfloat rectangle_texture_coordinates[] = {
-                1.0f, 1.0f,
-                0.0f, 1.0f,
-                0.0f, 0.0f,
-                1.0f, 0.0f,
-            };
                 
             // gl begins
             // 1 step
@@ -561,7 +554,7 @@ using namespace vmath;
     // Texture Coordinate VBO
             glGenBuffers(1, &vbo_smiley_texture);
             glBindBuffer(GL_ARRAY_BUFFER, vbo_smiley_texture);
-            glBufferData(GL_ARRAY_BUFFER, sizeof(rectangle_texture_coordinates), rectangle_texture_coordinates, GL_STATIC_DRAW); // Use pyramid_texture_coordinates
+            glBufferData(GL_ARRAY_BUFFER, sizeof(GL_FLOAT)*4*2, NULL, GL_DYNAMIC_DRAW); // Use pyramid_texture_coordinates
             glVertexAttribPointer(AMC_ATTRIBUTE_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 0, NULL);
             glEnableVertexAttribArray(AMC_ATTRIBUTE_TEXCOORD);
 
@@ -640,7 +633,7 @@ using namespace vmath;
     // get image data step 2: get CFData representation of CGData
     CFDataRef cfData = CGDataProviderCopyData(cgDataProvider);
 
-    // step3: get CFData in form of bytes
+    // step3: get CFData in form of bytes   
     void* imageData = (void*)CFDataGetBytePtr(cfData);
 
     // Usual Texture code
