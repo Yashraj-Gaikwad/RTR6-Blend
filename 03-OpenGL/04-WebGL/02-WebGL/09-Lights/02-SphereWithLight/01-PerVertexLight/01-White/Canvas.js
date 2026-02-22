@@ -19,7 +19,8 @@ const MyAttributes =
 // var = automatic type inference
 var shaderProgramObject = null;
 
-var modelViewMatrixUniform = 0;
+var modelMatrixUniform = 0;
+var viewMatrixUniform = 0;
 var projectionMatrixUniform = 0;
 
 
@@ -240,7 +241,8 @@ function initialize()
     "in vec4 aPosition; \n"+ 
     "in vec3 aNormal; \n"+
     
-    "uniform mat4 uMVMatrix; \n"+
+    "uniform mat4 uMMatrix; \n"+
+    "uniform mat4 uVMatrix; \n"+
     "uniform mat4 uPMatrix; \n"+
     
     "uniform vec3 uLA; \n"+
@@ -259,12 +261,12 @@ function initialize()
     
     "void main(void)\n"+
     "{\n"+
-        "gl_Position = uPMatrix * uMVMatrix * aPosition; \n"+
+        "gl_Position = uPMatrix * uVMatrix * uMMatrix * aPosition; \n"+
         
         "if (uLightKeyPressed == 1)\n"+
         "{\n"+
-            "vec4 eyeCoordinates = uMVMatrix * aPosition; \n"+
-            "mat3 normalMatrix = mat3(uMVMatrix); \n"+
+            "vec4 eyeCoordinates = uVMatrix * uMMatrix * aPosition; \n"+
+            "mat3 normalMatrix = mat3(uVMatrix * uMMatrix); \n"+
             "vec3 transformedNormal = normalize(normalMatrix * aNormal); \n"+
             "vec3 lightDirection = normalize(vec3(uLightPosition - eyeCoordinates)); \n"+
             
@@ -375,7 +377,8 @@ function initialize()
     // Get the required uniformed location from shader
     // 0th index of uniform position in gpu
     // attributes = data does not change on runtime
-    modelViewMatrixUniform = gl.getUniformLocation(shaderProgramObject, "uMVMatrix");
+    modelMatrixUniform = gl.getUniformLocation(shaderProgramObject, "uMMatrix");
+    viewMatrixUniform = gl.getUniformLocation(shaderProgramObject, "uVMatrix");
     projectionMatrixUniform = gl.getUniformLocation(shaderProgramObject, "uPMatrix");
     
     // Light uniforms
@@ -444,17 +447,24 @@ function display()
     gl.useProgram(shaderProgramObject);
 
     // transformations
-    var modelViewMatrix = mat4.create();
+    var modelMatrix = mat4.create();
+    var viewMatrix = mat4.create();
     var translationMatrix = mat4.create();
-    var rotationMatrix = mat4.create();
 
-    // 1. Create the Translation Matrix
-    mat4.translate(translationMatrix, translationMatrix, [0.0, 0.0, -4.0]);
+    // 1. Create the Model Matrix (identity)
+    mat4.identity(modelMatrix);
     
-    // Use translation only (no rotation)
-    mat4.copy(modelViewMatrix, translationMatrix);
+    // 2. Create the Translation Matrix
+    mat4.translate(translationMatrix, translationMatrix, [0.0, 0.0, -4.5]);
     
-    gl.uniformMatrix4fv(modelViewMatrixUniform, false, modelViewMatrix);
+    // 3. Apply the translation to the model matrix
+    mat4.multiply(modelMatrix, translationMatrix, modelMatrix);
+    
+    // View matrix is identity
+    mat4.identity(viewMatrix);
+    
+    gl.uniformMatrix4fv(modelMatrixUniform, false, modelMatrix);
+    gl.uniformMatrix4fv(viewMatrixUniform, false, viewMatrix);
     gl.uniformMatrix4fv(projectionMatrixUniform, false, perspectiveProjectionMatrix);
     
     if(bLight == true)

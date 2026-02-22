@@ -494,6 +494,13 @@ int main(int argc, char *argv[])
             bPerFragmentLight = TRUE;
             break;
 
+        case 'l':  // Lowercase l
+        case 'L':  // Uppercase L
+            bPerVertexLight = !bPerVertexLight;
+            bPerFragmentLight = !bPerFragmentLight;
+            break;
+
+
         default:  // All other keys ignored
             break;
     }
