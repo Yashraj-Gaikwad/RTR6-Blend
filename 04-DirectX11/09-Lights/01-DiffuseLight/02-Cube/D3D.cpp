@@ -1111,7 +1111,7 @@ void display(void)
     constBuffer.worldViewMatrix = worldViewMatrix;
     constBuffer.projectionMatrix = perspectiveProjectionMatrix;
     constBuffer.ld = XMVectorSet(1.0f, 1.0f, 1.0f, 1.0f);
-    constBuffer.kd = XMVectorSet(0.5f, 0.5f, 0.5f, 0.5f);
+    constBuffer.kd = XMVectorSet(1.0f, 1.0f, 1.0f, 1.0f);
     constBuffer.lightPosition = XMVectorSet(0.0f, 0.0f, -2.0f, 1.0f);
     constBuffer.isLightingEnabled = bLight ? 1 : 0;
 
