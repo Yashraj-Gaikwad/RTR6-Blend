@@ -776,7 +776,7 @@ HRESULT initialize(void)
     // Initialize projection matrix
     perspectiveProjectionMatrix = XMMatrixIdentity();
 
-    // Create shader resource view (SRV) - loadD3D Texture
+    // Create shader resource view (SRV) - loadD3D Texture For Pyramid
     hr = loadD3DTexture(L"stone.bmp", &gpID3D11SamplerStatePyramidTexture,  &gpID3D11ShaderResourceViewPyramidTexture);
     if(FAILED(hr))
     {
@@ -1049,10 +1049,7 @@ void display(void)
     UINT textureOffset = 0;
     gpID3D11DeviceContext -> IASetVertexBuffers(0, 1, &gpID3D11Buffer_positionBuffer, &stride, &offset);
 
-    // Set vertex buffer for input assembler for color
-    stride = sizeof(float) * 2;  // 3 floats per vertex (R,G,B)
-    offset = 0;  // Start at beginning of buffer
-    gpID3D11DeviceContext -> IASetVertexBuffers(1, 1, &gpID3D11Buffer_textureBuffer, &stride, &offset);
+    gpID3D11DeviceContext -> IASetVertexBuffers(1, 1, &gpID3D11Buffer_textureBuffer, &textureStride, &textureOffset);
 
     // Bind SRV to Pipeline
     gpID3D11DeviceContext->PSSetShaderResources(0, 1, &gpID3D11ShaderResourceViewPyramidTexture);

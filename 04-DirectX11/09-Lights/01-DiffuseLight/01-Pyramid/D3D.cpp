@@ -43,7 +43,7 @@ ID3D11PixelShader *gpID3D11PixelShader = NULL;  // Pixel/fragment shader
 
 // GPU buffers
 ID3D11Buffer *gpID3D11Buffer_positionBuffer = NULL;  // Vertex position data
-ID3D11Buffer *gpID3D11Buffer_colorBuffer = NULL;  // Vertex color data
+ID3D11Buffer *gpID3D11Buffer_normalBuffer = NULL;  // Vertex color data
 ID3D11Buffer *gpID3D11Buffer_constantBuffer = NULL;  // Constant buffer (uniforms)
 ID3D11InputLayout *gpID3D11InputLayout = NULL;  // Vertex input layout
 
@@ -741,7 +741,7 @@ HRESULT initialize(void)
     D3D11SubresourceData_Color.pSysMem = pyramidNormals;  // Pointer to vertex data
     
     // Create GPU vertex buffer
-    hr = gpID3D11Device -> CreateBuffer(&D3D11BufferDesc_Color, &D3D11SubresourceData_Color, &gpID3D11Buffer_colorBuffer);
+    hr = gpID3D11Device -> CreateBuffer(&D3D11BufferDesc_Color, &D3D11SubresourceData_Color, &gpID3D11Buffer_normalBuffer);
     if(FAILED(hr))
     {
         fopen_s(&gpFile, LogFileName, "a+");
@@ -1030,7 +1030,7 @@ void display(void)
     // Set vertex buffer for input assembler for color
     stride = sizeof(float) * 3;  // 3 floats per vertex (R,G,B)
     offset = 0;  // Start at beginning of buffer
-    gpID3D11DeviceContext -> IASetVertexBuffers(1, 1, &gpID3D11Buffer_colorBuffer, &stride, &offset);
+    gpID3D11DeviceContext -> IASetVertexBuffers(1, 1, &gpID3D11Buffer_normalBuffer, &stride, &offset);
 
     // Set primitive topology (how vertices are connected)
     gpID3D11DeviceContext -> IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -1102,10 +1102,10 @@ void uninitialize(void)
     }
 
     // Release vertex position buffer
-    if(gpID3D11Buffer_colorBuffer)
+    if(gpID3D11Buffer_normalBuffer)
     {
-        gpID3D11Buffer_colorBuffer -> Release();
-        gpID3D11Buffer_colorBuffer = NULL;
+        gpID3D11Buffer_normalBuffer -> Release();
+        gpID3D11Buffer_normalBuffer = NULL;
     }
 
     // Release vertex position buffer

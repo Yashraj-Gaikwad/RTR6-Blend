@@ -20,19 +20,19 @@ ADAPTER [0]
 ------------------------------------------------------------
 
 Checking OpenCL Platform 0 for D3D11 interop support
-  clGetDeviceIDsFromD3D11KHR address: 00007FFCBC7935A0
+  clGetDeviceIDsFromD3D11KHR address: 00007FFCAB4B35A0
   clGetDeviceIDsFromD3D11KHR query returned: -59, numDevices: 0
-  clGetDeviceIDsFromD3D11NV address: 00007FFC50D02AD0
+  clGetDeviceIDsFromD3D11NV address: 00007FFC0F3F2AD0
   clGetDeviceIDsFromD3D11NV query returned: 0, numDevices: 1
 Found D3D11-compatible OpenCL device on platform 0 (NV)
-Creating OpenCL context with D3D11 device: 00000230A4CE8EB0
-OpenCL Platform: 00000230A4CA4940
-OpenCL Device: 00000230A4CA52A0
+Creating OpenCL context with D3D11 device: 000001AD2DE64840
+OpenCL Platform: 000001AD2DE27E90
+OpenCL Device: 000001AD2DE27300
 Using NVIDIA (NV) extension
 clCreateContext with D3D11 interop returned: 0
 Successfully created context with D3D11 interop
 OpenCL Extension Functions Loaded (NV):
-  clCreateFromD3D11BufferNV: 00007FFC50D02B40
-  clEnqueueAcquireD3D11ObjectsNV: 00007FFC50D03B20
-  clEnqueueReleaseD3D11ObjectsNV: 00007FFC50D03C10
+  clCreateFromD3D11BufferNV: 00007FFC0F3F2B40
+  clEnqueueAcquireD3D11ObjectsNV: 00007FFC0F3F3B20
+  clEnqueueReleaseD3D11ObjectsNV: 00007FFC0F3F3C10
 Program Exited Successfully 

@@ -47,6 +47,7 @@ Assuming On Windows You Are All Doing 64 Bit Win32 Project :
 	bufferDesc.Usage = D3D11_USAGE_DEFAULT;
 	bufferDesc.ByteWidth = gNumVertices * 3 * sizeof(float);
 	bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	
 	D3D11_SUBRESOURCE_DATA d3d11SubresourceData;
 	ZeroMemory((void*)&d3d11SubresourceData, sizeof(D3D11_SUBRESOURCE_DATA));
 	d3d11SubresourceData.pSysMem = sphere_vertices;
@@ -79,6 +80,7 @@ Assuming On Windows You Are All Doing 64 Bit Win32 Project :
 	bufferDesc.Usage = D3D11_USAGE_DEFAULT;
 	bufferDesc.ByteWidth = gNumElements * sizeof(short);
 	bufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+	
 	ZeroMemory((void*)&d3d11SubresourceData, sizeof(D3D11_SUBRESOURCE_DATA));
 	d3d11SubresourceData.pSysMem = sphere_elements;
 	hr = gpID3D11Device->CreateBuffer(&bufferDesc, &d3d11SubresourceData, &gpID3D11Buffer_IndexBuffer);
