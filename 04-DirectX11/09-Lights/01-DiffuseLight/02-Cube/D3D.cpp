@@ -85,6 +85,10 @@ HRESULT hr = S_OK;  // HRESULT for error checking
 float angleCube = 0.0f;
 BOOL bLight = FALSE;
 
+float lightDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f}; // white light
+float lightPosition[] = {0.0f, 0.0f, -2.0f, 1.0f};	// x, y, z, w
+float materialDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f};  // white material
+
 // Main entry point for Windows application
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdShow)
 {
@@ -475,25 +479,25 @@ HRESULT initialize(void)
     "    float4 diffuseLight : COLOR;\n"\
     "};\n"\
     
-    "Vertex_Output main(float4 pos : POSITION, float4 inNormal : NORMAL)\n"\
+    "Vertex_Output main(float4 pos : POSITION, float4 norm : NORMAL)\n"\
     "{\n"\
     "    Vertex_Output vertex_output;\n"\
     
     "    if(isLightingEnabled == 1)" \
     "   {" \
     "       float4 eyeCoordinates = mul(worldViewMatrix, pos);" \
-    "       float3 tNormal = normalize(mul((float3x3)worldViewMatrix, (float3)inNormal));" \
-    "       float3 source = (float3)normalize(lightPosition - eyeCoordinates);" \
-    "       float sourceDotTNormal = dot(source, tNormal);" \
-    "       vertex_output.diffuseLight = ld * kd * saturate(sourceDotTNormal);" \
+    "       float3x3 normalMatrix = (float3x3)worldViewMatrix;" \
+    "       float3 transformedNormal = normalize(mul(normalMatrix, (float3)norm));" \
+    "       float3 lightSource = (float3)normalize(lightPosition - eyeCoordinates);" \
+    "       vertex_output.diffuseLight = ld * kd * max(dot(lightSource, transformedNormal), 0.0); \n"\
     "   }" \
     "   else" \
     "   {" \
     "       vertex_output.diffuseLight = float4(1.0, 1.0, 1.0, 1.0);" \
     "   }" \
 
-    "   vertex_output.position = mul(worldViewMatrix, pos);" \
-    "   vertex_output.position = mul(projectionMatrix, vertex_output.position);" \
+    "   float4 position = mul(projectionMatrix, mul(worldViewMatrix, pos));" \
+    "   vertex_output.position = position;" \
     "    return vertex_output;\n"\
     "}\n";
 
@@ -774,19 +778,19 @@ HRESULT initialize(void)
 
     // Color Buffer
     // Create vertex buffer descriptor
-    D3D11_BUFFER_DESC D3D11BufferDesc_Color;
-    ZeroMemory(&D3D11BufferDesc_Color, sizeof(D3D11_BUFFER_DESC));
-    D3D11BufferDesc_Color.Usage = D3D11_USAGE_DEFAULT;  // GPU read-only, CPU write-once
-    D3D11BufferDesc_Color.ByteWidth = sizeof(float)*_ARRAYSIZE(cubeNormals);
-    D3D11BufferDesc_Color.BindFlags = D3D11_BIND_VERTEX_BUFFER;  // Use as vertex buffer
+    D3D11_BUFFER_DESC D3D11BufferDesc_Normal;
+    ZeroMemory(&D3D11BufferDesc_Normal, sizeof(D3D11_BUFFER_DESC));
+    D3D11BufferDesc_Normal.Usage = D3D11_USAGE_DEFAULT;  // GPU read-only, CPU write-once
+    D3D11BufferDesc_Normal.ByteWidth = sizeof(float)*_ARRAYSIZE(cubeNormals);
+    D3D11BufferDesc_Normal.BindFlags = D3D11_BIND_VERTEX_BUFFER;  // Use as vertex buffer
 
     // Initialize buffer with vertex data
-    D3D11_SUBRESOURCE_DATA D3D11SubresourceData_Color;
-    ZeroMemory(&D3D11SubresourceData_Color, sizeof(D3D11_SUBRESOURCE_DATA));
-    D3D11SubresourceData_Color.pSysMem = cubeNormals;  // Pointer to vertex data
+    D3D11_SUBRESOURCE_DATA D3D11SubresourceData_Normal;
+    ZeroMemory(&D3D11SubresourceData_Normal, sizeof(D3D11_SUBRESOURCE_DATA));
+    D3D11SubresourceData_Normal.pSysMem = cubeNormals;  // Pointer to vertex data
     
     // Create GPU vertex buffer
-    hr = gpID3D11Device -> CreateBuffer(&D3D11BufferDesc_Color, &D3D11SubresourceData_Color, &gpID3D11Buffer_normalBuffer);
+    hr = gpID3D11Device -> CreateBuffer(&D3D11BufferDesc_Normal, &D3D11SubresourceData_Normal, &gpID3D11Buffer_normalBuffer);
     if(FAILED(hr))
     {
         fopen_s(&gpFile, LogFileName, "a+");
@@ -1110,9 +1114,9 @@ void display(void)
 
     constBuffer.worldViewMatrix = worldViewMatrix;
     constBuffer.projectionMatrix = perspectiveProjectionMatrix;
-    constBuffer.ld = XMVectorSet(1.0f, 1.0f, 1.0f, 1.0f);
-    constBuffer.kd = XMVectorSet(1.0f, 1.0f, 1.0f, 1.0f);
-    constBuffer.lightPosition = XMVectorSet(0.0f, 0.0f, -2.0f, 1.0f);
+    constBuffer.ld = XMVectorSet(lightDiffused[0], lightDiffused[1], lightDiffused[2], lightDiffused[3]);
+    constBuffer.kd = XMVectorSet(materialDiffused[0], materialDiffused[1], materialDiffused[2], materialDiffused[3]);
+    constBuffer.lightPosition = XMVectorSet(lightPosition[0], lightPosition[1], lightPosition[2], lightPosition[3]);
     constBuffer.isLightingEnabled = bLight ? 1 : 0;
 
     // Send constant buffer to GPU
