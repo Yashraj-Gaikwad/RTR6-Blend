@@ -65,18 +65,18 @@ unsigned int gNumVertices;
 // Constant buffer structure matching shader cbuffer
 struct cbuffer
 {
-    XMMATRIX worldMatrix;
-    XMMATRIX viewMatrix;
-    XMMATRIX projectionMatrix;
-    XMVECTOR la;
-    XMVECTOR ld;
-    XMVECTOR ls;
-    XMVECTOR ka;
-    XMVECTOR kd;
-    XMVECTOR ks;
-    XMVECTOR lightPosition;
-    float materialShininess;
-    unsigned int isLightingEnabled;
+    XMMATRIX uMMatrix;
+    XMMATRIX uVMatrix;
+    XMMATRIX uPMatrix;
+    XMVECTOR uLA;
+    XMVECTOR uLD;
+    XMVECTOR uLS;
+    XMVECTOR uKA;
+    XMVECTOR uKD;
+    XMVECTOR uKS;
+    XMVECTOR uLightPosition;
+    float uMaterialShininess;
+    unsigned int uLightKeyPressed;
 };
 
 // Transformation matrices
@@ -488,55 +488,49 @@ HRESULT initialize(void)
     const char* vertexShaderSourceCode = 
     "cbuffer ConstBuffer\n"\
     "{\n"\
-    "   float4x4 worldViewMatrix;" \
-    "   float4x4 worldMatrix;" \
-    "   float4x4 viewMatrix;" \
-    "   float4x4 projectionMatrix;" \
-    "   float4 la;" \
-    "   float4 ld;" \
-    "    float4 ls;" \
-    "     float4 ka;" \
-    "    float4 kd;" \
-    "   float4 ks;" \
-    "   float4 lightPosition;" \
-    "    float materialShininess;" \
-    "    uint isLightingEnabled;" \
+    "   float4x4 uMMatrix;" \
+    "   float4x4 uVMatrix;" \
+    "   float4x4 uPMatrix;" \
+    "   float3 uLA;" \
+    "   float3 uLD;" \
+    "   float3 uLS;" \
+    "   float3 uKA;" \
+    "   float3 uKD;" \
+    "   float3 uKS;" \
+    "   float4 uLightPosition;" \
+    "   float uMaterialShininess;" \
+    "   uint uLightKeyPressed;" \
     "}\n"\
     
     "struct Vertex_Output\n"\
     "{\n"\
     "    float4 position : SV_POSITION;\n"\
-    "    float4 phongAdsColor : COLOR;\n"\
+    "    float3 out_phong_ads_light : COLOR;\n"\
     "};\n"\
     
-    "Vertex_Output main(float4 pos : POSITION, float4 inNormal : NORMAL)\n"\
+    "Vertex_Output main(float4 aPosition : POSITION, float3 aNormal : NORMAL)\n"\
     "{\n"\
     "    Vertex_Output vertex_output;\n"\
+    "    vertex_output.position = mul(uPMatrix, mul(uVMatrix, mul(uMMatrix, aPosition)));\n"\
     
-    "    if(isLightingEnabled == 1)" \
-    "   {" \
-        "   float4 eyeCoordinates = mul(worldMatrix, pos);" \
-        "   eyeCoordinates = mul(viewMatrix, eyeCoordinates);" \
-        "   float4x4 viewMatrixMulWorldMatrix = mul(viewMatrix, worldMatrix);" \
-        "   float3 tNormal = normalize(mul((float3x3)viewMatrixMulWorldMatrix, inNormal.xyz));" \
-        "   float4 lightPosEye = mul(viewMatrix, lightPosition);" \
-        "   float3 source = normalize(lightPosEye.xyz - eyeCoordinates.xyz);" \
-        "   float tNormalDotLightDirection = saturate(dot(tNormal, source));" \
-        "   float4 ambient = la * ka;" \
-        "   float4 diffuse = ld * kd * tNormalDotLightDirection;" \
-        "   float3 reflectionVector = reflect(-source, tNormal);" \
-        "   float3 viewVector = normalize(-eyeCoordinates.xyz);" \
-        "   float4 specular = ls * ks * pow(saturate(dot(reflectionVector, viewVector)), materialShininess);" \
-        "   vertex_output.phongAdsColor = ambient + diffuse + specular;" \
-    "   }" \
-    "   else" \
-    "   {" \
-    "       vertex_output.phongAdsColor = float4(1.0, 1.0, 1.0, 1.0);" \
-    "   }" \
+    "    if(uLightKeyPressed == 1)" \
+    "    {" \
+    "        float4 eyeCoordinates = mul(uVMatrix, mul(uMMatrix, aPosition));" \
+    "        float4x4 normalMatrix = mul(uVMatrix, uMMatrix);" \
+    "        float3 transformedNormal = normalize(mul((float3x3)normalMatrix, aNormal));" \
+    "        float3 lightDirection = normalize((uLightPosition - eyeCoordinates).xyz);" \
+    "        float3 ambientLight = uLA * uKA;" \
+    "        float3 diffuseLight = uLD * uKD * max(dot(lightDirection, transformedNormal), 0.0);" \
+    "        float3 reflectionVector = reflect(-lightDirection, transformedNormal);" \
+    "        float3 viewerVector = normalize(-eyeCoordinates.xyz);" \
+    "        float3 specularLight = uLS * uKS * pow(max(dot(reflectionVector, viewerVector), 0.0), uMaterialShininess);" \
+    "        vertex_output.out_phong_ads_light = ambientLight + diffuseLight + specularLight;" \
+    "    }" \
+    "    else" \
+    "    {" \
+    "        vertex_output.out_phong_ads_light = float3(1.0, 1.0, 1.0);" \
+    "    }" \
 
-    "   vertex_output.position = mul(worldMatrix, pos);" \
-    "   vertex_output.position = mul(viewMatrix, vertex_output.position);" \
-    "   vertex_output.position = mul(projectionMatrix, vertex_output.position);" \
     "    return vertex_output;\n"\
     "}\n";
 
@@ -587,14 +581,13 @@ HRESULT initialize(void)
     const char* pixelShaderSourceCode = 
     "struct Vertex_Output\n"\
     "{\n"\
-    "    float4 Position : SV_POSITION;\n"\
-    "    float4 phongAdsColor : COLOR;\n"\
+    "    float4 position : SV_POSITION;\n"\
+    "    float3 phongAdsColor : COLOR;\n"\
     "};\n"\
     
     "float4 main(Vertex_Output input) : SV_TARGET\n"\
     "{\n"\
-    "    float4 color = input.phongAdsColor;\n"\
-    "    return color;\n"\
+    "    return float4(input.phongAdsColor, 1.0f);\n"\
     "}\n";
 
     // Shader compilation blobs (binary large objects)
@@ -1074,24 +1067,24 @@ void display(void)
     cbuffer constBuffer;
     ZeroMemory((void*)&constBuffer, sizeof(cbuffer));
 
-    constBuffer.worldMatrix = worldMatrix;
-    constBuffer.viewMatrix = viewMatrix;
-    constBuffer.projectionMatrix = perspectiveProjectionMatrix;
-    constBuffer.la = XMVectorSet(lightAmbient[0], lightAmbient[1], lightAmbient[2], lightAmbient[3]);
-    constBuffer.ld = XMVectorSet(lightDiffuse[0], lightDiffuse[1], lightDiffuse[2], lightDiffuse[3]);
-    constBuffer.ls = XMVectorSet(lightSpecular[0], lightSpecular[1], lightSpecular[2], lightSpecular[3]);
-    constBuffer.ka = XMVectorSet(materialAmbient[0], materialAmbient[1], materialAmbient[2], materialAmbient[3]);
-    constBuffer.kd = XMVectorSet(materialDiffuse[0], materialDiffuse[1], materialDiffuse[2], materialDiffuse[3]);
-    constBuffer.ks = XMVectorSet(materialSpecular[0], materialSpecular[1], materialSpecular[2], materialSpecular[3]);
-    constBuffer.lightPosition = XMVectorSet(lightPosition[0], lightPosition[1], lightPosition[2], lightPosition[3]);
-    constBuffer.materialShininess = materialShininess;
-    constBuffer.isLightingEnabled = bLight ? 1 : 0;
+    constBuffer.uMMatrix = worldMatrix;
+    constBuffer.uVMatrix = viewMatrix;
+    constBuffer.uPMatrix = perspectiveProjectionMatrix;
+    constBuffer.uLA = XMVectorSet(lightAmbient[0], lightAmbient[1], lightAmbient[2], lightAmbient[3]);
+    constBuffer.uLD = XMVectorSet(lightDiffuse[0], lightDiffuse[1], lightDiffuse[2], lightDiffuse[3]);
+    constBuffer.uLS = XMVectorSet(lightSpecular[0], lightSpecular[1], lightSpecular[2], lightSpecular[3]);
+    constBuffer.uKA = XMVectorSet(materialAmbient[0], materialAmbient[1], materialAmbient[2], materialAmbient[3]);
+    constBuffer.uKD = XMVectorSet(materialDiffuse[0], materialDiffuse[1], materialDiffuse[2], materialDiffuse[3]);
+    constBuffer.uKS = XMVectorSet(materialSpecular[0], materialSpecular[1], materialSpecular[2], materialSpecular[3]);
+    constBuffer.uLightPosition = XMVectorSet(lightPosition[0], lightPosition[1], lightPosition[2], lightPosition[3]);
+    constBuffer.uMaterialShininess = materialShininess;
+    constBuffer.uLightKeyPressed = bLight ? 1 : 0;
 
     // Send constant buffer to GPU
     gpID3D11DeviceContext -> UpdateSubresource(gpID3D11Buffer_constantBuffer, 0, NULL, &constBuffer, 0, 0);
 
     // set index buffer
-	gpID3D11DeviceContext->IASetIndexBuffer(gpID3D11Buffer_IndexBuffer, DXGI_FORMAT_R16_UINT, 0); // R16 maps with 'short'
+    gpID3D11DeviceContext->IASetIndexBuffer(gpID3D11Buffer_IndexBuffer, DXGI_FORMAT_R16_UINT, 0); // R16 maps with 'short'
 
     // draw
 	gpID3D11DeviceContext->DrawIndexed(gNumElements, 0, 0);
@@ -1133,6 +1126,13 @@ void uninitialize(void)
     {
         gpID3D11Buffer_positionBuffer -> Release();
         gpID3D11Buffer_positionBuffer = NULL;
+    }
+
+    // Release index buffer
+    if(gpID3D11Buffer_IndexBuffer)
+    {
+        gpID3D11Buffer_IndexBuffer -> Release();
+        gpID3D11Buffer_IndexBuffer = NULL;
     }
     
     if(gpID3D11DepthStencilView)
