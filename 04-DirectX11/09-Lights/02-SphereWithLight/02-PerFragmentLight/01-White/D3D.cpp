@@ -598,17 +598,24 @@ HRESULT initialize(void)
     
     "float4 main(Vertex_Output input) : SV_TARGET\n"\
     "{\n"\
-    "    float3 normalized_transformedNormal = normalize(input.out_transformedNormal);" \
-    "    float3 normalized_lightDirection = normalize(input.out_lightDirection);" \
-    "    float3 normalized_viewerVector = normalize(input.out_viewerVector);" \
+    "    if(uLightKeyPressed == 1)" \
+    "    {" \
+    "        float3 normalized_transformedNormal = normalize(input.out_transformedNormal);" \
+    "        float3 normalized_lightDirection = normalize(input.out_lightDirection);" \
+    "        float3 normalized_viewerVector = normalize(input.out_viewerVector);" \
     
-    "    float3 ambientLight = uLA.xyz * uKA.xyz;" \
-    "    float3 diffuseLight = uLD.xyz * uKD.xyz * max(dot(normalized_lightDirection, normalized_transformedNormal), 0.0);" \
-    "    float3 reflectionVector = reflect(-normalized_lightDirection, normalized_transformedNormal);" \
-    "    float3 specularLight = uLS.xyz * uKS.xyz * pow(max(dot(reflectionVector, normalized_viewerVector), 0.0), uMaterialShininess);" \
+    "        float3 ambientLight = uLA.xyz * uKA.xyz;" \
+    "        float3 diffuseLight = uLD.xyz * uKD.xyz * max(dot(normalized_lightDirection, normalized_transformedNormal), 0.0);" \
+    "        float3 reflectionVector = reflect(-normalized_lightDirection, normalized_transformedNormal);" \
+    "        float3 specularLight = uLS.xyz * uKS.xyz * pow(max(dot(reflectionVector, normalized_viewerVector), 0.0), uMaterialShininess);" \
     
-    "    float3 phong_ads_light = ambientLight + diffuseLight + specularLight;" \
-    "    return float4(phong_ads_light, 1.0f);\n"\
+    "        float3 phong_ads_light = ambientLight + diffuseLight + specularLight;" \
+    "        return float4(phong_ads_light, 1.0f);" \
+    "    }" \
+    "    else" \
+    "    {" \
+    "        return float4(1.0f, 1.0f, 1.0f, 1.0f);" \
+    "    }" \
     "}\n";
 
     // Shader compilation blobs (binary large objects)

@@ -1,0 +1,22 @@
+Program Started Successfully 
+Choosen Driver is Hardware Driver
+Acquired Feature Level is 11.0
+
+ADAPTER [0]
+------------------------------------------------------------
+  GPU Name           : NVIDIA GeForce RTX 4050 Laptop GPU
+  Vendor ID          : 0x10de
+  Device ID          : 0x28e1
+  Subsystem ID       : 0x3d0617aa
+  Revision           : 161
+
+  --- VRAM Details ---
+  Dedicated Video Memory  : 6208618496 Bytes
+  Dedicated Video Memory  : 6 GB
+  Dedicated System Memory : 0 Bytes
+  Dedicated System Memory : 0 GB
+  Shared System Memory    : 12731740160 Bytes
+  Shared System Memory    : 12 GB
+------------------------------------------------------------
+
+Program Exited Successfully 
