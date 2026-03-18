@@ -1,6 +1,9 @@
 Program Started Successfully 
+initialize(): Starting
 Choosen Driver is Hardware Driver
 Acquired Feature Level is 11.0
+initialize(): D3D11CreateDeviceAndSwapChain() succeeded
+initialize(): Calling printDXInfo()
 
 ADAPTER [0]
 ------------------------------------------------------------
@@ -12,10 +15,22 @@ ADAPTER [0]
 
   --- VRAM Details ---
   Dedicated Video Memory  : 6208618496 Bytes
-  Dedicated Video Memory  : 6 GB
+  Dedicated Video Memory  : 5.78 GB
   Dedicated System Memory : 0 Bytes
-  Dedicated System Memory : 0 GB
+  Dedicated System Memory : 0.00 GB
   Shared System Memory    : 12731740160 Bytes
-  Shared System Memory    : 12 GB
+  Shared System Memory    : 11.86 GB
 ------------------------------------------------------------
 
+initialize(): printDXInfo() returned
+initialize(): Starting shader compilation
+initialize(): PV Vertex Shader compiled successfully
+initialize(): PV Vertex Shader created successfully
+initialize(): PV Pixel Shader compiled successfully
+initialize(): PV Pixel Shader created successfully
+initialize(): PF Vertex Shader compiled successfully
+initialize(): PF Vertex Shader created successfully
+initialize(): PF Pixel Shader compiled successfully
+initialize(): PF Pixel Shader created successfully
+initialize(): All shaders compiled and created successfully
+initialize(): Creating input layout

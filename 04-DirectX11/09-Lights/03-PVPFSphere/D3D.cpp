@@ -413,6 +413,9 @@ HRESULT initialize(void)
     // Local variables
     HRESULT hr = S_OK;
     DXGI_SWAP_CHAIN_DESC dxgiSwapChainDesc;
+    
+    fprintf(gpFile, "initialize(): Starting\n");
+    fflush(gpFile);
 
     // Configure swap chain (front/back buffer management)
     // Swap chain handles the presentation of rendered frames
@@ -500,9 +503,19 @@ HRESULT initialize(void)
         return hr;
     }
     
-    // print DX Info
-	printDXInfo();
+    fprintf(gpFile, "initialize(): D3D11CreateDeviceAndSwapChain() succeeded\n");
+    fflush(gpFile);
     
+    // print DX Info
+    fprintf(gpFile, "initialize(): Calling printDXInfo()\n");
+    fflush(gpFile);
+	printDXInfo();
+    fprintf(gpFile, "initialize(): printDXInfo() returned\n");
+    fflush(gpFile);
+    
+    fprintf(gpFile, "initialize(): Starting shader compilation\n");
+    fflush(gpFile);
+
     // Per-Vertex Lighting Vertex Shader
     const char* PV_vertexShaderSourceCode = 
     "cbuffer ConstBuffer\n"\
@@ -574,6 +587,8 @@ HRESULT initialize(void)
             return hr;
         }
     }
+    fprintf(gpFile, "initialize(): PV Vertex Shader compiled successfully\n");
+    fflush(gpFile);
 
     // Create vertex shader object
     hr = gpID3D11Device->CreateVertexShader(
@@ -590,6 +605,8 @@ HRESULT initialize(void)
         gpFile = NULL;
         return hr;
     }
+    fprintf(gpFile, "initialize(): PV Vertex Shader created successfully\n");
+    fflush(gpFile);
 
     // Set vertex shader in pipeline
     gpID3D11DeviceContext->VSSetShader(gpID3D11VertexShader, NULL, 0);
@@ -628,6 +645,8 @@ HRESULT initialize(void)
             return hr;
         }
     }
+    fprintf(gpFile, "initialize(): PV Pixel Shader compiled successfully\n");
+    fflush(gpFile);
 
     // Create pixel shader object
     hr = gpID3D11Device->CreatePixelShader(
@@ -644,6 +663,8 @@ HRESULT initialize(void)
         gpFile = NULL;
         return hr;
     }
+    fprintf(gpFile, "initialize(): PV Pixel Shader created successfully\n");
+    fflush(gpFile);
 
     // Set pixel shader in pipeline
     gpID3D11DeviceContext->PSSetShader(gpID3D11PixelShader, NULL, 0);
@@ -710,6 +731,8 @@ HRESULT initialize(void)
             return hr;
         }
     }
+    fprintf(gpFile, "initialize(): PF Vertex Shader compiled successfully\n");
+    fflush(gpFile);
 
     // Create PF vertex shader object
     hr = gpID3D11Device->CreateVertexShader(
@@ -726,6 +749,11 @@ HRESULT initialize(void)
         gpFile = NULL;
         return hr;
     }
+    fprintf(gpFile, "initialize(): PF Vertex Shader created successfully\n");
+    fflush(gpFile);
+
+    // Store PF vertex shader code for input layout creation (before releasing)
+    ID3DBlob* pID3DBlob_VertexShaderCode_PF = pID3DBlob_VertexShaderCode;
 
     pID3DBlob_VertexShaderCode->Release();
     pID3DBlob_VertexShaderCode = NULL;
@@ -792,6 +820,8 @@ HRESULT initialize(void)
             return hr;
         }
     }
+    fprintf(gpFile, "initialize(): PF Pixel Shader compiled successfully\n");
+    fflush(gpFile);
 
     // Create PF pixel shader object
     hr = gpID3D11Device->CreatePixelShader(
@@ -808,41 +838,49 @@ HRESULT initialize(void)
         gpFile = NULL;
         return hr;
     }
+    fprintf(gpFile, "initialize(): PF Pixel Shader created successfully\n");
+    fflush(gpFile);
 
     pID3DBlob_PixelShaderCode->Release();
     pID3DBlob_PixelShaderCode = NULL;
 
     // Set pixel shader in pipeline
-    gpID3D11DeviceContext->PSSetShader(gpID3D11PixelShader_PV, NULL, 0);
+    gpID3D11DeviceContext->PSSetShader(gpID3D11PixelShader_PF, NULL, 0);
+
+    fprintf(gpFile, "initialize(): All shaders compiled and created successfully\n");
+    fflush(gpFile);
 
     // Define input layout (how vertex data is structured)
+    fprintf(gpFile, "initialize(): Creating input layout\n");
+    fflush(gpFile);
+
     D3D11_INPUT_ELEMENT_DESC D3D11InputElementDescLayout[2];
     ZeroMemory((void*)D3D11InputElementDescLayout, sizeof(D3D11_INPUT_ELEMENT_DESC)*_ARRAYSIZE(D3D11InputElementDescLayout));
 
     // Position
-    D3D11InputElementDescLayout[0].SemanticName = "POSITION";  // Matches shader input
-    D3D11InputElementDescLayout[0].SemanticIndex = 0;  // First POSITION element
-    D3D11InputElementDescLayout[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;  // 3 floats
-    D3D11InputElementDescLayout[0].InputSlot = 0;  // Vertex buffer slot
-    D3D11InputElementDescLayout[0].AlignedByteOffset = 0;  // Start of vertex data
-    D3D11InputElementDescLayout[0].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;  // Per-vertex data
-    D3D11InputElementDescLayout[0].InstanceDataStepRate = 0;  // Not used for instancing
+    D3D11InputElementDescLayout[0].SemanticName = "POSITION";
+    D3D11InputElementDescLayout[0].SemanticIndex = 0;
+    D3D11InputElementDescLayout[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;
+    D3D11InputElementDescLayout[0].InputSlot = 0;
+    D3D11InputElementDescLayout[0].AlignedByteOffset = 0;
+    D3D11InputElementDescLayout[0].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;
+    D3D11InputElementDescLayout[0].InstanceDataStepRate = 0;
 
     // Normal
-    D3D11InputElementDescLayout[1].SemanticName = "NORMAL";  // Matches shader input
-    D3D11InputElementDescLayout[1].SemanticIndex = 0;  // First NORMAL element
-    D3D11InputElementDescLayout[1].Format = DXGI_FORMAT_R32G32B32_FLOAT;  // 3 floats
-    D3D11InputElementDescLayout[1].InputSlot = 1;  // Vertex buffer slot
-    D3D11InputElementDescLayout[1].AlignedByteOffset = 0;  // Start of vertex data
-    D3D11InputElementDescLayout[1].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;  // Per-vertex data
-    D3D11InputElementDescLayout[1].InstanceDataStepRate = 0;  // Not used for instancing
+    D3D11InputElementDescLayout[1].SemanticName = "NORMAL";
+    D3D11InputElementDescLayout[1].SemanticIndex = 0;
+    D3D11InputElementDescLayout[1].Format = DXGI_FORMAT_R32G32B32_FLOAT;
+    D3D11InputElementDescLayout[1].InputSlot = 1;
+    D3D11InputElementDescLayout[1].AlignedByteOffset = 0;
+    D3D11InputElementDescLayout[1].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;
+    D3D11InputElementDescLayout[1].InstanceDataStepRate = 0;
 
     // Create input layout object
     hr = gpID3D11Device->CreateInputLayout(
         D3D11InputElementDescLayout,
         _ARRAYSIZE(D3D11InputElementDescLayout),
-        pID3DBlob_VertexShaderCode->GetBufferPointer(),
-        pID3DBlob_VertexShaderCode->GetBufferSize(),
+        pID3DBlob_VertexShaderCode_PF->GetBufferPointer(),
+        pID3DBlob_VertexShaderCode_PF->GetBufferSize(),
         &gpID3D11InputLayout
     );
     if(FAILED(hr))
@@ -863,6 +901,9 @@ HRESULT initialize(void)
 
     // Set input layout in pipeline
     gpID3D11DeviceContext->IASetInputLayout(gpID3D11InputLayout);
+
+    fprintf(gpFile, "initialize(): Input layout created and set successfully\n");
+    fflush(gpFile);
 
     // Release shader compilation blobs (no longer needed)
     if(pID3DBlob_VertexShaderCode)
@@ -1012,7 +1053,7 @@ HRESULT initialize(void)
     clearColor[1] = 0.0f;
     clearColor[2] = 0.0f;
     clearColor[3] = 1.0f;   
-
+    
     // Initialize viewport and projection matrix
     hr = resize(WIN_WIDTH, WIN_HEIGHT);
     if(FAILED(hr))
@@ -1022,6 +1063,10 @@ HRESULT initialize(void)
         fclose(gpFile);
         return hr;
     }
+    
+    fprintf(gpFile, "initialize(): resize() succeeded\n");
+    fprintf(gpFile, "initialize(): Completed successfully\n");
+    fflush(gpFile);
     
 	return 0;
 }
@@ -1067,15 +1112,15 @@ void printDXInfo(void)
         
         fprintf(gpFile, "\n  --- VRAM Details ---\n");
         fprintf(gpFile, "  Dedicated Video Memory  : %I64d Bytes\n", (__int64)dxgiAdapterDesc.DedicatedVideoMemory);
-        fprintf(gpFile, "  Dedicated Video Memory  : %d GB\n", (int)ceil(dxgiAdapterDesc.DedicatedVideoMemory / 1024.0f / 1024.0f / 1024.0f));
+        fprintf(gpFile, "  Dedicated Video Memory  : %.2f GB\n", (float)dxgiAdapterDesc.DedicatedVideoMemory / 1024.0f / 1024.0f / 1024.0f);
         
         fprintf(gpFile, "  Dedicated System Memory : %I64d Bytes\n", (__int64)dxgiAdapterDesc.DedicatedSystemMemory);
-        fprintf(gpFile, "  Dedicated System Memory : %d GB\n", (int)ceil(dxgiAdapterDesc.DedicatedSystemMemory / 1024.0f / 1024.0f / 1024.0f));
+        fprintf(gpFile, "  Dedicated System Memory : %.2f GB\n", (float)dxgiAdapterDesc.DedicatedSystemMemory / 1024.0f / 1024.0f / 1024.0f);
         
         fprintf(gpFile, "  Shared System Memory    : %I64d Bytes\n", (__int64)dxgiAdapterDesc.SharedSystemMemory);
-        fprintf(gpFile, "  Shared System Memory    : %d GB\n", (int)ceil(dxgiAdapterDesc.SharedSystemMemory / 1024.0f / 1024.0f / 1024.0f));
+        fprintf(gpFile, "  Shared System Memory    : %.2f GB\n", (float)dxgiAdapterDesc.SharedSystemMemory / 1024.0f / 1024.0f / 1024.0f);
         fprintf(gpFile, "------------------------------------------------------------\n\n");
-        fclose(gpFile);
+        fflush(gpFile);
     }
     else {
         gpFile = fopen(LogFileName, "a+");
@@ -1222,9 +1267,17 @@ HRESULT resize(int width, int height)
 // Render a frame
 void display(void)
 {
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "display() called\n");
+    fclose(gpFile);
+
     // Clear render target to background color
     gpID3D11DeviceContext -> ClearRenderTargetView(gpID3D11RenderTargetView, (FLOAT*)clearColor);
     gpID3D11DeviceContext->ClearDepthStencilView(gpID3D11DepthStencilView, D3D11_CLEAR_DEPTH, 1.0f, 0);
+
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "Cleared render target\n");
+    fclose(gpFile);
 
     // Set vertex buffer for input assembler for position
     UINT stride = sizeof(float) * 3;  // 3 floats per vertex (X,Y,Z)
@@ -1238,6 +1291,10 @@ void display(void)
 
     // Set primitive topology (how vertices are connected)
     gpID3D11DeviceContext -> IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "Set vertex buffers and topology\n");
+    fclose(gpFile);
 
     // Build transformation matrices
     XMMATRIX worldMatrix = XMMatrixIdentity();  // Object-to-world transformation
@@ -1261,6 +1318,10 @@ void display(void)
         gpID3D11DeviceContext->VSSetShader(gpID3D11VertexShader_PV, NULL, 0);
         gpID3D11DeviceContext->PSSetShader(gpID3D11PixelShader_PV, NULL, 0);
     }
+
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "Set shaders\n");
+    fclose(gpFile);
 
     // Update constant buffer with transformation matrix and lighting properties
     cbuffer constBuffer;
@@ -1288,17 +1349,37 @@ void display(void)
     else
         constBuffer.uLightKeyPressed = 0;
 
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "Built constant buffer\n");
+    fclose(gpFile);
+
     // Send constant buffer to GPU
     gpID3D11DeviceContext -> UpdateSubresource(gpID3D11Buffer_constantBuffer, 0, NULL, &constBuffer, 0, 0);
+
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "Updated constant buffer\n");
+    fclose(gpFile);
 
     // set index buffer
     gpID3D11DeviceContext->IASetIndexBuffer(gpID3D11Buffer_IndexBuffer, DXGI_FORMAT_R16_UINT, 0); // R16 maps with 'short'
 
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "Set index buffer, gNumElements=%u\n", gNumElements);
+    fclose(gpFile);
+
     // draw
     gpID3D11DeviceContext->DrawIndexed(gNumElements, 0, 0);
 
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "Drew indexed\n");
+    fclose(gpFile);
+
     // Present rendered frame to screen
     gpIDXGISwapChain -> Present(0, 0);
+
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "Presented frame\n");
+    fclose(gpFile);
 }
 
 void update(void)
@@ -1378,10 +1459,11 @@ void uninitialize(void)
     }
     
     // Close log file
+    gpFile = fopen(LogFileName, "a+");
     if (gpFile)
     {
-        gpFile = fopen(LogFileName, "a+");
         fprintf(gpFile, "Program Exited Successfully \n");
+        fflush(gpFile);
         fclose(gpFile);
         gpFile = NULL;
     }

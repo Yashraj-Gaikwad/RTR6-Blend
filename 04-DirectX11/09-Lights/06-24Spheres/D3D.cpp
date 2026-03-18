@@ -247,6 +247,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine,
     // Set window as active
     SetForegroundWindow(hwnd);
     SetFocus(hwnd);
+    gbActiveWindow = TRUE;  // Ensure window is marked as active
 
     // Main message loop
     while(!bDone)
@@ -664,16 +665,22 @@ HRESULT initialize(void)
     
     "float4 main(Vertex_Output input) : SV_TARGET\n"\
     "{\n"\
-    "    float3 normalized_transformedNormal = normalize(input.out_transformedNormal);" \
-    "    float3 normalized_lightDirection = normalize(input.out_lightDirection);" \
-    "    float3 normalized_viewerVector = normalize(input.out_viewerVector);" \
+    "    float3 phong_ads_light = float3(1.0, 1.0, 1.0);" \
     
-    "    float3 ambientLight = uLA.xyz * uKA.xyz;" \
-    "    float3 diffuseLight = uLD.xyz * uKD.xyz * max(dot(normalized_lightDirection, normalized_transformedNormal), 0.0);" \
-    "    float3 reflectionVector = reflect(-normalized_lightDirection, normalized_transformedNormal);" \
-    "    float3 specularLight = uLS.xyz * uKS.xyz * pow(max(dot(reflectionVector, normalized_viewerVector), 0.0), uMaterialShininess);" \
+    "    if(uLightKeyPressed == 1)" \
+    "    {" \
+    "        float3 normalized_transformedNormal = normalize(input.out_transformedNormal);" \
+    "        float3 normalized_lightDirection = normalize(input.out_lightDirection);" \
+    "        float3 normalized_viewerVector = normalize(input.out_viewerVector);" \
     
-    "    float3 phong_ads_light = ambientLight + diffuseLight + specularLight;" \
+    "        float3 ambientLight = uLA.xyz * uKA.xyz;" \
+    "        float3 diffuseLight = uLD.xyz * uKD.xyz * max(dot(normalized_lightDirection, normalized_transformedNormal), 0.0);" \
+    "        float3 reflectionVector = reflect(-normalized_lightDirection, normalized_transformedNormal);" \
+    "        float3 specularLight = uLS.xyz * uKS.xyz * pow(max(dot(reflectionVector, normalized_viewerVector), 0.0), uMaterialShininess);" \
+    
+    "        phong_ads_light = ambientLight + diffuseLight + specularLight;" \
+    "    }" \
+    
     "    return float4(phong_ads_light, 1.0f);\n"\
     "}\n";
 
@@ -1128,6 +1135,10 @@ HRESULT resize(int width, int height)
 // Render a frame
 void display(void)
 {
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "display() called, gNumElements=%u\n", gNumElements);
+    fclose(gpFile);
+
     // Clear render target to background color
     gpID3D11DeviceContext -> ClearRenderTargetView(gpID3D11RenderTargetView, (FLOAT*)clearColor);
     gpID3D11DeviceContext->ClearDepthStencilView(gpID3D11DepthStencilView, D3D11_CLEAR_DEPTH, 1.0f, 0);
@@ -1147,9 +1158,22 @@ void display(void)
 
     // Set index buffer
     gpID3D11DeviceContext->IASetIndexBuffer(gpID3D11Buffer_IndexBuffer, DXGI_FORMAT_R16_UINT, 0);
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "Set vertex buffers and index buffer\n");
+    fclose(gpFile);
+
     // Build transformation matrices
     XMMATRIX worldMatrix = XMMatrixIdentity();
     XMMATRIX viewMatrix = XMMatrixTranslation(0.0f, 0.0f, -2.0f);
+
+    // Set shaders and input layout once before drawing all spheres
+    gpID3D11DeviceContext->VSSetShader(gpID3D11VertexShader, NULL, 0);
+    gpID3D11DeviceContext->PSSetShader(gpID3D11PixelShader, NULL, 0);
+    gpID3D11DeviceContext->IASetInputLayout(gpID3D11InputLayout);
+
+    gpFile = fopen(LogFileName, "a+");
+    fprintf(gpFile, "Set shaders and input layout\n");
+    fclose(gpFile);
 
     // Draw 24 spheres using viewports (4 columns x 6 rows)
     for(int i = 0; i < 24; i++)
@@ -1194,7 +1218,6 @@ void display(void)
 
         // Send constant buffer to GPU
         gpID3D11DeviceContext -> UpdateSubresource(gpID3D11Buffer_constantBuffer, 0, NULL, &constBuffer, 0, 0);
-
         // Draw this sphere
         gpID3D11DeviceContext->DrawIndexed(gNumElements, 0, 0);
     }

@@ -19,4 +19,235 @@ ADAPTER [0]
   Shared System Memory    : 12 GB
 ------------------------------------------------------------
 
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
+display() called, gNumElements=2280
+Set vertex buffers and index buffer
+Set shaders and input layout
 Program Exited Successfully 
