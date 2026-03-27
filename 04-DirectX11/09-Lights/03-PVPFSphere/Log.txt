@@ -33,4 +33,8 @@ initialize(): PF Vertex Shader created successfully
 initialize(): PF Pixel Shader compiled successfully
 initialize(): PF Pixel Shader created successfully
 initialize(): All shaders compiled and created successfully
-initialize(): Creating input layout
+initialize(): Creating input layouts
+initialize(): Input layouts created and set successfully
+initialize(): resize() succeeded
+initialize(): Completed successfully
+initialize():completed successfully

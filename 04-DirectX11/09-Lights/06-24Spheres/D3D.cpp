@@ -88,7 +88,7 @@ float clearColor[4] = {0.25f, 0.25f, 0.25f, 1.0f};  // Clear color (RGBA)
 float lightAmbient[] = { 0.0f, 0.0f, 0.0f, 1.0f };
 float lightDiffuse[] = { 1.0f, 1.0f, 1.0f, 1.0f };
 float lightSpecular[] = { 1.0f, 1.0f, 1.0f, 1.0f };
-float lightPosition[] = { 0.0f, 0.0f, 100.0f, 1.0f };
+float lightPosition[] = { 0.0f, 0.0f, -100.0f, 1.0f };
 
 // Material structure
 struct Material {
@@ -918,9 +918,9 @@ HRESULT initialize(void)
     perspectiveProjectionMatrix = XMMatrixIdentity();
 
     // Set clear color to blue (RGBA)
-    clearColor[0] = 0.0f;
-    clearColor[1] = 0.0f;
-    clearColor[2] = 0.0f;
+    clearColor[0] = 0.5f;
+    clearColor[1] = 0.5f;
+    clearColor[2] = 0.5f;
     clearColor[3] = 1.0f;   
 
     // Initialize viewport and projection matrix
@@ -1164,7 +1164,7 @@ void display(void)
 
     // Build transformation matrices
     XMMATRIX worldMatrix = XMMatrixIdentity();
-    XMMATRIX viewMatrix = XMMatrixTranslation(0.0f, 0.0f, -2.0f);
+    XMMATRIX viewMatrix = XMMatrixTranslation(0.0f, 0.0f, 2.0f);
 
     // Set shaders and input layout once before drawing all spheres
     gpID3D11DeviceContext->VSSetShader(gpID3D11VertexShader, NULL, 0);
@@ -1186,7 +1186,7 @@ void display(void)
         // DirectX viewports use top-left origin (same as screen coordinates)
         int vpX = (int)(col * gWidth / 4.0f);
         int vpY = (int)(row * gHeight / 6.0f);
-        int vpWidth = (int)(gWidth / 4.0f);
+        int vpWidth = (int)(gWidth / 6.0f);
         int vpHeight = (int)(gHeight / 6.0f);
         
         // Set viewport for this sphere
@@ -1236,7 +1236,7 @@ void update(void)
         lightPosition[1] = radius * cosf(angleRad);
         lightPosition[2] = radius * sinf(angleRad);
         lightPosition[3] = 1.0f;
-        angleForXRotation += 0.1f;
+        angleForXRotation += 1.0f;
         if(angleForXRotation >= 360.0f)
             angleForXRotation -= 360.0f;
     }
@@ -1247,7 +1247,7 @@ void update(void)
         lightPosition[1] = 0.0f;
         lightPosition[2] = radius * cosf(angleRad);
         lightPosition[3] = 1.0f;
-        angleForYRotation += 0.1f;
+        angleForYRotation += 1.0f;
         if(angleForYRotation >= 360.0f)
             angleForYRotation -= 360.0f;
     }
@@ -1258,7 +1258,7 @@ void update(void)
         lightPosition[1] = radius * sinf(angleRad);
         lightPosition[2] = 0.0f;
         lightPosition[3] = 1.0f;
-        angleForZRotation += 0.1f;
+        angleForZRotation += 1.0f;
         if(angleForZRotation >= 360.0f)
             angleForZRotation -= 360.0f;
     }

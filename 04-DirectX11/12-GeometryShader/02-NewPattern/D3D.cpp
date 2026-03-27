@@ -441,7 +441,7 @@ HRESULT initialize(void)
     const char* vertexShaderSourceCode = 
     "struct Vertex_Output\n"\
     "{\n"\
-    "    float4 position : SV_POSITION;\n"\
+    "    float4 position : POSITION;\n"\
     "};\n"\
     
     "Vertex_Output main(float4 pos : POSITION)\n"\
@@ -493,6 +493,7 @@ HRESULT initialize(void)
     gpID3D11DeviceContext->VSSetShader(gpID3D11VertexShader, NULL, 0);
 
     // Geometry Shader
+    // It must not return a position value it must write to a stream
     const char* geometryShaderSourceCode = 
     "cbuffer ConstBuffer\n"\
     "{\n"\
@@ -501,22 +502,30 @@ HRESULT initialize(void)
     
     "struct Vertex_Output\n"\
     "{\n"\
-    "    float4 position : SV_POSITION;\n"\
+    "    float4 position : POSITION;\n"\
     "};\n"\
     
+    "struct Geometry_Output\n"\
+    "{\n"\
+    "    float4 position : SV_POSITION;\n"\
+    "};\n"\
+
     "[maxvertexcount(9)]\n"\
-    "void main(triangle Vertex_Output input[3], inout TriangleStream<Vertex_Output> outStream)\n"\
+    "void main(triangle Vertex_Output input[3], inout TriangleStream<Geometry_Output> trianglStream)\n"\
     "{\n"\
     "    Vertex_Output output;\n"\
     "    for(int i = 0; i < 3; i++)\n"\
     "    {\n"\
-    "        output.position = mul(worldViewProjectionMatrix, input[i].position + float4(0.0f, 1.0f, 0.0f, 0.0f));\n"\
-    "        outStream.Append(output);\n"\
-    "        output.position = mul(worldViewProjectionMatrix, input[i].position + float4(1.0f, -1.0f, 0.0f, 0.0f));\n"\
-    "        outStream.Append(output);\n"\
-    "        output.position = mul(worldViewProjectionMatrix, input[i].position + float4(-1.0f, -1.0f, 0.0f, 0.0f));\n"\
-    "        outStream.Append(output);\n"\
-    "        outStream.RestartStrip();\n"\
+    "        output.position = mul(worldViewProjectionMatrix, input[i].position + float4(0.0f, 1.0f, 0.0f, 1.0f));\n"\
+    "        trianglStream.Append(output);\n"\
+    
+    "        output.position = mul(worldViewProjectionMatrix, input[i].position + float4(1.0f, -1.0f, 0.0f, 1.0f));\n"\
+    "        trianglStream.Append(output);\n"\
+    
+    "        output.position = mul(worldViewProjectionMatrix, input[i].position + float4(-1.0f, -1.0f, 0.0f, 1.0f));\n"\
+    "        trianglStream.Append(output);\n"\
+    
+    "        trianglStream.RestartStrip();\n"\
     "    }\n"\
     "}\n";
 
@@ -709,7 +718,7 @@ HRESULT initialize(void)
     }
 
     // Bind constant buffer to vertex shader slot 0
-    gpID3D11DeviceContext->VSSetConstantBuffers(0, 1, &gpID3D11Buffer_constantBuffer);
+    gpID3D11DeviceContext->GSSetConstantBuffers(0, 1, &gpID3D11Buffer_constantBuffer);
 
     // Initialize projection matrix
     perspectiveProjectionMatrix = XMMatrixIdentity();
@@ -977,6 +986,24 @@ void update(void)
 // Cleanup and release all DirectX resources
 void uninitialize(void)
 {
+    if(gpID3D11VertexShader)
+    {
+        gpID3D11VertexShader -> Release();
+        gpID3D11VertexShader = NULL;
+    }
+
+    if(gpID3D11PixelShader)
+    {
+        gpID3D11PixelShader -> Release();
+        gpID3D11PixelShader = NULL;
+    }
+
+    if(gpID3D11GeometryShader)
+    {
+        gpID3D11GeometryShader -> Release();
+        gpID3D11GeometryShader = NULL;
+    }
+
     // Release constant buffer
     if(gpID3D11Buffer_constantBuffer)
     {

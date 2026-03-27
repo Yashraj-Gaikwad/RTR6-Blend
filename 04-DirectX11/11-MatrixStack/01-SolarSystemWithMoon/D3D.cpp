@@ -1197,17 +1197,17 @@ void display(void)
     // *** EARTH ***
     pushMatrix(modelMatrix);
     
-    // Apply Earth's revolution around sun
-    modelMatrix = modelMatrix * XMMatrixRotationY(XMConvertToRadians(-(float)Earthyear));
+    // Apply Earth's revolution around sun X
+    modelMatrix = modelMatrix * XMMatrixRotationX(XMConvertToRadians((float)Earthyear));
     
     // Translate Earth away from sun
-    modelMatrix = modelMatrix * XMMatrixTranslation(1.5f, 0.0f, 0.0f);
+    modelMatrix = modelMatrix * XMMatrixTranslation(5.0f, 0.0f, 0.0f);
     
-    // Adjust poles
+    // Adjust poles X
     modelMatrix = modelMatrix * XMMatrixRotationX(XMConvertToRadians(90.0f));
     
-    // Apply Earth's rotation on its axis
-    modelMatrix = modelMatrix * XMMatrixRotationZ(XMConvertToRadians((float)Earthdate));
+    // Apply Earth's rotation on its axis Y
+    modelMatrix = modelMatrix * XMMatrixRotationY(XMConvertToRadians((float)Earthdate));
     
     // Set earth material (blue)
     float earthMaterialDiffuse[] = {0.4f, 0.7f, 1.0f, 1.0f};
@@ -1235,17 +1235,17 @@ void display(void)
     // *** MOON ***
     pushMatrix(modelMatrix);
     
-    // Apply Moon's revolution around Earth
-    modelMatrix = modelMatrix * XMMatrixRotationZ(XMConvertToRadians((float)Moonyear));
+    // Apply Moon's revolution around Earth 
+    modelMatrix = modelMatrix * XMMatrixRotationY(XMConvertToRadians((float)Moonyear));
     
     // Translate Moon away from Earth
-    modelMatrix = modelMatrix * XMMatrixTranslation(0.5f, 0.0f, 0.0f);
+    modelMatrix = modelMatrix * XMMatrixTranslation(10.0f, 0.0f, 0.0f);
     
-    // Adjust poles
-    modelMatrix = modelMatrix * XMMatrixRotationZ(XMConvertToRadians(90.0f));
+    // Adjust poles Y
+    modelMatrix = modelMatrix * XMMatrixRotationY(XMConvertToRadians(90.0f));
     
-    // Apply Moon's rotation on its axis
-    modelMatrix = modelMatrix * XMMatrixRotationZ(XMConvertToRadians((float)Moondate));
+    // Apply Moon's rotation on its axis Y
+    modelMatrix = modelMatrix * XMMatrixRotationY(XMConvertToRadians((float)Moondate));
     
     // Set moon material (light gray)
     float moonMaterialDiffuse[] = {0.9f, 0.9f, 0.85f, 1.0f};

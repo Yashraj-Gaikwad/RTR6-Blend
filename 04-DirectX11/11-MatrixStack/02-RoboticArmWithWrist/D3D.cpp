@@ -1153,7 +1153,7 @@ void display(void)
     float brownMaterialDiffuse[] = {0.5f, 0.35f, 0.05f, 1.0f};
 
     // Base translation
-    modelMatrix = modelMatrix * XMMatrixTranslation(-2.0f, 0.0f, -7.0f);
+    modelMatrix = modelMatrix * XMMatrixTranslation(-2.0f, 0.0f, 7.0f);
 
     // Push base matrix onto stack
     pushMatrix(modelMatrix);

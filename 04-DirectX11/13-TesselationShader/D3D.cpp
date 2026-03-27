@@ -1268,11 +1268,19 @@ void display(void)
     cBufferDomainShader.worldViewProjectionMatrix = wvpMatrix;
     gpID3D11DeviceContext->UpdateSubresource(gpID3D11Buffer_constantBuffer_DomainShader, 0, NULL, &cBufferDomainShader, 0, 0);
 
-    // Update constant buffer for hull shader
+    // Update constant buffer for hull shader (using Map/Unmap for DYNAMIC buffer)
     CBuffer_Hull_Shader cBufferHullShader;
     ZeroMemory((void*)&cBufferHullShader, sizeof(CBuffer_Hull_Shader));
     cBufferHullShader.hull_Constant_Function_Param = XMVectorSet(1, (float)uiNoOfLineSegments, 0, 0);
-    gpID3D11DeviceContext->UpdateSubresource(gpID3D11Buffer_constantBuffer_HullShader, 0, NULL, &cBufferHullShader, 0, 0);
+    
+    D3D11_MAPPED_SUBRESOURCE mappedResource;
+    HRESULT hr;
+    hr = gpID3D11DeviceContext->Map(gpID3D11Buffer_constantBuffer_HullShader, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
+    if(SUCCEEDED(hr))
+    {
+        memcpy(mappedResource.pData, &cBufferHullShader, sizeof(CBuffer_Hull_Shader));
+        gpID3D11DeviceContext->Unmap(gpID3D11Buffer_constantBuffer_HullShader, 0);
+    }
 
     // Update constant buffer for pixel shader
     CBuffer_Pixel_Shader cBufferPixelShader;

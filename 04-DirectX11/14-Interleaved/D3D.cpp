@@ -59,15 +59,19 @@ ID3D11SamplerState *gpID3D11SamplerStateCubeTexture = NULL;
 // Constant buffer structure matching shader cbuffer
 struct cbuffer
 {
-    XMMATRIX worldViewMatrix;
+    XMMATRIX worldMatrix;
+    XMMATRIX viewMatrix;
     XMMATRIX projectionMatrix;
+    XMVECTOR la;
     XMVECTOR ld;
+    XMVECTOR ls;
+    XMVECTOR ka;
     XMVECTOR kd;
-    XMVECTOR lightPosition;
+    XMVECTOR ks;
+    XMVECTOR lightZeroPosition;
+    float materialShininess;
     unsigned int isLightingEnabled;
-    unsigned int padding[3];
 };
-
 // Transformation matrices
 XMMATRIX perspectiveProjectionMatrix;  // Perspective projection matrix
 
@@ -88,9 +92,15 @@ BOOL gbEscKeyPressed = FALSE;  // ESC key pressed flag
 
 HRESULT hr = S_OK;  // HRESULT for error checking
 
-float lightDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f}; // white light
-float lightPosition[] = {0.0f, 0.0f, -2.0f, 1.0f};	// x, y, z, w
-float materialDiffused[] = {1.0f, 1.0f, 1.0f, 1.0f};  // white material
+float lightAmbient[] = { 0.25f, 0.25f, 0.25f, 1.0f };
+float lightDiffuse[] = { 1.0f, 1.0f, 1.0f, 1.0f };
+float lightSpecular[] = { 1.0f, 1.0f, 1.0f, 1.0f };
+float lightPosition[] = { 100.0f, 100.0f, -100.0f, 1.0f };
+
+float materialAmbient[] = { 0.0f, 0.0f, 0.0f, 1.0f };
+float materialDiffuse[] = { 1.0f, 1.0f, 1.0f, 1.0f };
+float materialSpecular[] = { 1.0f, 1.0f, 1.0f, 1.0f };
+float materialShininess = 128.0f;
 
 BOOL bLight = FALSE;
 float angleCube = 0.0f;
@@ -479,11 +489,17 @@ HRESULT initialize(void)
     const char* vertexShaderSourceCode = 
     "cbuffer ConstBuffer\n"\
     "{\n"\
-    "   float4x4 worldViewMatrix;" \
+    "   float4x4 worldMatrix;" \
+    "   float4x4 viewMatrix;" \
     "   float4x4 projectionMatrix;" \
+    "   float4 la;" \
     "   float4 ld;" \
+    "   float4 ls;" \
+    "   float4 ka;" \
     "   float4 kd;" \
-    "   float4 lightPosition;" \
+    "   float4 ks;" \
+    "   float4 lightZeroPosition;" \
+    "   float materialShininess;" \
     "   uint isLightingEnabled;" \
     "}\n"\
     
@@ -500,10 +516,11 @@ HRESULT initialize(void)
     
     "    if(isLightingEnabled == 1)" \
     "   {" \
+    "       float4x4 worldViewMatrix = mul(viewMatrix, worldMatrix);" \
     "       float4 eyeCoordinates = mul(worldViewMatrix, pos);" \
     "       float3x3 normalMatrix = (float3x3)worldViewMatrix;" \
     "       float3 transformedNormal = normalize(mul(normalMatrix, (float3)norm));" \
-    "       float3 lightSource = (float3)normalize(lightPosition - eyeCoordinates);" \
+    "       float3 lightSource = (float3)normalize(lightZeroPosition - eyeCoordinates);" \
     "       float4 diffuseLight = ld * kd * max(dot(lightSource, transformedNormal), 0.0); \n"\
     "       vertex_output.color = color * diffuseLight;\n"\
     "   }" \
@@ -512,6 +529,7 @@ HRESULT initialize(void)
     "       vertex_output.color = color;" \
     "   }" \
     "   vertex_output.texcoord = tex;" \
+    "   float4x4 worldViewMatrix = mul(viewMatrix, worldMatrix);" \
     "   float4 position = mul(projectionMatrix, mul(worldViewMatrix, pos));" \
     "   vertex_output.position = position;" \
     "    return vertex_output;\n"\
@@ -562,6 +580,22 @@ HRESULT initialize(void)
     // Define pixel/fragment shader source code
     // Returns white color for all pixels
     const char* pixelShaderSourceCode = 
+    "cbuffer ConstBuffer\n"\
+    "{\n"\
+    "   float4x4 worldMatrix;" \
+    "   float4x4 viewMatrix;" \
+    "   float4x4 projectionMatrix;" \
+    "   float4 la;" \
+    "   float4 ld;" \
+    "   float4 ls;" \
+    "   float4 ka;" \
+    "   float4 kd;" \
+    "   float4 ks;" \
+    "   float4 lightZeroPosition;" \
+    "   float materialShininess;" \
+    "   uint isLightingEnabled;" \
+    "}\n"\
+    
     "struct Vertex_Output\n"\
     "{\n"\
     "    float4 Position : SV_POSITION;\n"\
@@ -803,6 +837,7 @@ const float cube_PCNT[] =
 
     // Bind constant buffer to vertex shader slot 0
     gpID3D11DeviceContext->VSSetConstantBuffers(0, 1, &gpID3D11Buffer_constantBuffer);
+    gpID3D11DeviceContext->PSSetConstantBuffers(0, 1, &gpID3D11Buffer_constantBuffer);
 
     D3D11_RASTERIZER_DESC d3d11RasterizerDesc;
     ZeroMemory(&d3d11RasterizerDesc, sizeof(D3D11_RASTERIZER_DESC));
@@ -1104,6 +1139,15 @@ void display(void)
     UINT offset = 0;  // Start at beginning of buffer
     gpID3D11DeviceContext -> IASetVertexBuffers(0, 1, &gpID3D11Buffer_vertexBuffer, &stride, &offset);
 
+    offset = 0;
+    gpID3D11DeviceContext -> IASetVertexBuffers(1, 1, &gpID3D11Buffer_vertexBuffer, &stride, &offset);
+    
+    offset = 3 * sizeof(float);
+    gpID3D11DeviceContext -> IASetVertexBuffers(2, 1, &gpID3D11Buffer_vertexBuffer, &stride, &offset);
+    
+    offset = 6 * sizeof(float);
+    gpID3D11DeviceContext -> IASetVertexBuffers(3, 1, &gpID3D11Buffer_vertexBuffer, &stride, &offset);
+
     // Bind SRV to Pipeline
     gpID3D11DeviceContext->PSSetShaderResources(0, 1, &gpID3D11ShaderResourceViewCubeTexture);
     gpID3D11DeviceContext->PSSetSamplers(0, 1, &gpID3D11SamplerStateCubeTexture);
@@ -1140,15 +1184,16 @@ void display(void)
     // Update constant buffer with transformation matrix
     cbuffer constBuffer;
     ZeroMemory((void*)&constBuffer, sizeof(cbuffer));
-    constBuffer.worldViewMatrix = worldMatrix * viewMatrix;
+    constBuffer.worldMatrix = worldMatrix;
+    constBuffer.viewMatrix = viewMatrix;
     constBuffer.projectionMatrix = perspectiveProjectionMatrix;
     
     if(bLight)
     {
         constBuffer.isLightingEnabled = 1;
-        constBuffer.ld = XMVectorSet(lightDiffused[0], lightDiffused[1], lightDiffused[2], lightDiffused[3]);
-        constBuffer.kd = XMVectorSet(materialDiffused[0], materialDiffused[1], materialDiffused[2], materialDiffused[3]);
-        constBuffer.lightPosition = XMVectorSet(lightPosition[0], lightPosition[1], lightPosition[2], lightPosition[3]);
+        constBuffer.ld = XMVectorSet(lightDiffuse[0], lightDiffuse[1], lightDiffuse[2], lightDiffuse[3]);
+        constBuffer.kd = XMVectorSet(materialDiffuse[0], materialDiffuse[1], materialDiffuse[2], materialDiffuse[3]);
+        constBuffer.lightZeroPosition = XMVectorSet(lightPosition[0], lightPosition[1], lightPosition[2], lightPosition[3]);
     }
     else
     {
