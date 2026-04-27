@@ -151,7 +151,7 @@ int main(void)
 
     // 3. Get Default Screen and Depth Information
     defaultScreen = XDefaultScreen(gpDisplay);              // Get the identifier for the default screen.
-    defaultDepth = XDefaultDepth(gpDisplay, defaultScreen); // Get the default color depth for that screen.
+    int defaultDepth = XDefaultDepth(gpDisplay, defaultScreen); // Get the default color depth for that screen.
 
     // Step 2 PP
     pGLxFBConfig = glXChooseFBConfig(gpDisplay, defaultScreen, framebufferAttributes, &iNumFBConfigs);
