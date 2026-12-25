@@ -1,6 +1,24 @@
 # RTR6-BlendGroup-017
 
 
+## Start with a Windows graphics sample
+
+The [Direct3D adapter sample](04-DirectX11/01-PrintDXInfo/01-SingleAdapter) shows how to query a graphics adapter with DXGI. It writes the adapter name, vendor and device IDs, and memory totals to `Log.txt` beside the executable.
+
+Install Visual Studio or Visual Studio Build Tools with **Desktop development with C++** and a Windows SDK. From the repository root in an **x64 Native Tools Command Prompt for VS**, build and run the sample:
+
+```cmd
+cd 04-DirectX11\01-PrintDXInfo\01-SingleAdapter
+cl.exe /nologo /c /EHsc D3D.cpp
+rc.exe /nologo D3D.rc
+link.exe /nologo D3D.obj D3D.res user32.lib gdi32.lib winmm.lib /SUBSYSTEM:Windows
+D3D.exe
+```
+
+Close the sample window before opening `Log.txt`. The sample replaces that log on each run. If `cl.exe` or `rc.exe` is unavailable, check that the C++ workload and Windows SDK are installed and that you opened the Native Tools prompt.
+
+For a comparison, see the [multiple-adapter sample](04-DirectX11/01-PrintDXInfo/02-MultipleAdapters). The [OpenGL examples](03-OpenGL) are organized by platform.
+
 # Real Time Rendering Course
 
 ## Instructor: Dr. Vijay D. Gokhale
